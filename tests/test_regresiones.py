@@ -103,12 +103,14 @@ def test_same_changes_prefers_equipping_another_piece_over_retuning():
     assert disc.piece_name == "Disc B" and not disc.is_retune
 
 
-def test_never_retunes_a_shared_piece_that_makes_another_profile_worse():
-    """SKILL.md (owner decision 2026-11-30): a shared piece is retuned only when no other
-    profile that uses it ends up worse. Disc S is the only disc; retuning it would bring P to
-    0 changes but take away the Min Phys that Q needs, so P keeps it as it is (1 change)."""
-    from wwm_planner.domain import Piece, Profile, changes, lines_of
-    from wwm_planner.solving import BruteForceSolver, MilpSolver, SelectionRequest
+def test_retune_that_makes_a_lower_priority_profile_worse_is_reported():
+    """SKILL.md (owner decision 2026-11-30): a shared piece is retuned when it improves the
+    higher-priority profile; whether a lower-priority profile may get worse is the player's
+    call. Disc S is the only disc: retuning it brings P (higher priority) to 0 changes but takes
+    away the Min Phys that Q needs. The retune is proposed, Q is reported as made worse, the
+    alternative without it is shown, and Q is computed assuming the retune is done."""
+    from optimizer import report, verify
+    from wwm_planner.domain import Piece, Profile
     base = {
         "Fan": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
         "Umbrella": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
@@ -130,8 +132,44 @@ def test_never_retunes_a_shared_piece_that_makes_another_profile_worse():
     equipped = list(base) + ["Disc S"]
     p = Profile("P", guide(("Max Phys", "Power", "Crit", "Agility", "Momentum")), equipped)
     q = Profile("Q", guide(disc), equipped)
-    request = SelectionRequest(p, pieces, other_profiles=(q,))
-    for solver in (MilpSolver(), BruteForceSolver()):
-        selection = solver.solve(request)
-        assert not any(v.is_retune for v in selection), type(solver).__name__
-        assert changes(lines_of(selection, pieces), p.guide) == 1
+    result_p, result_q = verify(pieces, [p, q])
+    assert result_p.best_changes == 0
+    assert [v.piece_name for v in result_p.retunes] == ["Disc S"]
+    worse = result_p.made_worse["Disc S"]
+    assert [(w.profile_name, w.changes_before, w.changes_after) for w in worse] == [("Q", 0, 1)]
+    assert result_p.changes_without_making_others_worse == 1
+    assert result_q.best_changes == 1      # computed with Disc S already retuned
+    text = report([result_p, result_q])
+    assert "makes Q worse (0 → 1): player decides" in text
+    assert "without making lower-priority profiles worse: 1" in text
+
+
+def test_lower_priority_profile_cannot_retune_a_piece_a_higher_one_kept():
+    """The reverse order: Q (higher priority) keeps Disc S as it is, so P (lower priority)
+    cannot retune it, even though the retune would bring P to 0 changes."""
+    from optimizer import verify
+    from wwm_planner.domain import Piece, Profile
+    base = {
+        "Fan": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
+        "Umbrella": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
+        "Pendant": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
+        "Helm": ("Crit", "Max Phys", "Power", "Agility", "Momentum"),
+        "Chest": ("Crit", "Max Phys", "Power", "Agility", "Momentum"),
+        "Greaves": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
+        "Bracer": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
+    }
+    pieces = {s: Piece(s, s, l, relayed=True) for s, l in base.items()}
+    disc = ("Max Phys", "Power", "Crit", "Agility", "Min Phys")
+    pieces["Disc S"] = Piece("Disc S", "Disc", disc, retuned_line=5)
+
+    def guide(extra):
+        g = {}
+        for l in [l for v in base.values() for l in v] + list(extra):
+            g[l] = g.get(l, 0) + 1
+        return g
+    equipped = list(base) + ["Disc S"]
+    p = Profile("P", guide(("Max Phys", "Power", "Crit", "Agility", "Momentum")), equipped)
+    q = Profile("Q", guide(disc), equipped)
+    result_q, result_p = verify(pieces, [q, p])
+    assert result_q.retunes == [] and result_q.made_worse == {}
+    assert result_p.retunes == [] and result_p.best_changes == 1

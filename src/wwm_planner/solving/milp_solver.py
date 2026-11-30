@@ -14,14 +14,17 @@ from wwm_planner.domain.errors import NoSolution
 from wwm_planner.domain.lines import CAPPED, GODSTATS, LINES_PER_BUILD, count_key
 from wwm_planner.domain.variant import Variant
 from wwm_planner.solving.solver import (SelectionRequest, Solver, candidate_variants,
-                                        in_slot_order, no_solution_message, profile_slots)
+                                        harms_other_profiles, in_slot_order,
+                                        no_solution_message, profile_slots)
 
 # Objective weights. Each missing line is one change; it weighs more than every tie-break cost
-# a selection can add up (8 pieces x (10 + 1) = 88), so fewer changes always wins and the costs
-# below only decide between options with the same change count.
+# a selection can add up (8 pieces x (10 + 20 + 1) = 248), so fewer changes always wins and the
+# costs below only decide between options with the same change count.
 MISSING_LINE_COST = 1000
 # Prefer not to retune: retunes spend resources and cannot be undone.
 RETUNE_COST = 10
+# Avoid even more a retune that makes a lower-priority profile worse.
+HARMFUL_RETUNE_EXTRA_COST = 20
 # Prefer the pieces equipped today.
 SWAP_COST = 1
 
@@ -63,6 +66,8 @@ class MilpSolver(Solver):
         cost = 0
         if candidate.is_retune and candidate.piece_name not in request.locked_variants:
             cost += RETUNE_COST
+            if harms_other_profiles(candidate, request.pieces, request.other_profiles):
+                cost += HARMFUL_RETUNE_EXTRA_COST
         if candidate.piece_name not in request.profile.equipped:
             cost += SWAP_COST
         return cost

@@ -19,9 +19,12 @@ class SelectionRequest:
     """Find the best 8 pieces for one profile.
 
     locked_variants: pieces fixed by a higher-priority profile; only usable as they ended up.
-    other_profiles: the other profiles; a retune that makes one of them worse is never offered.
+    other_profiles: the lower-priority profiles; a retune that makes one of them worse is
+        avoided when an equally good option exists, and the player decides on it otherwise.
     keep_godstats: True = losing a godstat the guide asks for is not allowed.
     allow_retunes: False = pieces can only be used as they are.
+    allow_harmful_retunes: False = retunes that make another profile worse are not offered
+        (used to show the player the alternative).
     """
 
     profile: Profile
@@ -30,6 +33,7 @@ class SelectionRequest:
     other_profiles: tuple[Profile, ...] = ()
     keep_godstats: bool = True
     allow_retunes: bool = True
+    allow_harmful_retunes: bool = True
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "pieces", MappingProxyType(dict(self.pieces)))
@@ -51,25 +55,37 @@ def profile_slots(request: SelectionRequest) -> list[str]:
     return [request.pieces[name].slot for name in request.profile.equipped]
 
 
-def harms_other_profiles(variant: Variant, pieces: Mapping[str, Piece],
-                         other_profiles: Sequence[Profile]) -> bool:
-    """Does this retune make worse any other profile that uses the piece today?"""
+@dataclass(frozen=True)
+class ProfileMadeWorse:
+    """A profile that a retune makes worse, with its change count before and after."""
+
+    profile_name: str
+    changes_before: int
+    changes_after: int
+
+
+def profiles_made_worse(variant: Variant, pieces: Mapping[str, Piece],
+                        other_profiles: Sequence[Profile]) -> list[ProfileMadeWorse]:
+    """The other profiles that use the piece today and that this retune makes worse."""
+    made_worse = []
     for other in other_profiles:
         if variant.piece_name not in other.equipped:
             continue
-        before = lines_of(other.equipped, pieces)
-        after = lines_of([variant if name == variant.piece_name else name
-                          for name in other.equipped], pieces)
-        if changes(after, other.guide) > changes(before, other.guide):
-            return True
-    return False
+        before = changes(lines_of(other.equipped, pieces), other.guide)
+        after = changes(lines_of([variant if name == variant.piece_name else name
+                                  for name in other.equipped], pieces), other.guide)
+        if after > before:
+            made_worse.append(ProfileMadeWorse(other.name, before, after))
+    return made_worse
+
+
+def harms_other_profiles(variant: Variant, pieces: Mapping[str, Piece],
+                         other_profiles: Sequence[Profile]) -> bool:
+    return bool(profiles_made_worse(variant, pieces, other_profiles))
 
 
 def candidate_variants(request: SelectionRequest) -> list[Variant]:
-    """Every option the solver may pick, for the pieces in the profile's slots.
-
-    A shared piece can be retuned only when no other profile that uses it ends up worse: one
-    retune that helps several builds is the best use of resources."""
+    """Every option the solver may pick, for the pieces in the profile's slots."""
     slots = profile_slots(request)
     retunes_allowed = request.allow_retunes and not request.profile.on_hold
     candidates: list[Variant] = []
@@ -80,8 +96,9 @@ def candidate_variants(request: SelectionRequest) -> list[Variant]:
             candidates.append(request.locked_variants[name])
         elif retunes_allowed:
             candidates += [variant for variant in piece_variants(piece)
-                           if not variant.is_retune or not harms_other_profiles(
-                               variant, request.pieces, request.other_profiles)]
+                           if request.allow_harmful_retunes or not variant.is_retune
+                           or not harms_other_profiles(variant, request.pieces,
+                                                       request.other_profiles)]
         else:
             candidates.append(Variant(name, tuple(piece.lines)))
     _ensure_every_slot_has_a_candidate(request, slots, candidates)

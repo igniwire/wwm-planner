@@ -13,7 +13,8 @@ from wwm_planner.domain import (ARMOR_SLOTS, CAPPED, GODSTATS, GUIDE_KEYS, KNOWN
                                 NoSolution, Piece, Profile, Variant, changes, diff,
                                 lines_of)
 from wwm_planner.retuning import library_odds
-from wwm_planner.solving import MilpSolver, SelectionRequest
+from wwm_planner.solving import (MilpSolver, ProfileMadeWorse, SelectionRequest,
+                                 profiles_made_worse)
 
 
 @dataclass
@@ -26,6 +27,10 @@ class ProfileResult:
     extra: dict[str, int]
     changes_if_godstat_dropped: int | None = None
     swaps: list[tuple[str, str]] = field(default_factory=list)  # (unequip, equip)
+    # Retunes chosen for this profile that make lower-priority profiles worse (piece -> who).
+    # The player decides on them; lower-priority results assume they are done.
+    made_worse: dict[str, list[ProfileMadeWorse]] = field(default_factory=dict)
+    changes_without_making_others_worse: int | None = None
 
     @property
     def retunes(self) -> list[Variant]:
@@ -66,10 +71,20 @@ def verify(pieces: dict[str, Piece], profiles: list[Profile]) -> list[ProfileRes
     validate(pieces, profiles)
     locked: dict[str, Variant] = {}
     results = []
-    for p in profiles:
-        others = tuple(q for q in profiles if q is not p)
-        request = SelectionRequest(p, pieces, locked, others)
+    for position, p in enumerate(profiles):
+        lower_priority = tuple(profiles[position + 1:])
+        request = SelectionRequest(p, pieces, locked, lower_priority)
         sel = MilpSolver().solve(request)
+        made_worse = {v.piece_name: profiles_made_worse(v, pieces, lower_priority)
+                      for v in sel if v.is_retune and v.piece_name not in locked}
+        made_worse = {name: worse for name, worse in made_worse.items() if worse}
+        without_harm = None
+        if made_worse:
+            try:
+                harmless = MilpSolver().solve(replace(request, allow_harmful_retunes=False))
+                without_harm = changes(lines_of(harmless, pieces), p.guide)
+            except NoSolution:
+                pass
         lines = lines_of(sel, pieces)
         d = diff(lines, p.guide)
         cur_lines = lines_of(p.equipped, pieces)
@@ -91,7 +106,7 @@ def verify(pieces: dict[str, Piece], profiles: list[Profile]) -> list[ProfileRes
             profile=p.name, current_changes=changes(cur_lines, p.guide), best_changes=best,
             selection=sel, missing={k: -v for k, v in d.items() if v < 0},
             extra={k: v for k, v in d.items() if v > 0}, changes_if_godstat_dropped=alt,
-            swaps=swaps))
+            swaps=swaps, made_worse=made_worse, changes_without_making_others_worse=without_harm))
         for v in sel:
             locked.setdefault(v.piece_name, v)
     return results
@@ -113,6 +128,14 @@ def report(results: list[ProfileResult], pieces: dict[str, Piece] | None = None)
                 libs = " · ".join(f"{lib} 1 in {n}" for lib, _, n in odds)
             out.append(f"   retune {v.piece_name}: line {v.line_number} {v.old_line} → "
                        f"{v.new_line} [{libs}]{note}")
+            for worse in r.made_worse.get(v.piece_name, []):
+                out.append(f"      makes {worse.profile_name} worse ({worse.changes_before} → "
+                           f"{worse.changes_after}): player decides; lower-priority profiles "
+                           f"below assume this retune is done")
+        if r.made_worse:
+            alternative = (r.changes_without_making_others_worse
+                           if r.changes_without_making_others_worse is not None else "no option")
+            out.append(f"   without making lower-priority profiles worse: {alternative}")
         if r.changes_if_godstat_dropped is not None:
             out.append(f"   dropping a godstat would lower it to {r.changes_if_godstat_dropped}")
     return "\n".join(out)
