@@ -17,7 +17,7 @@ import sys
 
 import openpyxl
 
-from optimizer import DataError, Piece, Profile
+from wwm_planner.domain import DataError, Piece, Profile
 
 TRUE = {True, "TRUE", "True", "true", "VERDADERO", 1, "1", "Sí", "x", "X"}
 
@@ -152,8 +152,9 @@ def load(path):
 
 
 if __name__ == "__main__":
-    from optimizer import report, verify
+    from wwm_planner.reporting import ReportPresenter
+    from wwm_planner.verification import BuildVerifier
     if len(sys.argv) != 2:
         sys.exit("Uso: python3 load_xlsx.py hoja.xlsx")
     pieces, profiles, _ = load(sys.argv[1])
-    print(report(verify(pieces, profiles), pieces))
+    print(ReportPresenter().render(BuildVerifier().verify(pieces, profiles), pieces))

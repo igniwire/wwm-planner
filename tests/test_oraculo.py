@@ -3,7 +3,7 @@ import pytest
 from conftest import FIXTURE, REALES
 
 from load_xlsx import load
-from optimizer import changes, diff, lines_of
+from wwm_planner.domain import changes, diff, lines_of
 
 
 @pytest.mark.parametrize("path", [FIXTURE] + REALES)

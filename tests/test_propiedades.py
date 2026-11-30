@@ -1,7 +1,8 @@
 """Propiedades que tiene que cumplir cualquier resultado de la verificación completa."""
 from collections import defaultdict
 
-from optimizer import CAPPED, GODSTATS, Profile, diff, lines_of, verify
+from wwm_planner.domain import CAPPED, GODSTATS, Profile, diff, lines_of
+from wwm_planner.verification import BuildVerifier
 
 
 def test_ocho_piezas_una_por_slot_y_40_lineas(hoja, resultados):
@@ -24,7 +25,7 @@ def test_no_falta_crit_precision_ni_godstats(hoja, resultados):
 
 def test_nunca_peor_que_hoy(resultados):
     for r in resultados.values():
-        assert r.best_changes <= r.current_changes, r.profile
+        assert r.best_changes <= r.current_changes, r.profile_name
 
 
 def test_una_pieza_compartida_tiene_una_sola_configuracion(resultados):
@@ -58,7 +59,7 @@ def test_retuneos_respetan_relay_y_r(hoja, resultados):
 def test_build_en_espera_no_recibe_retuneos(hoja):
     pieces, profiles, _ = hoja
     perfiles = [Profile(p.name, p.guide, p.equipped, on_hold=(p.name == "Wings PvP")) for p in profiles]
-    res = {r.profile: r for r in verify(pieces, perfiles)}
+    res = {r.profile_name: r for r in BuildVerifier().verify(pieces, perfiles)}
     propios = [v for v in res["Wings PvP"].retunes
                if all(v not in res[q].selection for q in res if q != "Wings PvP")]
     assert propios == []

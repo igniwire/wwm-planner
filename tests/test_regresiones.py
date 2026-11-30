@@ -71,7 +71,7 @@ def test_healer_pvp_retunea_el_bracer_e_que_tambien_mejora_a_wings(resultados):
     retuneo también mejora a Wings PvP. Tiene que proponer el paso 42 y nada más."""
     hp = resultados["Healer PvP"]
     assert hp.best_changes == 2
-    assert hp.swaps == []
+    assert hp.swaps == ()
     assert [(v.piece_name, v.new_line) for v in hp.retunes] == [("Bracer E", "Power")]
 
 
@@ -109,7 +109,8 @@ def test_retune_that_makes_a_lower_priority_profile_worse_is_reported():
     call. Disc S is the only disc: retuning it brings P (higher priority) to 0 changes but takes
     away the Min Phys that Q needs. The retune is proposed, Q is reported as made worse, the
     alternative without it is shown, and Q is computed assuming the retune is done."""
-    from optimizer import report, verify
+    from wwm_planner.reporting import ReportPresenter
+    from wwm_planner.verification import BuildVerifier
     from wwm_planner.domain import Piece, Profile
     base = {
         "Fan": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
@@ -132,14 +133,14 @@ def test_retune_that_makes_a_lower_priority_profile_worse_is_reported():
     equipped = list(base) + ["Disc S"]
     p = Profile("P", guide(("Max Phys", "Power", "Crit", "Agility", "Momentum")), equipped)
     q = Profile("Q", guide(disc), equipped)
-    result_p, result_q = verify(pieces, [p, q])
+    result_p, result_q = BuildVerifier().verify(pieces, [p, q])
     assert result_p.best_changes == 0
     assert [v.piece_name for v in result_p.retunes] == ["Disc S"]
     worse = result_p.made_worse["Disc S"]
     assert [(w.profile_name, w.changes_before, w.changes_after) for w in worse] == [("Q", 0, 1)]
     assert result_p.changes_without_making_others_worse == 1
     assert result_q.best_changes == 1      # computed with Disc S already retuned
-    text = report([result_p, result_q])
+    text = ReportPresenter().render([result_p, result_q])
     assert "makes Q worse (0 → 1): player decides" in text
     assert "without making lower-priority profiles worse: 1" in text
 
@@ -147,7 +148,7 @@ def test_retune_that_makes_a_lower_priority_profile_worse_is_reported():
 def test_lower_priority_profile_cannot_retune_a_piece_a_higher_one_kept():
     """The reverse order: Q (higher priority) keeps Disc S as it is, so P (lower priority)
     cannot retune it, even though the retune would bring P to 0 changes."""
-    from optimizer import verify
+    from wwm_planner.verification import BuildVerifier
     from wwm_planner.domain import Piece, Profile
     base = {
         "Fan": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
@@ -170,6 +171,14 @@ def test_lower_priority_profile_cannot_retune_a_piece_a_higher_one_kept():
     equipped = list(base) + ["Disc S"]
     p = Profile("P", guide(("Max Phys", "Power", "Crit", "Agility", "Momentum")), equipped)
     q = Profile("Q", guide(disc), equipped)
-    result_q, result_p = verify(pieces, [q, p])
+    result_q, result_p = BuildVerifier().verify(pieces, [q, p])
     assert result_q.retunes == [] and result_q.made_worse == {}
     assert result_p.retunes == [] and result_p.best_changes == 1
+
+
+def test_report_counts_are_sorted_like_the_resumen_tab():
+    """The report's missing/extra used to print in a random order (from a set)."""
+    from wwm_planner.reporting import format_counts
+    counts = {"All Mystic": 1, "Agility": 2, "Max Formless / Max Stonesplit": 1}
+    assert format_counts(counts) == "2 Agility, 1 All Mystic, 1 Max Formless / Max Stonesplit"
+    assert format_counts({}) == ""

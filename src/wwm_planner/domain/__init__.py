@@ -9,6 +9,7 @@ from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.profile import Profile
 from wwm_planner.domain.slots import (ALL_SLOTS, ARMOR_SLOTS, PIECES_PER_BUILD,
                                       WEAPON_SLOTS, WEAPONS_PER_BUILD)
+from wwm_planner.domain.validation import validate_inventory_and_profiles
 from wwm_planner.domain.variant import Variant
 
 __all__ = [
@@ -16,5 +17,5 @@ __all__ = [
     "KNOWN_LINES", "LINES_PER_BUILD", "LINES_PER_PIECE", "ORIGIN_ONLY", "PATH_MAX", "PATH_MIN",
     "PIECES_PER_BUILD", "RETUNABLE_LINE_NUMBERS", "WEAPON_SLOTS", "WEAPONS_PER_BUILD",
     "DataError", "NoSolution", "Piece", "Profile", "Variant",
-    "changes", "count_key", "diff", "lines_of",
+    "changes", "count_key", "diff", "lines_of", "validate_inventory_and_profiles",
 ]
