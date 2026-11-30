@@ -61,3 +61,7 @@ Before setting anything up, Claude will ask which builds you use, which guide ea
 Fan-made project, not affiliated with the developers or publishers of Where Winds Meet. Game names and elements belong to their respective owners.
 
 This skill and the spreadsheet are provided **as is, without warranty of any kind**. Claude's recommendations may contain mistakes, and game rules may change with any patch. **Each player decides what to do in their own account and does so at their own risk.** The author is not liable for spent resources, lost pieces, unwanted retunes or relays, or any other damage or loss resulting from the use of this project.
+
+## License
+
+[MIT](LICENSE) © 2026 intelliwire.

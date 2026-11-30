@@ -59,3 +59,7 @@ Antes de armar nada, Claude te va a preguntar qué builds usas, qué guía sigue
 Proyecto hecho por fans, sin relación con los desarrolladores ni con los editores de Where Winds Meet. Los nombres del juego y sus elementos pertenecen a sus dueños.
 
 Esta skill y la plantilla se ofrecen **tal como están, sin garantías de ningún tipo**. Las recomendaciones de Claude pueden tener errores, y las reglas del juego pueden cambiar con cada parche. **Cada jugador decide qué hacer en su cuenta y lo hace bajo su propia responsabilidad.** El autor no se hace responsable por recursos gastados, piezas perdidas, retuneos o relays no deseados, ni por ningún otro daño o pérdida que resulte de usar este proyecto.
+
+## Licencia
+
+[MIT](LICENSE) © 2026 intelliwire. El texto legal de la licencia está en inglés.
