@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from wwm_planner.domain.counting import changes, lines_of
 from wwm_planner.domain.errors import NoSolution
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.profile import Profile
@@ -18,7 +19,7 @@ class SelectionRequest:
     """Find the best 8 pieces for one profile.
 
     locked_variants: pieces fixed by a higher-priority profile; only usable as they ended up.
-    other_profiles: the other profiles; the tie-break avoids retunes that make them worse.
+    other_profiles: the other profiles; a retune that makes one of them worse is never offered.
     keep_godstats: True = losing a godstat the guide asks for is not allowed.
     allow_retunes: False = pieces can only be used as they are.
     """
@@ -50,8 +51,25 @@ def profile_slots(request: SelectionRequest) -> list[str]:
     return [request.pieces[name].slot for name in request.profile.equipped]
 
 
+def harms_other_profiles(variant: Variant, pieces: Mapping[str, Piece],
+                         other_profiles: Sequence[Profile]) -> bool:
+    """Does this retune make worse any other profile that uses the piece today?"""
+    for other in other_profiles:
+        if variant.piece_name not in other.equipped:
+            continue
+        before = lines_of(other.equipped, pieces)
+        after = lines_of([variant if name == variant.piece_name else name
+                          for name in other.equipped], pieces)
+        if changes(after, other.guide) > changes(before, other.guide):
+            return True
+    return False
+
+
 def candidate_variants(request: SelectionRequest) -> list[Variant]:
-    """Every option the solver may pick, for the pieces in the profile's slots."""
+    """Every option the solver may pick, for the pieces in the profile's slots.
+
+    A shared piece can be retuned only when no other profile that uses it ends up worse: one
+    retune that helps several builds is the best use of resources."""
     slots = profile_slots(request)
     retunes_allowed = request.allow_retunes and not request.profile.on_hold
     candidates: list[Variant] = []
@@ -61,7 +79,9 @@ def candidate_variants(request: SelectionRequest) -> list[Variant]:
         if name in request.locked_variants:
             candidates.append(request.locked_variants[name])
         elif retunes_allowed:
-            candidates += piece_variants(piece)
+            candidates += [variant for variant in piece_variants(piece)
+                           if not variant.is_retune or not harms_other_profiles(
+                               variant, request.pieces, request.other_profiles)]
         else:
             candidates.append(Variant(name, tuple(piece.lines)))
     _ensure_every_slot_has_a_candidate(request, slots, candidates)

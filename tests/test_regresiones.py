@@ -101,3 +101,37 @@ def test_same_changes_prefers_equipping_another_piece_over_retuning():
     selection = MilpSolver().solve(SelectionRequest(profile, pieces))
     disc = [v for v in selection if v.piece_name.startswith("Disc")][0]
     assert disc.piece_name == "Disc B" and not disc.is_retune
+
+
+def test_never_retunes_a_shared_piece_that_makes_another_profile_worse():
+    """SKILL.md (owner decision 2026-11-30): a shared piece is retuned only when no other
+    profile that uses it ends up worse. Disc S is the only disc; retuning it would bring P to
+    0 changes but take away the Min Phys that Q needs, so P keeps it as it is (1 change)."""
+    from wwm_planner.domain import Piece, Profile, changes, lines_of
+    from wwm_planner.solving import BruteForceSolver, MilpSolver, SelectionRequest
+    base = {
+        "Fan": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
+        "Umbrella": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
+        "Pendant": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
+        "Helm": ("Crit", "Max Phys", "Power", "Agility", "Momentum"),
+        "Chest": ("Crit", "Max Phys", "Power", "Agility", "Momentum"),
+        "Greaves": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
+        "Bracer": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
+    }
+    pieces = {s: Piece(s, s, l, relayed=True) for s, l in base.items()}
+    disc = ("Max Phys", "Power", "Crit", "Agility", "Min Phys")
+    pieces["Disc S"] = Piece("Disc S", "Disc", disc, retuned_line=5)
+
+    def guide(extra):
+        g = {}
+        for l in [l for v in base.values() for l in v] + list(extra):
+            g[l] = g.get(l, 0) + 1
+        return g
+    equipped = list(base) + ["Disc S"]
+    p = Profile("P", guide(("Max Phys", "Power", "Crit", "Agility", "Momentum")), equipped)
+    q = Profile("Q", guide(disc), equipped)
+    request = SelectionRequest(p, pieces, other_profiles=(q,))
+    for solver in (MilpSolver(), BruteForceSolver()):
+        selection = solver.solve(request)
+        assert not any(v.is_retune for v in selection), type(solver).__name__
+        assert changes(lines_of(selection, pieces), p.guide) == 1

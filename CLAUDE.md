@@ -108,8 +108,12 @@ Patterns and why:
   - The general "max 2 Max, max 3 Max+Power" limit can never trigger: lines 2–5 must be distinct,
     which already implies it. The only binding limit is casco/pechera (1 Max, 1 Power). Two old test
     cases passed for the wrong reason (duplicate lines), which is why mutation checks matter.
-  - Tie-break: among options with the same change count, avoid retunes that **make another profile
-    that uses the piece worse** (not "avoid shared pieces": a retune that helps both is preferred).
+  - Shared pieces (owner decision, 2026-11-30): a piece another profile uses is retuned **only if
+    no profile that uses it ends up worse** (a hard rule, not a tie-break). A retune that helps
+    several builds is the best use of resources. `SKILL.md` lines 37 and 125 still disagree on
+    this and need the owner's approval to be reworded.
+  - Tie-break: among options with the same change count, prefer no retune, then the pieces
+    equipped today.
   - Path Max/Min rule ("no two path Max / two path Min") limits what a retune can roll; some origin
     pieces already have two (e.g. Greaves E) and are valid.
   - Library odds: e.g. Bracer P line 5 → Max is 1 in 4 with Silkbind vs 1 in 5 with Bellstrike.
