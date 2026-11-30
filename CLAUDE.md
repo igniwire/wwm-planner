@@ -10,7 +10,7 @@ when several builds share one inventory. This file is the context for working on
 | ------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
 | Skill (game rules and working method) | `skill/wwm-planner/SKILL.md`                             | Spanish (player-facing)                                        |
 | Optimizer (full verification)         | `src/wwm_planner/` (package, `pyproject.toml`)           | English                                                        |
-| Tests                                 | `tests/`                                                 | English (being migrated)                                       |
+| Tests                                 | `tests/`                                                 | English (fixture generator being migrated, task 3)             |
 | Blank spreadsheet template            | `plantilla/wwm-hoja-de-builds.xlsx`                      | Spanish (player-facing). English version planned (task 5)      |
 | Public docs                           | `README.md` (English) · `README.es.md` (neutral Spanish) | Both                                                           |
 | Maintenance tools                     | `tools/`                                                 | English (being migrated)                                       |
@@ -106,7 +106,8 @@ Patterns and why:
 ## Current state (2026-11-30)
 
 - The code is in `src/wwm_planner/` with the architecture above, in English; **122 tests pass**
-  (plain pytest; test names and files still in Spanish, being migrated). Mutation checks were run
+  (plain pytest, in English; only the fixture generator `tests/make_fixture.py` is still in Spanish,
+  task 3). Mutation checks were run
   for every retune rule and tie-break weight.
 - Findings already encoded in the code and tests:
   - The general "max 2 Max, max 3 Max+Power" limit can never trigger: lines 2–5 must be distinct,
@@ -128,8 +129,8 @@ Patterns and why:
 
 ## First tasks
 
-1. Refactor into the target architecture above, translating identifiers, messages and the report to
-   English. Keep behavior identical: the suite must stay green at every step.
+1. ~~Refactor into the target architecture above, translating identifiers, messages and the report to
+   English. Keep behavior identical: the suite must stay green at every step.~~ Done (2026-11-30).
 2. Add pytest-bdd; move rule, edge-case, oracle and regression tests to `.feature` files.
 3. Translate `tools/limpiar_xlsx.py` and the fixture generator.
 4. Add GitHub Actions CI.
