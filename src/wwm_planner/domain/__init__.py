@@ -1,6 +1,7 @@
 """Game concepts as immutable value objects; no I/O and no solver code."""
 from wwm_planner.domain.counting import changes, diff, lines_of
 from wwm_planner.domain.errors import DataError, NoSolution
+from wwm_planner.domain.inventory import Inventory
 from wwm_planner.domain.lines import (CAPPED, COUNT_AS, FIRST_LINE, GODSTATS, GUIDE_KEYS,
                                       KNOWN_LINES, LINES_PER_BUILD, LINES_PER_PIECE,
                                       ORIGIN_ONLY, PATH_MAX, PATH_MIN,
@@ -16,6 +17,6 @@ __all__ = [
     "ALL_SLOTS", "ARMOR_SLOTS", "CAPPED", "COUNT_AS", "FIRST_LINE", "GODSTATS", "GUIDE_KEYS",
     "KNOWN_LINES", "LINES_PER_BUILD", "LINES_PER_PIECE", "ORIGIN_ONLY", "PATH_MAX", "PATH_MIN",
     "PIECES_PER_BUILD", "RETUNABLE_LINE_NUMBERS", "WEAPON_SLOTS", "WEAPONS_PER_BUILD",
-    "DataError", "NoSolution", "Piece", "Profile", "Variant",
+    "DataError", "Inventory", "NoSolution", "Piece", "Profile", "Variant",
     "changes", "count_key", "diff", "lines_of", "validate_inventory_and_profiles",
 ]

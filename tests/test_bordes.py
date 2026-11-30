@@ -6,7 +6,7 @@ import openpyxl
 import pytest
 from conftest import FIXTURE
 
-from load_xlsx import load, parse_counts
+from wwm_planner.adapters import XlsxRepository, parse_counts
 from wwm_planner.domain import DataError, NoSolution, Piece, Profile
 from wwm_planner.verification import BuildVerifier
 
@@ -64,7 +64,7 @@ def test_lector_columna_faltante(tmp_path):
     wb["Inventario"].cell(1, 10).value = "Linea R"   # mal escrita
     path = os.path.join(tmp_path, "mala.xlsx"); wb.save(path)
     with pytest.raises(DataError, match="Línea R"):
-        load(path)
+        XlsxRepository(path).load()
 
 
 def test_lector_pieza_repetida(tmp_path):
@@ -72,8 +72,8 @@ def test_lector_pieza_repetida(tmp_path):
     ws = wb["Inventario"]
     ws.cell(3, 1).value = ws.cell(2, 1).value
     path = os.path.join(tmp_path, "mala.xlsx"); wb.save(path)
-    with pytest.raises(DataError, match="repetida"):
-        load(path)
+    with pytest.raises(DataError, match="Duplicate"):
+        XlsxRepository(path).load()
 
 
 def test_parse_counts():
@@ -82,3 +82,28 @@ def test_parse_counts():
     assert parse_counts(None) == {}
     with pytest.raises(DataError):
         parse_counts("Agility")
+
+
+def test_file_that_is_not_a_spreadsheet(tmp_path):
+    path = os.path.join(tmp_path, "notes.md")
+    with open(path, "w", encoding="utf-8") as file:
+        file.write("not a sheet")
+    with pytest.raises(DataError, match="export the sheet as .xlsx"):
+        XlsxRepository(path).load()
+
+
+def test_command_line_prints_the_report(capsys):
+    from wwm_planner.__main__ import main
+    assert main([FIXTURE]) == 0
+    assert "## Jade PvE: today 1 → best possible 1" in capsys.readouterr().out
+
+
+def test_command_line_reports_bad_data_without_a_traceback(tmp_path, capsys):
+    from wwm_planner.__main__ import EXIT_BAD_DATA, EXIT_USAGE, main
+    wb = openpyxl.load_workbook(FIXTURE)
+    ws = wb["Inventario"]
+    ws.cell(3, 1).value = ws.cell(2, 1).value
+    path = os.path.join(tmp_path, "mala.xlsx"); wb.save(path)
+    assert main([path]) == EXIT_BAD_DATA
+    assert capsys.readouterr().err.startswith("Error: Duplicate piece")
+    assert main([]) == EXIT_USAGE

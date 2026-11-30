@@ -9,7 +9,7 @@ when several builds share one inventory. This file is the context for working on
 | Part                                  | Path                                                     | Language                                                       |
 | ------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
 | Skill (game rules and working method) | `skill/wwm-planner/SKILL.md`                             | Spanish (player-facing)                                        |
-| Optimizer (full verification)         | `src/wwm_planner/` (package, `pyproject.toml`)           | English (being migrated from `skill/wwm-planner/scripts/`)     |
+| Optimizer (full verification)         | `src/wwm_planner/` (package, `pyproject.toml`)           | English                                                        |
 | Tests                                 | `tests/`                                                 | English (being migrated)                                       |
 | Blank spreadsheet template            | `plantilla/wwm-hoja-de-builds.xlsx`                      | Spanish (player-facing). English version planned (task 5)      |
 | Public docs                           | `README.md` (English) · `README.es.md` (neutral Spanish) | Both                                                           |
@@ -42,9 +42,10 @@ when several builds share one inventory. This file is the context for working on
 
 ```
 src/wwm_planner/
-  domain/         lines.py (line catalog, origin-only lines, godstats, capped lines)
-                  piece.py · profile.py · variant.py   (immutable value objects)
-                  counting.py                           (diff against a guide, change count)
+  domain/         lines.py (line catalog, origin-only lines, godstats, capped lines) · slots.py
+                  piece.py · profile.py · variant.py · inventory.py   (immutable value objects)
+                  counting.py      (diff against a guide, change count)
+                  validation.py    (input checks) · errors.py (DataError, NoSolution)
   retuning/       libraries.py   Strategy: one class per library (Bellstrike, Silkbind, Bamboocut, Stonesplit)
                   rules.py       Specification: one class per retune rule, composable
                   outcomes.py    outcomes per line + library odds
@@ -53,8 +54,10 @@ src/wwm_planner/
                   brute_force_solver.py  reference solver, used by tests to cross-check
   verification.py BuildVerifier service: priority order, locking, tie-break
   reporting.py    Presenter: turns results into the report text
-  adapters/       xlsx_repository.py  Repository + Adapter for the exported sheet
+  adapters/       repository.py       InventoryRepository interface
+                  xlsx_repository.py  Repository + Adapter for the exported sheet
                   memory_repository.py  in-memory repository for tests
+  __main__.py     command line: python -m wwm_planner <sheet.xlsx>
 tests/
   features/       *.feature (pytest-bdd)
   steps/          step definitions, Test Data Builders (a_piece().in_slot("Bracer")...)
@@ -100,10 +103,11 @@ Patterns and why:
   `pyproject.toml`), then `python3 -m pytest -q`.
 - CI: GitHub Actions running the suite on every push and pull request.
 
-## Current state (2026-11-29)
+## Current state (2026-11-30)
 
-- `optimizer.py` + `load_xlsx.py` work; **112 tests pass** (pytest only, Spanish names).
-  Seven injected bugs were each caught by at least one test.
+- The code is in `src/wwm_planner/` with the architecture above, in English; **122 tests pass**
+  (plain pytest; test names and files still in Spanish, being migrated). Mutation checks were run
+  for every retune rule and tie-break weight.
 - Findings already encoded in the code and tests:
   - The general "max 2 Max, max 3 Max+Power" limit can never trigger: lines 2–5 must be distinct,
     which already implies it. The only binding limit is casco/pechera (1 Max, 1 Power). Two old test
