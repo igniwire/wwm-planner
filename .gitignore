@@ -1,7 +1,7 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-tests/fixtures/reales/
+tests/fixtures/real/
 .venv/
 *.egg-info/
 build/

@@ -16,8 +16,8 @@ python3 -m pytest -q
 
 ## Testing with your own sheet
 
-Export the sheet as `.xlsx` and put it in `tests/fixtures/reales/`. The oracle test picks it up and compares the tool's count with your sheet's `Resumen` tab.
+Export the sheet as `.xlsx` and put it in `tests/fixtures/real/`. The oracle test picks it up and compares the tool's count with your sheet's `Resumen` tab.
 
 To tell the optimizer what already rolled on each R line, add a column **`Excluidas en R`** to the `Inventario` tab with the outcomes that already rolled, comma-separated. If you do not know, write `?`: retunes of that piece are flagged "confirm in the in-game preview".
 
-`fixtures/hoja_rev181.xlsx` is a sample snapshot built by `make_fixture.py`.
+`fixtures/sample_sheet_rev181.xlsx` is a sample snapshot built by `make_fixture.py`.

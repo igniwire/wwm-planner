@@ -7,9 +7,9 @@ from wwm_planner.adapters import XlsxRepository
 from wwm_planner.verification import BuildVerifier
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FIXTURE = os.path.join(HERE, "fixtures", "hoja_rev181.xlsx")
-# Real exported sheets (optional): every .xlsx in fixtures/reales runs the oracle too.
-REAL_SHEETS = sorted(glob.glob(os.path.join(HERE, "fixtures", "reales", "*.xlsx")))
+FIXTURE = os.path.join(HERE, "fixtures", "sample_sheet_rev181.xlsx")
+# Real exported sheets (optional): every .xlsx in fixtures/real runs the oracle too.
+REAL_SHEETS = sorted(glob.glob(os.path.join(HERE, "fixtures", "real", "*.xlsx")))
 
 
 @pytest.fixture(scope="session")

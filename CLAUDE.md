@@ -96,7 +96,7 @@ Patterns and why:
   Precision never missing, never worse than today, priority respected) and the brute-force
   cross-check on random small inventories.
 - **Oracle**: the line count must match the sheet's `Resumen` tab. Any `.xlsx` dropped in
-  `tests/fixtures/reales/` (git-ignored: it contains a player's data) runs the oracle too.
+  `tests/fixtures/real/` (git-ignored: it contains a player's data) runs the oracle too.
 - **Mutation check**: after changing a rule, inject the bug on purpose and confirm a test fails.
   Watch for tests that fail for the wrong reason (example below).
 - Setup: in a virtual environment, `pip install -e ".[test]"` (add `pytest-bdd` to the `test` extra in

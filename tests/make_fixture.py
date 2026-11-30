@@ -1,4 +1,4 @@
-"""Genera fixtures/hoja_rev181.xlsx: foto de la hoja de builds (rev 181, 28/11/2026)
+"""Genera fixtures/sample_sheet_rev181.xlsx: foto de la hoja de builds (rev 181, 28/11/2026)
 con la misma estructura que el .xlsx que exporta la hoja. Resumen trae los valores que
 calculaba la hoja en esa revisión: son el oráculo de test_oraculo.py.
 Uso: python3 make_fixture.py
@@ -154,6 +154,6 @@ def build(path):
 
 
 if __name__ == '__main__':
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'hoja_rev181.xlsx')
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'sample_sheet_rev181.xlsx')
     build(out)
     print('ok:', out)
