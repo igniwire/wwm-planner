@@ -8,7 +8,7 @@ from optimizer import (ARMOR_SLOTS, NoSolution, Piece, Profile, brute_force, cha
 
 POOL = ["Max Phys", "Power", "Crit", "Agility", "Min Phys", "Momentum", "Affinity", "Precision",
         "All Martial", "DMG vs Boss", "Max Silkbind"]
-SLOTS = ["Abanico", "Paraguas"] + ARMOR_SLOTS
+SLOTS = ["Fan", "Umbrella", *ARMOR_SLOTS]
 
 
 def random_piece(rng, name, slot, retunable):
@@ -17,9 +17,9 @@ def random_piece(rng, name, slot, retunable):
         rest = rng.sample([x for x in POOL], 4)
         lines = (first, *rest)
         mx, pw = lines.count("Max Phys"), lines.count("Power")
-        if mx <= 2 and mx + pw <= 3 and not (slot in ("Casco", "Pechera") and (mx > 1 or pw > 1)):
+        if mx <= 2 and mx + pw <= 3 and not (slot in ("Helm", "Chest") and (mx > 1 or pw > 1)):
             r = rng.choice([None, 2, 3, 4, 5]) if retunable else None
-            return Piece(name, slot, lines, frozen=not retunable, r=r)
+            return Piece(name, slot, lines, relayed=not retunable, retuned_line=r)
 
 
 def random_case(seed, retunable_slots=()):
@@ -54,7 +54,7 @@ def test_sin_retuneos(seed):
 
 @pytest.mark.parametrize("seed", range(40, 60))
 def test_con_retuneos_en_dos_slots(seed):
-    pieces, prof = random_case(seed, retunable_slots=("Disco", "Bracer"))
+    pieces, prof = random_case(seed, retunable_slots=("Disc", "Bracer"))
     _compare(pieces, prof, allow_retunes=True)
 
 

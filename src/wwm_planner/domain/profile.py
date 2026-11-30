@@ -1,0 +1,25 @@
+"""A build profile: a guide to follow and the pieces equipped today."""
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from types import MappingProxyType
+
+
+@dataclass(frozen=True)
+class Profile:
+    """One build (e.g. a PvE or PvP set) that draws from the shared inventory.
+
+    guide: how many of each line the build wants (guide row -> count).
+    equipped: names of the pieces marked for this build today.
+    on_hold: the build is waiting; no retunes are proposed for it.
+    """
+
+    name: str
+    guide: Mapping[str, int]
+    equipped: tuple[str, ...]
+    on_hold: bool = False
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "guide", MappingProxyType(dict(self.guide)))
+        object.__setattr__(self, "equipped", tuple(self.equipped))

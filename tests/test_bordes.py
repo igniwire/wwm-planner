@@ -13,7 +13,7 @@ from optimizer import DataError, NoSolution, Piece, Profile, verify
 def test_guia_que_no_suma_40(hoja):
     pieces, profiles, _ = hoja
     malo = replace(profiles[0], guide={**profiles[0].guide, "Power": profiles[0].guide["Power"] + 1})
-    with pytest.raises(DataError, match="suma 41"):
+    with pytest.raises(DataError, match="adds up to 41"):
         verify(pieces, [malo] + profiles[1:])
 
 
@@ -27,21 +27,21 @@ def test_linea_mal_escrita(hoja):
 
 def test_perfil_con_slot_sin_marcar(hoja):
     pieces, profiles, _ = hoja
-    malo = replace(profiles[0], current=profiles[0].current[:7])
-    with pytest.raises(DataError, match="7 piezas"):
+    malo = replace(profiles[0], equipped=profiles[0].equipped[:7])
+    with pytest.raises(DataError, match="7 equipped pieces"):
         verify(pieces, [malo])
 
 
 def test_pieza_marcada_que_no_existe(hoja):
     pieces, profiles, _ = hoja
-    malo = replace(profiles[0], current=profiles[0].current[:7] + ["Bracer Z"])
+    malo = replace(profiles[0], equipped=profiles[0].equipped[:7] + ("Bracer Z",))
     with pytest.raises(DataError, match="Bracer Z"):
         verify(pieces, [malo])
 
 
 def test_pieza_con_cuatro_lineas():
-    with pytest.raises(DataError, match="4 líneas"):
-        Piece("X", "Disco", ("Max Phys", "Power", "Crit", "Agility"))
+    with pytest.raises(DataError, match="4 lines"):
+        Piece("X", "Disc", ("Max Phys", "Power", "Crit", "Agility"))
 
 
 def test_slot_desconocido():

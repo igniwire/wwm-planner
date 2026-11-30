@@ -21,6 +21,11 @@ from optimizer import DataError, Piece, Profile
 
 TRUE = {True, "TRUE", "True", "true", "VERDADERO", 1, "1", "Sí", "x", "X"}
 
+# Slot values in the Spanish sheet -> slot names in the domain. Values not listed (already
+# English, or unknown) pass through unchanged; Piece rejects unknown ones.
+SLOT_FROM_SHEET = {"Disco": "Disc", "Colgante": "Pendant", "Casco": "Helm", "Pechera": "Chest",
+                   "Abanico": "Fan", "Paraguas": "Umbrella", "Tambor": "Drum", "Lanza": "Spear"}
+
 
 def _headers(ws, row=1):
     out = {}
@@ -125,10 +130,11 @@ def read_inventory(wb, profile_names):
             if "?" in raw:          # «?»: historial de la R incompleto
                 known = r is None
             excl = frozenset(x for x in raw if x != "?")
+        slot = str(row[h["Slot"]]).strip()
         pieces[name] = Piece(
-            name=name, slot=str(row[h["Slot"]]).strip(), lines=lines,
-            frozen=str(row[h["Relay"]]).strip() == "Sí", r=r, excluded=excl,
-            r_history_known=known)
+            name=name, slot=SLOT_FROM_SHEET.get(slot, slot), lines=lines,
+            relayed=str(row[h["Relay"]]).strip() == "Sí", retuned_line=r, excluded_outcomes=excl,
+            retune_history_known=known)
         for p in profile_names:
             if p in h and row[h[p]] in TRUE:
                 marks[p].append(name)

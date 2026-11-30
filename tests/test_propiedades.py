@@ -9,8 +9,8 @@ def test_ocho_piezas_una_por_slot_y_40_lineas(hoja, resultados):
     for p in profiles:
         sel = resultados[p.name].selection
         assert len(sel) == 8
-        assert len({v.piece for v in sel}) == 8
-        assert sorted(pieces[v.piece].slot for v in sel) == sorted(pieces[x].slot for x in p.current)
+        assert len({v.piece_name for v in sel}) == 8
+        assert sorted(pieces[v.piece_name].slot for v in sel) == sorted(pieces[x].slot for x in p.equipped)
         assert len(lines_of(sel, pieces)) == 40
 
 
@@ -31,7 +31,7 @@ def test_una_pieza_compartida_tiene_una_sola_configuracion(resultados):
     config = defaultdict(set)
     for r in resultados.values():
         for v in r.selection:
-            config[v.piece].add(v.lines)
+            config[v.piece_name].add(v.lines)
     assert all(len(c) == 1 for c in config.values()), {k: c for k, c in config.items() if len(c) > 1}
 
 
@@ -40,24 +40,24 @@ def test_menor_prioridad_no_cambia_piezas_de_mayor_prioridad(hoja, resultados):
     fijadas = {}
     for p in profiles:
         for v in resultados[p.name].selection:
-            if v.piece in fijadas:
-                assert v.lines == fijadas[v.piece], (p.name, v.piece)
+            if v.piece_name in fijadas:
+                assert v.lines == fijadas[v.piece_name], (p.name, v.piece_name)
             else:
-                fijadas[v.piece] = v.lines
+                fijadas[v.piece_name] = v.lines
 
 
 def test_retuneos_respetan_relay_y_r(hoja, resultados):
     pieces, _, _ = hoja
     for r in resultados.values():
         for v in r.retunes:
-            pc = pieces[v.piece]
-            assert not pc.frozen and v.line != 1
-            assert pc.r is None or v.line == pc.r
+            pc = pieces[v.piece_name]
+            assert not pc.relayed and v.line_number != 1
+            assert pc.retuned_line is None or v.line_number == pc.retuned_line
 
 
 def test_build_en_espera_no_recibe_retuneos(hoja):
     pieces, profiles, _ = hoja
-    perfiles = [Profile(p.name, p.guide, p.current, no_spend=(p.name == "Wings PvP")) for p in profiles]
+    perfiles = [Profile(p.name, p.guide, p.equipped, on_hold=(p.name == "Wings PvP")) for p in profiles]
     res = {r.profile: r for r in verify(pieces, perfiles)}
     propios = [v for v in res["Wings PvP"].retunes
                if all(v not in res[q].selection for q in res if q != "Wings PvP")]
