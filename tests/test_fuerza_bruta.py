@@ -3,8 +3,8 @@ import random
 
 import pytest
 
-from optimizer import (ARMOR_SLOTS, NoSolution, Piece, Profile, brute_force, changes,
-                       solve_profile)
+from wwm_planner.domain import ARMOR_SLOTS, NoSolution, Piece, Profile, changes, lines_of
+from wwm_planner.solving import BruteForceSolver, MilpSolver, SelectionRequest
 
 POOL = ["Max Phys", "Power", "Crit", "Agility", "Min Phys", "Momentum", "Affinity", "Precision",
         "All Martial", "DMG vs Boss", "Max Silkbind"]
@@ -59,12 +59,14 @@ def test_con_retuneos_en_dos_slots(seed):
 
 
 def _compare(pieces, prof, allow_retunes):
-    for strict in (True, False):
+    for keep_godstats in (True, False):
+        request = SelectionRequest(prof, pieces, keep_godstats=keep_godstats,
+                                   allow_retunes=allow_retunes)
         try:
-            esperado = brute_force(prof, pieces, strict=strict, allow_retunes=allow_retunes)
+            esperado = changes(lines_of(BruteForceSolver().solve(request), pieces), prof.guide)
         except NoSolution:
             with pytest.raises(NoSolution):
-                solve_profile(prof, pieces, {}, [], strict=strict, allow_retunes=allow_retunes)
+                MilpSolver().solve(request)
             continue
-        sel = solve_profile(prof, pieces, {}, [], strict=strict, allow_retunes=allow_retunes)
-        assert changes([l for v in sel for l in v.lines], prof.guide) == esperado
+        sel = MilpSolver().solve(request)
+        assert changes(lines_of(sel, pieces), prof.guide) == esperado

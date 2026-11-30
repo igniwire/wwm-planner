@@ -34,7 +34,8 @@ def test_desempate_caso_armado():
     """Caso donde el error del desempate sí cambia el resultado: retunear el Disco S, que
     también usa el perfil Q (y lo empeoraría), o pasar al Disco U, que no usa nadie, y retunear
     ese. Los dos dejan al perfil P en 0 cambios; tiene que elegir el U para no empeorar a Q."""
-    from optimizer import Piece, Profile, solve_profile
+    from wwm_planner.domain import Piece, Profile
+    from wwm_planner.solving import MilpSolver, SelectionRequest
     base = {
         "Fan": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
         "Umbrella": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
@@ -56,12 +57,12 @@ def test_desempate_caso_armado():
         return g
     p = Profile("P", guide(("Max Phys", "Power", "Crit", "Agility", "Momentum")), list(base) + ["Disc S"])
     q = Profile("Q", guide(disco), list(base) + ["Disc S"])       # a Q le sirve el Min
-    sel = solve_profile(p, pieces, {}, others=[q])
+    sel = MilpSolver().solve(SelectionRequest(p, pieces, other_profiles=(q,)))
     d = [v for v in sel if v.piece_name.startswith("Disc")][0]
     assert d.piece_name == "Disc U" and d.new_line == "Momentum"
     # Si el retuneo no empeorara a Q, no hay motivo para cambiar de disco.
     q_ok = Profile("Q", guide(("Max Phys", "Power", "Crit", "Agility", "Momentum")), list(base) + ["Disc S"])
-    sel = solve_profile(p, pieces, {}, others=[q_ok])
+    sel = MilpSolver().solve(SelectionRequest(p, pieces, other_profiles=(q_ok,)))
     assert [v for v in sel if v.piece_name.startswith("Disc")][0].piece_name == "Disc S"
 
 
@@ -72,3 +73,31 @@ def test_healer_pvp_retunea_el_bracer_e_que_tambien_mejora_a_wings(resultados):
     assert hp.best_changes == 2
     assert hp.swaps == []
     assert [(v.piece_name, v.new_line) for v in hp.retunes] == [("Bracer E", "Power")]
+
+
+def test_same_changes_prefers_equipping_another_piece_over_retuning():
+    """Retunes spend resources and cannot be undone: when equipping another piece reaches the
+    same change count as a retune, equip the piece. Here retuning Disc A line 5 to Momentum and
+    equipping Disc B both leave 0 changes."""
+    from wwm_planner.domain import Piece, Profile
+    from wwm_planner.solving import MilpSolver, SelectionRequest
+    base = {
+        "Fan": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
+        "Umbrella": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
+        "Pendant": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
+        "Helm": ("Crit", "Max Phys", "Power", "Agility", "Momentum"),
+        "Chest": ("Crit", "Max Phys", "Power", "Agility", "Momentum"),
+        "Greaves": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
+        "Bracer": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
+    }
+    pieces = {s: Piece(s, s, l, relayed=True) for s, l in base.items()}
+    pieces["Disc A"] = Piece("Disc A", "Disc", ("Max Phys", "Power", "Crit", "Agility", "Min Phys"))
+    disc_b = ("Max Phys", "Power", "Crit", "Agility", "Momentum")
+    pieces["Disc B"] = Piece("Disc B", "Disc", disc_b, relayed=True)
+    guide = {}
+    for line in [l for lines in base.values() for l in lines] + list(disc_b):
+        guide[line] = guide.get(line, 0) + 1
+    profile = Profile("P", guide, list(base) + ["Disc A"])
+    selection = MilpSolver().solve(SelectionRequest(profile, pieces))
+    disc = [v for v in selection if v.piece_name.startswith("Disc")][0]
+    assert disc.piece_name == "Disc B" and not disc.is_retune

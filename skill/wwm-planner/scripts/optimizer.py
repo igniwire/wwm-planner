@@ -6,17 +6,15 @@ changes against its guide.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from itertools import product
-
-import numpy as np
-from scipy.optimize import Bounds, LinearConstraint, milp
+from dataclasses import dataclass, field, replace
 
 from wwm_planner.domain import (ARMOR_SLOTS, CAPPED, GODSTATS, GUIDE_KEYS, KNOWN_LINES,  # noqa: F401
                                 ORIGIN_ONLY, WEAPON_SLOTS, DataError,
-                                NoSolution, Piece, Profile, Variant, changes, count_key, diff,
+                                NoSolution, Piece, Profile, Variant, changes, diff,
                                 lines_of)
-from wwm_planner.retuning import library_odds, piece_variants
+from wwm_planner.retuning import library_odds
+from wwm_planner.solving import MilpSolver, SelectionRequest
+
 
 @dataclass
 class ProfileResult:
@@ -63,107 +61,22 @@ def validate(pieces: dict[str, Piece], profiles: list[Profile]) -> None:
             raise DataError(f"{pc.name}: unknown line {bad} (typo?)")
 
 
-# --- Optimization -------------------------------------------------------------------------
-
-def _profile_slots(profile, pieces):
-    return [pieces[x].slot for x in profile.equipped]
-
-
-def harms_others(v: Variant, pieces: dict[str, Piece], others: list[Profile]) -> bool:
-    """Does this retune make worse any other profile that uses the piece today?"""
-    for q in others:
-        if v.piece_name in q.equipped:
-            before = lines_of(q.equipped, pieces)
-            after = lines_of([x if x != v.piece_name else v for x in q.equipped], pieces)
-            if changes(after, q.guide) > changes(before, q.guide):
-                return True
-    return False
-
-
-def solve_profile(profile: Profile, pieces: dict[str, Piece], locked: dict[str, Variant],
-                  others: list[Profile] = (), strict: bool = True,
-                  allow_retunes: bool = True) -> list[Variant]:
-    """Best selection of 8 pieces for one profile.
-
-    locked: pieces fixed by a higher-priority profile (only used as they ended up).
-    others: the other profiles; a retune that makes one of them worse costs more in the
-            tie-break (with the same change count, another option is chosen).
-    strict: True = losing a godstat the guide asks for is not allowed.
-    """
-    slots = _profile_slots(profile, pieces)
-    guide = profile.guide
-    items: list[Variant] = []
-    for name, pc in pieces.items():
-        if pc.slot not in slots:
-            continue
-        if name in locked:
-            items.append(locked[name])
-        elif allow_retunes and not profile.on_hold:
-            items += piece_variants(pc)
-        else:
-            items.append(Variant(name, tuple(pc.lines)))
-    for s in slots:
-        if not any(pieces[v.piece_name].slot == s for v in items):
-            raise NoSolution(f"{profile.name}: there is no {s} piece in the inventory")
-
-    keys = sorted(set(guide) | {count_key(l) for v in items for l in v.lines})
-    n, m = len(items), len(keys)
-    N = n + 2 * m                       # pieces | extra lines | missing lines
-    c = np.zeros(N)
-    for i, v in enumerate(items):
-        cost = 0
-        if v.is_retune and v.piece_name not in locked:
-            cost += 10 + (20 if harms_others(v, pieces, others) else 0)
-        if v.piece_name not in profile.equipped:
-            cost += 1
-        c[i] = cost
-    c[n + m:] = 1000                    # each missing line is one change
-    A, lo, hi = [], [], []
-
-    def row():
-        return np.zeros(N)
-
-    for s in slots:                     # one piece per slot
-        r = row(); r[[i for i, v in enumerate(items) if pieces[v.piece_name].slot == s]] = 1
-        A.append(r); lo.append(1); hi.append(1)
-    for name in {v.piece_name for v in items}:  # one variant per piece
-        r = row(); r[[i for i, v in enumerate(items) if v.piece_name == name]] = 1
-        A.append(r); lo.append(0); hi.append(1)
-    for j, k in enumerate(keys):        # count against the guide
-        r = row()
-        for i, v in enumerate(items):
-            r[i] = sum(1 for l in v.lines if count_key(l) == k)
-        r[n + j] = -1; r[n + m + j] = 1
-        A.append(r); lo.append(guide.get(k, 0)); hi.append(guide.get(k, 0))
-    ub = np.ones(N); ub[n:] = 40
-    for j, k in enumerate(keys):
-        if k in CAPPED or (strict and k in GODSTATS and guide.get(k, 0) > 0):
-            ub[n + m + j] = 0           # cannot be missing
-    res = milp(c, constraints=LinearConstraint(np.array(A), lo, hi),
-               integrality=np.r_[np.ones(n), np.zeros(2 * m)], bounds=Bounds(np.zeros(N), ub))
-    if res.status != 0:
-        raise NoSolution(f"{profile.name}: no combination meets Crit, Precision"
-                         + (" and the godstats" if strict else ""))
-    sel = [items[i] for i in range(n) if res.x[i] > 0.5]
-    order = {s: k for k, s in enumerate(slots)}
-    return sorted(sel, key=lambda v: order[pieces[v.piece_name].slot])
-
-
 def verify(pieces: dict[str, Piece], profiles: list[Profile]) -> list[ProfileResult]:
     """Full verification in priority order (the order of the list)."""
     validate(pieces, profiles)
     locked: dict[str, Variant] = {}
     results = []
     for p in profiles:
-        others = [q for q in profiles if q is not p]
-        sel = solve_profile(p, pieces, locked, others)
+        others = tuple(q for q in profiles if q is not p)
+        request = SelectionRequest(p, pieces, locked, others)
+        sel = MilpSolver().solve(request)
         lines = lines_of(sel, pieces)
         d = diff(lines, p.guide)
         cur_lines = lines_of(p.equipped, pieces)
         best = changes(lines, p.guide)
         alt = None
         try:
-            rel = solve_profile(p, pieces, locked, others, strict=False)
+            rel = MilpSolver().solve(replace(request, keep_godstats=False))
             ch = changes(lines_of(rel, pieces), p.guide)
             if ch < best:
                 alt = ch
@@ -182,32 +95,6 @@ def verify(pieces: dict[str, Piece], profiles: list[Profile]) -> list[ProfileRes
         for v in sel:
             locked.setdefault(v.piece_name, v)
     return results
-
-
-def brute_force(profile: Profile, pieces: dict[str, Piece], strict: bool = True,
-                allow_retunes: bool = False) -> int:
-    """Fewest changes by trying every combination (small inventories only)."""
-    slots = _profile_slots(profile, pieces)
-    options = []
-    for s in slots:
-        opts = []
-        for pc in pieces.values():
-            if pc.slot == s:
-                opts += piece_variants(pc) if allow_retunes else [Variant(pc.name, tuple(pc.lines))]
-        options.append(opts)
-    best = None
-    for combo in product(*options):
-        lines = [l for v in combo for l in v.lines]
-        d = diff(lines, profile.guide)
-        if any(d.get(k, 0) < 0 for k in CAPPED):
-            continue
-        if strict and any(d.get(k, 0) < 0 for k in GODSTATS if profile.guide.get(k, 0) > 0):
-            continue
-        ch = changes(lines, profile.guide)
-        best = ch if best is None else min(best, ch)
-    if best is None:
-        raise NoSolution(profile.name)
-    return best
 
 
 def report(results: list[ProfileResult], pieces: dict[str, Piece] | None = None) -> str:
