@@ -1,6 +1,6 @@
 """Optimizador de builds de Where Winds Meet.
 
-Implementa la «Verificación completa» de la skill wwm-builds: para cada perfil, en orden
+Implementa la «Verificación completa» de la skill wwm-planner: para cada perfil, en orden
 de prioridad, busca la combinación de 8 piezas del inventario (material incluido, con los
 retuneos posibles de cada pieza) que deja menos cambios contra su guía.
 

@@ -1,19 +1,19 @@
 # wwm-planner — development guide
 
-This repository (**wwm-planner**) holds the Claude skill **wwm-builds** and its tooling for planning gear builds in **Where Winds Meet**
+This repository (**wwm-planner**) holds the Claude skill **wwm-planner** and its tooling for planning gear builds in **Where Winds Meet**
 when several builds share one inventory. This file is the context for working on the **tool itself**
 (code, tests, docs). Playing the game with the skill happens elsewhere; do not mix the two.
 
 ## Project at a glance
 
-| Part | Path | Language |
-|---|---|---|
-| Skill (game rules and working method) | `skill/wwm-builds/SKILL.md` | Spanish (player-facing) |
-| Optimizer (full verification) | `skill/wwm-builds/scripts/` | English (being migrated, see below) |
-| Tests | `tests/` | English (being migrated) |
-| Blank spreadsheet template | `plantilla/` | Spanish (player-facing). Still to be added as `.xlsx` |
-| Public docs | `README.md` (English) · `README.es.md` (neutral Spanish) | Both |
-| Maintenance tools | `tools/` | English (being migrated) |
+| Part                                  | Path                                                     | Language                                                       |
+| ------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
+| Skill (game rules and working method) | `skill/wwm-planner/SKILL.md`                             | Spanish (player-facing)                                        |
+| Optimizer (full verification)         | `skill/wwm-planner/scripts/`                             | English (being migrated, see below)                            |
+| Tests                                 | `tests/`                                                 | English (being migrated)                                       |
+| Blank spreadsheet template            | `plantilla/wwm-hoja-de-builds.xlsx`                      | Spanish (player-facing). English version planned (task 5)      |
+| Public docs                           | `README.md` (English) · `README.es.md` (neutral Spanish) | Both                                                           |
+| Maintenance tools                     | `tools/`                                                 | English (being migrated)                                       |
 
 ## Ground rules
 
@@ -64,16 +64,16 @@ tests/
 
 Patterns and why:
 
-| Concern | Pattern | Reason |
-|---|---|---|
-| Piece, Profile, Variant | Value Objects | Immutable domain; no accidental mutation |
-| Libraries | Strategy | Each library knows what it can roll; adding one touches nothing else |
-| Retune rules | Specification | One class per rule, testable alone; the rule list documents the game |
-| Solver | Strategy behind an interface | MILP in production, brute force as test oracle |
-| Data source | Repository + Adapter | Sheet details stay in one place |
-| Verification | Service | Orchestrates; knows nothing about Excel or scipy |
-| Report | Presenter | Output format separate from logic |
-| Test data | Test Data Builder | Readable steps and tests |
+| Concern                 | Pattern                      | Reason                                                               |
+| ----------------------- | ---------------------------- | -------------------------------------------------------------------- |
+| Piece, Profile, Variant | Value Objects                | Immutable domain; no accidental mutation                             |
+| Libraries               | Strategy                     | Each library knows what it can roll; adding one touches nothing else |
+| Retune rules            | Specification                | One class per rule, testable alone; the rule list documents the game |
+| Solver                  | Strategy behind an interface | MILP in production, brute force as test oracle                       |
+| Data source             | Repository + Adapter         | Sheet details stay in one place                                      |
+| Verification            | Service                      | Orchestrates; knows nothing about Excel or scipy                     |
+| Report                  | Presenter                    | Output format separate from logic                                    |
+| Test data               | Test Data Builder            | Readable steps and tests                                             |
 
 ## Clean code rules
 
@@ -123,6 +123,10 @@ Patterns and why:
 2. Add pytest-bdd; move rule, edge-case, oracle and regression tests to `.feature` files.
 3. Translate `tools/limpiar_xlsx.py` and the fixture generator.
 4. Add GitHub Actions CI.
-5. Pending owner decisions (ask, do not assume): add the `Excluidas en R` column to the sheet;
+5. After the refactor: add an English version of the spreadsheet template next to the Spanish
+   one (translated tab names, headers and "Cómo usar", formulas that reference tab names
+   updated). The xlsx adapter must read both header sets. Teaching the skill to handle the
+   English sheet changes its behavior: ask the owner first.
+6. Pending owner decisions (ask, do not assume): add the `Excluidas en R` column to the sheet;
    make `SKILL.md` call the bundled optimizer instead of writing one ad hoc; donation links
-   (postponed); license (MIT suggested).
+   (postponed); repository topics (postponed).

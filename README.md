@@ -18,7 +18,7 @@ The work that used to be done by hand (counting lines against the guide, decidin
 
 | Folder | Contents |
 |---|---|
-| `skill/wwm-builds/` | The skill (`SKILL.md`): game rules and working method |
+| `skill/wwm-planner/` | The skill (`SKILL.md`): game rules and working method |
 | `plantilla/` | The blank spreadsheet (`.xlsx`) with inventory, builds, steps, history, comparison and guides |
 
 The skill and the spreadsheet are written in Spanish. Claude reads them without trouble and **answers in the player's language**, so you can talk to it in English.
@@ -27,8 +27,8 @@ The skill and the spreadsheet are written in Spanish. Claude reads them without 
 
 ### 1. Install the skill
 
-- **Claude (web, desktop or app):** zip the `skill/wwm-builds` folder and upload it in the Skills section of Claude's settings.
-- **Claude Code:** copy the `skill/wwm-builds` folder to `~/.claude/skills/`.
+- **Claude (web, desktop or app):** zip the `skill/wwm-planner` folder and upload it in the Skills section of Claude's settings.
+- **Claude Code:** copy the `skill/wwm-planner` folder to `~/.claude/skills/`.
 
 ### 2. Set up the spreadsheet
 

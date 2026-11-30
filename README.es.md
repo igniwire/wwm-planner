@@ -18,15 +18,15 @@ El trabajo que antes se hacía a mano (contar líneas contra la guía, decidir q
 
 | Carpeta | Contenido |
 |---|---|
-| `skill/wwm-builds/` | La skill (`SKILL.md`): reglas del juego y método de trabajo |
+| `skill/wwm-planner/` | La skill (`SKILL.md`): reglas del juego y método de trabajo |
 | `plantilla/` | La hoja vacía (`.xlsx`) con inventario, builds, pasos, historial, comparación y guías |
 
 ## Cómo empezar
 
 ### 1. Instalar la skill
 
-- **Claude (web, escritorio o app):** comprime la carpeta `skill/wwm-builds` en un `.zip` y súbela en la sección de Skills de la configuración de Claude.
-- **Claude Code:** copia la carpeta `skill/wwm-builds` a `~/.claude/skills/`.
+- **Claude (web, escritorio o app):** comprime la carpeta `skill/wwm-planner` en un `.zip` y súbela en la sección de Skills de la configuración de Claude.
+- **Claude Code:** copia la carpeta `skill/wwm-planner` a `~/.claude/skills/`.
 
 ### 2. Preparar la hoja
 

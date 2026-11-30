@@ -5,7 +5,7 @@ import sys
 import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "skill", "wwm-builds", "scripts"))
+sys.path.insert(0, os.path.join(HERE, "..", "skill", "wwm-planner", "scripts"))
 
 from load_xlsx import load  # noqa: E402
 from optimizer import verify  # noqa: E402
