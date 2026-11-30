@@ -1,8 +1,8 @@
 # Tests del optimizador
 
 ```
-pip install -r requirements.txt
-python3 -m pytest tests -q
+pip install -e ".[test]"
+python3 -m pytest -q
 ```
 
 | Archivo | Qué prueba |

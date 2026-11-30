@@ -9,7 +9,7 @@ when several builds share one inventory. This file is the context for working on
 | Part                                  | Path                                                     | Language                                                       |
 | ------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
 | Skill (game rules and working method) | `skill/wwm-planner/SKILL.md`                             | Spanish (player-facing)                                        |
-| Optimizer (full verification)         | `skill/wwm-planner/scripts/`                             | English (being migrated, see below)                            |
+| Optimizer (full verification)         | `src/wwm_planner/` (package, `pyproject.toml`)           | English (being migrated from `skill/wwm-planner/scripts/`)     |
 | Tests                                 | `tests/`                                                 | English (being migrated)                                       |
 | Blank spreadsheet template            | `plantilla/wwm-hoja-de-builds.xlsx`                      | Spanish (player-facing). English version planned (task 5)      |
 | Public docs                           | `README.md` (English) · `README.es.md` (neutral Spanish) | Both                                                           |
@@ -41,7 +41,7 @@ when several builds share one inventory. This file is the context for working on
 ## Target architecture (approved)
 
 ```
-wwm_planner/
+src/wwm_planner/
   domain/         lines.py (line catalog, origin-only lines, godstats, capped lines)
                   piece.py · profile.py · variant.py   (immutable value objects)
                   counting.py                           (diff against a guide, change count)
@@ -96,7 +96,8 @@ Patterns and why:
   `tests/fixtures/reales/` (git-ignored: it contains a player's data) runs the oracle too.
 - **Mutation check**: after changing a rule, inject the bug on purpose and confirm a test fails.
   Watch for tests that fail for the wrong reason (example below).
-- Setup: `pip install -r requirements.txt` (add `pytest-bdd`), then `python3 -m pytest -q`.
+- Setup: in a virtual environment, `pip install -e ".[test]"` (add `pytest-bdd` to the `test` extra in
+  `pyproject.toml`), then `python3 -m pytest -q`.
 - CI: GitHub Actions running the suite on every push and pull request.
 
 ## Current state (2026-11-29)

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wwm-planner"
+version = "0.1.0"
+description = "Gear build planner for Where Winds Meet when several builds share one inventory."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "intelliwire" }]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "scipy>=1.9",
+    "openpyxl",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

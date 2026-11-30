@@ -3,3 +3,6 @@ __pycache__/
 .pytest_cache/
 tests/fixtures/reales/
 .venv/
+*.egg-info/
+build/
+dist/
