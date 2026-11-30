@@ -1,23 +1,23 @@
-# Tests del optimizador
+# Optimizer tests
 
 ```
 pip install -e ".[test]"
 python3 -m pytest -q
 ```
 
-| Archivo | Qué prueba |
+| File | What it checks |
 |---|---|
-| `test_oraculo.py` | El conteo del script da lo mismo que el Resumen de la hoja (cambios, sobra y falta). |
-| `test_reglas.py` | Reglas del retuneo y de las piezas, con casos reales del historial y lo que mostró la vista previa. También la recomendación de biblioteca. |
-| `test_propiedades.py` | Lo que todo resultado tiene que cumplir: 8 piezas y 40 líneas, sin que falte Crit, Precision ni godstats, nunca peor que hoy, la prioridad entre perfiles. |
-| `test_fuerza_bruta.py` | En inventarios chicos al azar, el solver encuentra el mismo mínimo que probar todas las combinaciones. |
-| `test_bordes.py` | Datos mal cargados: errores claros, nunca una respuesta inventada. |
-| `test_regresiones.py` | Errores que ya pasaron una vez y no tienen que volver. |
+| `test_oracle.py` | The tool's count matches the sheet's `Resumen` tab (changes, extra and missing). |
+| `test_rules.py` | Retune and piece rules, with real cases from the player's history and what the in-game preview showed. Also the library recommendation. |
+| `test_properties.py` | What every result must satisfy: 8 pieces and 40 lines, Crit, Precision and godstats never missing, never worse than today, priority between profiles. |
+| `test_brute_force_cross_check.py` | On small random inventories, the solver finds the same minimum as trying every combination. |
+| `test_edge_cases.py` | Bad data: clear errors, never a made-up answer. |
+| `test_regressions.py` | Bugs that happened once and must not come back. |
 
-## Probar con tu propia hoja
+## Testing with your own sheet
 
-Exportá la hoja como `.xlsx` y ponela en `tests/fixtures/reales/`. El test de oráculo la toma sola y compara el conteo del script con el Resumen de tu hoja.
+Export the sheet as `.xlsx` and put it in `tests/fixtures/reales/`. The oracle test picks it up and compares the tool's count with your sheet's `Resumen` tab.
 
-Para que el optimizador sepa qué ya salió en cada línea R, agregá a Inventario una columna **«Excluidas en R»** con lo que ya salió, separado por comas. Si no lo sabés, poné «?»: los retuneos de esa pieza salen marcados para confirmar en la vista previa.
+To tell the optimizer what already rolled on each R line, add a column **`Excluidas en R`** to the `Inventario` tab with the outcomes that already rolled, comma-separated. If you do not know, write `?`: retunes of that piece are flagged "confirm in the in-game preview".
 
-`fixtures/hoja_rev181.xlsx` es una foto de ejemplo que arma `make_fixture.py`.
+`fixtures/hoja_rev181.xlsx` is a sample snapshot built by `make_fixture.py`.

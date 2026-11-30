@@ -1,4 +1,4 @@
-"""El solver tiene que encontrar el mismo mínimo que probar todas las combinaciones."""
+"""The solver must find the same minimum as trying every combination."""
 import random
 
 import pytest
@@ -31,7 +31,7 @@ def random_case(seed, retunable_slots=()):
             n = f"{s} {k}"
             pieces[n] = random_piece(rng, n, s, s in retunable_slots)
     current = [f"{s} 0" for s in SLOTS]
-    # Guía alcanzable: los conteos de una combinación al azar, con algunas líneas movidas.
+    # Reachable guide: the counts of a random combination, with a few lines moved.
     combo = [rng.choice([n for n in pieces if pieces[n].slot == s]) for s in SLOTS]
     guide = {}
     for n in combo:
@@ -47,13 +47,13 @@ def random_case(seed, retunable_slots=()):
 
 
 @pytest.mark.parametrize("seed", range(40))
-def test_sin_retuneos(seed):
+def test_without_retunes(seed):
     pieces, prof = random_case(seed)
     _compare(pieces, prof, allow_retunes=False)
 
 
 @pytest.mark.parametrize("seed", range(40, 60))
-def test_con_retuneos_en_dos_slots(seed):
+def test_with_retunes_in_two_slots(seed):
     pieces, prof = random_case(seed, retunable_slots=("Disc", "Bracer"))
     _compare(pieces, prof, allow_retunes=True)
 
@@ -63,10 +63,10 @@ def _compare(pieces, prof, allow_retunes):
         request = SelectionRequest(prof, pieces, keep_godstats=keep_godstats,
                                    allow_retunes=allow_retunes)
         try:
-            esperado = changes(lines_of(BruteForceSolver().solve(request), pieces), prof.guide)
+            expected = changes(lines_of(BruteForceSolver().solve(request), pieces), prof.guide)
         except NoSolution:
             with pytest.raises(NoSolution):
                 MilpSolver().solve(request)
             continue
         sel = MilpSolver().solve(request)
-        assert changes(lines_of(sel, pieces), prof.guide) == esperado
+        assert changes(lines_of(sel, pieces), prof.guide) == expected

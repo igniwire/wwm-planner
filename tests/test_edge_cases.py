@@ -1,4 +1,4 @@
-"""Datos mal cargados: errores claros, nunca una respuesta inventada."""
+"""Bad data: clear errors, never a made-up answer."""
 import os
 from dataclasses import replace
 
@@ -11,67 +11,67 @@ from wwm_planner.domain import DataError, NoSolution, Piece, Profile
 from wwm_planner.verification import BuildVerifier
 
 
-def test_guia_que_no_suma_40(hoja):
-    pieces, profiles, _ = hoja
-    malo = replace(profiles[0], guide={**profiles[0].guide, "Power": profiles[0].guide["Power"] + 1})
+def test_guide_that_does_not_add_up_to_40(sample_sheet):
+    pieces, profiles, _ = sample_sheet
+    bad = replace(profiles[0], guide={**profiles[0].guide, "Power": profiles[0].guide["Power"] + 1})
     with pytest.raises(DataError, match="adds up to 41"):
-        BuildVerifier().verify(pieces, [malo] + profiles[1:])
+        BuildVerifier().verify(pieces, [bad] + profiles[1:])
 
 
-def test_linea_mal_escrita(hoja):
-    pieces, profiles, _ = hoja
+def test_misspelled_line(sample_sheet):
+    pieces, profiles, _ = sample_sheet
     p = dict(pieces)
     p["Bracer A"] = replace(p["Bracer A"], lines=("Powr",) + p["Bracer A"].lines[1:])
     with pytest.raises(DataError, match="Powr"):
         BuildVerifier().verify(p, profiles)
 
 
-def test_perfil_con_slot_sin_marcar(hoja):
-    pieces, profiles, _ = hoja
-    malo = replace(profiles[0], equipped=profiles[0].equipped[:7])
+def test_profile_with_an_unmarked_slot(sample_sheet):
+    pieces, profiles, _ = sample_sheet
+    bad = replace(profiles[0], equipped=profiles[0].equipped[:7])
     with pytest.raises(DataError, match="7 equipped pieces"):
-        BuildVerifier().verify(pieces, [malo])
+        BuildVerifier().verify(pieces, [bad])
 
 
-def test_pieza_marcada_que_no_existe(hoja):
-    pieces, profiles, _ = hoja
-    malo = replace(profiles[0], equipped=profiles[0].equipped[:7] + ("Bracer Z",))
+def test_marked_piece_that_does_not_exist(sample_sheet):
+    pieces, profiles, _ = sample_sheet
+    bad = replace(profiles[0], equipped=profiles[0].equipped[:7] + ("Bracer Z",))
     with pytest.raises(DataError, match="Bracer Z"):
-        BuildVerifier().verify(pieces, [malo])
+        BuildVerifier().verify(pieces, [bad])
 
 
-def test_pieza_con_cuatro_lineas():
+def test_piece_with_four_lines():
     with pytest.raises(DataError, match="4 lines"):
         Piece("X", "Disc", ("Max Phys", "Power", "Crit", "Agility"))
 
 
-def test_slot_desconocido():
+def test_unknown_slot():
     with pytest.raises(DataError, match="slot"):
-        Piece("X", "Anillo", ("Max Phys", "Power", "Crit", "Agility", "Min Phys"))
+        Piece("X", "Ring", ("Max Phys", "Power", "Crit", "Agility", "Min Phys"))
 
 
-def test_guia_imposible_da_nosolution(hoja):
-    pieces, profiles, _ = hoja
-    g = dict(profiles[0].guide)
-    g["Max Phys"] -= 8
-    g["Crit"] += 8          # 17 Crit: no hay forma de llegar
+def test_impossible_guide_raises_no_solution(sample_sheet):
+    pieces, profiles, _ = sample_sheet
+    guide = dict(profiles[0].guide)
+    guide["Max Phys"] -= 8
+    guide["Crit"] += 8          # 17 Crit: no way to reach it
     with pytest.raises(NoSolution, match="Crit"):
-        BuildVerifier().verify(pieces, [replace(profiles[0], guide=g)])
+        BuildVerifier().verify(pieces, [replace(profiles[0], guide=guide)])
 
 
-def test_lector_columna_faltante(tmp_path):
+def test_reader_missing_column(tmp_path):
     wb = openpyxl.load_workbook(FIXTURE)
-    wb["Inventario"].cell(1, 10).value = "Linea R"   # mal escrita
-    path = os.path.join(tmp_path, "mala.xlsx"); wb.save(path)
+    wb["Inventario"].cell(1, 10).value = "Linea R"   # misspelled
+    path = os.path.join(tmp_path, "bad.xlsx"); wb.save(path)
     with pytest.raises(DataError, match="Línea R"):
         XlsxRepository(path).load()
 
 
-def test_lector_pieza_repetida(tmp_path):
+def test_reader_duplicate_piece(tmp_path):
     wb = openpyxl.load_workbook(FIXTURE)
     ws = wb["Inventario"]
     ws.cell(3, 1).value = ws.cell(2, 1).value
-    path = os.path.join(tmp_path, "mala.xlsx"); wb.save(path)
+    path = os.path.join(tmp_path, "bad.xlsx"); wb.save(path)
     with pytest.raises(DataError, match="Duplicate"):
         XlsxRepository(path).load()
 
@@ -103,7 +103,7 @@ def test_command_line_reports_bad_data_without_a_traceback(tmp_path, capsys):
     wb = openpyxl.load_workbook(FIXTURE)
     ws = wb["Inventario"]
     ws.cell(3, 1).value = ws.cell(2, 1).value
-    path = os.path.join(tmp_path, "mala.xlsx"); wb.save(path)
+    path = os.path.join(tmp_path, "bad.xlsx"); wb.save(path)
     assert main([path]) == EXIT_BAD_DATA
     assert capsys.readouterr().err.startswith("Error: Duplicate piece")
     assert main([]) == EXIT_USAGE
