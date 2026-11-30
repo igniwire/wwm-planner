@@ -13,27 +13,10 @@ import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 
 from wwm_planner.domain import (ARMOR_SLOTS, CAPPED, GODSTATS, GUIDE_KEYS, KNOWN_LINES,  # noqa: F401
-                                ORIGIN_ONLY, PATH_MAX, PATH_MIN, WEAPON_SLOTS, DataError,
+                                ORIGIN_ONLY, WEAPON_SLOTS, DataError,
                                 NoSolution, Piece, Profile, Variant, changes, count_key, diff,
                                 lines_of)
-
-# --- Libraries ----------------------------------------------------------------------------
-
-_BELL = ["Power", "Momentum", "Max Phys", "Max Bellstrike", "Crit", "Affinity"]
-
-
-def library_options(library: str, slot: str) -> list[str]:
-    """What a library can roll on a piece in that slot."""
-    if library == "Bellstrike":
-        return list(_BELL)
-    if library not in ("Silkbind", "Bamboocut", "Stonesplit"):
-        raise ValueError(f"Unknown library: {library}")
-    path_max = "Max Formless" if slot in WEAPON_SLOTS else f"Max {library}"
-    return ["Power", "Agility", "Min Phys", "Max Phys", path_max, "Crit"]
-
-
-LIBRARIES = ["Bellstrike", "Silkbind", "Bamboocut", "Stonesplit"]
-
+from wwm_planner.retuning import library_odds, piece_variants
 
 @dataclass
 class ProfileResult:
@@ -80,80 +63,6 @@ def validate(pieces: dict[str, Piece], profiles: list[Profile]) -> None:
             raise DataError(f"{pc.name}: unknown line {bad} (typo?)")
 
 
-# --- Piece rules --------------------------------------------------------------------------
-
-def piece_limits_ok(lines, slot) -> bool:
-    mx, pw = lines.count("Max Phys"), lines.count("Power")
-    if slot in ("Helm", "Chest") and (mx > 1 or pw > 1):
-        return False
-    if mx > 2 or mx + pw > 3:
-        return False
-    rest = list(lines[1:])
-    if len(set(rest)) != 4:                 # only line 1 may repeat
-        return False
-    # "Two path Max or two path Min" limits what a retune can ROLL (see retune_outcomes):
-    # some origin pieces already have two, like Greaves E.
-    return True
-
-
-def retune_outcomes(piece: Piece, line: int) -> dict[str, tuple[str, ...]]:
-    """What retuning that line can roll, with the libraries that roll it."""
-    if piece.relayed:
-        return {}
-    if line == 1:
-        return {}
-    if piece.retuned_line is not None and line != piece.retuned_line:
-        return {}
-    i = line - 1
-    current = piece.lines[i]
-    others = [l for j, l in enumerate(piece.lines) if j >= 1 and j != i]
-    out: dict[str, list[str]] = {}
-    for lib in LIBRARIES:
-        for x in library_options(lib, piece.slot):
-            if x == current or x in piece.excluded_outcomes or x in others:
-                continue
-            if x in PATH_MAX and any(o in PATH_MAX for o in others):
-                continue
-            if x in PATH_MIN and any(o in PATH_MIN for o in others):
-                continue
-            new = list(piece.lines)
-            new[i] = x
-            if not piece_limits_ok(new, piece.slot):
-                continue
-            out.setdefault(x, []).append(lib)
-    return {k: tuple(v) for k, v in out.items()}
-
-
-def library_odds(piece: Piece, line: int, wanted) -> list[tuple[str, int, int]]:
-    """For each library that can roll something in `wanted`: (library, hits, options).
-
-    The options are what that library can roll on that line; the best library has the most
-    hits per option. Sorted best first."""
-    wanted = set([wanted] if isinstance(wanted, str) else wanted)
-    per_lib: dict[str, list[str]] = {}
-    for x, libs in retune_outcomes(piece, line).items():
-        for lib in libs:
-            per_lib.setdefault(lib, []).append(x)
-    out = [(lib, len(wanted & set(opts)), len(opts)) for lib, opts in per_lib.items()
-           if wanted & set(opts)]
-    return sorted(out, key=lambda t: (-t[1] / t[2], LIBRARIES.index(t[0])))
-
-
-def variants(piece: Piece) -> list[Variant]:
-    res = [Variant(piece.name, tuple(piece.lines))]
-    if piece.relayed:
-        return res
-    lines = [piece.retuned_line] if piece.retuned_line is not None else [2, 3, 4, 5]
-    for ln in lines:
-        for x, libs in retune_outcomes(piece, ln).items():
-            new = list(piece.lines)
-            old = new[ln - 1]
-            new[ln - 1] = x
-            res.append(Variant(piece.name, tuple(new), ln, old, x, libs,
-                               confirm_in_preview=not piece.retune_history_known))
-    return res
-
-
 # --- Optimization -------------------------------------------------------------------------
 
 def _profile_slots(profile, pieces):
@@ -190,7 +99,7 @@ def solve_profile(profile: Profile, pieces: dict[str, Piece], locked: dict[str, 
         if name in locked:
             items.append(locked[name])
         elif allow_retunes and not profile.on_hold:
-            items += variants(pc)
+            items += piece_variants(pc)
         else:
             items.append(Variant(name, tuple(pc.lines)))
     for s in slots:
@@ -284,7 +193,7 @@ def brute_force(profile: Profile, pieces: dict[str, Piece], strict: bool = True,
         opts = []
         for pc in pieces.values():
             if pc.slot == s:
-                opts += variants(pc) if allow_retunes else [Variant(pc.name, tuple(pc.lines))]
+                opts += piece_variants(pc) if allow_retunes else [Variant(pc.name, tuple(pc.lines))]
         options.append(opts)
     best = None
     for combo in product(*options):

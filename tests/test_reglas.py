@@ -3,8 +3,9 @@ from dataclasses import replace
 
 import pytest
 
-from optimizer import (ORIGIN_ONLY, PATH_MAX, DataError, Piece, piece_limits_ok,
-                       retune_outcomes, variants)
+from wwm_planner.domain import ORIGIN_ONLY, PATH_MAX, DataError, Piece
+from wwm_planner.retuning import (library_odds, piece_lines_are_valid, piece_variants,
+                                  retune_outcomes)
 
 
 def by_lib(piece, line, lib):
@@ -17,7 +18,7 @@ def test_linea_1_nunca_se_retunea(hoja):
     pieces, _, _ = hoja
     for pc in pieces.values():
         assert retune_outcomes(pc, 1) == {}
-        assert all(v.line_number != 1 for v in variants(pc))
+        assert all(v.line_number != 1 for v in piece_variants(pc))
 
 
 def test_r_en_linea_1_es_un_error():
@@ -29,20 +30,20 @@ def test_pieza_relayeada_no_se_retunea(hoja):
     pieces, _, _ = hoja
     for pc in pieces.values():
         if pc.relayed:
-            assert len(variants(pc)) == 1
+            assert len(piece_variants(pc)) == 1
 
 
 def test_con_r_solo_se_retunea_esa_linea(hoja):
     pieces, _, _ = hoja
     for pc in pieces.values():
         if pc.retuned_line is not None and not pc.relayed:
-            assert {v.line_number for v in variants(pc) if v.is_retune} <= {pc.retuned_line}
+            assert {v.line_number for v in piece_variants(pc) if v.is_retune} <= {pc.retuned_line}
 
 
 def test_nunca_sale_una_linea_de_origen(hoja):
     pieces, _, _ = hoja
     for pc in pieces.values():
-        for v in variants(pc):
+        for v in piece_variants(pc):
             if v.is_retune:
                 assert v.new_line not in ORIGIN_ONLY
 
@@ -50,7 +51,7 @@ def test_nunca_sale_una_linea_de_origen(hoja):
 def test_momentum_y_affinity_solo_con_bellstrike(hoja):
     pieces, _, _ = hoja
     for pc in pieces.values():
-        for v in variants(pc):
+        for v in piece_variants(pc):
             if v.new_line in ("Momentum", "Affinity"):
                 assert v.libraries == ("Bellstrike",)
 
@@ -77,7 +78,7 @@ def test_en_armas_el_max_de_camino_es_formless(hoja):
     ("Bracer", ("Power", "Crit", "Crit", "Max Phys", "Agility"), False),         # se repite otra
 ])
 def test_limites(slot, lines, ok):
-    assert piece_limits_ok(list(lines), slot) is ok
+    assert piece_lines_are_valid(list(lines), slot) is ok
 
 
 def test_no_salen_dos_max_de_camino():
@@ -127,9 +128,9 @@ def test_colgante_h_no_puede_dar_power_ni_max(hoja):
 
 def test_historial_desconocido_pide_confirmar(hoja):
     pieces, _, _ = hoja
-    vs = [v for v in variants(pieces["Lanza · T"]) if v.is_retune]
+    vs = [v for v in piece_variants(pieces["Lanza · T"]) if v.is_retune]
     assert vs and all(v.confirm_in_preview for v in vs)
-    vs = [v for v in variants(pieces["Bracer E"]) if v.is_retune]
+    vs = [v for v in piece_variants(pieces["Bracer E"]) if v.is_retune]
     assert vs and not any(v.confirm_in_preview for v in vs)
 
 
@@ -147,13 +148,11 @@ def test_tope_general_de_max_y_power_lo_cubre_la_regla_de_lineas_distintas():
 # --- Recomendación de biblioteca ------------------------------------------------------------
 
 def test_biblioteca_colgante_g(hoja):
-    from optimizer import library_odds
     pieces, _, _ = hoja
     assert library_odds(pieces["Colgante G"], 4, "Momentum") == [("Bellstrike", 1, 2)]
 
 
 def test_biblioteca_bracer_e(hoja):
-    from optimizer import library_odds
     pieces, _, _ = hoja
     assert library_odds(pieces["Bracer E"], 3, "Power")[0] == ("Silkbind", 1, 1)
 
@@ -161,8 +160,34 @@ def test_biblioteca_bracer_e(hoja):
 def test_biblioteca_bracer_p_silkbind_mejor_que_bellstrike(hoja):
     """Paso 29: con Bellstrike hay 5 opciones (Power, Max, Max Bellstrike, Crit, Affinity);
     con Silkbind, 4 (Power, Max, Max Silkbind, Crit)."""
-    from optimizer import library_odds
     pieces, _, _ = hoja
     odds = dict((lib, (a, n)) for lib, a, n in library_odds(pieces["Bracer P"], 5, "Max Phys"))
     assert odds["Bellstrike"] == (1, 5)
     assert odds["Silkbind"] == (1, 4)
+
+
+# --- Rules that cannot trigger with today's libraries (checked in isolation) ----------------
+
+def test_no_library_rolls_a_path_min():
+    """This is why AtMostOnePathMin never triggers end to end."""
+    from wwm_planner.domain import ALL_SLOTS, PATH_MIN
+    from wwm_planner.retuning import LIBRARIES
+    for library in LIBRARIES:
+        for slot in ALL_SLOTS:
+            assert not set(library.options(slot)) & PATH_MIN, (library.name, slot)
+
+
+def test_at_most_one_path_min_rule():
+    from wwm_planner.retuning import RetuneCandidate
+    from wwm_planner.retuning.rules import AtMostOnePathMin
+    pc = Piece("X", "Bracer", ("Power", "Min Silkbind", "Crit", "Agility", "Momentum"))
+    assert not AtMostOnePathMin().is_satisfied_by(RetuneCandidate(pc, 4, "Min Bamboocut"))
+    assert AtMostOnePathMin().is_satisfied_by(RetuneCandidate(pc, 2, "Min Bamboocut"))
+
+
+def test_max_phys_and_power_limit_rule():
+    from wwm_planner.retuning.rules import MaxPhysAndPowerLimit
+    rule = MaxPhysAndPowerLimit()
+    assert not rule.is_satisfied_by(("Max Phys", "Max Phys", "Max Phys", "Crit", "Agility"), "Disc")
+    assert not rule.is_satisfied_by(("Power", "Max Phys", "Max Phys", "Power", "Agility"), "Disc")
+    assert rule.is_satisfied_by(("Max Phys", "Max Phys", "Power", "Crit", "Agility"), "Disc")
