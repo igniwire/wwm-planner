@@ -1,0 +1,165 @@
+---
+name: "wwm-builds"
+description: "Armar, revisar y mantener builds de equipo de Where Winds Meet con inventario compartido y perfiles PvE/PvP: contar líneas contra la guía, planear retuneos, relays y búsquedas, y registrar piezas nuevas."
+---
+
+# Builds de Where Winds Meet
+
+Método para llevar varias builds que comparten un mismo inventario de equipo. Esta skill es la **única fuente de las reglas del juego y del método**. Responder en el idioma del jugador, corto y concreto.
+
+## Dónde vive cada cosa (una sola fuente por dato)
+
+| Lugar | Qué guarda | Qué no guarda |
+|---|---|---|
+| **Esta skill** | Reglas del juego, cómo contar, cómo elegir biblioteca, procesos, qué preguntar | Datos de un jugador |
+| **Hoja del jugador** | Inventario (líneas y valores), marcas por perfil, guías, pasos con historial, cambios calculados por fórmula | Reglas; textos con conteos escritos a mano |
+| **Plan del jugador** | Decisiones: para qué es cada build, por qué cada pieza, qué se descartó y por qué, qué falta conseguir | Tablas de piezas, tablas de líneas, conteos de cambios, reglas |
+
+Nunca copiar un dato de un lugar a otro: referenciarlo. Los conteos se leen de la pestaña Resumen de la hoja; no se escriben en ningún lado.
+
+## Con un jugador nuevo: preguntar antes de armar nada
+
+1. Qué builds usa y qué guía sigue cada una, con el parche y la fecha de la guía (cambian con cada patch), y sus topes (por ejemplo, Crit 75% y Precision 100% en un Healer).
+2. Qué camino y armas usa cada build.
+3. Si quiere perfiles PvE y PvP, y **el orden de prioridad entre todos los perfiles**. Nunca suponerlo: cada jugador tiene el suyo.
+4. En qué builds no quiere gastar recursos todavía (quedan como planificación).
+5. Los attunements de PvE de cada build y para qué builds se planifican (las prioritarias).
+6. Qué sets usa o quiere usar cada build (ver «Sets»).
+
+## Reglas de trabajo
+
+- **No correr simuladores de DPS/HPS** salvo que el jugador lo pida.
+- **Importan las líneas, no los valores.** Los valores solo desempatan.
+- **Verificar siempre las 40 líneas** (Control de Resumen en OK) antes de dar un conteo.
+- **Consultar antes de dar por posible o imposible un retuneo o un relay**: los errores no se revierten.
+- **Preguntar antes de cualquier cambio no confirmado** (asignar una pieza a un perfil, relayear, descartar). Registrar sin preguntar lo que el jugador ya hizo.
+- Al evaluar una pieza o un paso, considerar **los pasos pendientes**: una mejora de hoy puede empeorar después (por ejemplo, si un retuneo pendiente suma una línea que la pieza nueva ya trae).
+- Una pieza compartida tiene una sola configuración: un retuneo afecta a todos los perfiles que la usan. Revisar el efecto en cada uno; **el perfil de mayor prioridad manda** y los demás se arman con lo que queda.
+- Nombrar las piezas siempre completas.
+- **Antes de cambiar el comportamiento de esta skill, consultarle al jugador.**
+
+## Perfiles PvE y PvP
+
+- Cada build puede tener dos perfiles. El **PvP usa la misma guía con Vs. Player en lugar de los DMG vs Boss**; topes y demás líneas iguales.
+- **Godstats**: líneas de daño solo de origen (DMG vs Boss, Vs. Player, All Martial, All Mystic y el % de arma).
+- Una pieza **sin godstats pero sin líneas perdidas** (Power, Max, Crit, Precision…) sirve para los dos perfiles aunque no sea la óptima: también se evalúa.
+
+## Cómo se cuenta
+
+- Cada pieza tiene 5 líneas; las 8 piezas suman **40**. Se compara el **total de cada tipo de línea** contra la guía; la posición dentro de la pieza no importa.
+- Un **cambio** = una línea de más de un tipo + una de menos de otro. «A 3 cambios» = 3 líneas fuera de lugar.
+- Las guías muestran una distribución óptima por pieza, pero **no es la única**: alcanza con que los totales lleguen. Al pedir una búsqueda se pide lo que falta en el total y se evitan las líneas dobles (obligan a que la pieza empiece con esa línea).
+- Max Phys y Power son casi intercambiables: uno en lugar del otro es un desvío menor.
+
+## Líneas de camino
+
+- Caminos: Bellstrike (Splendor, Bolt, Umbra), Silkbind (Jade, Deluge, Wings), Bamboocut (Wind, Draught, Kite, Dust), Stonesplit (Might, Strength).
+- Las líneas **sin camino** (Max, Min, Power, Crit, Agility, Momentum, Affinity) son la prioridad.
+- Una línea **del camino de la build** (Max Silkbind en una build Silkbind) cuenta como línea de más pero aporta: es admisible mientras se arma la build. Si se acepta un retuneo que la da lo define la prioridad de cada build.
+- Una línea **de otro camino** es una línea perdida.
+- **Max Formless** se adapta al camino del arsenal activo: siempre cuenta como camino propio (en un Tanque Stonesplit, como Max Stonesplit).
+
+## Prioridad de líneas (builds de Max)
+
+Para decidir qué desvío aceptar o qué línea retunear: **Power ≈ Max** → **Momentum** (si la build lo pide) → **Min** → **ataque de camino** (mejor Formless). Se saca primero la de más abajo.
+
+Atributos: Power sube el ataque físico (sobre todo el Max); Agility da Crit y Min; Momentum da Affinity y Max. La Affinity funciona parecido al Crit (golpe al ataque Max más un bonus) y no depende de la Precision.
+
+## Reglas del juego
+
+### Tuneo y líneas de origen
+- **Solo de origen (†):** Precision y todos los daños % (All Martial, All Mystic, Single-Target/Area Mystic, DMG vs Boss, Vs. Player, Fan %, Umbrella %, Mo Blade %, Art of Drum). El retuneo nunca las da.
+- Dónde salen: All Martial en disco y colgante; DMG vs Boss y Vs. Player en greaves y bracer; Mystic en casco y pechera; el % de arma en las armas.
+- Un casco o una pechera con Single-Target o Area Mystic sirve igual que uno con All Mystic: al relayear pasa solo a All Mystic.
+
+### Retuneo
+- Cambia una línea. **La línea 1 nunca se retunea.** La primera que se retunea pasa a ser la **(R)** y es la única que se puede volver a retunear; una pieza sin R puede elegir cualquiera de las líneas 2 a 5.
+- **Espera de 3 días por pieza** entre retuneos.
+- La **biblioteca** (camino) se elige en cada retuneo, sin importar el arma equipada:
+  - **Bellstrike** (una sola): Power, Momentum, Max Phys, Max Bellstrike, Crit, Affinity. Es la única que da Momentum y Affinity.
+  - **Silkbind, Bamboocut, Stonesplit**: Power, Agility, Min Phys, Max Phys, el Max de su camino y Crit. En armas, Max Formless en lugar del Max del camino.
+  - Las opciones son las mismas para todas las piezas. La biblioteca defensiva (Max HP, Physical Defense, Body, Defense) no se usa.
+- **Qué no puede salir**: la línea pisada en el primer retuneo, la actual y todas las que ya se sacaron de esa pieza (valen para todas las bibliotecas); las que la pieza ya tiene en las líneas 2 a 5; dos Max de camino o dos Min de camino (Max Formless cuenta como Max de camino).
+- **Elegir la biblioteca**: cualquiera sirve mientras pueda salir lo buscado; conviene la de menos opciones inútiles (si el Max de un camino ya está excluido, ese camino saca esa opción del sorteo).
+- **Antes de cada retuneo**: decir qué biblioteca usar y qué puede salir, y recomendar revisarlo en la vista previa del juego (muestra en gris lo que no puede salir). Ante la duda, consultar.
+- **La vista previa manda**: pedirle al jugador una captura de la vista previa de la biblioteca que va a usar y dar las opciones según esa captura. Si contradice lo registrado en la hoja, avisarle y actualizar la nota de la pieza.
+- **Identificar la pieza** por su nombre en el juego y un valor que la distinga (por ejemplo, «Fathomless Bracers con Precision 9,0% y DMG vs Boss 3,6%»), no por la letra de la hoja: varias piezas comparten nombre en el juego.
+- «Disponible» va por fecha, pero el juego cuenta 3 días desde la hora exacta del retuneo anterior.
+
+### Relay
+- Sube el Tier (91→96→100) y **congela** la pieza. Relayear recién cuando tiene su línea final.
+- Las piezas **Tier 100 de origen** no están congeladas.
+
+### Límites por pieza
+- Como mucho 2 Max y 3 entre Max y Power; casco y pechera, como mucho 1 Max y 1 Power.
+- Una línea solo se repite si es la **primera** de la pieza; las líneas 2 a 5 son todas distintas. Las piezas que empiezan con Crit o Precision son la única forma de tener esa línea doble: guardarlas.
+
+### Attunements
+- No cuentan en las líneas. Se pueden cambiar incluso después del relay, pero **cambiarlos o rerolearlos cuesta recursos escasos**: se planifican por prioridad. Conviene prepararlos antes del relay.
+- **Solo se trabajan los de PvE.** Los de PvP no se proponen ni se documentan: los maneja el jugador.
+- **Physical Penetration en armas, disco y colgante es obligatorio en PvE.**
+- **Proponer attunements solo para las builds prioritarias** (preguntarle al jugador cuáles). En una pieza compartida, el attunement es el de la build de mayor prioridad que la usa: no proponer cambiarlo para otra build. En una pieza única de otra build, se puede sugerir.
+- En cada EQUIPAR, indicar pieza por pieza qué attunement poner y en cuáles no tocar el que tienen.
+- Al revisar una build, recordar o preguntar el estado de sus attunements.
+
+### Sets
+- **Nunca modificar la planificación por un conflicto de sets: los sets los decide el jugador.** Si una opción implica una pieza de otro set, solo avisarlo.
+- El jugador declara qué sets usa o quiere usar. La **build fundamental** (la de mayor prioridad) los define y las demás los heredan mientras compartan piezas. Separar builds solo si es estrictamente necesario.
+- Dos grupos: armas (las dos armas, disco y colgante) y armadura (casco, pechera, bracer y greaves). Cambiar el set de una pieza cuesta jade: no conviene hacerlo seguido.
+- **Preferir sets de 4 piezas.** Un 2+2 pierde el bonus de 4, que suele valer más que la estadística ganada.
+- Sets cuyo bonus de 2 piezas da una estadística básica: Crit (Ivorybloom), Precision (Veil of the Willow / Mistwillow), Affinity (Hawkwing), Max (Jadeware, Swift Gale), Min (Swallowcall, Swaying Heights), HP (Rainwhisper, Moonflare, Agile Steps, Beyond the Chill), Defense (Formbend, Calmwaters, Eaglerise, Flawless Defense, Whirlsnow). Fuente: Game8.
+- Si los sets de un perfil dan o quitan una estadística básica respecto de lo que supone su guía, proponer ajustar la guía del perfil en la hoja (con el sí del jugador) y ofrecer compensar con líneas. Referencias: Ivorybloom ≈ 10% Crit ≈ 1 línea (compensar con Crit y, si falta poco, Agility); Mistwillow 9.3 Precision = 1 línea.
+
+## Nombres
+
+- Pieza terminada: **«Slot · builds»** con iniciales (por ejemplo J, H, T, W): Disco · J+H+T+W. Una letra = pieza única de esa build; varias con + = compartida. Sin sufijo, incluye el perfil PvE de esas builds; con **«PvP» al final**, es solo del perfil PvP (Greaves · J PvP).
+- Pieza con paso pendiente o material: slot + letra (Bracer O, Casco D). Al terminar su paso pasa al nombre final.
+- Pieza que falta: **«BUSCAR [pieza] para [build]»**.
+
+## Verificación completa (flujo de cada sesión)
+
+Se hace **en la planificación inicial, cada vez que entra una pieza nueva y al cerrar cada paso**. No alcanza con reemplazar la pieza del mismo slot.
+
+0. **Antes de definir o cambiar una build en el plan** (en la planificación inicial o cuando una verificación propone cambiar sus piezas o sus pasos), recordarle al jugador que revise si tiene piezas sin cargar: de cajas abiertas o que quedaron afuera de la carga inicial. A partir de esa definición se cambia equipo y se buscan piezas, y la verificación solo ve lo que está en el inventario. Un recordatorio corto, sin pedir procesos extra.
+1. Se hace **con código** (un optimizador) sobre el inventario cargado, no a mano. Para cada perfil, en orden de prioridad, probar todas las combinaciones de 8 piezas con **todo el inventario, material incluido**, y los retuneos posibles de cada pieza que se puede retunear (sin relay o Tier 100 de origen), respetando bibliotecas, exclusiones y límites.
+2. No retunear piezas que use otro perfil; un perfil de menor prioridad nunca empeora a uno de mayor prioridad. No gastar recursos en builds en espera.
+3. Considerar los pasos pendientes: comparar el resultado final, no solo el de hoy.
+4. Marcar «a confirmar en la vista previa» todo retuneo que dependa de un historial de líneas excluidas desconocido.
+5. La guía da los parámetros: cuántas líneas de cada estadística hacen falta. **Crit y Precision tienen tope, así que su total (líneas más el bonus de los sets del jugador) tiene que llegar a lo que pide la guía**: no se resigna una línea de Crit o Precision para bajar el conteo de cambios. Si los sets del jugador dan o quitan Crit o Precision respecto de los de la guía, se ajusta la guía de ese perfil y se compensa con líneas del inventario (ver «Sets»). Si la opción con menos cambios pierde una godstat, mostrar las dos opciones y preguntarle al jugador cuál prefiere. Una godstat que falta no se recupera con retuneo; la próxima verificación la vuelve a evaluar si aparece una pieza que la complete.
+6. Comparar contra el plan actual y proponer qué piezas cambian y qué pasos se agregan, cambian o se descartan. No marcar nada sin el sí del jugador.
+
+## Procesos
+
+### Antes de un retuneo
+Biblioteca recomendada, qué puede salir, qué resultados sirven (y cuáles también) y aviso de revisar la vista previa.
+
+### Resultado de un retuneo
+1. Inventario: actualizar la línea, el valor y la R.
+2. Pasos: anotar el resultado y la fecha; si el paso se cerró, marcar Hecho y pasar la fila a Historial.
+3. Renombrar la pieza si quedó terminada.
+4. Leer Resumen de los perfiles afectados (Control en OK).
+5. Tocar el plan solo si cambia una decisión.
+
+### Pieza nueva
+1. Leer las 5 líneas (tier, relay, R si se ve), cargarla con la próxima letra libre de su slot, sin marcar perfiles.
+2. Correr la verificación completa con la pieza incluida (no solo contra la pieza del mismo slot). Incluir las piezas sin godstats.
+3. Proponer dónde va y esperar el sí. Si no mejora nada, material con una nota de para qué podría servir.
+4. Si una pieza de material tiene 2 o más líneas perdidas y no mejora ningún perfil, preguntarle al jugador si quiere reciclarla y explicarle por qué: qué líneas pierde, que no mejora a nadie y para qué podría servir si la guarda.
+
+### Pasos
+- Numerados, ordenados según la prioridad de los perfiles; «Para» lista los perfiles que mejora.
+- Cada paso dice pieza, línea a cambiar (o «conseguir la pieza»), qué buscar, qué más sirve, biblioteca y efecto.
+- Cada cambio de equipo aprobado que el jugador todavía no hizo en el juego es un paso **«EQUIPAR en el perfil …»**: qué pieza sale, cuál entra, su nombre en el juego y sus valores para reconocerla, y el attunement que lleva.
+- Los pasos de builds en espera siguen listados como Pendientes para avisar cuándo se pueden hacer; el jugador decide si los hace según su material.
+- Antes de dar por cerrada una build, verificar que todos los cambios restantes estén cubiertos por un paso o explicados como no resolubles (pieza relayeada, límite de pieza).
+
+## Hoja sugerida
+
+- **Resumen**: un perfil por fila (orden de prioridad) con piezas, líneas, cambios, qué sobra, qué falta y Control; controles de nombres repetidos. Todo fórmula.
+- **Builds**: cada perfil con su color (PvP en tono más claro), estado tomado de Resumen, sus 8 piezas y sus pasos pendientes.
+- **Inventario**: una fila por pieza, ordenada por slot (en uso primero): slot, tier, relay, 5 líneas, línea R, una casilla por perfil, nombre en el juego, notas y valores.
+- **Pasos**: solo los pendientes, ordenados por la prioridad de los perfiles, con el color de su build (si es de varias builds, la mezcla). Columnas: Para · Estado · Disponible (último retuneo + 3 días) · Pieza · Línea R hoy · Buscar · También sirve · Resultado · Último retuneo · Paso (el número, al final).
+- **Historial**: los pasos hechos o descartados, con su resultado o el motivo. La fila se mueve ahí cuando el paso se cierra.
+- **Comparación**: un perfil a la vez, línea por línea.
+- **Guías**: totales por perfil; los PvP calculados desde el PvE.
+- **Cómo usar**: instrucciones de la hoja (no reglas del juego).

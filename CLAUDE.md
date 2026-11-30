@@ -1,0 +1,128 @@
+# wwm-planner — development guide
+
+This repository (**wwm-planner**) holds the Claude skill **wwm-builds** and its tooling for planning gear builds in **Where Winds Meet**
+when several builds share one inventory. This file is the context for working on the **tool itself**
+(code, tests, docs). Playing the game with the skill happens elsewhere; do not mix the two.
+
+## Project at a glance
+
+| Part | Path | Language |
+|---|---|---|
+| Skill (game rules and working method) | `skill/wwm-builds/SKILL.md` | Spanish (player-facing) |
+| Optimizer (full verification) | `skill/wwm-builds/scripts/` | English (being migrated, see below) |
+| Tests | `tests/` | English (being migrated) |
+| Blank spreadsheet template | `plantilla/` | Spanish (player-facing). Still to be added as `.xlsx` |
+| Public docs | `README.md` (English) · `README.es.md` (neutral Spanish) | Both |
+| Maintenance tools | `tools/` | English (being migrated) |
+
+## Ground rules
+
+1. **Everything technical is in English**: identifiers, docstrings, comments, error messages,
+   test names, `.feature` files, technical docs and the optimizer's report. Claude reads the report
+   and explains it to each player in their own language.
+2. **Player-facing material keeps its language**: `SKILL.md`, the spreadsheet (its sheet and column
+   names are Spanish: `Pieza`, `Slot`, `Línea R`…) and the Spanish README. Map Spanish sheet headers
+   to English names **only inside the xlsx adapter**.
+3. **The skill is the single source of game rules.** Do not duplicate rules in docs; code must
+   implement them and tests must name the rule they check. If code and `SKILL.md` disagree, stop and
+   ask the owner.
+4. **Never change the skill's behavior without the owner's explicit approval.** Ask first, always.
+5. **Anonymity**: this project is published under the alias **intelliwire**.
+   - Never write a real name, real-life handle, location or personal account anywhere: code,
+     fixtures, commits, docs, screenshots, issue text.
+   - Commits use the alias and the GitHub noreply address. Set them per repository (not `--global`):
+     `git config user.name "intelliwire"` and `git config user.email "<id>+intelliwire@users.noreply.github.com"`.
+   - Clean metadata of every `.xlsx` before committing it: `python3 -I tools/limpiar_xlsx.py in.xlsx out.xlsx <words to check>`.
+   - Before every push, grep the tree for personal data.
+6. **Retunes and relays in the game cannot be undone.** Every retune the tool proposes must say which
+   library to use and its odds, and must be flagged "confirm in the in-game preview" when the line's
+   history is unknown. The in-game preview always wins over the tool.
+
+## Target architecture (approved)
+
+```
+wwm_planner/
+  domain/         lines.py (line catalog, origin-only lines, godstats, capped lines)
+                  piece.py · profile.py · variant.py   (immutable value objects)
+                  counting.py                           (diff against a guide, change count)
+  retuning/       libraries.py   Strategy: one class per library (Bellstrike, Silkbind, Bamboocut, Stonesplit)
+                  rules.py       Specification: one class per retune rule, composable
+                  outcomes.py    outcomes per line + library odds
+  solving/        solver.py      interface (Strategy)
+                  milp_solver.py         production solver (scipy MILP)
+                  brute_force_solver.py  reference solver, used by tests to cross-check
+  verification.py BuildVerifier service: priority order, locking, tie-break
+  reporting.py    Presenter: turns results into the report text
+  adapters/       xlsx_repository.py  Repository + Adapter for the exported sheet
+                  memory_repository.py  in-memory repository for tests
+tests/
+  features/       *.feature (pytest-bdd)
+  steps/          step definitions, Test Data Builders (a_piece().in_slot("Bracer")...)
+  unit/           property-based and brute-force cross-checks (plain pytest)
+  fixtures/       sheet snapshots (.xlsx) + generator
+```
+
+Patterns and why:
+
+| Concern | Pattern | Reason |
+|---|---|---|
+| Piece, Profile, Variant | Value Objects | Immutable domain; no accidental mutation |
+| Libraries | Strategy | Each library knows what it can roll; adding one touches nothing else |
+| Retune rules | Specification | One class per rule, testable alone; the rule list documents the game |
+| Solver | Strategy behind an interface | MILP in production, brute force as test oracle |
+| Data source | Repository + Adapter | Sheet details stay in one place |
+| Verification | Service | Orchestrates; knows nothing about Excel or scipy |
+| Report | Presenter | Output format separate from logic |
+| Test data | Test Data Builder | Readable steps and tests |
+
+## Clean code rules
+
+- Small functions with one responsibility; names that say what they do (no abbreviations).
+- No magic numbers: tie-break weights and limits are named constants with a comment explaining them.
+- Type hints everywhere; custom exceptions (`DataError`, `NoSolution`) with messages that tell the
+  user what to fix.
+- No duplicated logic; no dead code; no commented-out code.
+- Domain code never imports scipy, openpyxl or pytest.
+
+## Testing strategy
+
+- **Gherkin (`tests/features`, pytest-bdd)**: retune rules, piece limits, library recommendation,
+  the oracle against the sheet, edge cases (bad data) and regressions. Write scenarios so a player can
+  read them as game rules. Use `Scenario Outline` + `Examples` for rule tables.
+- **Plain pytest (`tests/unit`)**: properties checked on every run (8 pieces, 40 lines, Crit and
+  Precision never missing, never worse than today, priority respected) and the brute-force
+  cross-check on random small inventories.
+- **Oracle**: the line count must match the sheet's `Resumen` tab. Any `.xlsx` dropped in
+  `tests/fixtures/reales/` (git-ignored: it contains a player's data) runs the oracle too.
+- **Mutation check**: after changing a rule, inject the bug on purpose and confirm a test fails.
+  Watch for tests that fail for the wrong reason (example below).
+- Setup: `pip install -r requirements.txt` (add `pytest-bdd`), then `python3 -m pytest -q`.
+- CI: GitHub Actions running the suite on every push and pull request.
+
+## Current state (2026-11-29)
+
+- `optimizer.py` + `load_xlsx.py` work; **112 tests pass** (pytest only, Spanish names).
+  Seven injected bugs were each caught by at least one test.
+- Findings already encoded in the code and tests:
+  - The general "max 2 Max, max 3 Max+Power" limit can never trigger: lines 2–5 must be distinct,
+    which already implies it. The only binding limit is casco/pechera (1 Max, 1 Power). Two old test
+    cases passed for the wrong reason (duplicate lines), which is why mutation checks matter.
+  - Tie-break: among options with the same change count, avoid retunes that **make another profile
+    that uses the piece worse** (not "avoid shared pieces": a retune that helps both is preferred).
+  - Path Max/Min rule ("no two path Max / two path Min") limits what a retune can roll; some origin
+    pieces already have two (e.g. Greaves E) and are valid.
+  - Library odds: e.g. Bracer P line 5 → Max is 1 in 4 with Silkbind vs 1 in 5 with Bellstrike.
+- Known limitations: the R-line history is often incomplete (sheet column `Excluidas en R`, "?" for
+  unknown, is proposed but not yet in the player's sheet); the fixture was transcribed by hand and
+  still needs to be checked against a real export.
+
+## First tasks
+
+1. Refactor into the target architecture above, translating identifiers, messages and the report to
+   English. Keep behavior identical: the suite must stay green at every step.
+2. Add pytest-bdd; move rule, edge-case, oracle and regression tests to `.feature` files.
+3. Translate `tools/limpiar_xlsx.py` and the fixture generator.
+4. Add GitHub Actions CI.
+5. Pending owner decisions (ask, do not assume): add the `Excluidas en R` column to the sheet;
+   make `SKILL.md` call the bundled optimizer instead of writing one ad hoc; donation links
+   (postponed); license (MIT suggested).
