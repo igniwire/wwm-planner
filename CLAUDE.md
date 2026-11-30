@@ -110,8 +110,8 @@ Patterns and why:
     cases passed for the wrong reason (duplicate lines), which is why mutation checks matter.
   - Shared pieces (owner decision, 2026-11-30): a piece another profile uses is retuned **only if
     no profile that uses it ends up worse** (a hard rule, not a tie-break). A retune that helps
-    several builds is the best use of resources. `SKILL.md` lines 37 and 125 still disagree on
-    this and need the owner's approval to be reworded.
+    several builds is the best use of resources. `SKILL.md` states it in the general rules and in
+    step 2 of the full verification.
   - Tie-break: among options with the same change count, prefer no retune, then the pieces
     equipped today.
   - Path Max/Min rule ("no two path Max / two path Min") limits what a retune can roll; some origin
