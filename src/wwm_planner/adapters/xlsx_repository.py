@@ -231,8 +231,11 @@ def _headers(tab: Worksheet, row: int) -> dict[str, int]:
 
 
 def _find_header_row(tab: Worksheet, first_header: str) -> int:
+    """The first row whose column A is the header, alone or followed by a note after a space
+    (the blank template says "Perfil (en orden de prioridad)")."""
     for row in range(1, HEADER_SEARCH_ROWS + 1):
-        if str(tab.cell(row, 1).value or "").strip() == first_header:
+        text = str(tab.cell(row, 1).value or "").strip()
+        if text == first_header or text.startswith(f"{first_header} "):
             return row
     raise DataError(f"Could not find the header row starting with '{first_header}' "
                     f"in the {tab.title} tab")

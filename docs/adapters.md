@@ -25,7 +25,7 @@ openpyxl.
 
 | Sheet | Domain |
 |---|---|
-| `Resumen`, column `Perfil` | profile names, in priority order (row order) |
+| `Resumen`, column `Perfil` (or `Perfil` followed by a note, as in the blank template's `Perfil (en orden de prioridad)`) | profile names, in priority order (row order) |
 | `Resumen`, `Cambios hoy` / `Sobra` / `Falta` | `SummaryRow` (oracle only) |
 | `Guías`, one row per line type down to `Total`, one column per profile | `Profile.guide` |
 | `Inventario`, `Pieza`, `Slot`, `Línea 1`…`Línea 5` | `Piece.name`, `slot`, `lines` |
@@ -37,7 +37,8 @@ openpyxl.
 
 ## Invariants
 
-- Columns are found by header text, never by position.
+- Columns are found by header text, never by position. The `Resumen` header row is the first of
+  its first 20 rows whose column A is `Perfil`, alone or followed by a space and a note.
 - A missing required column, a missing tab, a duplicate piece or a file that is not an `.xlsx`
   raises `DataError` with a message that says what to fix.
 - A piece with an R line has a known history only when the `Excluidas en R` column exists and
@@ -51,7 +52,7 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 
 | SKILL.md section | Where in the code | Tests |
 |---|---|---|
-| Hoja sugerida: tabs and columns | `XlsxRepository` | `test_oracle.py`, `test_edge_cases.py::test_reader_missing_column`, `test_reader_duplicate_piece` |
+| Hoja sugerida: tabs and columns | `XlsxRepository` | `test_oracle.py`, `test_edge_cases.py::test_reader_missing_column`, `test_reader_duplicate_piece`, `test_regressions.py::test_reader_accepts_the_blank_template_profile_header`, `test_blank_template_reaches_the_empty_guide_error` |
 | Perfiles PvE y PvP: PvP uses the same guide with Vs. Player instead of DMG vs Boss | `_derive_unsaved_pvp_guides` | `test_regressions.py::test_reader_derives_pvp_guides` |
 | Verificación completa, step 4: unknown R-line history | `_piece` (`Excluidas en R`, `?`) | `test_regressions.py::test_reader_r_line_history` |
 | Oracle: the count matches the sheet's `Resumen` tab (`CLAUDE.md`, Testing strategy) | `summary()` | `test_oracle.py::test_count_matches_the_summary` |
