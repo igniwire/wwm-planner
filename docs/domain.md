@@ -1,0 +1,61 @@
+# domain
+
+## Responsibility
+
+The game's vocabulary as immutable value objects (pieces, profiles, variants, the inventory),
+the catalog of lines and slots, counting a set of lines against a guide, and the input checks
+that turn bad data into a clear `DataError`.
+
+It does not know what a retune can roll (`retuning`), how pieces are chosen (`solving`) or where
+the data comes from (`adapters`). It imports nothing outside the standard library.
+
+## Public API
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Piece` | value object | Name, slot, 5 lines, `relayed`, `retuned_line` (the R line), `excluded_outcomes`, `retune_history_known`. Validates slot, line count and R line on creation. |
+| `Profile` | value object | Name, `guide` (guide row → count), `equipped` piece names, `on_hold`. |
+| `Variant` | value object | A piece as it is or after one retune: `lines`, `line_number`, `old_line`, `new_line`, `libraries`, `confirm_in_preview`; `is_retune`. |
+| `Inventory` | value object | `pieces` (name → `Piece`) and `profiles` (highest priority first). |
+| `diff(lines, guide)` | function | Guide row → lines over (positive) or under (negative) the guide; equal rows omitted. |
+| `changes(lines, guide)` | function | Change count: the larger of total extra and total missing. |
+| `lines_of(selection, pieces)` | function | All lines of a selection given as piece names or variants. |
+| `count_key(line)` | function | The guide row a line counts towards. |
+| `validate_inventory_and_profiles(pieces, profiles)` | function | Raises `DataError` on the first problem found. |
+| `DataError`, `NoSolution` | exceptions | Bad input; no combination meets the constraints. |
+| `LINES_PER_PIECE`, `FIRST_LINE`, `RETUNABLE_LINE_NUMBERS`, `LINES_PER_BUILD` | constants | 5, 1, (2–5), 40. |
+| `PATH_MAX`, `PATH_MIN`, `ORIGIN_ONLY`, `GODSTATS`, `CAPPED`, `KNOWN_LINES`, `GUIDE_KEYS`, `COUNT_AS` | constants | Line catalog. |
+| `WEAPON_SLOTS`, `ARMOR_SLOTS`, `ALL_SLOTS`, `PIECES_PER_BUILD`, `WEAPONS_PER_BUILD` | constants | Slots; a build is 8 pieces, 2 of them weapons. |
+
+## Invariants
+
+- Every value object is frozen; mappings are read-only (`MappingProxyType`) and sequences are tuples.
+- A `Piece` always has a known slot, exactly 5 lines, and an R line of 2–5 or none.
+- `changes` is 0 exactly when `diff` is empty.
+- After `validate_inventory_and_profiles`: every guide uses known rows, has no negative values
+  and adds up to 40; every profile equips 8 existing pieces in 8 distinct slots, 2 of them
+  weapons; every piece line is known.
+- Line positions do not matter for counting; only totals per guide row do.
+
+## Game rules implemented
+
+Sections refer to `skill/wwm-planner/SKILL.md`.
+
+| SKILL.md section | Where in the code | Tests |
+|---|---|---|
+| Cómo se cuenta: 5 lines per piece, 40 per build, totals per line type | `LINES_PER_PIECE`, `LINES_PER_BUILD`, `diff` | `test_oracle.py::test_count_matches_the_summary`, `test_edge_cases.py::test_piece_with_four_lines`, `test_guide_that_does_not_add_up_to_40` |
+| Cómo se cuenta: a change is one extra plus one missing line | `changes` | `test_oracle.py::test_count_matches_the_summary` |
+| Líneas de camino: Max Formless counts as the build's own path | `COUNT_AS` (one guide row "Max Formless / Max Stonesplit") | `test_oracle.py::test_count_matches_the_summary` |
+| Tuneo y líneas de origen: origin-only lines | `ORIGIN_ONLY` (used by `retuning`) | `test_rules.py::test_an_origin_only_line_never_rolls` |
+| Perfiles PvE y PvP: godstats | `GODSTATS` (used by `solving`) | `test_properties.py::test_crit_precision_and_godstats_never_missing` |
+| Verificación completa, step 5: Crit and Precision have a cap | `CAPPED` (used by `solving`) | `test_properties.py::test_crit_precision_and_godstats_never_missing`, `test_edge_cases.py::test_impossible_guide_raises_no_solution` |
+| Input checks (bad data never gives a made-up answer) | `validation.py`, `Piece.__post_init__` | `test_edge_cases.py` |
+
+## Known limitations
+
+- Max Formless always counts towards the "Max Formless / Max Stonesplit" guide row, matching
+  the sheet's `Guías` tab; in a Silkbind or Bamboocut build it does not count as that build's
+  path Max.
+- Set bonuses that add or remove Crit or Precision are not modeled: the player adjusts the
+  guide in the sheet (`SKILL.md`, "Sets").
+- `on_hold` lives on `Profile`, but no sheet column sets it yet; only tests use it.

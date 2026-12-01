@@ -1,0 +1,63 @@
+# Architecture
+
+Read this first, then the doc of the package you are going to touch, then the code. Game rules
+live only in `skill/wwm-planner/SKILL.md`; these docs point to its sections and never copy them.
+
+## Layers
+
+| Package | Responsibility | Doc |
+|---|---|---|
+| `domain/` | Game concepts as immutable value objects, counting against a guide, input checks. | [domain.md](domain.md) |
+| `retuning/` | What a retune can roll on one piece, library odds, piece-line limits. | [retuning.md](retuning.md) |
+| `solving/` | Picks the best 8 pieces for one profile (MILP in production, brute force as test oracle). | [solving.md](solving.md) |
+| `verification.py` | Runs every profile in priority order over the shared inventory. | [verification.md](verification.md) |
+| `reporting.py` | Turns results into the report text Claude explains to the player. | [reporting.md](reporting.md) |
+| `adapters/`, `__main__.py` | Where the inventory comes from (the exported sheet, or memory for tests) and the command line. | [adapters.md](adapters.md) |
+
+## Flow
+
+```
+sheet.xlsx ──► XlsxRepository.load() ──► Inventory (pieces + profiles in priority order)
+                                              │
+                                              ▼
+                                  BuildVerifier.verify()
+                                   │  for each profile:
+                                   │    SelectionRequest ──► Solver.solve()
+                                   │                           └─ candidate_variants()
+                                   │                                └─ retuning.piece_variants()
+                                   ▼
+                          [ProfileResult, …] ──► ReportPresenter.render() ──► report text
+```
+
+`python -m wwm_planner <sheet.xlsx>` (`__main__.py`) wires these steps together.
+
+## Dependency rules
+
+Each package may import only from the packages above it in this list:
+
+1. `domain` imports nothing else from the project, and never scipy, numpy, openpyxl or pytest.
+2. `retuning` imports `domain`.
+3. `solving` imports `domain` and `retuning`; only `milp_solver.py` imports numpy and scipy.
+4. `verification` imports `domain` and `solving`.
+5. `reporting` imports `domain`, `retuning` and `verification`.
+6. `adapters` imports `domain`; only `xlsx_repository.py` imports openpyxl.
+7. `__main__` imports everything it wires.
+
+Spanish sheet names (tabs, headers, slot values) appear only in `adapters/xlsx_repository.py`.
+
+## Where to add things
+
+| To add… | Touch | Also |
+|---|---|---|
+| A retune library | a `Library` subclass in `retuning/libraries.py`, added to `LIBRARIES` | `SKILL.md` first (owner approval), tests, `retuning.md` |
+| A retune rule | a `RetuneRule` in `retuning/rules.py`, added to `RETUNE_RULES` | same; then inject the bug and confirm a test fails |
+| A piece-line limit | a `PieceLinesRule` in `retuning/rules.py`, added to `PIECE_LINES_RULES` | same |
+| A line type | the sets in `domain/lines.py` | the sheet's `Guías` rows |
+| A tie-break preference | a named cost constant in `solving/milp_solver.py` | keep `MISSING_LINE_COST` above the sum of all tie-break costs |
+| A new data source | an `InventoryRepository` in `adapters/` | `adapters.md` |
+| A report line | `reporting.py` | `reporting.md` |
+
+## Keeping the docs in sync
+
+A code change updates its package doc in the same commit. A rule change starts in `SKILL.md`
+(with the owner's approval); the docs only update their "Game rules implemented" table.

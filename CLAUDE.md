@@ -13,7 +13,12 @@ when several builds share one inventory. This file is the context for working on
 | Tests                                 | `tests/`                                                 | English (fixture generator being migrated, task 3)             |
 | Blank spreadsheet template            | `plantilla/wwm-hoja-de-builds.xlsx`                      | Spanish (player-facing). English version planned (task 5)      |
 | Public docs                           | `README.md` (English) · `README.es.md` (neutral Spanish) | Both                                                           |
+| Architecture docs                     | `docs/` (one per package)                                | English                                                        |
 | Maintenance tools                     | `tools/`                                                 | English (being migrated)                                       |
+
+**Before touching code, read `docs/architecture.md` and the doc of the package you will change**
+(`docs/domain.md`, `retuning.md`, `solving.md`, `verification.md`, `reporting.md`, `adapters.md`),
+then the code. A code change updates its package doc in the same commit.
 
 ## Ground rules
 
