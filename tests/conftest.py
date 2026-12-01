@@ -12,6 +12,17 @@ FIXTURE = os.path.join(HERE, "fixtures", "sample_sheet_rev181.xlsx")
 REAL_SHEETS = sorted(glob.glob(os.path.join(HERE, "fixtures", "real", "*.xlsx")))
 
 
+RULE_TAG_PREFIX = "R-"
+
+
+def pytest_bdd_apply_tag(tag, function):
+    """Rule-ID tags (@R-COUNT-01) only trace a scenario to its SKILL.md rule (docs/test-plan.md);
+    they are not pytest markers."""
+    if tag.startswith(RULE_TAG_PREFIX):
+        return True
+    return None
+
+
 @pytest.fixture(scope="session")
 def sample_sheet():
     repository = XlsxRepository(FIXTURE)
