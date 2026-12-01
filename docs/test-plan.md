@@ -12,11 +12,12 @@ every option says what it costs.
 
 | Axis | Measure | Target | Baseline (2026-11-30) |
 |---|---|---|---|
-| Requirements | implemented `SKILL.md` rules with at least one scenario (section 2) | 100% | every capability but data validation and the xlsx adapter has its `.feature` (step 5.6 migrates those two) |
-| Code | branch coverage, `pytest --cov=wwm_planner --cov-branch` | ≥ 90% | **97%** (801 statements, 180 branches) |
+| Requirements | implemented `SKILL.md` rules with at least one scenario (section 2) | 100% | every capability the optimizer implements has its `.feature` (2026-12-01) |
+| Code | branch coverage, `pytest --cov=wwm_planner --cov-branch` | ≥ 90% | **97%** (801 statements, 180 branches); **97%** after phase 5 (2026-12-01: 1047 statements, 216 branches; `__main__.py` now runs in a subprocess, which coverage does not follow) |
 | Mutation | `mutmut` score | ≥ 80% | not measured yet: mutmut does not run on Windows; it runs in CI (Linux) |
 
-Uncovered branches at baseline, all to be covered by the data-validation and adapter features:
+Uncovered branches at baseline (since covered by the data-validation and adapter features, except
+the branches that no longer exist):
 no profiles, unknown guide rows, negative guide values, a profile without exactly 2 weapons
 (`domain/validation.py`); file not found, missing tab, `Resumen` without profiles, profile without
 a guide (`adapters/xlsx_repository.py`); `MemoryRepository` (unused until the `.feature` files);
@@ -182,7 +183,7 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 
 | Scenario | Technique |
 |---|---|
-| Header per profile: today → best guaranteed / best possible | EC |
+| Header per profile: today → best possible · best guaranteed | EC |
 | Every retune states its libraries, odds and confidence | EC |
 | A retune that depends on a soft rule says "confirm in the in-game preview" | EC |
 | Swap lines name the piece that leaves and the one that enters | EC |

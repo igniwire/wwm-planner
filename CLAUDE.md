@@ -58,13 +58,15 @@ src/wwm_planner/
                   piece.py · profile.py · variant.py · inventory.py   (immutable value objects)
                   counting.py      (diff against a guide, change count)
                   validation.py    (input checks) · errors.py (DataError, NoSolution)
+                  retune_flag.py   (why a soft rule flags an outcome, and its confidence)
   retuning/       libraries.py   Strategy: one class per library (Bellstrike, Silkbind, Bamboocut, Stonesplit)
                   rules.py       Specification: one class per retune rule, composable
                   outcomes.py    outcomes per line + library odds
-  solving/        solver.py      interface (Strategy)
+  solving/        solver.py      interface (Strategy), candidates, effects on other profiles
+                  alternatives.py        scores on seven dimensions, non-domination, ranking
                   milp_solver.py         production solver (scipy MILP)
                   brute_force_solver.py  reference solver, used by tests to cross-check
-  verification.py BuildVerifier service: priority order, locking, tie-break
+  verification.py BuildVerifier service: alternatives per profile, shared-piece conflicts
   reporting.py    Presenter: turns results into the report text
   adapters/       repository.py       InventoryRepository interface
                   xlsx_repository.py  Repository + Adapter for the exported sheet

@@ -23,7 +23,7 @@ the data comes from (`adapters`). It imports nothing outside the standard librar
 | `lines_of(selection, pieces)` | function | All lines of a selection given as piece names or variants. |
 | `count_key(line)` | function | The guide row a line counts towards. |
 | `validate_inventory_and_profiles(pieces, profiles)` | function | Raises `DataError` on the first problem found. |
-| `DataError`, `NoSolution` | exceptions | Bad input; no combination meets the constraints. |
+| `DataError`, `NoSolution` | exceptions | Bad input; a profile slot with no piece at all (effectively unreachable after validation). |
 | `LINES_PER_PIECE`, `FIRST_LINE`, `RETUNABLE_LINE_NUMBERS`, `LINES_PER_BUILD` | constants | 5, 1, (2–5), 40. |
 | `PATH_MAX`, `PATH_MIN`, `ORIGIN_ONLY`, `GODSTATS`, `CAPPED`, `KNOWN_LINES`, `GUIDE_KEYS`, `COUNT_AS` | constants | Line catalog. |
 | `WEAPON_SLOTS`, `ARMOR_SLOTS`, `ALL_SLOTS`, `PIECES_PER_BUILD`, `WEAPONS_PER_BUILD` | constants | Slots; a build is 8 pieces, 2 of them weapons. |

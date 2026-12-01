@@ -10,7 +10,8 @@ The work that used to be done by hand (counting lines against the guide, decidin
 
 - Counts the 40 lines of each build against the guide it follows and tells you how many changes away it is.
 - Handles several builds and profiles (PvE and PvP) that share pieces: for every retune it shows which other builds get better or worse, with your **priority order** as information, and you decide.
-- Plans retunes: which line to change, which library to use and what can roll.
+- Plans retunes: which line to change, which library to use, what can roll and the odds of each library.
+- Runs a bundled optimizer that tries every combination of your inventory and shows up to 5 options per build, side by side: changes guaranteed and possible, pieces moved, and anything short of the guide (Crit, Precision, godstats) labeled. It never decides for you.
 - Checks every new piece against your **whole** inventory, spare material included, and suggests where it goes.
 - Keeps a list of pending steps (retunes, pieces to look for, gear swaps) and a history of what was done.
 
@@ -20,6 +21,8 @@ The work that used to be done by hand (counting lines against the guide, decidin
 |---|---|
 | `skill/wwm-planner/` | The skill (`SKILL.md`): game rules and working method |
 | `plantilla/` | The blank spreadsheet (`.xlsx`) with inventory, builds, steps, history, comparison and guides |
+| `src/wwm_planner/` | The optimizer the skill runs (Python), with its documentation in `docs/` |
+| `tools/build_skill.py` | Builds the skill zip: `SKILL.md` plus a copy of the optimizer |
 
 The skill and the spreadsheet are written in Spanish. Claude reads them without trouble and **answers in the player's language**, so you can talk to it in English.
 
@@ -27,8 +30,18 @@ The skill and the spreadsheet are written in Spanish. Claude reads them without 
 
 ### 1. Install the skill
 
-- **Claude (web, desktop or app):** zip the `skill/wwm-planner` folder and upload it in the Skills section of Claude's settings.
-- **Claude Code:** copy the `skill/wwm-planner` folder to `~/.claude/skills/`.
+The skill bundles the optimizer, so build its zip instead of zipping the folder by hand. With Python 3.10 or newer, from the repository folder:
+
+```
+python tools/build_skill.py
+```
+
+This writes `dist/wwm-planner.zip`.
+
+- **Claude (web, desktop or app):** upload `dist/wwm-planner.zip` in the Skills section of Claude's settings.
+- **Claude Code:** unzip `dist/wwm-planner.zip` into `~/.claude/skills/`.
+
+The optimizer needs `numpy`, `scipy` and `openpyxl` where Claude runs it; if they are missing, Claude tells you and asks before checking by hand.
 
 ### 2. Set up the spreadsheet
 

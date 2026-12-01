@@ -10,7 +10,8 @@ El trabajo que antes se hacía a mano (contar líneas contra la guía, decidir q
 
 - Cuenta las 40 líneas de cada build contra la guía que sigue y dice a cuántos cambios está.
 - Maneja varias builds y perfiles (PvE y PvP) que comparten piezas: para cada retuneo muestra qué otras builds mejoran o empeoran, con tu **orden de prioridad** como dato, y decides tú.
-- Planea retuneos: qué línea cambiar, qué biblioteca usar y qué puede salir.
+- Planea retuneos: qué línea cambiar, qué biblioteca usar, qué puede salir y las probabilidades de cada biblioteca.
+- Corre un optimizador incluido que prueba todas las combinaciones del inventario y muestra hasta 5 opciones por build, lado a lado: cambios seguros y posibles, piezas que se mueven y todo lo que queda corto respecto de la guía (Crit, Precision, godstats), marcado. Nunca decide por ti.
 - Evalúa cada pieza nueva contra **todo** el inventario, material incluido, y propone dónde va.
 - Arma la lista de pasos pendientes (retuneos, búsquedas, cambios de equipo) y guarda el historial.
 
@@ -20,13 +21,25 @@ El trabajo que antes se hacía a mano (contar líneas contra la guía, decidir q
 |---|---|
 | `skill/wwm-planner/` | La skill (`SKILL.md`): reglas del juego y método de trabajo |
 | `plantilla/` | La hoja vacía (`.xlsx`) con inventario, builds, pasos, historial, comparación y guías |
+| `src/wwm_planner/` | El optimizador que corre la skill (Python), con su documentación en `docs/` (en inglés) |
+| `tools/build_skill.py` | Arma el zip de la skill: `SKILL.md` más una copia del optimizador |
 
 ## Cómo empezar
 
 ### 1. Instalar la skill
 
-- **Claude (web, escritorio o app):** comprime la carpeta `skill/wwm-planner` en un `.zip` y súbela en la sección de Skills de la configuración de Claude.
-- **Claude Code:** copia la carpeta `skill/wwm-planner` a `~/.claude/skills/`.
+La skill incluye el optimizador, así que hay que armar su zip en lugar de comprimir la carpeta a mano. Con Python 3.10 o posterior, desde la carpeta del repositorio:
+
+```
+python tools/build_skill.py
+```
+
+Eso genera `dist/wwm-planner.zip`.
+
+- **Claude (web, escritorio o app):** sube `dist/wwm-planner.zip` en la sección de Skills de la configuración de Claude.
+- **Claude Code:** descomprime `dist/wwm-planner.zip` en `~/.claude/skills/`.
+
+El optimizador necesita `numpy`, `scipy` y `openpyxl` donde lo corre Claude; si faltan, Claude te avisa y te pregunta antes de verificar a mano.
 
 ### 2. Preparar la hoja
 
