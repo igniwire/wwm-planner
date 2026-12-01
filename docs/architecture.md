@@ -50,8 +50,7 @@ Spanish sheet names (tabs, headers, slot values) appear only in `adapters/xlsx_r
 | To add… | Touch | Also |
 |---|---|---|
 | A retune library | a `Library` subclass in `retuning/libraries.py`, added to `LIBRARIES` | `SKILL.md` first (owner approval), tests, `retuning.md` |
-| A retune rule | a `RetuneRule` in `retuning/rules.py`, added to `RETUNE_RULES` | same; then inject the bug and confirm a test fails |
-| A piece-line limit | a `PieceLinesRule` in `retuning/rules.py`, added to `PIECE_LINES_RULES` | same |
+| A retune rule | a `HardRetuneRule` (the game never rolls it) or a `SoftRetuneRule` (it may not roll: flagged) in `retuning/rules.py`, added to `HARD_RETUNE_RULES` or `SOFT_RETUNE_RULES` | same; then inject the bug and confirm a test fails. A new hard rule needs the owner's approval |
 | A line type | the sets in `domain/lines.py` | the sheet's `Guías` rows |
 | A tie-break preference | a named cost constant in `solving/milp_solver.py` | keep `MISSING_LINE_COST` above the sum of all tie-break costs |
 | A new data source | an `InventoryRepository` in `adapters/` | `adapters.md` |

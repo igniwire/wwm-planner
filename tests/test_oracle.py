@@ -1,6 +1,6 @@
 """Oracle: the tool's count must match the sheet's Resumen tab."""
 import pytest
-from conftest import FIXTURE, REAL_SHEETS
+from fixture_paths import FIXTURE, REAL_SHEETS
 
 from wwm_planner.adapters import XlsxRepository
 from wwm_planner.domain import changes, diff, lines_of

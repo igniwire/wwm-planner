@@ -15,7 +15,8 @@ the data comes from (`adapters`). It imports nothing outside the standard librar
 |---|---|---|
 | `Piece` | value object | Name, slot, 5 lines, `relayed`, `retuned_line` (the R line), `excluded_outcomes`, `retune_history_known`. Validates slot, line count and R line on creation. |
 | `Profile` | value object | Name, `guide` (guide row → count), `equipped` piece names, `on_hold`. |
-| `Variant` | value object | A piece as it is or after one retune: `lines`, `line_number`, `old_line`, `new_line`, `libraries`, `confirm_in_preview`; `is_retune`. |
+| `Variant` | value object | A piece as it is or after one retune: `lines`, `line_number`, `old_line`, `new_line`, `libraries`, `flags` (soft-rule `RetuneFlag`s); `is_retune`. |
+| `RetuneFlag`, `Confidence` | value object, enum | A soft rule's warning that an outcome may not roll: `rule`, `confidence` (`LIKELY`, `UNCERTAIN`), `reason`, `names_the_outcome`. |
 | `Inventory` | value object | `pieces` (name → `Piece`) and `profiles` (highest priority first). |
 | `diff(lines, guide)` | function | Guide row → lines over (positive) or under (negative) the guide; equal rows omitted. |
 | `changes(lines, guide)` | function | Change count: the larger of total extra and total missing. |
@@ -46,7 +47,7 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 | Cómo se cuenta: 5 lines per piece, 40 per build, totals per line type | `LINES_PER_PIECE`, `LINES_PER_BUILD`, `diff` | `test_oracle.py::test_count_matches_the_summary`, `test_edge_cases.py::test_piece_with_four_lines`, `test_guide_that_does_not_add_up_to_40` |
 | Cómo se cuenta: a change is one extra plus one missing line | `changes` | `test_oracle.py::test_count_matches_the_summary` |
 | Líneas de camino: Max Formless counts as the build's own path | `COUNT_AS` (one guide row "Max Formless / Max Stonesplit") | `test_oracle.py::test_count_matches_the_summary` |
-| Tuneo y líneas de origen: origin-only lines | `ORIGIN_ONLY` (used by `retuning`) | `test_rules.py::test_an_origin_only_line_never_rolls` |
+| Tuneo y líneas de origen: origin-only lines | `ORIGIN_ONLY` (used by `retuning`) | `retune_rules.feature`: "Origin-only lines and path Min never roll" |
 | Perfiles PvE y PvP: godstats | `GODSTATS` (used by `solving`) | `test_properties.py::test_crit_precision_and_godstats_never_missing` |
 | Verificación completa, step 5: Crit and Precision have a cap | `CAPPED` (used by `solving`) | `test_properties.py::test_crit_precision_and_godstats_never_missing`, `test_edge_cases.py::test_impossible_guide_raises_no_solution` |
 | Input checks (bad data never gives a made-up answer) | `validation.py`, `Piece.__post_init__` | `test_edge_cases.py` |

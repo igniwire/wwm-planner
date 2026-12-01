@@ -49,7 +49,7 @@ then the code. A code change updates its package doc in the same commit.
    the optimizer never relaxes it on its own; adjusting it is a conversation between the player and
    Claude, recorded in the sheet. The tool optimizes line counts, not probabilities: retune results
    are random and odds are information. Some code predates this rule (profile priority locks
-   pieces; some retune rules exclude outcomes instead of flagging them) and is being changed.
+   pieces) and is being changed.
 
 ## Target architecture (approved)
 
@@ -116,29 +116,33 @@ Patterns and why:
   `pyproject.toml`), then `python3 -m pytest -q`.
 - CI: GitHub Actions running the suite on every push and pull request.
 
-## Current state (2026-11-30)
+## Current state (2026-12-01)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **129 tests pass**
-  (plain pytest, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. Only
+- The code is in `src/wwm_planner/` with the architecture above, in English; **295 tests pass**
+  (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. Only
   the fixture generator `tests/make_fixture.py` is still in Spanish (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
 - Findings already encoded in the code and tests:
-  - The general "max 2 Max, max 3 Max+Power" limit can never trigger: lines 2–5 must be distinct,
-    which already implies it. The only binding limit is casco/pechera (1 Max, 1 Power). Two old test
-    cases passed for the wrong reason (duplicate lines), which is why mutation checks matter.
+  - Retune rules are hard (the game never rolls it: not offered) or soft (it may not roll:
+    offered, flagged "confirm in the in-game preview" with `likely` or `uncertain`). Soft: a line
+    already in lines 2–5, outcomes recorded as retuned out, an incomplete R-line history, the
+    Helm/Chest limit (1 Max, 1 Power). The general "max 2 Max, max 3 Max+Power" limit was implied
+    by distinct lines 2–5 and was dropped. Two old test cases passed for the wrong reason
+    (duplicate lines), which is why mutation checks matter.
   - Shared pieces (owner decision, 2026-11-30): profiles are solved in priority order, and a
     piece a higher-priority profile selected is locked as it ended up. A shared piece is retuned
     only when it improves the higher-priority profile. If the retune makes a lower-priority
     profile worse, the player decides: the report shows who gets worse and by how much, the
     change count without that retune, and that lower-priority results assume the retune is done.
   - Tie-break: among options with the same change count, prefer no retune that makes a
-    lower-priority profile worse, then no retune at all, then the pieces equipped today.
-  - Path Max/Min rule ("no two path Max / two path Min") limits what a retune can roll; some origin
-    pieces already have two (e.g. Greaves E) and are valid.
-  - Library odds: e.g. Bracer P line 5 → Max is 1 in 4 with Silkbind vs 1 in 5 with Bellstrike.
+    lower-priority profile worse, then no flagged outcome, then no retune at all, then the pieces
+    equipped today.
+  - Another path Max may roll on a piece that already has one; a path Min never comes from a
+    retune (no library lists it).
+  - Library odds are a range when outcomes are flagged: e.g. Bracer P line 5 → Max Phys is
+    1 in 4–5 with Silkbind vs 1 in 5–6 with Bellstrike.
 - Known limitations: the R-line history is often incomplete (sheet column `Excluidas en R`, "?" for
-  unknown, is proposed but not yet in the player's sheet); the fixture was transcribed by hand and
-  still needs to be checked against a real export.
+  unknown, is proposed but not yet in the player's sheet).
 
 ## First tasks
 

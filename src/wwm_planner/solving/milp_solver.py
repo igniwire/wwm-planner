@@ -18,13 +18,16 @@ from wwm_planner.solving.solver import (SelectionRequest, Solver, candidate_vari
                                         no_solution_message, profile_slots)
 
 # Objective weights. Each missing line is one change; it weighs more than every tie-break cost
-# a selection can add up (8 pieces x (10 + 20 + 1) = 248), so fewer changes always wins and the
-# costs below only decide between options with the same change count.
+# a selection can add up (8 pieces x (10 + 20 + 5 + 1) = 288), so fewer changes always wins and
+# the costs below only decide between options with the same change count, in this order: no
+# retune that makes another profile worse, no flagged outcome, no retune, today's pieces.
 MISSING_LINE_COST = 1000
 # Prefer not to retune: retunes spend resources and cannot be undone.
 RETUNE_COST = 10
 # Avoid even more a retune that makes a lower-priority profile worse.
 HARMFUL_RETUNE_EXTRA_COST = 20
+# Prefer an outcome no soft rule warns about; above a plain retune, below a harmful one.
+FLAGGED_OUTCOME_EXTRA_COST = 5
 # Prefer the pieces equipped today.
 SWAP_COST = 1
 
@@ -68,6 +71,8 @@ class MilpSolver(Solver):
             cost += RETUNE_COST
             if harms_other_profiles(candidate, request.pieces, request.other_profiles):
                 cost += HARMFUL_RETUNE_EXTRA_COST
+            if candidate.flags:
+                cost += FLAGGED_OUTCOME_EXTRA_COST
         if candidate.piece_name not in request.profile.equipped:
             cost += SWAP_COST
         return cost

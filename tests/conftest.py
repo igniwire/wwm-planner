@@ -1,15 +1,8 @@
-import glob
-import os
-
 import pytest
+from fixture_paths import FIXTURE
 
 from wwm_planner.adapters import XlsxRepository
 from wwm_planner.verification import BuildVerifier
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-FIXTURE = os.path.join(HERE, "fixtures", "sample_sheet_rev181.xlsx")
-# Real exported sheets (optional): every .xlsx in fixtures/real runs the oracle too.
-REAL_SHEETS = sorted(glob.glob(os.path.join(HERE, "fixtures", "real", "*.xlsx")))
 
 
 RULE_TAG_PREFIX = "R-"

@@ -8,6 +8,7 @@ from wwm_planner.domain.lines import (CAPPED, COUNT_AS, FIRST_LINE, GODSTATS, GU
                                       RETUNABLE_LINE_NUMBERS, count_key)
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.profile import Profile
+from wwm_planner.domain.retune_flag import Confidence, RetuneFlag
 from wwm_planner.domain.slots import (ALL_SLOTS, ARMOR_SLOTS, PIECES_PER_BUILD,
                                       WEAPON_SLOTS, WEAPONS_PER_BUILD)
 from wwm_planner.domain.validation import validate_inventory_and_profiles
@@ -17,6 +18,7 @@ __all__ = [
     "ALL_SLOTS", "ARMOR_SLOTS", "CAPPED", "COUNT_AS", "FIRST_LINE", "GODSTATS", "GUIDE_KEYS",
     "KNOWN_LINES", "LINES_PER_BUILD", "LINES_PER_PIECE", "ORIGIN_ONLY", "PATH_MAX", "PATH_MIN",
     "PIECES_PER_BUILD", "RETUNABLE_LINE_NUMBERS", "WEAPON_SLOTS", "WEAPONS_PER_BUILD",
-    "DataError", "Inventory", "NoSolution", "Piece", "Profile", "Variant",
+    "Confidence", "DataError", "Inventory", "NoSolution", "Piece", "Profile", "RetuneFlag",
+    "Variant",
     "changes", "count_key", "diff", "lines_of", "validate_inventory_and_profiles",
 ]

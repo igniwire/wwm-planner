@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.variant import Variant
-from wwm_planner.retuning.outcomes import library_odds
+from wwm_planner.retuning.outcomes import LibraryOdds, library_odds
 from wwm_planner.verification import ProfileResult
 
 INDENT = "   "
@@ -18,6 +18,13 @@ def format_counts(counts: Mapping[str, int]) -> str:
     same format as the sheet's Resumen tab."""
     ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
     return ", ".join(f"{count} {row}" for row, count in ordered)
+
+
+def format_odds(odds: LibraryOdds) -> str:
+    """'1 in 3', or '1 in 1–3' when flagged outcomes make the number of options uncertain."""
+    if odds.fewest_options == odds.most_options:
+        return f"{odds.hits} in {odds.most_options}"
+    return f"{odds.hits} in {odds.fewest_options}–{odds.most_options}"
 
 
 class ReportPresenter:
@@ -40,7 +47,7 @@ class ReportPresenter:
         for unequipped, equipped in result.swaps:
             lines.append(f"{INDENT}equip {equipped} instead of {unequipped}")
         for retune in result.retunes:
-            lines.append(self._retune_line(retune, pieces))
+            lines += self._retune_lines(retune, pieces)
             for worse in result.made_worse.get(retune.piece_name, ()):
                 lines.append(f"{NESTED_INDENT}makes {worse.profile_name} worse "
                              f"({worse.changes_before} → {worse.changes_after}): player "
@@ -55,11 +62,14 @@ class ReportPresenter:
         return lines
 
     @staticmethod
-    def _retune_line(retune: Variant, pieces: Mapping[str, Piece] | None) -> str:
+    def _retune_lines(retune: Variant, pieces: Mapping[str, Piece] | None) -> list[str]:
+        """The retune, then one line per soft-rule flag."""
         libraries = ", ".join(retune.libraries)
         if pieces is not None:
             odds = library_odds(pieces[retune.piece_name], retune.line_number, retune.new_line)
-            libraries = " · ".join(f"{name} 1 in {options}" for name, _, options in odds)
-        note = " (confirm in the in-game preview)" if retune.confirm_in_preview else ""
-        return (f"{INDENT}retune {retune.piece_name}: line {retune.line_number} "
-                f"{retune.old_line} → {retune.new_line} [{libraries}]{note}")
+            libraries = " · ".join(f"{entry.library} {format_odds(entry)}" for entry in odds)
+        lines = [f"{INDENT}retune {retune.piece_name}: line {retune.line_number} "
+                 f"{retune.old_line} → {retune.new_line} [{libraries}]"]
+        lines += [f"{NESTED_INDENT}confirm in the in-game preview: {flag.reason} "
+                  f"({flag.confidence.value})" for flag in retune.flags]
+        return lines

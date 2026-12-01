@@ -31,6 +31,50 @@ def a_matching_build() -> list[Piece]:
     return [Piece(slot, slot, lines, relayed=True) for slot, lines in MATCHING_BUILD_LINES.items()]
 
 
+class PieceBuilder:
+    def __init__(self, name: str) -> None:
+        self._name = name
+        self._slot = ""
+        self._lines: tuple[str, ...] = ()
+        self._relayed = False
+        self._retuned_line: int | None = None
+        self._excluded: frozenset[str] = frozenset()
+        self._history_known = True
+
+    def in_slot(self, slot: str) -> PieceBuilder:
+        self._slot = slot
+        return self
+
+    def with_lines(self, *lines: str) -> PieceBuilder:
+        self._lines = lines
+        return self
+
+    def relayed(self) -> PieceBuilder:
+        self._relayed = True
+        return self
+
+    def retuned_on(self, line_number: int) -> PieceBuilder:
+        self._retuned_line = line_number
+        return self
+
+    def with_recorded_as_retuned_out(self, *outcomes: str) -> PieceBuilder:
+        self._excluded = frozenset(outcomes)
+        return self
+
+    def with_incomplete_history(self) -> PieceBuilder:
+        self._history_known = False
+        return self
+
+    def build(self) -> Piece:
+        return Piece(self._name, self._slot, self._lines, relayed=self._relayed,
+                     retuned_line=self._retuned_line, excluded_outcomes=self._excluded,
+                     retune_history_known=self._history_known)
+
+
+def a_piece(name: str = "X") -> PieceBuilder:
+    return PieceBuilder(name)
+
+
 class ProfileBuilder:
     def __init__(self, name: str) -> None:
         self._name = name

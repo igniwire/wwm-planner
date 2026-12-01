@@ -32,7 +32,9 @@ Only `milp_solver.py` imports numpy and scipy.
   `allow_retunes=False`, gets only the pieces as they are.
 - `MilpSolver` and `BruteForceSolver` reach the same change count on the same request.
 - Tie-break, in order: no retune that makes another profile worse (`HARMFUL_RETUNE_EXTRA_COST`),
-  then no retune (`RETUNE_COST`), then the pieces equipped today (`SWAP_COST`).
+  then no outcome a soft rule flags (`FLAGGED_OUTCOME_EXTRA_COST`), then no retune
+  (`RETUNE_COST`), then the pieces equipped today (`SWAP_COST`). A flagged outcome is still a
+  valid option: the flag only breaks ties.
   `MISSING_LINE_COST` is larger than every tie-break cost a selection can add up, so fewer
   changes always wins.
 
@@ -44,8 +46,9 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 |---|---|---|
 | Verificación completa, step 1: every combination of 8 pieces with the whole inventory and every possible retune | `candidate_variants`, `MilpSolver` | `test_brute_force_cross_check.py` |
 | Verificación completa, step 5: Crit and Precision never under the guide; godstat loss only with the player's choice | `MilpSolver._bounds`, `BruteForceSolver._meets_constraints` (`keep_godstats`) | `test_properties.py::test_crit_precision_and_godstats_never_missing`, `test_edge_cases.py::test_impossible_guide_raises_no_solution` |
-| Verificación completa, step 2: with equal changes, prefer the option that makes no profile worse | `HARMFUL_RETUNE_EXTRA_COST` | `test_regressions.py::test_tie_break_built_case`, `test_tie_break_does_not_retune_other_profiles_pieces` |
+| Verificación completa, step 2: with equal changes, prefer the option that makes no profile worse | `HARMFUL_RETUNE_EXTRA_COST` | `test_regressions.py::test_tie_break_built_case` |
 | Retunes cannot be undone: prefer equipping a piece over retuning (owner decision, `CLAUDE.md`) | `RETUNE_COST` | `test_regressions.py::test_same_changes_prefers_equipping_another_piece_over_retuning` |
+| Verificación completa, step 4: outcomes that may not roll are offered, flagged; with equal changes, prefer one without flags | `FLAGGED_OUTCOME_EXTRA_COST` | `tests/unit/test_tie_break.py::test_same_changes_prefers_an_outcome_no_soft_rule_flags` |
 | Verificación completa, step 2: no resources on builds on hold | `candidate_variants` (`on_hold`) | `test_properties.py::test_build_on_hold_gets_no_retunes` |
 
 ## Known limitations

@@ -79,7 +79,13 @@ Atributos: Power sube el ataque físico (sobre todo el Max); Agility da Crit y M
   - **Bellstrike** (una sola): Power, Momentum, Max Phys, Max Bellstrike, Crit, Affinity. Es la única que da Momentum y Affinity.
   - **Silkbind, Bamboocut, Stonesplit**: Power, Agility, Min Phys, Max Phys, el Max de su camino y Crit. En armas, Max Formless en lugar del Max del camino.
   - Las opciones son las mismas para todas las piezas. La biblioteca defensiva (Max HP, Physical Defense, Body, Defense) no se usa.
-- **Qué no puede salir**: la línea pisada en el primer retuneo, la actual y todas las que ya se sacaron de esa pieza (valen para todas las bibliotecas); las que la pieza ya tiene en las líneas 2 a 5; dos Max de camino o dos Min de camino (Max Formless cuenta como Max de camino).
+- **Qué no puede salir.** La fuente más confiable es la leyenda de la pantalla de retuneo del juego: *«excludes: the affix overwritten during the initial retuning, the current Affix, and any Affixes previously retuned out from this Retuning library of this gear»*. Es decir:
+  - la línea que pisó el primer retuneo de la pieza;
+  - la línea actual;
+  - las que ya se sacaron de la pieza **con esa biblioteca**. Cuando varias bibliotecas comparten una línea (Power, Max Phys, Crit), a veces deja de salir en todas: varió de una pieza a otra, así que ante la duda preguntarle al jugador o pedirle la vista previa;
+  - una línea que la pieza ya tiene en las líneas 2 a 5. La línea 1 sí se puede repetir.
+
+  Puede salir otro Max de camino aunque la pieza ya tenga uno. Un Min de camino nunca sale de un retuneo: solo viene del primer tuneo.
 - **Elegir la biblioteca**: cualquiera sirve mientras pueda salir lo buscado; conviene la de menos opciones inútiles (si el Max de un camino ya está excluido, ese camino saca esa opción del sorteo).
 - **Antes de cada retuneo**: decir qué biblioteca usar y qué puede salir, y recomendar revisarlo en la vista previa del juego (muestra en gris lo que no puede salir). Ante la duda, consultar.
 - **La vista previa manda**: pedirle al jugador una captura de la vista previa de la biblioteca que va a usar y dar las opciones según esa captura. Si contradice lo registrado en la hoja, avisarle y actualizar la nota de la pieza.

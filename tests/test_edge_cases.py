@@ -4,7 +4,7 @@ from dataclasses import replace
 
 import openpyxl
 import pytest
-from conftest import FIXTURE
+from fixture_paths import FIXTURE
 
 from wwm_planner.adapters import XlsxRepository, parse_counts
 from wwm_planner.domain import DataError, NoSolution, Piece, Profile
@@ -43,6 +43,11 @@ def test_marked_piece_that_does_not_exist(sample_sheet):
 def test_piece_with_four_lines():
     with pytest.raises(DataError, match="4 lines"):
         Piece("X", "Disc", ("Max Phys", "Power", "Crit", "Agility"))
+
+
+def test_r_on_line_1_is_an_error():
+    with pytest.raises(DataError):
+        Piece("X", "Disc", ("Max Phys", "Max Phys", "Power", "Crit", "Agility"), retuned_line=1)
 
 
 def test_unknown_slot():

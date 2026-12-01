@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from conftest import FIXTURE, HERE
+from fixture_paths import FIXTURE, HERE
 
 BUILD_SCRIPT = Path(HERE).parent / "tools" / "build_skill.py"
 

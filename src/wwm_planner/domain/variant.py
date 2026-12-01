@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from wwm_planner.domain.retune_flag import RetuneFlag
+
 
 @dataclass(frozen=True)
 class Variant:
@@ -10,7 +12,7 @@ class Variant:
 
     line_number: the retuned line (2 to 5), or None when the piece stays as it is.
     libraries: the libraries that can roll new_line on that line.
-    confirm_in_preview: the result depends on an unknown R-line history.
+    flags: soft rules that warn new_line may not roll; the retune is still offered.
     """
 
     piece_name: str
@@ -19,7 +21,7 @@ class Variant:
     old_line: str | None = None
     new_line: str | None = None
     libraries: tuple[str, ...] = ()
-    confirm_in_preview: bool = False
+    flags: tuple[RetuneFlag, ...] = ()
 
     @property
     def is_retune(self) -> bool:

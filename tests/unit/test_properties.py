@@ -67,7 +67,9 @@ def test_build_on_hold_gets_no_retunes(sample_sheet):
 
 
 def test_expected_result_rev181(results):
-    """Regression: what the 28/11 review gave with the rev 181 inventory."""
-    expected = {"Jade PvE": (1, 1), "Jade PvP": (1, 0), "Healer PvP": (3, 2), "Healer PvE": (2, 1),
-                "Tanque PvE": (4, 2), "Wings PvE": (3, 2), "Tanque PvP": (4, 3), "Wings PvP": (3, 2)}
+    """Regression on the rev 181 inventory. Since soft retune rules flag instead of excluding,
+    Healer PvP reaches 1 through a flagged outcome (Paraguas · H line 5 → Power, already in line
+    2) and Tanque PvP reaches 2 through the priority locks; both change again when locks go."""
+    expected = {"Jade PvE": (1, 1), "Jade PvP": (1, 0), "Healer PvP": (3, 1), "Healer PvE": (2, 1),
+                "Tanque PvE": (4, 2), "Wings PvE": (3, 2), "Tanque PvP": (4, 2), "Wings PvP": (3, 2)}
     assert {k: (r.current_changes, r.best_changes) for k, r in results.items()} == expected
