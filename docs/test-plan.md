@@ -12,7 +12,7 @@ every option says what it costs.
 
 | Axis | Measure | Target | Baseline (2026-11-30) |
 |---|---|---|---|
-| Requirements | implemented `SKILL.md` rules with at least one scenario (section 2) | 100% | most rules covered by plain pytest; no `.feature` files yet |
+| Requirements | implemented `SKILL.md` rules with at least one scenario (section 2) | 100% | every capability but data validation and the xlsx adapter has its `.feature` (step 5.6 migrates those two) |
 | Code | branch coverage, `pytest --cov=wwm_planner --cov-branch` | ≥ 90% | **97%** (801 statements, 180 branches) |
 | Mutation | `mutmut` score | ≥ 80% | not measured yet: mutmut does not run on Windows; it runs in CI (Linux) |
 
@@ -43,7 +43,7 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 | R-COUNT-03 | Cómo se cuenta | totals matter, not the guide's per-piece layout | implemented | `line_counting.feature` |
 | R-COUNT-04 | Cómo se cuenta | Max Phys and Power are a minor deviation | not implemented | — |
 | R-WORK-01 | Reglas de trabajo | always check the 40 lines before giving a count | implemented | `line_counting.feature`, unit properties |
-| R-WORK-02 | Reglas de trabajo | a shared piece has one configuration; how priority applies | changing | `priority_and_shared_pieces.feature` |
+| R-WORK-02 | Reglas de trabajo | a shared piece has one configuration; how priority applies | implemented | `priority_and_shared_pieces.feature` |
 | R-WORK-03 | Reglas de trabajo | consider pending steps | not implemented | — |
 | R-WORK-04 | Reglas de trabajo | ask before any unconfirmed change; ask before calling a retune possible or impossible | Claude | evals |
 | R-PROF-01 | Perfiles PvE y PvP | the PvP guide is the PvE guide with Vs. Player for DMG vs Boss | implemented | `xlsx_adapter.feature` |
@@ -60,11 +60,11 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 | R-RET-02 | Retuneo | once a piece has an R line, only that line is retuned | implemented | `retune_rules.feature` |
 | R-RET-03 | Retuneo | 3-day wait per piece | not implemented | — |
 | R-RET-04 | Retuneo | what each library can roll; Max Formless on weapons | implemented | `retune_rules.feature` |
-| R-RET-05a | Retuneo, "Qué no puede salir" | the line overwritten in the first retune | changing (flagged, not excluded) | `retune_rules.feature`, `game_fidelity.feature` |
+| R-RET-05a | Retuneo, "Qué no puede salir" | the line overwritten in the first retune | implemented (flagged, not excluded) | `retune_rules.feature`, `game_fidelity.feature` |
 | R-RET-05b | Retuneo, "Qué no puede salir" | the current line | implemented | `retune_rules.feature` |
-| R-RET-05c | Retuneo, "Qué no puede salir" | lines already retuned out with that library | changing (per library; flagged, not excluded) | `retune_rules.feature`, `game_fidelity.feature` |
-| R-RET-05d | Retuneo, "Qué no puede salir" | a line already in lines 2–5; line 1 may repeat | changing (flagged, not excluded) | `retune_rules.feature` |
-| R-RET-05e | Retuneo, "Qué no puede salir" | another path Max may roll; a path Min never rolls | changing | `retune_rules.feature` |
+| R-RET-05c | Retuneo, "Qué no puede salir" | lines already retuned out with that library | implemented (per library; flagged, not excluded) | `retune_rules.feature`, `game_fidelity.feature` |
+| R-RET-05d | Retuneo, "Qué no puede salir" | a line already in lines 2–5; line 1 may repeat | implemented (flagged, not excluded) | `retune_rules.feature` |
+| R-RET-05e | Retuneo, "Qué no puede salir" | another path Max may roll; a path Min never rolls | implemented | `retune_rules.feature` |
 | R-RET-06 | Retuneo | choose the library with the fewest useless options | implemented | `library_recommendation.feature` |
 | R-RET-07 | Retuneo | before each retune: library, what can roll, check the preview | implemented (report) + Claude | `report_content.feature`, evals |
 | R-RET-08 | Retuneo | the in-game preview wins | Claude | evals |
@@ -80,10 +80,10 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 | R-VER-01 | Verificación completa, step 1 | every combination with the whole inventory, with the bundled optimizer | implemented | `alternatives.feature`, unit cross-check |
 | R-VER-01a | Verificación completa, step 1 | on a sheet error, explain what to fix; never make up a result | implemented (error messages) + Claude | `data_validation.feature`, evals |
 | R-VER-01b | Verificación completa, step 1 | check the result against what the conversation knows; manual analysis on request | Claude | evals |
-| R-VER-02 | Verificación completa, step 2 | shared pieces and priority; no resources on builds on hold | changing | `priority_and_shared_pieces.feature` |
+| R-VER-02 | Verificación completa, step 2 | shared pieces and priority; no resources on builds on hold | implemented | `priority_and_shared_pieces.feature` |
 | R-VER-03 | Verificación completa, step 3 | pending steps | not implemented | — |
-| R-VER-04 | Verificación completa, step 4 | retunes are not restrictive; confidence levels; guaranteed vs possible changes | changing | `retune_rules.feature`, `alternatives.feature`, `report_content.feature`, `game_fidelity.feature` |
-| R-VER-05 | Verificación completa, step 5 | the guide is the target; Crit/Precision cap shown with a label; godstat trade-off | changing | `alternatives.feature`, `report_content.feature` |
+| R-VER-04 | Verificación completa, step 4 | retunes are not restrictive; confidence levels; guaranteed vs possible changes | implemented | `retune_rules.feature`, `alternatives.feature`, `report_content.feature`, `game_fidelity.feature` |
+| R-VER-05 | Verificación completa, step 5 | the guide is the target; Crit/Precision cap shown with a label; godstat trade-off | implemented | `alternatives.feature`, `report_content.feature` |
 | R-VER-06 | Verificación completa, step 6 | compare against the current plan; nothing marked without the player's yes | Claude | evals |
 | R-PROC-NEW | Procesos, "Pieza nueva" | load a new piece and verify with it | not implemented (the optimizer only re-runs) | evals |
 | R-PROC-RES | Procesos, "Resultado de un retuneo" | record a retune result | not implemented | evals |

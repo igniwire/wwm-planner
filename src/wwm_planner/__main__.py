@@ -15,11 +15,13 @@ EXIT_USAGE = 2
 
 
 def main(arguments: Sequence[str]) -> int:
+    # The report and the error messages use characters such as "→" and "í" (sheet tab names)
+    # that the Windows console code page cannot encode.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     if len(arguments) != 1:
         print(USAGE, file=sys.stderr)
         return EXIT_USAGE
-    # The report uses characters such as "→" that the Windows console code page cannot encode.
-    sys.stdout.reconfigure(encoding="utf-8")
     try:
         inventory = XlsxRepository(arguments[0]).load()
         verification = BuildVerifier().verify(inventory.pieces, inventory.profiles)

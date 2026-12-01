@@ -117,7 +117,7 @@ Patterns and why:
 
 ## Current state (2026-12-01)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **300 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **309 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. Only
   the fixture generator `tests/make_fixture.py` is still in Spanish (task 3). Mutation checks were
   run for every retune rule and tie-break weight.

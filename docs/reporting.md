@@ -62,17 +62,16 @@ Sections refer to `skill/wwm-planner/SKILL.md`; the last row is a ground rule in
 
 | SKILL.md section | Where in the code | Tests |
 |---|---|---|
-| Retuneo, "Antes de cada retuneo": say which library to use and what can roll | `_retune_lines` (with `library_odds`, `format_odds`) | `library_recommendation.feature` (odds text through `format_odds`); the full retune line is not tested |
-| Verificación completa, step 4: "confirm in the in-game preview" with its confidence | `_retune_lines` | `retune_rules.feature` (the flags); the rendered line is not tested |
+| Retuneo, "Antes de cada retuneo": say which library to use and what can roll | `_retune_lines` (with `library_odds`, `format_odds`) | `report_content.feature`: "Every retune names each library with its odds" |
+| Verificación completa, step 4: "confirm in the in-game preview" with its confidence | `_retune_lines` | `retune_rules.feature` (the flags); `report_content.feature`: "An outcome that may not roll…" |
 | Verificación completa, step 2: show how a retune changes every other profile, with the priority as information | `_alternative_lines`, `effect_text` | `priority_and_shared_pieces.feature`: "A retune states its effect…" |
-| Reglas de trabajo: a shared piece has one configuration; the player decides | `_conflict_lines` | `priority_and_shared_pieces.feature`: "A piece the proposals configure differently is a conflict…" |
-| Verificación completa, step 5: Crit/Precision short and godstat loss labeled | `deviation_labels` | `alternatives.feature` "An option short of a capped line or a godstat…" |
-| `CLAUDE.md` ground rule 6: every retune says its library and odds | `_retune_lines` | not tested in the rendered text |
+| Reglas de trabajo: a shared piece has one configuration; the player decides | `_conflict_lines` | `priority_and_shared_pieces.feature`: "A piece the A alternatives configure differently is a conflict…" |
+| Verificación completa, step 5: Crit/Precision short and godstat loss labeled | `deviation_labels` | `alternatives.feature` "An option short of a capped line or a godstat…"; `report_content.feature`: "Every deviation from the guide is labeled" |
+| `CLAUDE.md` ground rule 6: every retune says its library and odds | `_retune_lines` | `report_content.feature`: "Every retune names each library with its odds" |
 
 ## Known limitations
 
 - Plain text only; no structured output (JSON) for other tools.
 - Odds assume every option a library can roll on that line is equally likely.
-- The rendered text is tested only for the profile header, the effect lines, the conflicts and
-  `format_counts`; labels and odds are tested through their functions. The full format is
-  covered by `report_content.feature` (test plan, pending).
+- `report_content.feature` checks single lines on one-profile inventories; the layout as a whole
+  (indents, order of blocks) is checked only by reading the sample sheet's report.

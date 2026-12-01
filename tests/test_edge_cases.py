@@ -116,3 +116,18 @@ def test_command_line_reports_bad_data_without_a_traceback(tmp_path, capsys):
     assert main([path]) == EXIT_BAD_DATA
     assert capsys.readouterr().err.startswith("Error: Duplicate piece")
     assert main([]) == EXIT_USAGE
+
+
+def test_command_line_errors_keep_accents_on_any_console(tmp_path):
+    """30/11: stdout was UTF-8 but stderr used the console code page, so on Windows an error
+    naming the Guías tab printed "Gu�as". Both streams are UTF-8 now."""
+    import subprocess
+    import sys
+    wb = openpyxl.load_workbook(FIXTURE)
+    del wb["Guías"]
+    path = os.path.join(tmp_path, "no_guides.xlsx"); wb.save(path)
+    environment = {key: value for key, value in os.environ.items()
+                   if key not in ("PYTHONIOENCODING", "PYTHONUTF8")}
+    run = subprocess.run([sys.executable, "-m", "wwm_planner", path], capture_output=True,
+                         env={**environment, "PYTHONIOENCODING": "cp850"})
+    assert "The sheet has no Guías tab" in run.stderr.decode("utf-8")

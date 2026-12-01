@@ -19,7 +19,7 @@ openpyxl.
 | `MemoryRepository(pieces, profiles)` | repository | Returns the inventory it was built with. |
 | `SummaryRow` | value object | `changes`, `extra`, `missing` from one `Resumen` row (`None` when the column is absent). |
 | `parse_counts(text)` | function | `"1 Min Phys, 2 Power"` → `{'Min Phys': 1, 'Power': 2}`. |
-| `python -m wwm_planner <sheet.xlsx>` | command line | Prints the report; exit 0, `EXIT_BAD_DATA` (1) with an `Error: …` line and no traceback, or `EXIT_USAGE` (2). |
+| `python -m wwm_planner <sheet.xlsx>` | command line | Prints the report; exit 0, `EXIT_BAD_DATA` (1) with an `Error: …` line and no traceback, or `EXIT_USAGE` (2). stdout and stderr are UTF-8 on every console (the report uses "→", errors name tabs such as `Guías`). |
 
 ## Sheet mapping
 
