@@ -1,0 +1,72 @@
+Feature: Data validation
+  Bad data stops the verification with a message that says what to fix. The optimizer never
+  makes up a result from a sheet it cannot trust.
+
+  Background:
+    Given a profile "P" that equips eight relayed pieces matching its guide
+
+  @R-VER-01a
+  Scenario Outline: A guide must add up to 40 lines
+    Given the guide of "P" asks for <delta> Power
+    When the builds are verified
+    Then the verification stops with "The guide for P adds up to <total> lines (must be 40)"
+
+    Examples:
+      | delta     | total |
+      | 1 less    | 39    |
+      | 1 more    | 41    |
+
+  @R-VER-01a
+  Scenario Outline: A guide may only have known rows and no negative values
+    Given the guide of "P" asks for <count> "<row>" instead of <count> Power
+    When the builds are verified
+    Then the verification stops with "<message>"
+
+    Examples:
+      | row        | count | message                                        |
+      | Powr       | 1     | The guide for P has unknown rows: ['Powr']     |
+      | Vs. Player | -1    | The guide for P has negative values            |
+
+  @R-VER-01a
+  Scenario: A misspelled line on a piece is named
+    Given the piece "Fan" has line 2 written "Powr"
+    When the builds are verified
+    Then the verification stops with "Fan: unknown line ['Powr'] (typo?)"
+
+  @R-VER-01a
+  Scenario Outline: A profile equips 8 pieces, one per slot, 2 of them weapons
+    Given <change>
+    When the builds are verified
+    Then the verification stops with "<message>"
+
+    Examples:
+      | change                                                   | message                                                               |
+      | "P" does not equip "Bracer"                              | P has 7 equipped pieces in 7 slots (must be 8 pieces, one per slot)   |
+      | "P" also equips a spare "Bracer" named "Bracer B"        | P has 9 equipped pieces in 8 slots (must be 8 pieces, one per slot)   |
+      | "P" equips a spare "Bracer" named "Bracer B" instead of "Fan" | P has 8 equipped pieces in 7 slots (must be 8 pieces, one per slot) |
+      | "P" equips a spare "Drum" named "Drum B" instead of "Disc" | P must have exactly 2 weapons equipped                              |
+
+  @R-VER-01a
+  Scenario: An equipped piece must be in the inventory
+    Given "P" equips "Bracer Z" instead of "Bracer"
+    When the builds are verified
+    Then the verification stops with "P has equipped pieces that are not in the inventory: ['Bracer Z']"
+
+  @R-VER-01a
+  Scenario: There must be at least one profile
+    Given no profiles
+    When the builds are verified
+    Then the verification stops with "There are no profiles"
+
+  @R-VER-01a
+  Scenario Outline: A piece has 5 lines, a known slot and its R line on 2 to 5
+    When a piece "X" is entered in slot "<slot>" with <count> lines and R line <r line>
+    Then the verification stops with "<message>"
+
+    Examples:
+      | slot | count | r line | message                                                    |
+      | Disc | 4     | none   | X: has 4 lines (must have 5)                               |
+      | Disc | 6     | none   | X: has 6 lines (must have 5)                               |
+      | Ring | 5     | none   | X: unknown slot 'Ring' (valid slots: Bracer, Chest, Disc, Drum, Fan, Greaves, Helm, Mo Blade, Pendant, Spear, Umbrella) |
+      | Disc | 5     | 1      | X: invalid R line 1 (must be 2 to 5; line 1 is never retuned) |
+      | Disc | 5     | 6      | X: invalid R line 6 (must be 2 to 5; line 1 is never retuned) |

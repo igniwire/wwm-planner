@@ -291,17 +291,17 @@ Checklist (one row per eval, pass/fail):
 
 ## 7. Baseline and migration
 
-The current suite (plain pytest, 129 tests plus one oracle case per real sheet) is the baseline;
-nothing is deleted until its replacement passes.
+The plain-pytest suite (129 tests plus one oracle case per real sheet) was the baseline; nothing
+was deleted until its replacement passed. Migration finished in step 5.6 (2026-12-01).
 
 | Today | Moves to |
 |---|---|
 | `test_rules.py` | `retune_rules.feature`, `library_recommendation.feature`, `game_fidelity.feature` |
-| `test_edge_cases.py` | `data_validation.feature`, `xlsx_adapter.feature` |
+| `test_edge_cases.py` | `data_validation.feature`, `xlsx_adapter.feature`; the unreachable-Crit case stays (sample sheet) |
 | `test_oracle.py` | stays (end-to-end regression) |
 | `test_properties.py` | `tests/unit/` |
 | `test_brute_force_cross_check.py` | `tests/unit/` (plus the alternatives completeness test) |
-| `test_regressions.py` | the feature of each regression's capability, tagged `@regression` |
+| `test_regressions.py` | reader and report regressions moved to `xlsx_adapter.feature` and `report_content.feature`; two solver regressions on the sample sheet stay |
 | `test_build_skill.py` | stays (packaging) |
 
 Tests of today's priority lock (`test_lower_priority_does_not_change_higher_priority_pieces`,

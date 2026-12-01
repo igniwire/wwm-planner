@@ -117,7 +117,7 @@ Patterns and why:
 
 ## Current state (2026-12-01)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **309 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **331 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. Only
   the fixture generator `tests/make_fixture.py` is still in Spanish (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
@@ -150,8 +150,8 @@ Patterns and why:
 
 1. ~~Refactor into the target architecture above, translating identifiers, messages and the report to
    English. Keep behavior identical: the suite must stay green at every step.~~ Done (2026-11-30).
-2. Follow the test plan in `docs/test-plan.md`: add pytest-bdd and move the tests to one `.feature`
-   per capability, tagged with the `SKILL.md` rule IDs of its traceability matrix.
+2. ~~Follow the test plan in `docs/test-plan.md`: add pytest-bdd and move the tests to one `.feature`
+   per capability, tagged with the `SKILL.md` rule IDs of its traceability matrix.~~ Done (2026-12-01).
 3. Translate `tools/limpiar_xlsx.py` and the fixture generator.
 4. Add GitHub Actions CI.
 5. After the refactor: add an English version of the spreadsheet template next to the Spanish

@@ -50,7 +50,7 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 | Tuneo y líneas de origen: origin-only lines | `ORIGIN_ONLY` (used by `retuning`) | `retune_rules.feature`: "Origin-only lines and path Min never roll" |
 | Perfiles PvE y PvP: godstats | `GODSTATS` (used by `solving`: the godstat-lines-lost dimension) | `alternatives.feature`: "An option short of a capped line or a godstat…" |
 | Verificación completa, step 5: Crit and Precision have a cap | `CAPPED` (used by `solving`: the Crit/Precision-short dimension) | `test_properties.py::test_crit_and_precision_short_is_what_the_alternative_lacks`, `test_edge_cases.py::test_unreachable_crit_is_listed_short_not_refused` |
-| Input checks (bad data never gives a made-up answer) | `validation.py`, `Piece.__post_init__` | `test_edge_cases.py` |
+| Input checks (bad data never gives a made-up answer) | `validation.py`, `Piece.__post_init__` | `data_validation.feature` |
 
 ## Known limitations
 

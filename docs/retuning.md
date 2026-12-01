@@ -71,7 +71,7 @@ Sections refer to `skill/wwm-planner/SKILL.md`, "Reglas del juego". Scenarios ar
 
 | SKILL.md section | Where in the code | Kind | Tests |
 |---|---|---|---|
-| Retuneo: line 1 is never retuned | `LineOneIsNeverRetuned` | hard | RR "Line 1 is never retuned"; `test_edge_cases.py::test_r_on_line_1_is_an_error` |
+| Retuneo: line 1 is never retuned | `LineOneIsNeverRetuned` | hard | RR "Line 1 is never retuned"; `data_validation.feature`: "A piece has 5 lines, a known slot and its R line on 2 to 5" |
 | Retuneo: only the R line can be retuned again | `OnlyTheRetunedLineAgain` | hard | RR "Once a piece has an R line…" |
 | Relay: a relayed piece is frozen | `RelayedPieceIsNeverRetuned` | hard | RR "A relayed piece is never retuned" |
 | Retuneo, "Qué no puede salir": the current line | `CannotRollCurrentLine` | hard | RR "The current line never rolls"; GF |

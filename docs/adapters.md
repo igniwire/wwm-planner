@@ -52,9 +52,11 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 
 | SKILL.md section | Where in the code | Tests |
 |---|---|---|
-| Hoja sugerida: tabs and columns | `XlsxRepository` | `test_oracle.py`, `test_edge_cases.py::test_reader_missing_column`, `test_reader_duplicate_piece`, `test_regressions.py::test_reader_accepts_the_blank_template_profile_header`, `test_blank_template_reaches_the_empty_guide_error` |
-| Perfiles PvE y PvP: PvP uses the same guide with Vs. Player instead of DMG vs Boss | `_derive_unsaved_pvp_guides` | `test_regressions.py::test_reader_derives_pvp_guides` |
-| Verificación completa, step 4: unknown R-line history | `_piece` (`Excluidas en R`, `?`) | `test_regressions.py::test_reader_r_line_history` |
+| Hoja sugerida: tabs and columns | `XlsxRepository` | `test_oracle.py`; `xlsx_adapter.feature`: Spanish names, the `Resumen` header, "A sheet the reader cannot trust…", "A file that is not the exported sheet…", the blank template |
+| Perfiles PvE y PvP: PvP uses the same guide with Vs. Player instead of DMG vs Boss | `_derive_unsaved_pvp_guides` | `xlsx_adapter.feature`: "A PvP guide with no saved value…" |
+| Verificación completa, step 4: unknown R-line history | `_piece` (`Excluidas en R`, `?`) | `xlsx_adapter.feature`: "`Excluidas en R` is optional…" |
+| Relay: only `Sí` freezes a piece; Tier 100 origin pieces are not frozen | `_piece` (`RELAYED_VALUE`) | `xlsx_adapter.feature`: "Only Sí in the Relay column…" |
+| Verificación completa, step 1: on a sheet error, `Error: …` and no traceback, on any console | `__main__.py` | `xlsx_adapter.feature`: "The command line prints the report, or one error line…" |
 | Oracle: the count matches the sheet's `Resumen` tab (`CLAUDE.md`, Testing strategy) | `summary()` | `test_oracle.py::test_count_matches_the_summary` |
 
 ## Known limitations
