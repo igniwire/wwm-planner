@@ -110,10 +110,10 @@ Patterns and why:
 
 ## Current state (2026-11-30)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **122 tests pass**
-  (plain pytest, in English; only the fixture generator `tests/make_fixture.py` is still in Spanish,
-  task 3). Mutation checks were run
-  for every retune rule and tie-break weight.
+- The code is in `src/wwm_planner/` with the architecture above, in English; **129 tests pass**
+  (plain pytest, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. Only
+  the fixture generator `tests/make_fixture.py` is still in Spanish (task 3). Mutation checks were
+  run for every retune rule and tie-break weight.
 - Findings already encoded in the code and tests:
   - The general "max 2 Max, max 3 Max+Power" limit can never trigger: lines 2–5 must be distinct,
     which already implies it. The only binding limit is casco/pechera (1 Max, 1 Power). Two old test
@@ -144,5 +144,5 @@ Patterns and why:
    updated). The xlsx adapter must read both header sets. Teaching the skill to handle the
    English sheet changes its behavior: ask the owner first.
 6. Pending owner decisions (ask, do not assume): add the `Excluidas en R` column to the sheet;
-   make `SKILL.md` call the bundled optimizer instead of writing one ad hoc; donation links
-   (postponed); repository topics (postponed).
+   donation links (postponed); repository topics (postponed). Decided: `SKILL.md` runs the
+   optimizer bundled by `tools/build_skill.py` (2026-11-30).
