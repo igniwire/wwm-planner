@@ -100,7 +100,7 @@ def test_file_that_is_not_a_spreadsheet(tmp_path):
 def test_command_line_prints_the_report(capsys):
     from wwm_planner.__main__ import main
     assert main([FIXTURE]) == 0
-    assert "## Jade PvE: today 1 → best possible 1" in capsys.readouterr().out
+    assert "## 1. Jade PvE: today 1 → best possible 1" in capsys.readouterr().out
 
 
 def test_command_line_reports_bad_data_without_a_traceback(tmp_path, capsys):

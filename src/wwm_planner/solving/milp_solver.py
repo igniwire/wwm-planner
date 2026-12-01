@@ -24,7 +24,7 @@ from wwm_planner.solving.solver import (SelectionRequest, Solver, candidate_vari
 MISSING_LINE_COST = 1000
 # Prefer not to retune: retunes spend resources and cannot be undone.
 RETUNE_COST = 10
-# Avoid even more a retune that makes a lower-priority profile worse.
+# Avoid even more a retune that makes another profile worse.
 HARMFUL_RETUNE_EXTRA_COST = 20
 # Prefer an outcome no soft rule warns about; above a plain retune, below a harmful one.
 FLAGGED_OUTCOME_EXTRA_COST = 5
@@ -67,7 +67,7 @@ class MilpSolver(Solver):
     @staticmethod
     def _tie_break_cost(request: SelectionRequest, candidate: Variant) -> int:
         cost = 0
-        if candidate.is_retune and candidate.piece_name not in request.locked_variants:
+        if candidate.is_retune:
             cost += RETUNE_COST
             if harms_other_profiles(candidate, request.pieces, request.other_profiles):
                 cost += HARMFUL_RETUNE_EXTRA_COST

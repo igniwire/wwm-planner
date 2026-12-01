@@ -9,7 +9,7 @@ El trabajo que antes se hacía a mano (contar líneas contra la guía, decidir q
 ## Qué hace
 
 - Cuenta las 40 líneas de cada build contra la guía que sigue y dice a cuántos cambios está.
-- Maneja varias builds y perfiles (PvE y PvP) con un **orden de prioridad**: una build de menor prioridad nunca empeora a una de mayor prioridad.
+- Maneja varias builds y perfiles (PvE y PvP) que comparten piezas: para cada retuneo muestra qué otras builds mejoran o empeoran, con tu **orden de prioridad** como dato, y decides tú.
 - Planea retuneos: qué línea cambiar, qué biblioteca usar y qué puede salir.
 - Evalúa cada pieza nueva contra **todo** el inventario, material incluido, y propone dónde va.
 - Arma la lista de pasos pendientes (retuneos, búsquedas, cambios de equipo) y guarda el historial.

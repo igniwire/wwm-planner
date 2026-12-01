@@ -22,7 +22,7 @@ def guide_swaps_one_line(build, wanted, current):
 def verify(build):
     inventory = (an_inventory().with_pieces(build["pieces"])
                  .with_profiles(build["profile"].build()).build().load())
-    [result] = BuildVerifier().verify(inventory.pieces, inventory.profiles)
+    [result] = BuildVerifier().verify(inventory.pieces, inventory.profiles).profiles
     return result
 
 

@@ -22,11 +22,11 @@ def main(arguments: Sequence[str]) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     try:
         inventory = XlsxRepository(arguments[0]).load()
-        results = BuildVerifier().verify(inventory.pieces, inventory.profiles)
+        verification = BuildVerifier().verify(inventory.pieces, inventory.profiles)
     except (DataError, NoSolution) as error:
         print(f"Error: {error}", file=sys.stderr)
         return EXIT_BAD_DATA
-    print(ReportPresenter().render(results, inventory.pieces))
+    print(ReportPresenter().render(verification, inventory.pieces))
     return 0
 
 

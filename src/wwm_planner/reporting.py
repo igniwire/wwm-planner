@@ -7,7 +7,8 @@ from collections.abc import Mapping, Sequence
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.variant import Variant
 from wwm_planner.retuning.outcomes import LibraryOdds, library_odds
-from wwm_planner.verification import ProfileResult
+from wwm_planner.solving.solver import ProfileEffect
+from wwm_planner.verification import ProfileResult, SharedPieceConflict, Verification
 
 INDENT = "   "
 NESTED_INDENT = INDENT * 2
@@ -27,20 +28,34 @@ def format_odds(odds: LibraryOdds) -> str:
     return f"{odds.hits} in {odds.fewest_options}–{odds.most_options}"
 
 
+def describe_variant(variant: Variant) -> str:
+    """'as it is', or 'line 3 Agility → Power'."""
+    if not variant.is_retune:
+        return "as it is"
+    return f"line {variant.line_number} {variant.old_line} → {variant.new_line}"
+
+
 class ReportPresenter:
-    def render(self, results: Sequence[ProfileResult],
+    """Profiles are numbered in priority order; the number is information for the player and
+    is repeated wherever another profile is named."""
+
+    def render(self, verification: Verification,
                pieces: Mapping[str, Piece] | None = None) -> str:
         """pieces: when given, each retune shows every library's odds instead of only the
         libraries that can roll it."""
+        numbers = {result.profile_name: number
+                   for number, result in enumerate(verification.profiles, start=1)}
         lines: list[str] = []
-        for result in results:
-            lines += self._profile_lines(result, pieces)
+        for result in verification.profiles:
+            lines += self._profile_lines(result, numbers, pieces)
+        if verification.conflicts:
+            lines += self._conflict_lines(verification.conflicts, numbers)
         return "\n".join(lines)
 
-    def _profile_lines(self, result: ProfileResult,
+    def _profile_lines(self, result: ProfileResult, numbers: Mapping[str, int],
                        pieces: Mapping[str, Piece] | None) -> list[str]:
-        lines = [f"## {result.profile_name}: today {result.current_changes} → "
-                 f"best possible {result.best_changes}"]
+        lines = [f"## {numbers[result.profile_name]}. {result.profile_name}: today "
+                 f"{result.current_changes} → best possible {result.best_changes}"]
         if result.missing or result.extra:
             lines.append(f"{INDENT}missing {format_counts(result.missing) or 'nothing'} · "
                          f"extra {format_counts(result.extra) or 'nothing'}")
@@ -48,14 +63,8 @@ class ReportPresenter:
             lines.append(f"{INDENT}equip {equipped} instead of {unequipped}")
         for retune in result.retunes:
             lines += self._retune_lines(retune, pieces)
-            for worse in result.made_worse.get(retune.piece_name, ()):
-                lines.append(f"{NESTED_INDENT}makes {worse.profile_name} worse "
-                             f"({worse.changes_before} → {worse.changes_after}): player "
-                             f"decides; lower-priority profiles below assume this retune is done")
-        if result.made_worse:
-            alternative = result.changes_without_making_others_worse
-            lines.append(f"{INDENT}without making lower-priority profiles worse: "
-                         f"{alternative if alternative is not None else 'no option'}")
+            lines += [f"{NESTED_INDENT}{effect_text(effect, numbers)}"
+                      for effect in result.effects.get(retune.piece_name, ())]
         if result.changes_if_godstat_dropped is not None:
             lines.append(f"{INDENT}dropping a godstat would lower it to "
                          f"{result.changes_if_godstat_dropped}")
@@ -73,3 +82,23 @@ class ReportPresenter:
         lines += [f"{NESTED_INDENT}confirm in the in-game preview: {flag.reason} "
                   f"({flag.confidence.value})" for flag in retune.flags]
         return lines
+
+    @staticmethod
+    def _conflict_lines(conflicts: Sequence[SharedPieceConflict],
+                        numbers: Mapping[str, int]) -> list[str]:
+        """Shared pieces the proposals configure differently: what each profile wants."""
+        lines = ["## Shared-piece conflicts (the player decides)"]
+        for conflict in conflicts:
+            wanted = " · ".join(f"{numbers[name]}. {name} wants {describe_variant(variant)}"
+                                for name, variant in conflict.proposals)
+            lines.append(f"{INDENT}{conflict.piece_name}: {wanted}")
+        return lines
+
+
+def effect_text(effect: ProfileEffect, numbers: Mapping[str, int]) -> str:
+    """'also improves 3. Healer PvP (3 → 2)' or 'makes 5. Tanque PvE worse (2 → 3)'."""
+    named = f"{numbers[effect.profile_name]}. {effect.profile_name}"
+    counts = f"({effect.changes_before} → {effect.changes_after})"
+    if effect.makes_worse:
+        return f"makes {named} worse {counts}"
+    return f"also improves {named} {counts}"

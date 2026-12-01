@@ -9,7 +9,7 @@ The work that used to be done by hand (counting lines against the guide, decidin
 ## What it does
 
 - Counts the 40 lines of each build against the guide it follows and tells you how many changes away it is.
-- Handles several builds and profiles (PvE and PvP) with a **priority order**: a lower-priority build never makes a higher-priority one worse.
+- Handles several builds and profiles (PvE and PvP) that share pieces: for every retune it shows which other builds get better or worse, with your **priority order** as information, and you decide.
 - Plans retunes: which line to change, which library to use and what can roll.
 - Checks every new piece against your **whole** inventory, spare material included, and suggests where it goes.
 - Keeps a list of pending steps (retunes, pieces to look for, gear swaps) and a history of what was done.

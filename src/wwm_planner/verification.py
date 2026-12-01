@@ -1,4 +1,5 @@
-"""Full verification: every profile in priority order, sharing one inventory (Service)."""
+"""Full verification: every profile against the whole inventory, sharing one inventory
+(Service)."""
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -12,8 +13,8 @@ from wwm_planner.domain.profile import Profile
 from wwm_planner.domain.validation import validate_inventory_and_profiles
 from wwm_planner.domain.variant import Variant
 from wwm_planner.solving.milp_solver import MilpSolver
-from wwm_planner.solving.solver import (ProfileMadeWorse, SelectionRequest, Solver,
-                                        profiles_made_worse)
+from wwm_planner.solving.solver import (ProfileEffect, SelectionRequest, Solver,
+                                        effects_on_other_profiles)
 
 
 @dataclass(frozen=True)
@@ -22,10 +23,8 @@ class ProfileResult:
 
     swaps: (unequip, equip) pairs.
     changes_if_godstat_dropped: fewer changes reachable by losing a godstat, if any.
-    made_worse: retunes chosen for this profile that make lower-priority profiles worse
-        (piece name -> who). The player decides on them; lower-priority results assume they
-        are done.
-    changes_without_making_others_worse: the best change count without those retunes.
+    effects: for each retune of this profile (piece name), how it changes every other profile
+        that equips the piece today, either direction. The player decides.
     """
 
     profile_name: str
@@ -36,43 +35,53 @@ class ProfileResult:
     extra: Mapping[str, int]
     changes_if_godstat_dropped: int | None = None
     swaps: tuple[tuple[str, str], ...] = ()
-    made_worse: Mapping[str, tuple[ProfileMadeWorse, ...]] = field(
+    effects: Mapping[str, tuple[ProfileEffect, ...]] = field(
         default_factory=lambda: MappingProxyType({}))
-    changes_without_making_others_worse: int | None = None
 
     @property
     def retunes(self) -> list[Variant]:
         return [variant for variant in self.selection if variant.is_retune]
 
 
-class BuildVerifier:
-    """Solves each profile in priority order (the order of the list).
+@dataclass(frozen=True)
+class SharedPieceConflict:
+    """A piece that two or more profiles' proposals configure differently.
 
-    A piece selected by a higher-priority profile is locked as it ended up for the profiles
-    after it."""
+    proposals: (profile name, variant) for every profile whose proposal uses the piece."""
+
+    piece_name: str
+    proposals: tuple[tuple[str, Variant], ...]
+
+
+@dataclass(frozen=True)
+class Verification:
+    """profiles: one result per profile, in the order given (priority, as information).
+    conflicts: shared pieces the proposals configure differently; the player decides."""
+
+    profiles: tuple[ProfileResult, ...]
+    conflicts: tuple[SharedPieceConflict, ...]
+
+
+class BuildVerifier:
+    """Solves each profile with the whole inventory. No piece is locked by another profile:
+    priority is information for the player, not a constraint."""
 
     def __init__(self, solver: Solver | None = None) -> None:
         self._solver = solver if solver is not None else MilpSolver()
 
-    def verify(self, pieces: Mapping[str, Piece],
-               profiles: Sequence[Profile]) -> list[ProfileResult]:
+    def verify(self, pieces: Mapping[str, Piece], profiles: Sequence[Profile]) -> Verification:
         validate_inventory_and_profiles(pieces, profiles)
-        locked: dict[str, Variant] = {}
-        results = []
-        for position, profile in enumerate(profiles):
-            request = SelectionRequest(profile, pieces, locked, tuple(profiles[position + 1:]))
-            result = self._verify_profile(request)
-            results.append(result)
-            for variant in result.selection:
-                locked.setdefault(variant.piece_name, variant)
-        return results
+        results = tuple(
+            self._verify_profile(SelectionRequest(
+                profile, pieces, tuple(other for other in profiles if other is not profile)))
+            for profile in profiles)
+        return Verification(results, shared_piece_conflicts(results))
 
     def _verify_profile(self, request: SelectionRequest) -> ProfileResult:
         profile, pieces = request.profile, request.pieces
         selection = self._solver.solve(request)
         best_changes = changes(lines_of(selection, pieces), profile.guide)
         difference = diff(lines_of(selection, pieces), profile.guide)
-        made_worse = self._retunes_that_make_others_worse(request, selection)
         return ProfileResult(
             profile_name=profile.name,
             current_changes=changes(lines_of(profile.equipped, pieces), profile.guide),
@@ -84,37 +93,28 @@ class BuildVerifier:
                                     if count > 0}),
             changes_if_godstat_dropped=self._changes_if_godstat_dropped(request, best_changes),
             swaps=self._swaps(request, selection),
-            made_worse=MappingProxyType(made_worse),
-            changes_without_making_others_worse=(
-                self._changes_without_making_others_worse(request) if made_worse else None))
+            effects=MappingProxyType(self._retune_effects(request, selection)))
 
     def _changes_if_godstat_dropped(self, request: SelectionRequest,
                                     best_changes: int) -> int | None:
-        fewer = self._best_changes_or_none(replace(request, keep_godstats=False))
-        return fewer if fewer is not None and fewer < best_changes else None
-
-    def _changes_without_making_others_worse(self, request: SelectionRequest) -> int | None:
-        return self._best_changes_or_none(replace(request, allow_harmful_retunes=False))
-
-    def _best_changes_or_none(self, request: SelectionRequest) -> int | None:
         try:
-            selection = self._solver.solve(request)
+            selection = self._solver.solve(replace(request, keep_godstats=False))
         except NoSolution:
             return None
-        return changes(lines_of(selection, request.pieces), request.profile.guide)
+        fewer = changes(lines_of(selection, request.pieces), request.profile.guide)
+        return fewer if fewer < best_changes else None
 
     @staticmethod
-    def _retunes_that_make_others_worse(
-            request: SelectionRequest,
-            selection: list[Variant]) -> dict[str, tuple[ProfileMadeWorse, ...]]:
-        made_worse = {}
+    def _retune_effects(request: SelectionRequest,
+                        selection: list[Variant]) -> dict[str, tuple[ProfileEffect, ...]]:
+        effects = {}
         for variant in selection:
-            if not variant.is_retune or variant.piece_name in request.locked_variants:
+            if not variant.is_retune:
                 continue
-            worse = profiles_made_worse(variant, request.pieces, request.other_profiles)
-            if worse:
-                made_worse[variant.piece_name] = tuple(worse)
-        return made_worse
+            found = effects_on_other_profiles(variant, request.pieces, request.other_profiles)
+            if found:
+                effects[variant.piece_name] = tuple(found)
+        return effects
 
     @staticmethod
     def _swaps(request: SelectionRequest,
@@ -128,3 +128,13 @@ class BuildVerifier:
             unequipped = next(name for name in equipped if pieces[name].slot == slot)
             swaps.append((unequipped, variant.piece_name))
         return tuple(swaps)
+
+
+def shared_piece_conflicts(results: Sequence[ProfileResult]) -> tuple[SharedPieceConflict, ...]:
+    """Pieces whose proposed lines differ between profiles, in order of first appearance."""
+    proposals: dict[str, list[tuple[str, Variant]]] = {}
+    for result in results:
+        for variant in result.selection:
+            proposals.setdefault(variant.piece_name, []).append((result.profile_name, variant))
+    return tuple(SharedPieceConflict(name, tuple(found)) for name, found in proposals.items()
+                 if len({variant.lines for _, variant in found}) > 1)

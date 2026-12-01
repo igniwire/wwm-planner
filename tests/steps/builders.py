@@ -80,6 +80,7 @@ class ProfileBuilder:
         self._name = name
         self._guide: Counter[str] = Counter()
         self._equipped: list[str] = []
+        self._on_hold = False
 
     def wanting(self, pieces: Iterable[Piece]) -> ProfileBuilder:
         """Equip these pieces and take their lines as the guide (a build at 0 changes)."""
@@ -94,9 +95,13 @@ class ProfileBuilder:
         self._guide[wants] += 1
         return self
 
+    def on_hold(self) -> ProfileBuilder:
+        self._on_hold = True
+        return self
+
     def build(self) -> Profile:
         guide = {line: count for line, count in self._guide.items() if count}
-        return Profile(self._name, guide, tuple(self._equipped))
+        return Profile(self._name, guide, tuple(self._equipped), on_hold=self._on_hold)
 
 
 def a_profile(name: str) -> ProfileBuilder:

@@ -28,23 +28,24 @@ def test_never_worse_than_today(results):
         assert r.best_changes <= r.current_changes, r.profile_name
 
 
-def test_a_shared_piece_has_a_single_configuration(results):
+def test_every_shared_piece_configured_two_ways_is_a_reported_conflict(verification):
+    """A piece has one configuration in the game; when proposals disagree on it, the report
+    lists it as a conflict for the player to decide (R-WORK-02)."""
     config = defaultdict(set)
-    for r in results.values():
+    for r in verification.profiles:
         for v in r.selection:
             config[v.piece_name].add(v.lines)
-    assert all(len(c) == 1 for c in config.values()), {k: c for k, c in config.items() if len(c) > 1}
+    disagreeing = {name for name, lines in config.items() if len(lines) > 1}
+    assert {c.piece_name for c in verification.conflicts} == disagreeing
 
 
-def test_lower_priority_does_not_change_higher_priority_pieces(sample_sheet, results):
-    _, profiles, _ = sample_sheet
-    locked = {}
-    for p in profiles:
-        for v in results[p.name].selection:
-            if v.piece_name in locked:
-                assert v.lines == locked[v.piece_name], (p.name, v.piece_name)
-            else:
-                locked[v.piece_name] = v.lines
+def test_priority_order_does_not_change_any_result(sample_sheet, results):
+    """Priority is information, not a lock: solving the profiles in reverse order gives the
+    same result for each (R-VER-02)."""
+    pieces, profiles, _ = sample_sheet
+    reversed_results = BuildVerifier().verify(pieces, profiles[::-1]).profiles
+    assert {r.profile_name: r.selection for r in reversed_results} == {
+        name: r.selection for name, r in results.items()}
 
 
 def test_retunes_respect_relay_and_r_line(sample_sheet, results):
@@ -60,16 +61,14 @@ def test_build_on_hold_gets_no_retunes(sample_sheet):
     pieces, profiles, _ = sample_sheet
     on_hold_profiles = [Profile(p.name, p.guide, p.equipped, on_hold=(p.name == "Wings PvP"))
                         for p in profiles]
-    res = {r.profile_name: r for r in BuildVerifier().verify(pieces, on_hold_profiles)}
-    own_retunes = [v for v in res["Wings PvP"].retunes
-                   if all(v not in res[q].selection for q in res if q != "Wings PvP")]
-    assert own_retunes == []
+    res = {r.profile_name: r for r in BuildVerifier().verify(pieces, on_hold_profiles).profiles}
+    assert res["Wings PvP"].retunes == []
 
 
 def test_expected_result_rev181(results):
-    """Regression on the rev 181 inventory. Since soft retune rules flag instead of excluding,
-    Healer PvP reaches 1 through a flagged outcome (Paraguas · H line 5 → Power, already in line
-    2) and Tanque PvP reaches 2 through the priority locks; both change again when locks go."""
+    """Regression on the rev 181 inventory, every profile solved with the whole inventory.
+    Healer PvP reaches 1 and Tanque PvP 2 through flagged outcomes (soft retune rules flag
+    instead of excluding)."""
     expected = {"Jade PvE": (1, 1), "Jade PvP": (1, 0), "Healer PvP": (3, 1), "Healer PvE": (2, 1),
                 "Tanque PvE": (4, 2), "Wings PvE": (3, 2), "Tanque PvP": (4, 2), "Wings PvP": (3, 2)}
     assert {k: (r.current_changes, r.best_changes) for k, r in results.items()} == expected

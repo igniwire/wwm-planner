@@ -10,7 +10,7 @@ live only in `skill/wwm-planner/SKILL.md`; these docs point to its sections and 
 | `domain/` | Game concepts as immutable value objects, counting against a guide, input checks. | [domain.md](domain.md) |
 | `retuning/` | What a retune can roll on one piece, library odds, piece-line limits. | [retuning.md](retuning.md) |
 | `solving/` | Picks the best 8 pieces for one profile (MILP in production, brute force as test oracle). | [solving.md](solving.md) |
-| `verification.py` | Runs every profile in priority order over the shared inventory. | [verification.md](verification.md) |
+| `verification.py` | Solves every profile with the whole shared inventory; reports retune effects and shared-piece conflicts. | [verification.md](verification.md) |
 | `reporting.py` | Turns results into the report text Claude explains to the player. | [reporting.md](reporting.md) |
 | `adapters/`, `__main__.py` | Where the inventory comes from (the exported sheet, or memory for tests) and the command line. | [adapters.md](adapters.md) |
 

@@ -48,8 +48,7 @@ then the code. A code change updates its package doc in the same commit.
    Precision short, a godstat lost, another profile made worse). The guide is always the target:
    the optimizer never relaxes it on its own; adjusting it is a conversation between the player and
    Claude, recorded in the sheet. The tool optimizes line counts, not probabilities: retune results
-   are random and odds are information. Some code predates this rule (profile priority locks
-   pieces) and is being changed.
+   are random and odds are information.
 
 ## Target architecture (approved)
 
@@ -118,7 +117,7 @@ Patterns and why:
 
 ## Current state (2026-12-01)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **295 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **299 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. Only
   the fixture generator `tests/make_fixture.py` is still in Spanish (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
@@ -129,13 +128,12 @@ Patterns and why:
     Helm/Chest limit (1 Max, 1 Power). The general "max 2 Max, max 3 Max+Power" limit was implied
     by distinct lines 2–5 and was dropped. Two old test cases passed for the wrong reason
     (duplicate lines), which is why mutation checks matter.
-  - Shared pieces (owner decision, 2026-11-30): profiles are solved in priority order, and a
-    piece a higher-priority profile selected is locked as it ended up. A shared piece is retuned
-    only when it improves the higher-priority profile. If the retune makes a lower-priority
-    profile worse, the player decides: the report shows who gets worse and by how much, the
-    change count without that retune, and that lower-priority results assume the retune is done.
+  - Shared pieces (owner decision, 2026-11-30): priority is information, not a lock. Every
+    profile is solved with the whole inventory; each retune states how it changes every other
+    profile that equips the piece today ("also improves", "makes … worse", a → b), and pieces
+    the proposals configure differently are listed as conflicts. The player decides.
   - Tie-break: among options with the same change count, prefer no retune that makes a
-    lower-priority profile worse, then no flagged outcome, then no retune at all, then the pieces
+    other profile worse, then no flagged outcome, then no retune at all, then the pieces
     equipped today.
   - Another path Max may roll on a piece that already has one; a path Min never comes from a
     retune (no library lists it).
