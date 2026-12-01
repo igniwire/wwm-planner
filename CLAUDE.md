@@ -42,6 +42,14 @@ then the code. A code change updates its package doc in the same commit.
 6. **Retunes and relays in the game cannot be undone.** Every retune the tool proposes must say which
    library to use and its odds, and must be flagged "confirm in the in-game preview" when the line's
    history is unknown. The in-game preview always wins over the tool.
+7. **The optimizer generates and explains options; the player decides.** It never decides for the
+   player and never hides an option silently: whatever it discards must be explained by a rule the
+   game enforces, and every deviation from the guide is shown (missing or extra lines, Crit or
+   Precision short, a godstat lost, another profile made worse). The guide is always the target:
+   the optimizer never relaxes it on its own; adjusting it is a conversation between the player and
+   Claude, recorded in the sheet. The tool optimizes line counts, not probabilities: retune results
+   are random and odds are information. Some code predates this rule (profile priority locks
+   pieces; some retune rules exclude outcomes instead of flagging them) and is being changed.
 
 ## Target architecture (approved)
 
