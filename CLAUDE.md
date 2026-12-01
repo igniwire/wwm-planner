@@ -144,7 +144,8 @@ Patterns and why:
 
 1. ~~Refactor into the target architecture above, translating identifiers, messages and the report to
    English. Keep behavior identical: the suite must stay green at every step.~~ Done (2026-11-30).
-2. Add pytest-bdd; move rule, edge-case, oracle and regression tests to `.feature` files.
+2. Follow the test plan in `docs/test-plan.md`: add pytest-bdd and move the tests to one `.feature`
+   per capability, tagged with the `SKILL.md` rule IDs of its traceability matrix.
 3. Translate `tools/limpiar_xlsx.py` and the fixture generator.
 4. Add GitHub Actions CI.
 5. After the refactor: add an English version of the spreadsheet template next to the Spanish

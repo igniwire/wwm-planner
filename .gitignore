@@ -6,3 +6,4 @@ tests/fixtures/real/
 *.egg-info/
 build/
 dist/
+.coverage

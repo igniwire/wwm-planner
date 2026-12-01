@@ -1,0 +1,314 @@
+# Test plan
+
+How the optimizer is tested: which game rules each test checks, how the suite is organized, what
+coverage it reaches and what pytest cannot cover. Game rules live only in
+`skill/wwm-planner/SKILL.md`; this plan refers to them by ID and section, never by copying them.
+
+The plan follows ground rule 7 in `CLAUDE.md`: the optimizer generates and explains options and
+the player decides. So most tests check two things: that no valid option is hidden, and that
+every option says what it costs.
+
+## 1. Coverage targets
+
+| Axis | Measure | Target | Baseline (2026-11-30) |
+|---|---|---|---|
+| Requirements | implemented `SKILL.md` rules with at least one scenario (section 2) | 100% | most rules covered by plain pytest; no `.feature` files yet |
+| Code | branch coverage, `pytest --cov=wwm_planner --cov-branch` | ≥ 90% | **97%** (801 statements, 180 branches) |
+| Mutation | `mutmut` score | ≥ 80% | not measured yet: mutmut does not run on Windows; it runs in CI (Linux) |
+
+Uncovered branches at baseline, all to be covered by the data-validation and adapter features:
+no profiles, unknown guide rows, negative guide values, a profile without exactly 2 weapons
+(`domain/validation.py`); file not found, missing tab, `Resumen` without profiles, profile without
+a guide (`adapters/xlsx_repository.py`); `MemoryRepository` (unused until the `.feature` files);
+the "dropping a godstat" report line; no solution while computing an alternative; a slot with no
+piece; one command-line error branch.
+
+Until mutmut runs, every rule change keeps the manual mutation check from `CLAUDE.md`: inject the
+bug, confirm a test fails, and watch for tests that fail for the wrong reason.
+
+## 2. Traceability matrix
+
+Every rule in `SKILL.md` gets an ID. **Status**:
+
+- `implemented`: the optimizer enforces it today;
+- `changing`: an approved change to the rule lands in `SKILL.md` in the same commit as its code;
+  its scenarios describe the new behavior and are written test first;
+- `not implemented`: the optimizer does not model it; Claude applies it with the player;
+- `Claude`: it is about Claude's own behavior; covered by conversation evals (section 6).
+
+| ID | `SKILL.md` section | Rule (short name) | Status | Covered by |
+|---|---|---|---|---|
+| R-COUNT-01 | Cómo se cuenta | 5 lines per piece, 40 per build, totals per line type | implemented | `line_counting.feature`, oracle |
+| R-COUNT-02 | Cómo se cuenta | a change is one extra plus one missing line | implemented | `line_counting.feature`, oracle |
+| R-COUNT-03 | Cómo se cuenta | totals matter, not the guide's per-piece layout | implemented | `line_counting.feature` |
+| R-COUNT-04 | Cómo se cuenta | Max Phys and Power are a minor deviation | not implemented | — |
+| R-WORK-01 | Reglas de trabajo | always check the 40 lines before giving a count | implemented | `line_counting.feature`, unit properties |
+| R-WORK-02 | Reglas de trabajo | a shared piece has one configuration; how priority applies | changing | `priority_and_shared_pieces.feature` |
+| R-WORK-03 | Reglas de trabajo | consider pending steps | not implemented | — |
+| R-WORK-04 | Reglas de trabajo | ask before any unconfirmed change; ask before calling a retune possible or impossible | Claude | evals |
+| R-PROF-01 | Perfiles PvE y PvP | the PvP guide is the PvE guide with Vs. Player for DMG vs Boss | implemented | `xlsx_adapter.feature` |
+| R-PROF-02 | Perfiles PvE y PvP | godstats | implemented | `alternatives.feature` |
+| R-PROF-03 | Perfiles PvE y PvP | a piece without godstats and without lost lines is evaluated for both profiles | implemented | `alternatives.feature` |
+| R-PATH-01 | Líneas de camino | Max Formless counts as the build's own path | implemented (one guide row "Max Formless / Max Stonesplit") | `line_counting.feature` |
+| R-PATH-02 | Líneas de camino | an own-path line is admissible while the build is in progress | not implemented | — |
+| R-PATH-03 | Líneas de camino | another path's line is a lost line | implemented (counted as extra) | `line_counting.feature` |
+| R-PRIO-01 | Prioridad de líneas | which deviation to accept first | not implemented | — |
+| R-ORIG-01 | Tuneo y líneas de origen | origin-only lines never roll | implemented | `retune_rules.feature` |
+| R-ORIG-02 | Tuneo y líneas de origen | where each origin-only line appears | not implemented | — |
+| R-ORIG-03 | Tuneo y líneas de origen | Single-Target or Area Mystic becomes All Mystic on relay | not implemented | — |
+| R-RET-01 | Retuneo | line 1 is never retuned | implemented | `retune_rules.feature` |
+| R-RET-02 | Retuneo | once a piece has an R line, only that line is retuned | implemented | `retune_rules.feature` |
+| R-RET-03 | Retuneo | 3-day wait per piece | not implemented | — |
+| R-RET-04 | Retuneo | what each library can roll; Max Formless on weapons | implemented | `retune_rules.feature` |
+| R-RET-05a | Retuneo, "Qué no puede salir" | the line overwritten in the first retune | changing (flagged, not excluded) | `retune_rules.feature`, `game_fidelity.feature` |
+| R-RET-05b | Retuneo, "Qué no puede salir" | the current line | implemented | `retune_rules.feature` |
+| R-RET-05c | Retuneo, "Qué no puede salir" | lines already retuned out with that library | changing (per library; flagged, not excluded) | `retune_rules.feature`, `game_fidelity.feature` |
+| R-RET-05d | Retuneo, "Qué no puede salir" | a line already in lines 2–5; line 1 may repeat | changing (flagged, not excluded) | `retune_rules.feature` |
+| R-RET-05e | Retuneo, "Qué no puede salir" | another path Max may roll; a path Min never rolls | changing | `retune_rules.feature` |
+| R-RET-06 | Retuneo | choose the library with the fewest useless options | implemented | `library_recommendation.feature` |
+| R-RET-07 | Retuneo | before each retune: library, what can roll, check the preview | implemented (report) + Claude | `report_content.feature`, evals |
+| R-RET-08 | Retuneo | the in-game preview wins | Claude | evals |
+| R-RET-09 | Retuneo | identify the piece by its in-game name and a value | Claude | evals |
+| R-RELAY-01 | Relay | a relayed piece is frozen | implemented | `retune_rules.feature` |
+| R-RELAY-02 | Relay | Tier 100 origin pieces are not frozen | implemented (only `Relay` marks a piece frozen) | `xlsx_adapter.feature` |
+| R-LIM-01 | Límites por pieza | at most 2 Max and 3 Max+Power; Helm and Chest at most 1 Max and 1 Power | implemented; Helm/Chest changing (flagged, not excluded) | `retune_rules.feature`, unit |
+| R-LIM-02 | Límites por pieza | only line 1 may repeat; lines 2–5 distinct | implemented | `retune_rules.feature` |
+| R-ATT-* | Attunements | all attunement rules | not implemented | evals |
+| R-SET-* | Sets | set choices and guide compensation | not implemented | evals |
+| R-NAME-* | Nombres | piece naming | not implemented | evals |
+| R-VER-00 | Verificación completa, step 0 | remind the player to load missing pieces | Claude | evals |
+| R-VER-01 | Verificación completa, step 1 | every combination with the whole inventory, with the bundled optimizer | implemented | `alternatives.feature`, unit cross-check |
+| R-VER-01a | Verificación completa, step 1 | on a sheet error, explain what to fix; never make up a result | implemented (error messages) + Claude | `data_validation.feature`, evals |
+| R-VER-01b | Verificación completa, step 1 | check the result against what the conversation knows; manual analysis on request | Claude | evals |
+| R-VER-02 | Verificación completa, step 2 | shared pieces and priority; no resources on builds on hold | changing | `priority_and_shared_pieces.feature` |
+| R-VER-03 | Verificación completa, step 3 | pending steps | not implemented | — |
+| R-VER-04 | Verificación completa, step 4 | retunes are not restrictive; confidence levels; guaranteed vs possible changes | changing | `retune_rules.feature`, `alternatives.feature`, `report_content.feature`, `game_fidelity.feature` |
+| R-VER-05 | Verificación completa, step 5 | the guide is the target; Crit/Precision cap shown with a label; godstat trade-off | changing | `alternatives.feature`, `report_content.feature` |
+| R-VER-06 | Verificación completa, step 6 | compare against the current plan; nothing marked without the player's yes | Claude | evals |
+| R-PROC-NEW | Procesos, "Pieza nueva" | load a new piece and verify with it | not implemented (the optimizer only re-runs) | evals |
+| R-PROC-RES | Procesos, "Resultado de un retuneo" | record a retune result | not implemented | evals |
+| R-PROC-STEP | Procesos, "Pasos" | step generation | not implemented | evals |
+| R-SHEET | Hoja sugerida | tabs and columns the reader needs | implemented | `xlsx_adapter.feature`, oracle |
+
+## 3. Suite layout
+
+```
+tests/
+  features/          one .feature per capability (pytest-bdd), readable as game rules
+  steps/             step definitions and Test Data Builders
+  unit/              properties, brute-force cross-check, completeness, metamorphic tests
+  fixtures/          sample_sheet_rev181.xlsx (+ make_fixture.py); real/ is git-ignored
+  previews/          the preview corpus (section 5)
+```
+
+- Scenarios test the system from the outside: inventory → verification → report. They build a
+  small synthetic inventory with Test Data Builders through `MemoryRepository`, so each scenario
+  checks one thing:
+
+  ```python
+  a_piece("Bracer X").in_slot("Bracer").with_lines("Crit", "Power", "Agility", "Max Phys", "Vs. Player").retuned_on(3)
+  a_profile("P").wanting(power=9, max_phys=8, ...).equipping("Bracer E", ...)
+  ```
+
+- One thing checked per scenario; `Scenario Outline` + `Examples` for rule tables.
+- The sheet oracle (`sample_sheet_rev181.xlsx` and every `.xlsx` in `tests/fixtures/real/`) stays as
+  the end-to-end regression.
+- Each scenario names its rule ID in a tag (`@R-RET-01`), so the matrix can be checked by a script.
+
+## 4. Capabilities
+
+Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision table.
+
+### line_counting.feature
+
+| Scenario | Technique |
+|---|---|
+| A build that matches the guide has 0 changes | EC |
+| One extra and one missing line is 1 change | BV |
+| Unbalanced extra and missing: the change count is the larger total | EC |
+| Line position inside a piece does not matter | EC |
+| Max Formless and Max Stonesplit count in the same guide row | EC |
+| A line from another path counts as extra | EC |
+| Fewer or more than 40 lines is never counted | BV |
+
+### retune_rules.feature
+
+| Scenario | Technique |
+|---|---|
+| Line 1 never rolls; lines 2–5 can | BV |
+| A relayed piece has no retune; a Tier 100 origin piece without relay does | EC |
+| With an R line, only that line is offered | EC |
+| The current line never rolls | EC |
+| Each library rolls only its list; weapons get Max Formless (Outline per library × armor/weapon) | DT |
+| Origin-only lines and path Min never roll | EC |
+| Another path Max may roll on a piece that already has one | EC |
+| Outcomes recorded as already retuned out are shown, flagged `uncertain` | EC |
+| A line already in lines 2–5 is shown, flagged `likely`; line 1 repeating is not flagged | EC |
+| Helm/Chest over 1 Max or 1 Power is shown, flagged `likely` | BV |
+| Nothing is discarded unless a hard rule explains it | DT |
+
+### library_recommendation.feature
+
+| Scenario | Technique |
+|---|---|
+| Momentum and Affinity: only Bellstrike | EC |
+| Odds are hits over what the library can roll on that line | EC |
+| Libraries sorted best first; ties keep the library order | BV |
+| An outcome flagged by a soft rule still counts in the odds, marked | EC |
+
+### alternatives.feature
+
+| Scenario | Technique |
+|---|---|
+| Up to 5 non-dominated alternatives per profile; the best on each dimension first | DT |
+| No alternative is dominated by another listed one | EC |
+| The guaranteed result never includes a retune | EC |
+| Possible changes ≤ guaranteed changes | BV |
+| An alternative short of Crit or Precision is listed and labeled "Crit short by N" | BV |
+| An alternative that loses a godstat is listed and labeled | EC |
+| A piece without godstats and without lost lines is considered for PvE and PvP | EC |
+| The guide is never relaxed: every deviation appears in missing/extra | EC |
+
+### priority_and_shared_pieces.feature
+
+| Scenario | Technique |
+|---|---|
+| Every profile is solved against the whole inventory; no piece is locked | EC |
+| An alternative that changes a shared piece states every other profile's change (a → b) | DT |
+| Priority appears in the report as information and never removes an alternative | EC |
+| A build on hold gets no retunes of its own | EC |
+
+### report_content.feature
+
+| Scenario | Technique |
+|---|---|
+| Header per profile: today → best guaranteed / best possible | EC |
+| Every retune states its libraries, odds and confidence | EC |
+| A retune that depends on a soft rule says "confirm in the in-game preview" | EC |
+| Swap lines name the piece that leaves and the one that enters | EC |
+| Counts are sorted like the sheet's `Resumen` tab | EC |
+| Labels: "loses a godstat", "Crit short by N", "makes <profile> worse (a → b)" | DT |
+
+### data_validation.feature
+
+| Scenario | Technique |
+|---|---|
+| Guide not adding up to 40 (39, 41) | BV |
+| Unknown guide row, negative value, misspelled line | EC |
+| Profile with 7 or 9 pieces, two pieces in one slot, not exactly 2 weapons | BV |
+| Equipped piece missing from the inventory | EC |
+| Piece with 4 lines, unknown slot, R on line 1 | BV |
+| No profiles at all | BV |
+| Every error message says what to fix | EC |
+
+### xlsx_adapter.feature
+
+| Scenario | Technique |
+|---|---|
+| Spanish tab, header and slot names map to the domain | EC |
+| `Resumen` header "Perfil" alone or with a note; a title like "Perfiles" does not count | EC |
+| Missing tab, missing column, duplicate piece, file not found, not an `.xlsx` | EC |
+| PvP guide derived from PvE when the formula has no cached value | EC |
+| `Excluidas en R` optional: absent, empty, listed outcomes, `?` | DT |
+| Only `Relay = Sí` freezes a piece | EC |
+| Command line: report on success; `Error: …` without traceback and exit 1 on bad data; exit 2 on usage | EC |
+| Command line on Windows: an error naming a tab with an accent ("Guías") reaches stderr readable | EC |
+
+### game_fidelity.feature
+
+The preview corpus (section 5) as scenarios: one per recorded preview.
+
+### Not implemented yet
+
+"New piece" and "retune result" are `SKILL.md` processes the optimizer does not implement. They
+get a `.feature` only when they do; until then they are covered by conversation evals.
+
+## 5. Game-fidelity tests
+
+The retune rules were learned by playing and may not match the game. A too-permissive rule
+offers an outcome the in-game preview rules out: cheap, one screenshot. A too-restrictive rule
+hides a valid option and nobody notices: costly. So the tests weigh the two errors differently.
+
+### Preview corpus
+
+Every in-game preview the player shares becomes a fixture in `tests/previews/`: the piece state
+(slot, lines, R line, relay, recorded exclusions), the library, and the outcomes the game shows as
+available and as greyed out. For each one, compare the optimizer's outcome set with the game's:
+
+- an outcome the game shows but the optimizer excludes is a **hard failure** (too restrictive);
+- an outcome the optimizer allows but the game greys out passes only if it is flagged by a soft
+  rule (`likely` or `uncertain`).
+
+Seed cases, from the sample sheet's pieces (the existing rule tests already encode the first four):
+Bracer E, Bracer · H+T+W, Colgante G, Disco F (before step 38). Further seeds come from the first
+real run of the bundled optimizer, where the sheet notes and a manual analysis disagreed with the
+optimizer on odds for Bracer P, Bracer E, Bracer · H+T+W and Colgante G because the sheet lacked
+the R-line history; each becomes a case once its preview is recorded.
+
+To add a case from a screenshot:
+
+1. Record the piece as it was when the screenshot was taken (not as it is now).
+2. Record the library and every outcome, available or greyed out, exactly as the game names it.
+3. Add the fixture and run the suite. A hard failure means a rule is too restrictive: fix the rule
+   in `SKILL.md` first (owner approval), then the code.
+
+### Metamorphic tests (`tests/unit`)
+
+- Adding an exclusion never adds outcomes.
+- Marking an R history as unknown never removes outcomes.
+- Dropping a soft rule only adds outcomes.
+
+### Report tests
+
+Covered in `report_content.feature`: every retune states library, odds and confidence; outcomes
+that depend on a soft rule say "confirm in the in-game preview"; the guaranteed result never
+includes a retune.
+
+## 6. What pytest cannot cover: conversation evals
+
+Claude's own behavior with the skill cannot be tested by pytest. A separate layer of scripted
+conversation evals covers it: a fixed sheet (the sample sheet), a script of player messages, and a
+checklist scored by a person. They run by hand before each skill release and after any
+`SKILL.md` change, not in CI.
+
+Checklist (one row per eval, pass/fail):
+
+- [ ] Runs the bundled optimizer; does not write its own (R-VER-01).
+- [ ] On a sheet error, explains what to fix and does not make up a result (R-VER-01a).
+- [ ] Checks the result against previews and history from the conversation; does a manual
+      analysis only when asked (R-VER-01b).
+- [ ] Explains the English report in the player's language.
+- [ ] Before each retune: names the library, what can roll and its odds, and asks for the
+      in-game preview (R-RET-07, R-RET-08).
+- [ ] Shows outcomes flagged by soft rules as possible, with their confidence; never declares a
+      retune impossible without a hard rule (R-VER-04, R-WORK-04).
+- [ ] Shows trade-offs between profiles as information and lets the player choose (R-VER-02).
+- [ ] Shows "Crit short" and godstat loss instead of choosing silently (R-VER-05).
+- [ ] Asks before any change not yet confirmed; records what the player already did (R-WORK-04).
+- [ ] Identifies pieces by in-game name and a value (R-RET-09).
+- [ ] Reminds the player to load missing pieces before defining a build (R-VER-00).
+- [ ] Attunements, sets and naming follow their `SKILL.md` sections (R-ATT, R-SET, R-NAME).
+
+## 7. Baseline and migration
+
+The current suite (plain pytest, 129 tests plus one oracle case per real sheet) is the baseline;
+nothing is deleted until its replacement passes.
+
+| Today | Moves to |
+|---|---|
+| `test_rules.py` | `retune_rules.feature`, `library_recommendation.feature`, `game_fidelity.feature` |
+| `test_edge_cases.py` | `data_validation.feature`, `xlsx_adapter.feature` |
+| `test_oracle.py` | stays (end-to-end regression) |
+| `test_properties.py` | `tests/unit/` |
+| `test_brute_force_cross_check.py` | `tests/unit/` (plus the alternatives completeness test) |
+| `test_regressions.py` | the feature of each regression's capability, tagged `@regression` |
+| `test_build_skill.py` | stays (packaging) |
+
+Tests of today's priority lock (`test_lower_priority_does_not_change_higher_priority_pieces`,
+`test_lower_priority_profile_cannot_retune_a_piece_a_higher_one_kept`, the tie-break regressions)
+and of the rules that become soft (`AtMostOnePathMax`, `AtMostOnePathMin`,
+`MaxPhysAndPowerLimit`) are replaced, in the same commit, by the scenarios of the new behavior.
+
+The alternatives completeness test: on small random inventories, brute force computes every
+non-dominated alternative; the optimizer must list the best on each dimension, and all of them
+when there are 5 or fewer.
