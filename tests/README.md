@@ -13,6 +13,7 @@ python3 -m pytest -q
 | `test_brute_force_cross_check.py` | On small random inventories, the solver finds the same minimum as trying every combination. |
 | `test_edge_cases.py` | Bad data: clear errors, never a made-up answer. |
 | `test_regressions.py` | Bugs that happened once and must not come back. |
+| `test_build_skill.py` | The skill zip holds `SKILL.md` and a copy of the optimizer that runs from `scripts/`, and is reproducible. |
 
 ## Testing with your own sheet
 

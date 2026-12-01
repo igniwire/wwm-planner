@@ -57,6 +57,13 @@ Spanish sheet names (tabs, headers, slot values) appear only in `adapters/xlsx_r
 | A new data source | an `InventoryRepository` in `adapters/` | `adapters.md` |
 | A report line | `reporting.py` | `reporting.md` |
 
+## Packaging the skill
+
+`python tools/build_skill.py` writes `dist/wwm-planner.zip` (git-ignored): `SKILL.md`, `LICENSE`
+and a copy of `src/wwm_planner/` under `scripts/`, so the skill runs the optimizer with
+`python -m wwm_planner <sheet.xlsx>` from `scripts/`. The zip is reproducible (sorted entries,
+fixed timestamps). `tests/test_build_skill.py` builds it, extracts it and runs the bundled copy.
+
 ## Keeping the docs in sync
 
 A code change updates its package doc in the same commit. A rule change starts in `SKILL.md`

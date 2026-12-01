@@ -1,0 +1,74 @@
+"""Build the skill zip that is uploaded to Claude: SKILL.md plus a copy of the optimizer.
+
+Usage: python tools/build_skill.py [output.zip]      (default: dist/wwm-planner.zip)
+
+Zip layout:
+    wwm-planner/SKILL.md
+    wwm-planner/LICENSE
+    wwm-planner/scripts/wwm_planner/...      run from scripts/: python -m wwm_planner <sheet.xlsx>
+
+The zip is reproducible: entries are sorted and carry a fixed timestamp, so building twice from
+the same sources gives the same bytes.
+"""
+from __future__ import annotations
+
+import sys
+import zipfile
+from pathlib import Path
+
+SKILL_NAME = "wwm-planner"
+REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_OUTPUT = REPOSITORY_ROOT / "dist" / f"{SKILL_NAME}.zip"
+
+SKILL_FILE = Path("skill") / SKILL_NAME / "SKILL.md"
+LICENSE_FILE = Path("LICENSE")
+PACKAGE_DIRECTORY = Path("src") / "wwm_planner"
+PACKAGE_DESTINATION = "scripts/wwm_planner"
+
+# Earliest date a zip entry can carry; a fixed value keeps the zip reproducible.
+FIXED_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
+# rw-r--r-- for every file, stored in the high bits of external_attr.
+FILE_PERMISSIONS = 0o644 << 16
+
+
+def zip_entries(repository_root: Path) -> dict[str, Path]:
+    """Path inside the zip -> source file, for every file the skill needs."""
+    entries = {
+        f"{SKILL_NAME}/SKILL.md": repository_root / SKILL_FILE,
+        f"{SKILL_NAME}/LICENSE": repository_root / LICENSE_FILE,
+    }
+    package = repository_root / PACKAGE_DIRECTORY
+    for source in sorted(package.rglob("*.py")):
+        relative = source.relative_to(package).as_posix()
+        entries[f"{SKILL_NAME}/{PACKAGE_DESTINATION}/{relative}"] = source
+    missing = [str(source) for source in entries.values() if not source.is_file()]
+    if missing:
+        raise FileNotFoundError(f"Cannot build the skill, missing files: {missing}")
+    return entries
+
+
+def build_skill_zip(output: Path, repository_root: Path = REPOSITORY_ROOT) -> list[str]:
+    """Write the zip and return the names of its entries."""
+    entries = zip_entries(repository_root)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for name in sorted(entries):
+            info = zipfile.ZipInfo(name, date_time=FIXED_TIMESTAMP)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = FILE_PERMISSIONS
+            archive.writestr(info, entries[name].read_bytes())
+    return sorted(entries)
+
+
+def main(arguments: list[str]) -> int:
+    if len(arguments) > 1:
+        print(__doc__.splitlines()[2], file=sys.stderr)
+        return 2
+    output = Path(arguments[0]) if arguments else DEFAULT_OUTPUT
+    names = build_skill_zip(output)
+    print(f"Built {output} ({len(names)} files)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
