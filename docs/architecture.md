@@ -22,11 +22,12 @@ sheet.xlsx ──► XlsxRepository.load() ──► Inventory (pieces + profile
                                               ▼
                                   BuildVerifier.verify()
                                    │  for each profile:
-                                   │    SelectionRequest ──► Solver.solve()
+                                   │    SelectionRequest ──► Solver.alternatives()
                                    │                           └─ candidate_variants()
                                    │                                └─ retuning.piece_variants()
+                                   │    rank_alternatives() ──► up to 5 shown
                                    ▼
-                          [ProfileResult, …] ──► ReportPresenter.render() ──► report text
+                  Verification (profiles, conflicts) ──► ReportPresenter.render() ──► report text
 ```
 
 `python -m wwm_planner <sheet.xlsx>` (`__main__.py`) wires these steps together.
@@ -52,7 +53,8 @@ Spanish sheet names (tabs, headers, slot values) appear only in `adapters/xlsx_r
 | A retune library | a `Library` subclass in `retuning/libraries.py`, added to `LIBRARIES` | `SKILL.md` first (owner approval), tests, `retuning.md` |
 | A retune rule | a `HardRetuneRule` (the game never rolls it) or a `SoftRetuneRule` (it may not roll: flagged) in `retuning/rules.py`, added to `HARD_RETUNE_RULES` or `SOFT_RETUNE_RULES` | same; then inject the bug and confirm a test fails. A new hard rule needs the owner's approval |
 | A line type | the sets in `domain/lines.py` | the sheet's `Guías` rows |
-| A tie-break preference | a named cost constant in `solving/milp_solver.py` | keep `MISSING_LINE_COST` above the sum of all tie-break costs |
+| A dimension of the score | a field of `AlternativeScore` and `DIMENSIONS` in `solving/alternatives.py`, its vector in `milp_solver.py` | owner approval first; `reporting.DIMENSION_NAMES`; the completeness cross-check |
+| A tie-break preference | a named cost constant in `solving/alternatives.py` | keep each weight above the sum of the next ones over 8 pieces, and `SCORE_SUM_WEIGHT` above their total |
 | A new data source | an `InventoryRepository` in `adapters/` | `adapters.md` |
 | A report line | `reporting.py` | `reporting.md` |
 

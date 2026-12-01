@@ -19,10 +19,10 @@ def test_reader_r_line_history(sample_sheet):
     assert pieces["Greaves · J PvP"].relayed and pieces["Colgante · H"].relayed
 
 
-def test_tie_break_built_case():
-    """A case where the tie-break bug does change the result: retune Disc S, which profile Q
-    also uses (and would get worse), or switch to Disc U, which nobody uses, and retune that
-    one. Both leave profile P at 0 changes; it must pick Disc U so Q does not get worse."""
+def test_retune_that_makes_another_profile_worse_is_shown_next_to_the_one_that_does_not():
+    """The tie-break bug (28/11): retuning Disc S, which profile Q also uses and needs as it
+    is, and switching to Disc U, which nobody uses, both bring P to 0 possible changes. Both
+    are shown: Disc S with 1 change added to Q, Disc U with 1 piece moved."""
     from wwm_planner.domain import Piece, Profile
     from wwm_planner.solving import MilpSolver, SelectionRequest
     base = {
@@ -46,49 +46,19 @@ def test_tie_break_built_case():
         return g
     p = Profile("P", guide(("Max Phys", "Power", "Crit", "Agility", "Momentum")), list(base) + ["Disc S"])
     q = Profile("Q", guide(disc), list(base) + ["Disc S"])        # Q needs the Min
-    sel = MilpSolver().solve(SelectionRequest(p, pieces, other_profiles=(q,)))
-    d = [v for v in sel if v.piece_name.startswith("Disc")][0]
-    assert d.piece_name == "Disc U" and d.new_line == "Momentum"
-    # If the retune did not make Q worse, there would be no reason to switch discs.
-    q_ok = Profile("Q", guide(("Max Phys", "Power", "Crit", "Agility", "Momentum")), list(base) + ["Disc S"])
-    sel = MilpSolver().solve(SelectionRequest(p, pieces, other_profiles=(q_ok,)))
-    assert [v for v in sel if v.piece_name.startswith("Disc")][0].piece_name == "Disc S"
+    alternatives = MilpSolver().alternatives(SelectionRequest(p, pieces, other_profiles=(q,)))
+    retunes = {(a.retunes[0].piece_name, a.score.changes_added_to_others, a.score.pieces_moved)
+               for a in alternatives if a.score.possible_changes == 0}
+    assert retunes == {("Disc S", 1, 0), ("Disc U", 0, 1)}
 
 
 def test_healer_pvp_retunes_bracer_e_which_also_improves_wings(results):
     """28/11 (second version): the tie-break avoided Bracer E because it is shared, even though
-    the retune also improves Wings PvP. Step 42 (Bracer E line 3 → Power) must be proposed."""
-    hp = results["Healer PvP"]
-    assert ("Bracer E", 3, "Power") in [(v.piece_name, v.line_number, v.new_line)
-                                        for v in hp.retunes]
-
-
-def test_same_changes_prefers_equipping_another_piece_over_retuning():
-    """Retunes spend resources and cannot be undone: when equipping another piece reaches the
-    same change count as a retune, equip the piece. Here retuning Disc A line 5 to Momentum and
-    equipping Disc B both leave 0 changes."""
-    from wwm_planner.domain import Piece, Profile
-    from wwm_planner.solving import MilpSolver, SelectionRequest
-    base = {
-        "Fan": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
-        "Umbrella": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
-        "Pendant": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
-        "Helm": ("Crit", "Max Phys", "Power", "Agility", "Momentum"),
-        "Chest": ("Crit", "Max Phys", "Power", "Agility", "Momentum"),
-        "Greaves": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
-        "Bracer": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
-    }
-    pieces = {s: Piece(s, s, l, relayed=True) for s, l in base.items()}
-    pieces["Disc A"] = Piece("Disc A", "Disc", ("Max Phys", "Power", "Crit", "Agility", "Min Phys"))
-    disc_b = ("Max Phys", "Power", "Crit", "Agility", "Momentum")
-    pieces["Disc B"] = Piece("Disc B", "Disc", disc_b, relayed=True)
-    guide = {}
-    for line in [l for lines in base.values() for l in lines] + list(disc_b):
-        guide[line] = guide.get(line, 0) + 1
-    profile = Profile("P", guide, list(base) + ["Disc A"])
-    selection = MilpSolver().solve(SelectionRequest(profile, pieces))
-    disc = [v for v in selection if v.piece_name.startswith("Disc")][0]
-    assert disc.piece_name == "Disc B" and not disc.is_retune
+    the retune also improves Wings PvP. Step 42 (Bracer E line 3 → Power) must be proposed
+    without a flag, next to the option through a flagged outcome (Paraguas · H)."""
+    proposed = [[(v.piece_name, v.line_number, v.new_line) for v in a.retunes]
+                for a in results["Healer PvP"].alternatives if a.score.flagged_retunes == 0]
+    assert [("Bracer E", 3, "Power")] in proposed
 
 
 def test_report_counts_are_sorted_like_the_resumen_tab():

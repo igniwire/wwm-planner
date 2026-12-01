@@ -5,29 +5,32 @@ from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
+from typing import TYPE_CHECKING
 
 from wwm_planner.domain.counting import changes, lines_of
 from wwm_planner.domain.errors import NoSolution
+from wwm_planner.domain.lines import count_key
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.profile import Profile
 from wwm_planner.domain.variant import Variant
 from wwm_planner.retuning.outcomes import piece_variants
+
+if TYPE_CHECKING:
+    from wwm_planner.solving.alternatives import Alternative
 
 
 @dataclass(frozen=True)
 class SelectionRequest:
     """Find the best 8 pieces for one profile, with the whole inventory (no piece is locked).
 
-    other_profiles: every other profile; with equal changes, a retune that makes one of them
-        worse is avoided, and the report shows every retune's effect on them.
-    keep_godstats: True = losing a godstat the guide asks for is not allowed.
+    other_profiles: every other profile; the changes a retune adds to them is a dimension of
+        the score, and the report shows every retune's effect on them.
     allow_retunes: False = pieces can only be used as they are.
     """
 
     profile: Profile
     pieces: Mapping[str, Piece]
     other_profiles: tuple[Profile, ...] = ()
-    keep_godstats: bool = True
     allow_retunes: bool = True
 
     def __post_init__(self) -> None:
@@ -37,11 +40,9 @@ class SelectionRequest:
 
 class Solver(ABC):
     @abstractmethod
-    def solve(self, request: SelectionRequest) -> list[Variant]:
-        """The selected variants, one per slot, in the profile's slot order.
-
-        Raises NoSolution when no combination meets Crit, Precision (and the godstats when
-        keep_godstats is set)."""
+    def alternatives(self, request: SelectionRequest) -> tuple[Alternative, ...]:
+        """Non-dominated alternatives, each with its selection in the profile's slot order:
+        at least the best on every dimension. Raises NoSolution when a slot has no piece."""
 
 
 def profile_slots(request: SelectionRequest) -> list[str]:
@@ -79,12 +80,6 @@ def effects_on_other_profiles(variant: Variant, pieces: Mapping[str, Piece],
     return effects
 
 
-def harms_other_profiles(variant: Variant, pieces: Mapping[str, Piece],
-                         other_profiles: Sequence[Profile]) -> bool:
-    return any(effect.makes_worse
-               for effect in effects_on_other_profiles(variant, pieces, other_profiles))
-
-
 def candidate_variants(request: SelectionRequest) -> list[Variant]:
     """Every option the solver may pick, for the pieces in the profile's slots."""
     slots = profile_slots(request)
@@ -94,11 +89,23 @@ def candidate_variants(request: SelectionRequest) -> list[Variant]:
         if piece.slot not in slots:
             continue
         if retunes_allowed:
-            candidates += piece_variants(piece)
+            candidates += [variant for variant in piece_variants(piece)
+                           if retune_can_help(variant, request.profile.guide)]
         else:
             candidates.append(Variant(name, tuple(piece.lines)))
     _ensure_every_slot_has_a_candidate(request, slots, candidates)
     return candidates
+
+
+def retune_can_help(variant: Variant, guide: Mapping[str, int]) -> bool:
+    """False for a retune to a line the guide does not ask for, or to a line that counts as the
+    one it replaces: compared with the piece as it is, it is never better on any dimension of
+    the score, so it can never be part of a non-dominated alternative. Leaving it out only
+    speeds up the search."""
+    if not variant.is_retune:
+        return True
+    new_row = count_key(variant.new_line)
+    return guide.get(new_row, 0) > 0 and new_row != count_key(variant.old_line)
 
 
 def _ensure_every_slot_has_a_candidate(request: SelectionRequest, slots: list[str],
@@ -113,7 +120,3 @@ def in_slot_order(request: SelectionRequest, selection: list[Variant]) -> list[V
     order = {slot: position for position, slot in enumerate(profile_slots(request))}
     return sorted(selection, key=lambda variant: order[request.pieces[variant.piece_name].slot])
 
-
-def no_solution_message(request: SelectionRequest) -> str:
-    return (f"{request.profile.name}: no combination meets Crit, Precision"
-            + (" and the godstats" if request.keep_godstats else ""))

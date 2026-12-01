@@ -1,39 +1,68 @@
 """Properties every result of the full verification must satisfy."""
 from collections import defaultdict
 
-from wwm_planner.domain import CAPPED, GODSTATS, Profile, diff, lines_of
+from wwm_planner.domain import CAPPED, Profile, changes, diff, lines_of
 from wwm_planner.verification import BuildVerifier
+
+
+def all_alternatives(results):
+    return [(r, a) for r in results.values() for a in r.alternatives]
 
 
 def test_eight_pieces_one_per_slot_and_40_lines(sample_sheet, results):
     pieces, profiles, _ = sample_sheet
-    for p in profiles:
-        sel = results[p.name].selection
-        assert len(sel) == 8
-        assert len({v.piece_name for v in sel}) == 8
-        assert sorted(pieces[v.piece_name].slot for v in sel) == sorted(pieces[x].slot for x in p.equipped)
-        assert len(lines_of(sel, pieces)) == 40
+    equipped = {p.name: p.equipped for p in profiles}
+    for r, a in all_alternatives(results):
+        assert len({v.piece_name for v in a.selection}) == 8
+        assert (sorted(pieces[v.piece_name].slot for v in a.selection)
+                == sorted(pieces[name].slot for name in equipped[r.profile_name]))
+        assert len(lines_of(a.selection, pieces)) == 40
 
 
-def test_crit_precision_and_godstats_never_missing(sample_sheet, results):
+def test_no_alternative_shown_dominates_another(results):
+    for r in results.values():
+        for a in r.alternatives:
+            assert not any(b.score.dominates(a.score) for b in r.alternatives), r.profile_name
+
+
+def test_guaranteed_changes_never_count_a_retune(sample_sheet, results):
+    """Guaranteed changes are counted with every piece as it is (R-VER-04)."""
     pieces, profiles, _ = sample_sheet
-    for p in profiles:
-        d = diff(lines_of(results[p.name].selection, pieces), p.guide)
-        for k in CAPPED | {g for g in GODSTATS if p.guide.get(g, 0) > 0}:
-            assert d.get(k, 0) >= 0, (p.name, k)
+    guides = {p.name: p.guide for p in profiles}
+    for r, a in all_alternatives(results):
+        as_they_are = [v.piece_name for v in a.selection]
+        assert a.score.guaranteed_changes == changes(lines_of(as_they_are, pieces),
+                                                     guides[r.profile_name])
+
+
+def test_possible_changes_are_never_more_than_guaranteed(results):
+    for _, a in all_alternatives(results):
+        assert a.score.possible_changes <= a.score.guaranteed_changes
 
 
 def test_never_worse_than_today(results):
     for r in results.values():
-        assert r.best_changes <= r.current_changes, r.profile_name
+        assert r.best_values["guaranteed_changes"] <= r.current_changes, r.profile_name
+        assert r.best_values["possible_changes"] <= r.current_changes, r.profile_name
+
+
+def test_crit_and_precision_short_is_what_the_alternative_lacks(sample_sheet, results):
+    """The guide is never relaxed: a capped line under the guide is counted, not hidden
+    (R-VER-05)."""
+    pieces, profiles, _ = sample_sheet
+    guides = {p.name: p.guide for p in profiles}
+    for r, a in all_alternatives(results):
+        difference = diff(lines_of(a.selection, pieces), guides[r.profile_name])
+        assert a.score.crit_precision_short == -sum(
+            min(difference.get(row, 0), 0) for row in CAPPED)
 
 
 def test_every_shared_piece_configured_two_ways_is_a_reported_conflict(verification):
-    """A piece has one configuration in the game; when proposals disagree on it, the report
-    lists it as a conflict for the player to decide (R-WORK-02)."""
+    """A piece has one configuration in the game; when the A alternatives disagree on it, the
+    report lists it as a conflict for the player to decide (R-WORK-02)."""
     config = defaultdict(set)
     for r in verification.profiles:
-        for v in r.selection:
+        for v in r.alternatives[0].selection:
             config[v.piece_name].add(v.lines)
     disagreeing = {name for name, lines in config.items() if len(lines) > 1}
     assert {c.piece_name for c in verification.conflicts} == disagreeing
@@ -41,34 +70,41 @@ def test_every_shared_piece_configured_two_ways_is_a_reported_conflict(verificat
 
 def test_priority_order_does_not_change_any_result(sample_sheet, results):
     """Priority is information, not a lock: solving the profiles in reverse order gives the
-    same result for each (R-VER-02)."""
+    same alternatives for each (R-VER-02). Only the order of the effects listed under a retune
+    follows the priority."""
     pieces, profiles, _ = sample_sheet
     reversed_results = BuildVerifier().verify(pieces, profiles[::-1]).profiles
-    assert {r.profile_name: r.selection for r in reversed_results} == {
-        name: r.selection for name, r in results.items()}
+
+    def options(result):
+        return [(a.selection, a.score) for a in result.alternatives]
+
+    assert {r.profile_name: options(r) for r in reversed_results} == {
+        name: options(r) for name, r in results.items()}
 
 
 def test_retunes_respect_relay_and_r_line(sample_sheet, results):
     pieces, _, _ = sample_sheet
-    for r in results.values():
-        for v in r.retunes:
-            pc = pieces[v.piece_name]
-            assert not pc.relayed and v.line_number != 1
-            assert pc.retuned_line is None or v.line_number == pc.retuned_line
+    for _, a in all_alternatives(results):
+        for v in a.retunes:
+            piece = pieces[v.piece_name]
+            assert not piece.relayed and v.line_number != 1
+            assert piece.retuned_line is None or v.line_number == piece.retuned_line
 
 
 def test_build_on_hold_gets_no_retunes(sample_sheet):
     pieces, profiles, _ = sample_sheet
     on_hold_profiles = [Profile(p.name, p.guide, p.equipped, on_hold=(p.name == "Wings PvP"))
                         for p in profiles]
-    res = {r.profile_name: r for r in BuildVerifier().verify(pieces, on_hold_profiles).profiles}
-    assert res["Wings PvP"].retunes == []
+    res = {r.profile_name: r
+           for r in BuildVerifier().verify(pieces, on_hold_profiles).profiles}
+    assert all(a.retunes == [] for a in res["Wings PvP"].alternatives)
 
 
 def test_expected_result_rev181(results):
-    """Regression on the rev 181 inventory, every profile solved with the whole inventory.
-    Healer PvP reaches 1 and Tanque PvP 2 through flagged outcomes (soft retune rules flag
-    instead of excluding)."""
-    expected = {"Jade PvE": (1, 1), "Jade PvP": (1, 0), "Healer PvP": (3, 1), "Healer PvE": (2, 1),
-                "Tanque PvE": (4, 2), "Wings PvE": (3, 2), "Tanque PvP": (4, 2), "Wings PvP": (3, 2)}
-    assert {k: (r.current_changes, r.best_changes) for k, r in results.items()} == expected
+    """Regression on the rev 181 inventory: (today, best possible, best guaranteed) per
+    profile, every profile with the whole inventory."""
+    expected = {"Jade PvE": (1, 1, 1), "Jade PvP": (1, 0, 1), "Healer PvP": (3, 1, 3),
+                "Healer PvE": (2, 1, 2), "Tanque PvE": (4, 2, 4), "Wings PvE": (3, 2, 2),
+                "Tanque PvP": (4, 2, 4), "Wings PvP": (3, 2, 3)}
+    assert {name: (r.current_changes, r.best_values["possible_changes"],
+                   r.best_values["guaranteed_changes"]) for name, r in results.items()} == expected

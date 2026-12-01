@@ -31,8 +31,8 @@ def verify(builds, order):
     return BuildVerifier().verify(pieces, profiles), pieces
 
 
-def disc_of(result):
-    return next(variant for variant in result.selection if variant.piece_name == DISC)
+def disc_of(alternative):
+    return next(variant for variant in alternative.selection if variant.piece_name == DISC)
 
 
 @given("two builds that share every piece, a Disc that can still retune line 5",
@@ -80,23 +80,24 @@ def the_builds_are_verified(builds):
 @when(parsers.parse('the builds are verified in the order "{first}" and in the order "{second}"'),
       target_fixture="both_orders")
 def verified_in_two_orders(builds, first, second):
-    return [{r.profile_name: r.selection for r in verify(builds, names(order))[0].profiles}
+    return [{r.profile_name: [(a.selection, a.score) for a in r.alternatives]
+             for r in verify(builds, names(order))[0].profiles}
             for order in (first, second)]
 
 
-@then(parsers.parse('"{name}" retunes the Disc line 5 to {outcome} and needs {count:d} changes'))
+@then(parsers.parse('an alternative of "{name}" retunes the Disc line 5 to {outcome} and needs '
+                    '{count:d} possible changes'))
 def retunes_the_disc(verified, name, outcome, count):
-    result = verified["results"][name]
-    disc = disc_of(result)
-    assert (disc.line_number, disc.new_line) == (DISC_LINE_FIVE, outcome)
-    assert result.best_changes == count
+    assert any((disc_of(a).line_number, disc_of(a).new_line, a.score.possible_changes)
+               == (DISC_LINE_FIVE, outcome, count)
+               for a in verified["results"][name].alternatives)
 
 
-@then(parsers.parse('"{name}" keeps the Disc as it is and needs {count:d} changes'))
+@then(parsers.parse('"{name}" keeps the Disc as it is and needs {count:d} possible changes'))
 def keeps_the_disc(verified, name, count):
-    result = verified["results"][name]
-    assert not disc_of(result).is_retune
-    assert result.best_changes == count
+    [alternative] = verified["results"][name].alternatives
+    assert not disc_of(alternative).is_retune
+    assert alternative.score.possible_changes == count
 
 
 @then(parsers.parse('the report says "{effect}" under the Disc retune'))
@@ -110,7 +111,8 @@ def report_states_the_effect(verified, effect):
 @then(parsers.parse('the report lists the conflict "{conflict}"'))
 def report_lists_the_conflict(verified, conflict):
     lines = [line.strip() for line in verified["report"].splitlines()]
-    heading = lines.index("## Shared-piece conflicts (the player decides)")
+    heading = lines.index("## Shared-piece conflicts between the A alternatives "
+                          "(the player decides)")
     assert conflict in lines[heading + 1:]
 
 
@@ -120,8 +122,9 @@ def same_proposal_in_both_orders(both_orders):
     assert first == second
 
 
-@then(parsers.parse('"{name}" proposes no retune and needs {count:d} change'))
+@then(parsers.parse('no alternative of "{name}" retunes and the best needs {count:d} possible '
+                    'change'))
 def proposes_no_retune(verified, name, count):
     result = verified["results"][name]
-    assert result.retunes == []
-    assert result.best_changes == count
+    assert all(a.retunes == [] for a in result.alternatives)
+    assert result.best_values["possible_changes"] == count

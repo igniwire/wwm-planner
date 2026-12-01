@@ -117,7 +117,7 @@ Patterns and why:
 
 ## Current state (2026-12-01)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **299 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **300 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. Only
   the fixture generator `tests/make_fixture.py` is still in Spanish (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
@@ -131,10 +131,14 @@ Patterns and why:
   - Shared pieces (owner decision, 2026-11-30): priority is information, not a lock. Every
     profile is solved with the whole inventory; each retune states how it changes every other
     profile that equips the piece today ("also improves", "makes … worse", a → b), and pieces
-    the proposals configure differently are listed as conflicts. The player decides.
-  - Tie-break: among options with the same change count, prefer no retune that makes a
-    other profile worse, then no flagged outcome, then no retune at all, then the pieces
-    equipped today.
+    the alternatives A configure differently are listed as conflicts. The player decides.
+  - Alternatives (owner decision, 2026-11-30): up to 5 non-dominated options per profile on
+    seven dimensions (guaranteed and possible changes, pieces moved, godstat lines lost,
+    Crit/Precision short, changes added to others, flagged retunes); the best on each first.
+    Crit, Precision and godstats are dimensions, not constraints: a short option is listed with
+    a label. The completeness cross-check compares the solver with brute force.
+  - Tie-break between equal scores: no retune that makes another profile worse, then no flagged
+    outcome, then no retune at all.
   - Another path Max may roll on a piece that already has one; a path Min never comes from a
     retune (no library lists it).
   - Library odds are a range when outcomes are flagged: e.g. Bracer P line 5 → Max Phys is

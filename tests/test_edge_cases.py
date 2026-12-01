@@ -7,7 +7,7 @@ import pytest
 from fixture_paths import FIXTURE
 
 from wwm_planner.adapters import XlsxRepository, parse_counts
-from wwm_planner.domain import DataError, NoSolution, Piece, Profile
+from wwm_planner.domain import DataError, Piece, Profile
 from wwm_planner.verification import BuildVerifier
 
 
@@ -55,13 +55,17 @@ def test_unknown_slot():
         Piece("X", "Ring", ("Max Phys", "Power", "Crit", "Agility", "Min Phys"))
 
 
-def test_impossible_guide_raises_no_solution(sample_sheet):
+def test_unreachable_crit_is_listed_short_not_refused(sample_sheet):
+    """17 Crit: options short of Crit are listed instead of refused, next to the one that
+    reaches it only by losing godstats (R-VER-05)."""
     pieces, profiles, _ = sample_sheet
     guide = dict(profiles[0].guide)
     guide["Max Phys"] -= 8
-    guide["Crit"] += 8          # 17 Crit: no way to reach it
-    with pytest.raises(NoSolution, match="Crit"):
-        BuildVerifier().verify(pieces, [replace(profiles[0], guide=guide)])
+    guide["Crit"] += 8
+    [result] = BuildVerifier().verify(pieces, [replace(profiles[0], guide=guide)]).profiles
+    shortfalls = {(a.score.crit_precision_short > 0, a.score.godstat_lines_lost > 0)
+                  for a in result.alternatives}
+    assert {(True, False), (False, True)} <= shortfalls
 
 
 def test_reader_missing_column(tmp_path):
@@ -100,7 +104,7 @@ def test_file_that_is_not_a_spreadsheet(tmp_path):
 def test_command_line_prints_the_report(capsys):
     from wwm_planner.__main__ import main
     assert main([FIXTURE]) == 0
-    assert "## 1. Jade PvE: today 1 → best possible 1" in capsys.readouterr().out
+    assert "## 1. Jade PvE: today 1 → possible 1 · guaranteed 1" in capsys.readouterr().out
 
 
 def test_command_line_reports_bad_data_without_a_traceback(tmp_path, capsys):

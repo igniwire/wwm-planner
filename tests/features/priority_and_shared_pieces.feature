@@ -2,7 +2,7 @@ Feature: Priority and shared pieces
   A piece has one configuration in the game, so a retune affects every profile that uses it.
   Every profile is solved with the whole inventory: no piece is locked by another profile.
   Priority is information for the player; each retune states how it changes the other
-  profiles, and pieces the proposals configure differently are listed as conflicts.
+  profiles, and pieces the A alternatives configure differently are listed as conflicts.
 
   Background:
     Given two builds that share every piece, a Disc that can still retune line 5
@@ -13,8 +13,8 @@ Feature: Priority and shared pieces
     Given "Support" wants the Disc as it is
     And the priority is "Support, Damage"
     When the builds are verified
-    Then "Damage" retunes the Disc line 5 to Momentum and needs 0 changes
-    And "Support" keeps the Disc as it is and needs 0 changes
+    Then an alternative of "Damage" retunes the Disc line 5 to Momentum and needs 0 possible changes
+    And "Support" keeps the Disc as it is and needs 0 possible changes
 
   @R-VER-02
   Scenario Outline: A retune states its effect on every other profile that uses the piece
@@ -29,11 +29,11 @@ Feature: Priority and shared pieces
       | Momentum      | also improves 2. Support (1 → 0) |
 
   @R-WORK-02
-  Scenario: A piece the proposals configure differently is a conflict for the player
-    Given "Support" wants the Disc as it is
+  Scenario: A piece the A alternatives configure differently is a conflict for the player
+    Given "Support" wants Affinity on the Disc
     And the priority is "Damage, Support"
     When the builds are verified
-    Then the report lists the conflict "Disc: 1. Damage wants line 5 Min Phys → Momentum · 2. Support wants as it is"
+    Then the report lists the conflict "Disc: 1. Damage wants line 5 Min Phys → Momentum · 2. Support wants line 5 Min Phys → Affinity"
 
   @R-VER-02
   Scenario: The priority order does not change any proposal
@@ -47,4 +47,4 @@ Feature: Priority and shared pieces
     And "Damage" is on hold
     And the priority is "Damage, Support"
     When the builds are verified
-    Then "Damage" proposes no retune and needs 1 change
+    Then no alternative of "Damage" retunes and the best needs 1 possible change

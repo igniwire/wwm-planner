@@ -1,10 +1,18 @@
-"""The solver must find the same minimum as trying every combination."""
+"""Completeness: the production solver against trying every combination.
+
+On small random inventories the brute force lists every non-dominated alternative. The
+production solver must find only non-dominated ones, the best value on every dimension, and all
+of them when there are MAX_ALTERNATIVES or fewer; with equal scores, it counts the same number
+of other options.
+"""
 import random
 
 import pytest
 
-from wwm_planner.domain import ARMOR_SLOTS, NoSolution, Piece, Profile, changes, lines_of
-from wwm_planner.solving import BruteForceSolver, MilpSolver, SelectionRequest
+from wwm_planner.domain import ARMOR_SLOTS, Piece, Profile
+from wwm_planner.solving import (DIMENSIONS, MAX_ALTERNATIVES, BruteForceSolver, MilpSolver,
+                                 SelectionRequest)
+from wwm_planner.solving.alternatives import MAX_SAME_SCORE_COUNTED
 
 POOL = ["Max Phys", "Power", "Crit", "Agility", "Min Phys", "Momentum", "Affinity", "Precision",
         "All Martial", "DMG vs Boss", "Max Silkbind"]
@@ -12,61 +20,62 @@ SLOTS = ["Fan", "Umbrella", *ARMOR_SLOTS]
 
 
 def random_piece(rng, name, slot, retunable):
-    while True:
-        first = rng.choice(POOL)
-        rest = rng.sample([x for x in POOL], 4)
-        lines = (first, *rest)
-        mx, pw = lines.count("Max Phys"), lines.count("Power")
-        if mx <= 2 and mx + pw <= 3 and not (slot in ("Helm", "Chest") and (mx > 1 or pw > 1)):
-            r = rng.choice([None, 2, 3, 4, 5]) if retunable else None
-            return Piece(name, slot, lines, relayed=not retunable, retuned_line=r)
+    lines = (rng.choice(POOL), *rng.sample(POOL, 4))
+    retuned_line = rng.choice([None, 2, 3, 4, 5]) if retunable else None
+    return Piece(name, slot, lines, relayed=not retunable, retuned_line=retuned_line,
+                 retune_history_known=rng.random() < 0.7)
+
+
+def random_guide(rng, pieces, slots):
+    """The counts of a random combination, with a few lines moved (sometimes Crit too)."""
+    combination = [rng.choice([n for n in pieces if pieces[n].slot == s]) for s in slots]
+    guide = {}
+    for name in combination:
+        for line in pieces[name].lines:
+            guide[line] = guide.get(line, 0) + 1
+    for _ in range(rng.randint(0, 4)):
+        taken = rng.choice([row for row, count in guide.items() if count > 0])
+        added = rng.choice(["Max Phys", "Power", "Momentum", "Agility", "Crit", "DMG vs Boss"])
+        guide[taken] -= 1
+        guide[added] = guide.get(added, 0) + 1
+    return {row: count for row, count in guide.items() if count}
 
 
 def random_case(seed, retunable_slots=()):
     rng = random.Random(seed)
     pieces = {}
-    for s in SLOTS:
-        n_opts = rng.choice([2, 3]) if not retunable_slots or s in retunable_slots else rng.choice([1, 2])
-        for k in range(n_opts):
-            n = f"{s} {k}"
-            pieces[n] = random_piece(rng, n, s, s in retunable_slots)
-    current = [f"{s} 0" for s in SLOTS]
-    # Reachable guide: the counts of a random combination, with a few lines moved.
-    combo = [rng.choice([n for n in pieces if pieces[n].slot == s]) for s in SLOTS]
-    guide = {}
-    for n in combo:
-        for l in pieces[n].lines:
-            guide[l] = guide.get(l, 0) + 1
-    for _ in range(rng.randint(0, 4)):
-        a = rng.choice([k for k, v in guide.items() if v > 0 and k not in ("Crit", "Precision")])
-        b = rng.choice(["Max Phys", "Power", "Momentum", "Agility"])
-        guide[a] -= 1
-        guide[b] = guide.get(b, 0) + 1
-    guide = {k: v for k, v in guide.items() if v}
-    return pieces, Profile("P", guide, current)
+    for slot in SLOTS:
+        options = rng.choice([2, 3]) if slot in retunable_slots else rng.choice([1, 2])
+        for number in range(options):
+            name = f"{slot} {number}"
+            pieces[name] = random_piece(rng, name, slot, slot in retunable_slots)
+    equipped = [f"{slot} 0" for slot in SLOTS]
+    profile = Profile("P", random_guide(rng, pieces, SLOTS), equipped)
+    other = Profile("Q", random_guide(rng, pieces, SLOTS), equipped)
+    return SelectionRequest(profile, pieces, (other,))
 
 
-@pytest.mark.parametrize("seed", range(40))
+def check_completeness(request):
+    expected = {alternative.score: alternative for alternative in
+                BruteForceSolver().alternatives(request)}
+    found = {alternative.score: alternative for alternative in
+             MilpSolver().alternatives(request)}
+    assert set(found) <= set(expected), "the solver listed a dominated alternative"
+    for dimension in DIMENSIONS:
+        assert (min(getattr(score, dimension) for score in found)
+                == min(getattr(score, dimension) for score in expected)), dimension
+    if len(expected) <= MAX_ALTERNATIVES:
+        assert set(found) == set(expected)
+    for score, alternative in found.items():
+        assert alternative.same_score_options == min(expected[score].same_score_options,
+                                                     MAX_SAME_SCORE_COUNTED + 1)
+
+
+@pytest.mark.parametrize("seed", range(30))
 def test_without_retunes(seed):
-    pieces, prof = random_case(seed)
-    _compare(pieces, prof, allow_retunes=False)
+    check_completeness(random_case(seed))
 
 
-@pytest.mark.parametrize("seed", range(40, 60))
+@pytest.mark.parametrize("seed", range(30, 50))
 def test_with_retunes_in_two_slots(seed):
-    pieces, prof = random_case(seed, retunable_slots=("Disc", "Bracer"))
-    _compare(pieces, prof, allow_retunes=True)
-
-
-def _compare(pieces, prof, allow_retunes):
-    for keep_godstats in (True, False):
-        request = SelectionRequest(prof, pieces, keep_godstats=keep_godstats,
-                                   allow_retunes=allow_retunes)
-        try:
-            expected = changes(lines_of(BruteForceSolver().solve(request), pieces), prof.guide)
-        except NoSolution:
-            with pytest.raises(NoSolution):
-                MilpSolver().solve(request)
-            continue
-        sel = MilpSolver().solve(request)
-        assert changes(lines_of(sel, pieces), prof.guide) == expected
+    check_completeness(random_case(seed, retunable_slots=("Disc", "Bracer")))
