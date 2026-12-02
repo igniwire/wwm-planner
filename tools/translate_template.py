@@ -118,6 +118,15 @@ CELL_TEXTS = {
     # Cómo usar
     "Tema": "Topic",
     "Cómo usar la hoja": "How to use the sheet",
+    "Qué se escribe y qué no": "What you write and what you don't",
+    "Blanco: lo escribes tú. Amarillo: lo primero que se completa (tus perfiles en Resumen). Gris: "
+    "se calcula solo; si escribes ahí, la hoja te avisa. Las pestañas verdes se completan; las "
+    "grises solo se leen. Si dejas una fila vacía entre perfiles en Resumen, Claude te avisa antes "
+    "de verificar.":
+        "White: you write it. Yellow: what you fill in first (your profiles in Summary). Grey: it is "
+        "calculated; if you type there, the sheet warns you. The green tabs are filled in; the grey "
+        "ones are only read. If you leave an empty row between profiles in Summary, Claude warns "
+        "you before checking.",
     "Para qué es": "What it is for",
     "Esta hoja guarda los datos de tus builds: piezas, guías, pasos y conteos. Las reglas del juego "
     "y el método están en la skill wwm-planner; las decisiones de cada build, en tu plan.":
@@ -127,11 +136,13 @@ CELL_TEXTS = {
     "1) En Resumen, columna A (filas 4 a 11), escribe tus perfiles en orden de prioridad (por "
     "ejemplo «Jade PvE»). Los demás encabezados se actualizan solos. 2) En Guías, carga cuántas "
     "líneas de cada tipo pide la guía de cada perfil (total 40). 3) En Inventario, carga tus piezas "
-    "y marca 8 por perfil.":
+    "y marca 8 por perfil. 4) Antes de subir la hoja a Claude, ábrela y guárdala: así se calcula "
+    "el Resumen.":
         "1) In Summary, column A (rows 4 to 11), write your profiles in priority order (for example "
         "\"Jade PvE\"). The other headers update by themselves. 2) In Guides, enter how many lines "
         "of each type each profile's guide asks for (40 in total). 3) In Inventory, enter your "
-        "pieces and mark 8 per profile.",
+        "pieces and mark 8 per profile. 4) Before uploading the sheet to Claude, open it and save "
+        "it: that computes the Summary.",
     "Resumen": "Summary",
     "Un perfil por fila, en orden de prioridad: piezas, líneas, cambios de hoy, qué sobra y qué "
     "falta. Todo es fórmula salvo los nombres. «Control» tiene que decir OK (8 piezas y 40 líneas); "
@@ -168,10 +179,17 @@ CELL_TEXTS = {
     "Escribe en B1 un perfil para ver línea por línea la guía, lo que tienes y la diferencia.":
         "Write a profile in B1 to see, line by line, the guide, what you have and the difference.",
     "Guías": "Guides",
-    "Totales de líneas de cada guía, una columna por perfil. El PvP usa la misma guía con Vs. "
-    "Player en lugar de los DMG vs Boss.":
-        "Line totals of each guide, one column per profile. PvP uses the same guide with Vs. Player "
-        "instead of DMG vs Boss.",
+    "Totales de líneas de cada guía, una columna por perfil. Por defecto, el PvP usa la misma guía "
+    "con Vs. Player en lugar de los DMG vs Boss; si quieres otra, escribe la columna del perfil "
+    "PvP.":
+        "Line totals of each guide, one column per profile. By default, PvP uses the same guide with "
+        "Vs. Player instead of DMG vs Boss; to use another one, write the PvP profile's column.",
+    # The warning of the calculated cells (data validation title and message).
+    "Celda calculada": "Calculated cell",
+    "Esta celda se calcula sola: no se escribe acá. Lo que escribes va en las celdas blancas; mira "
+    "«Cómo usar».":
+        "This cell is calculated: do not type here. What you type goes in the white cells; see "
+        "\"How to use\".",
     "Pieza nueva": "New piece",
     "Cárgala en Inventario con la próxima letra libre de su slot, sin marcar ningún perfil, y "
     "pídele a Claude la verificación completa con todo el inventario.":
@@ -293,6 +311,9 @@ def translate_shared_strings(xml: str) -> str:
 
 
 def translate_worksheet(xml: str) -> str:
+    # Titles and messages of data validations (the warning on calculated cells).
+    xml = replace_xml_text(xml, r'(\s(?:errorTitle|error|promptTitle|prompt)=")([^"]*)(")',
+                           translate_cell_text)
     xml = replace_xml_text(xml, r"(<(?:f|formula|formula1|formula2)(?:\s[^>]*)?>)(.*?)(</(?:f|formula|formula1|formula2)>)",
                            translate_formula)
     return replace_xml_text(xml, r'(<c [^>]*t="str"[^>]*>(?:(?!</c>).)*?<v>)(.*?)(</v>)', translate_computed_value)

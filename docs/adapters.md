@@ -76,6 +76,15 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 - The skill (`SKILL.md`) still writes Spanish values (`BUSCAR`, `Pendiente`) into the sheet; using
   the English sheet with the skill needs an approved `SKILL.md` change.
 - `Excluidas en R` is not in the player's sheet or the blank template yet.
+
+## What the blank templates show the player
+
+Both templates mark what the player writes (white cells, green tabs), what to fill in first
+(yellow: the profile names in `Resumen`, the profile in `Comparación` B1) and what is calculated
+(grey cells, grey tabs). Every calculated cell has a data validation that refuses typing ("Celda
+calculada" / "Calculated cell"): it works in Excel and Google Sheets, unlike sheet protection,
+though a paste can still overwrite it. `Dropdown options` is hidden. `tests/test_template_layout.py`
+checks it on both templates; the reader does not depend on colors.
 - A piece is frozen only when its `Relay` column is `Sí`; the reader does not look at the Tier
   (`SKILL.md`, "Relay": Tier 100 origin pieces are not frozen).
 - The sample fixture was transcribed by hand and still needs to be checked against a real export.

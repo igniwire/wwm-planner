@@ -39,12 +39,14 @@ def parts(path):
 
 
 def texts(path):
-    """Shared strings, formulas and computed values of every sheet, unescaped."""
+    """Shared strings, formulas, computed values and validation messages of every sheet, unescaped."""
     found = []
     for name, data in parts(path).items():
         if name == "xl/sharedStrings.xml" or name.startswith("xl/worksheets/sheet"):
             xml = data.decode("utf-8")
             found += [html.unescape(text) for text in re.findall(r"<(?:t|f|v)(?:\s[^>]*)?>(.*?)</(?:t|f|v)>", xml, re.S)]
+            found += [html.unescape(text) for text in
+                      re.findall(r'\s(?:errorTitle|error|promptTitle|prompt)="([^"]*)"', xml)]
     return found
 
 
