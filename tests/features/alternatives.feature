@@ -34,6 +34,17 @@ Feature: Alternatives
       | Max Phys, Crit, Power, Min Phys, DMG vs Boss | Max Phys, Crit, Momentum, Agility, Power        | Max Phys, Crit, Momentum, Agility, DMG vs Boss    | loses 1 DMG vs Boss (godstat) |
 
   @R-VER-05
+  Scenario: Adopting godstats is the player's choice: one the guide does not ask for is an extra line
+    Given the equipped relayed Disc "Disc A" with lines "Max Phys, Power, Crit, Agility, DMG vs Boss"
+    And a spare relayed Disc "Disc B" with lines "Max Phys, Power, Crit, Agility, Momentum"
+    And the guide asks for the Disc lines "Max Phys, Power, Crit, Agility, Momentum"
+    When the profile is verified
+    Then it shows 2 alternatives
+    And the alternative with "Disc A" misses "1 Momentum" and has "1 DMG vs Boss" extra
+    And the alternative with "Disc A" has no label
+    And the alternative with "Disc B" scores possible 0, guaranteed 0, moved 1
+
+  @R-VER-05
   Scenario: The guide is never relaxed: every deviation appears in missing and extra
     Given the equipped relayed Disc "Disc A" with lines "Max Phys, Power, Crit, Agility, Min Phys"
     And the guide asks for the Disc lines "Max Phys, Power, Crit, Agility, Momentum"

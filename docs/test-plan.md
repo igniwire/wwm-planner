@@ -84,7 +84,7 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 | R-VER-02 | Verificación completa, step 2 | shared pieces and priority; no resources on builds on hold | implemented | `priority_and_shared_pieces.feature` |
 | R-VER-03 | Verificación completa, step 3 | pending steps | not implemented | — |
 | R-VER-04 | Verificación completa, step 4 | retunes are not restrictive; confidence levels; guaranteed vs possible changes | implemented | `retune_rules.feature`, `alternatives.feature`, `report_content.feature`, `game_fidelity.feature` |
-| R-VER-05 | Verificación completa, step 5 | the guide is the target; Crit/Precision cap shown with a label; godstat trade-off | implemented | `alternatives.feature`, `report_content.feature` |
+| R-VER-05 | Verificación completa, step 5 | the guide is the target; Crit/Precision cap shown with a label; godstat trade-off; a godstat the guide does not ask for is an extra line (adopting godstats is the player's choice) | implemented | `alternatives.feature`, `report_content.feature` |
 | R-VER-06 | Verificación completa, step 6 | compare against the current plan; nothing marked without the player's yes | Claude | evals |
 | R-PROC-NEW | Procesos, "Pieza nueva" | load a new piece and verify with it | not implemented (the optimizer only re-runs) | evals |
 | R-PROC-RES | Procesos, "Resultado de un retuneo" | record a retune result | not implemented | evals |
