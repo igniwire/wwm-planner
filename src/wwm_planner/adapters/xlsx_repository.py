@@ -1,17 +1,15 @@
 """Reads the build sheet exported as .xlsx (Repository + Adapter).
 
-The sheet is player-facing and comes in Spanish or English (two templates); its tab names,
-headers and values are mapped to the English domain only here. The language is told by the
-summary tab: Resumen (Spanish) or Summary (English).
+The sheet is the English template (plantilla/wwm-builds-sheet.xlsx), which Claude fills from
+whatever the player brings; its tab names, headers and values are mapped to the domain only here.
 
-Tabs used (Spanish / English):
-- Resumen / Summary: the profiles in priority order (column "Perfil" / "Profile") and, for the
-  oracle test, the changes, extra and missing lines the sheet computes.
-- Inventario / Inventory: one row per piece. Columns by header: Pieza / Piece, Slot, Relay,
-  Línea 1..5 / Line 1..5, Línea R / Line R, one checkbox column per profile and, optionally,
-  "Excluidas en R" / "Excluded in R" (what already rolled on the R line, comma-separated; "?"
-  when the history is incomplete).
-- Guías / Guides: one row per line type and one column per profile, down to the "Total" row.
+Tabs used:
+- Summary: the profiles in priority order (column "Profile") and, for the oracle test, the
+  changes, extra and missing lines the sheet computes.
+- Inventory: one row per piece. Columns by header: Piece, Slot, Relay, Line 1..5, Line R, one
+  checkbox column per profile and, optionally, "Excluded in R" (what already rolled on the R
+  line, comma-separated; "?" when the history is incomplete).
+- Guides: one row per line type and one column per profile, down to the "Total" row.
 """
 from __future__ import annotations
 
@@ -38,7 +36,7 @@ from wwm_planner.domain.profile import Profile, pvp_guide
 
 @dataclass(frozen=True)
 class SheetLayout:
-    """The tab names, headers and values of one language of the sheet."""
+    """The tab names, headers and values of the sheet."""
 
     summary_tab: str
     inventory_tab: str
@@ -52,9 +50,6 @@ class SheetLayout:
     retuned_line_header: str
     excluded_outcomes_header: str
     relayed_value: str
-    # Slot values of the sheet -> slot names in the domain. Values not listed (already English,
-    # or unknown) pass through unchanged; Piece rejects unknown ones.
-    slot_names: Mapping[str, str]
     slot_header: str = "Slot"
     relay_header: str = "Relay"
     guide_total_row: str = "Total"
@@ -70,29 +65,15 @@ class SheetLayout:
                 self.retuned_line_header)
 
 
-SPANISH_LAYOUT = SheetLayout(
-    summary_tab="Resumen", inventory_tab="Inventario", guides_tab="Guías",
-    profile_header="Perfil", changes_header="Cambios hoy", extra_header="Sobra",
-    missing_header="Falta", piece_header="Pieza", line_header_prefix="Línea",
-    retuned_line_header="Línea R", excluded_outcomes_header="Excluidas en R", relayed_value="Sí",
-    slot_names=MappingProxyType({
-        "Disco": "Disc", "Colgante": "Pendant", "Casco": "Helm", "Pechera": "Chest",
-        "Abanico": "Fan", "Paraguas": "Umbrella", "Tambor": "Drum", "Lanza": "Spear",
-        # Older templates listed these duplicates in the Slot dropdown.
-        "Espada": "Mo Blade", "Lanza larga": "Spear"}))
-
-ENGLISH_LAYOUT = SheetLayout(
+SHEET_LAYOUT = SheetLayout(
     summary_tab="Summary", inventory_tab="Inventory", guides_tab="Guides",
     profile_header="Profile", changes_header="Changes today", extra_header="Extra",
     missing_header="Missing", piece_header="Piece", line_header_prefix="Line",
-    retuned_line_header="Line R", excluded_outcomes_header="Excluded in R", relayed_value="Yes",
-    slot_names=MappingProxyType({}))
-
-LAYOUTS = (SPANISH_LAYOUT, ENGLISH_LAYOUT)
+    retuned_line_header="Line R", excluded_outcomes_header="Excluded in R", relayed_value="Yes")
 
 UNKNOWN_HISTORY_MARK = "?"
-# Values that count as a checked profile box in the inventory tab, in either language.
-CHECKED_VALUES = {True, "TRUE", "True", "true", "VERDADERO", 1, "1", "Sí", "Yes", "x", "X"}
+# Values that count as a checked profile box in the inventory tab.
+CHECKED_VALUES = {True, "TRUE", "True", "true", 1, "1", "Yes", "x", "X"}
 
 # The summary header row is searched for in the first rows of the tab.
 HEADER_SEARCH_ROWS = 20
@@ -154,26 +135,17 @@ class XlsxRepository(InventoryRepository):
             raise DataError(f"Cannot open {self._path} as a spreadsheet "
                             f"(export the sheet as .xlsx)") from None
 
-    @cached_property
-    def _layout(self) -> SheetLayout:
-        """The sheet's language, told by its summary tab."""
-        for layout in LAYOUTS:
-            if layout.summary_tab in self._workbook.sheetnames:
-                return layout
-        names = " or ".join(layout.summary_tab for layout in LAYOUTS)
-        raise DataError(f"The sheet has no {names} tab")
-
     def _tab(self, name: str) -> Worksheet:
         if name not in self._workbook.sheetnames:
             raise DataError(f"The sheet has no {name} tab")
         return self._workbook[name]
 
-    # --- Resumen / Summary --------------------------------------------------------------
+    # --- Summary --------------------------------------------------------------------------
 
     @cached_property
     def _summary_rows(self) -> dict[str, SummaryRow]:
         """Read once: load() takes the profile names, summary() the computed values."""
-        layout = self._layout
+        layout = SHEET_LAYOUT
         tab = self._tab(layout.summary_tab)
         header_row = _find_header_row(tab, layout.profile_header)
         headers = _headers(tab, header_row)
@@ -190,12 +162,12 @@ class XlsxRepository(InventoryRepository):
             raise DataError(f"The {layout.summary_tab} tab has no profiles")
         return rows
 
-    # --- Guías / Guides -----------------------------------------------------------------
+    # --- Guides -------------------------------------------------------------------------
 
     def _guides(self, profile_names: list[str]
                 ) -> tuple[dict[str, dict[str, int]], dict[str, str]]:
         """(profile name -> guide, PvP profile name -> the PvE profile its guide came from)."""
-        layout = self._layout
+        layout = SHEET_LAYOUT
         tab = self._tab(layout.guides_tab)
         headers = _headers(tab, HEADER_ROW)
         columns = {name: column for name, column in headers.items() if column > 0}
@@ -221,11 +193,11 @@ class XlsxRepository(InventoryRepository):
                                 f"in the {layout.guides_tab} tab")
         return guides, derived_from
 
-    # --- Inventario / Inventory ---------------------------------------------------------
+    # --- Inventory --------------------------------------------------------------------
 
     def _inventory(self, profile_names: list[str]
                    ) -> tuple[dict[str, Piece], dict[str, list[str]]]:
-        layout = self._layout
+        layout = SHEET_LAYOUT
         tab = self._tab(layout.inventory_tab)
         headers = _headers(tab, HEADER_ROW)
         missing_headers = [h for h in layout.required_inventory_headers if h not in headers]
@@ -261,7 +233,7 @@ def _piece(name: str, values: tuple[Any, ...], headers: dict[str, int],
     retuned_line = _retuned_line(name, values[headers[layout.retuned_line_header]], layout)
     excluded, history_known = _retune_history(values, headers, layout, retuned_line)
     slot = str(values[headers[layout.slot_header]]).strip()
-    return Piece(name=name, slot=layout.slot_names.get(slot, slot), lines=lines,
+    return Piece(name=name, slot=slot, lines=lines,
                  relayed=str(values[headers[layout.relay_header]]).strip() == layout.relayed_value,
                  retuned_line=retuned_line, excluded_outcomes=excluded,
                  retune_history_known=history_known)
@@ -326,8 +298,8 @@ def _headers(tab: Worksheet, row: int) -> dict[str, int]:
 
 def _find_header_row(tab: Worksheet, first_header: str) -> int:
     """The first row whose column A is the header, alone or followed by a note in parentheses
-    (the blank templates say "Perfil (en orden de prioridad)" and "Profile (in priority order)").
-    The English title "Profile summary (...)" above it is not the header."""
+    (the blank template says "Profile (in priority order)"). The title "Profile summary (...)"
+    above it is not the header."""
     for row in range(1, HEADER_SEARCH_ROWS + 1):
         text = str(tab.cell(row, 1).value or "").strip()
         if text == first_header or text.startswith(f"{first_header} ("):

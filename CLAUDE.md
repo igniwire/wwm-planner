@@ -27,9 +27,9 @@ command updates `docs/commands.md`.
    test names, `.feature` files, technical docs and the optimizer's report. Claude reads the report
    and explains it to each player in their own language.
 2. **Player-facing material keeps its language**: `SKILL.md` (except the frontmatter `description`,
-   which is in English: it is what Claude reads to pick the skill), the spreadsheet (its sheet and column
-   names are Spanish: `Pieza`, `Slot`, `Línea R`…; the English template is built from it) and the
-   Spanish README. Map sheet headers to domain names **only inside the xlsx adapter**.
+   which is in English: it is what Claude reads to pick the skill) and the Spanish README. The
+   spreadsheet is one English template (`Piece`, `Slot`, `Line R`…) that Claude fills from whatever
+   the player brings. Map sheet headers to domain names **only inside the xlsx adapter**.
 3. **The skill is the single source of game rules.** Do not duplicate rules in docs; code must
    implement them and tests must name the rule they check. If code and `SKILL.md` disagree, stop and
    ask the owner.
@@ -113,7 +113,7 @@ Patterns and why:
 - **Plain pytest (`tests/unit`)**: properties checked on every run (8 pieces, 40 lines, Crit and
   Precision never missing, never worse than today, priority respected) and the brute-force
   cross-check on random small inventories.
-- **Oracle**: the line count must match the sheet's `Resumen` tab. Any `.xlsx` dropped in
+- **Oracle**: the line count must match the sheet's `Summary` tab. Any `.xlsx` dropped in
   `tests/fixtures/real/` (git-ignored: it contains a player's data) runs the oracle too.
 - **Mutation check**: after changing a rule, inject the bug on purpose and confirm a test fails.
   Watch for tests that fail for the wrong reason (example below).
@@ -154,7 +154,7 @@ Patterns and why:
     retune (no library lists it).
   - Library odds are a range when outcomes are flagged: e.g. Bracer P line 5 → Max Phys is
     1 in 4–5 with Silkbind vs 1 in 5–6 with Bellstrike.
-- Known limitations: the R-line history is often incomplete (sheet column `Excluidas en R`, "?" for
+- Known limitations: the R-line history is often incomplete (sheet column `Excluded in R`, "?" for
   unknown, is proposed but not yet in the player's sheet).
 
 ## First tasks
@@ -169,7 +169,7 @@ Patterns and why:
    `tools/translate_template.py`; the xlsx adapter reads both; `SKILL.md` ("Hoja sugerida")
    says which values to write in the English sheet.~~ Done (2026-12-02). Superseded the same day
    (owner decision): one English template that Claude fills and recalculates with LibreOffice in
-   claude.ai; the Spanish template and the translator are gone.
-6. Pending owner decisions (ask, do not assume): add the `Excluidas en R` column to the sheet;
+   claude.ai; the Spanish template, the translator and the Spanish reading are gone.
+6. Pending owner decisions (ask, do not assume): add the `Excluded in R` column to the sheet;
    donation links (postponed); repository topics (postponed). Decided: `SKILL.md` runs the
    optimizer bundled by `tools/build_skill.py` (2026-11-30).

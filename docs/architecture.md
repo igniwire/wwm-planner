@@ -50,8 +50,8 @@ Each package may import only from the packages above it in this list:
    `ModuleNotFoundError` that `__main__` reports.
 8. `__main__` imports everything it wires, inside the functions that use it, for the same reason.
 
-Sheet names (tabs, headers, slot values, in Spanish or English) appear only in
-`adapters/xlsx_repository.py`, one `SheetLayout` per language. The blank template,
+Sheet names (tabs, headers, slot values) appear only in `adapters/xlsx_repository.py`, in its
+`SheetLayout`. The blank template,
 `plantilla/wwm-builds-sheet.xlsx`, is in English; Claude fills it with openpyxl and recalculates it
 with LibreOffice in claude.ai, so its formulas use only functions LibreOffice 24.2 computes and no
 Excel 365 dynamic arrays (`tests/test_sheet_in_libreoffice.py`).
@@ -62,7 +62,7 @@ Excel 365 dynamic arrays (`tests/test_sheet_in_libreoffice.py`).
 |---|---|---|
 | A retune library | a `Library` subclass in `retuning/libraries.py`, added to `LIBRARIES` | `SKILL.md` first (owner approval), tests, `retuning.md` |
 | A retune rule | a `HardRetuneRule` (the game never rolls it) or a `SoftRetuneRule` (it may not roll: flagged) in `retuning/rules.py`, added to `HARD_RETUNE_RULES` or `SOFT_RETUNE_RULES` | same; then inject the bug and confirm a test fails. A new hard rule needs the owner's approval |
-| A line type | the sets in `domain/lines.py` | the sheet's `Guías` rows |
+| A line type | the sets in `domain/lines.py` | the sheet's `Guides` rows |
 | A dimension of the score | a field of `AlternativeScore` and `DIMENSIONS` in `solving/alternatives.py`, its vector in `milp_solver.py` | owner approval first; `reporting.DIMENSION_NAMES`; the completeness cross-check |
 | A tie-break preference | a named cost constant in `solving/alternatives.py` | derive it from `PIECES_PER_BUILD` like the others, so each weight stays above the most the next ones can add up over a build; the MILP weights (`_Model.score_sum_weight`, `primary_weight`) follow on their own |
 | A new data source | an `InventoryRepository` in `adapters/` | `adapters.md` |

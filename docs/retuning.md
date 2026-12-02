@@ -79,14 +79,14 @@ Sections refer to `skill/wwm-planner/SKILL.md`, "Reglas del juego". Scenarios ar
 | Tuneo y líneas de origen: origin-only lines never roll | no library lists them | hard | RR "Origin-only lines and path Min never roll" |
 | Retuneo, "Qué no puede salir": another path Max may roll | no rule | — | RR "Another path Max may roll…" |
 | Retuneo, "Qué no puede salir": a line already in lines 2–5 | `AlreadyInLinesTwoToFive` | soft, likely | RR "A line already in lines 2 to 5…", "Repeating line 1 is not flagged"; GF |
-| Retuneo, "Qué no puede salir": lines already retuned out | `RecordedAsRetunedOut` (sheet column `Excluidas en R`) | soft, uncertain | RR "An outcome recorded as already retuned out…"; GF |
+| Retuneo, "Qué no puede salir": lines already retuned out | `RecordedAsRetunedOut` (sheet column `Excluded in R`) | soft, uncertain | RR "An outcome recorded as already retuned out…"; GF |
 | Retuneo, "Qué no puede salir": the line overwritten in the first retune; Verificación completa, step 4 | `IncompleteRetuneHistory` | soft, uncertain | RR "An incomplete R-line history…" |
 | Límites por pieza: Helm and Chest | `HelmAndChestLimit` | soft, likely | RR "A second Power on a Helm or Chest…" |
 | Retuneo: choose the library with the fewest useless options | `library_odds` | — | LR (all scenarios) |
 
 ## Known limitations
 
-- Exclusions are per piece, not per library: an outcome listed in `Excluidas en R` is flagged
+- Exclusions are per piece, not per library: an outcome listed in `Excluded in R` is flagged
   for every library, while the in-game legend says "from this Retuning library". The flag is
   uncertain because the game has varied from piece to piece.
 - "The line overwritten in the first retune" is not in the sheet; it is covered only by the

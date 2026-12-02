@@ -1,12 +1,10 @@
-"""Steps for features/xlsx_adapter.feature: each scenario edits a copy of the sample sheet,
-Spanish (the committed fixture) or English (built by make_fixture.py)."""
+"""Steps for features/xlsx_adapter.feature: each scenario edits a copy of the sample sheet."""
 import os
 import subprocess
 import sys
 
 import openpyxl
 from fixture_paths import FIXTURE, HERE
-from make_fixture import build_sample_sheet
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from wwm_planner.adapters import XlsxRepository
@@ -19,7 +17,7 @@ TEMPLATE = os.path.join(HERE, os.pardir, "plantilla", "wwm-builds-sheet.xlsx")
 # A Windows console code page that cannot encode "→".
 NOT_UTF8_CONSOLE = "cp850"
 STREAMS = {"output": "stdout", "errors": "stderr"}
-EXCLUDED_HEADER = "Excluidas en R"
+EXCLUDED_HEADER = "Excluded in R"
 
 
 def save(sheet, tmp_path):
@@ -47,14 +45,6 @@ def set_piece_cell(sheet, tmp_path, name, header, value):
 @given("the sample sheet", target_fixture="sheet")
 def the_sample_sheet():
     return {"workbook": openpyxl.load_workbook(FIXTURE), "path": FIXTURE, "arguments": None,
-            "inventory_tab": "Inventario"}
-
-
-@given("the sample sheet in English", target_fixture="sheet")
-def the_sample_sheet_in_english(tmp_path):
-    path = os.path.join(tmp_path, "sample_sheet_english.xlsx")
-    build_sample_sheet(path, language="en")
-    return {"workbook": openpyxl.load_workbook(path), "path": path, "arguments": None,
             "inventory_tab": "Inventory"}
 
 
@@ -75,27 +65,27 @@ def summary_cell_says(sheet, tmp_path, tab_name, row, text):
     save(sheet, tmp_path)
 
 
-@given(parsers.parse("the Resumen cell A{row:d} is empty"))
+@given(parsers.parse("the Summary cell A{row:d} is empty"))
 def summary_cell_is_empty(sheet, tmp_path, row):
-    sheet["workbook"]["Resumen"].cell(row, 1).value = None
+    sheet["workbook"]["Summary"].cell(row, 1).value = None
     save(sheet, tmp_path)
 
 
-@given(parsers.parse('the profile "{profile}" is removed from the Resumen, the Guías and the '
-                     'Inventario'))
+@given(parsers.parse('the profile "{profile}" is removed from the Summary, the Guides and the '
+                     'Inventory'))
 def profile_removed(sheet, tmp_path, profile):
-    summary = sheet["workbook"]["Resumen"]
+    summary = sheet["workbook"]["Summary"]
     summary.cell(row_named(summary, profile), 1).value = None
-    for tab_name in ("Guías", "Inventario"):
+    for tab_name in ("Guides", "Inventory"):
         tab = sheet["workbook"][tab_name]
         tab.delete_cols(header_column(tab, profile))
     save(sheet, tmp_path)
 
 
-@given(parsers.parse('the Resumen "{header}" of "{profile}" says "{text}"'))
-def resumen_counts_say(sheet, tmp_path, header, profile, text):
-    tab = sheet["workbook"]["Resumen"]
-    header_row = row_named(tab, "Perfil", first_row=1)
+@given(parsers.parse('the Summary "{header}" of "{profile}" says "{text}"'))
+def summary_counts_say(sheet, tmp_path, header, profile, text):
+    tab = sheet["workbook"]["Summary"]
+    header_row = row_named(tab, "Profile", first_row=1)
     tab.cell(row_named(tab, profile, header_row), header_column(tab, header, header_row)).value = text
     save(sheet, tmp_path)
 
@@ -107,9 +97,9 @@ def inventory_header_says(sheet, tmp_path, tab_name, header, text):
     save(sheet, tmp_path)
 
 
-@given(parsers.parse("the Inventario row {row:d} has the piece of row {other:d}"))
+@given(parsers.parse("the Inventory row {row:d} has the piece of row {other:d}"))
 def duplicate_piece(sheet, tmp_path, row, other):
-    tab = sheet["workbook"]["Inventario"]
+    tab = sheet["workbook"]["Inventory"]
     tab.cell(row, 1).value = tab.cell(other, 1).value
     save(sheet, tmp_path)
 
@@ -126,19 +116,19 @@ def a_text_file(sheet, tmp_path, name):
         file.write("not a sheet")
 
 
-@given(parsers.parse('the "Excluidas en R" of "{piece}" is a column the sheet lacks'))
+@given(parsers.parse('the "Excluded in R" of "{piece}" is a column the sheet lacks'))
 def no_excluded_column(sheet, tmp_path, piece):
-    tab = sheet["workbook"]["Inventario"]
+    tab = sheet["workbook"]["Inventory"]
     tab.delete_cols(header_column(tab, EXCLUDED_HEADER))
     save(sheet, tmp_path)
 
 
-@given(parsers.parse('the "Excluidas en R" of "{piece}" is empty'))
+@given(parsers.parse('the "Excluded in R" of "{piece}" is empty'))
 def excluded_is_empty(sheet, tmp_path, piece):
     set_piece_cell(sheet, tmp_path, piece, EXCLUDED_HEADER, None)
 
 
-@given(parsers.parse('the "Excluidas en R" of "{piece}" says "{text}"'))
+@given(parsers.parse('the "Excluded in R" of "{piece}" says "{text}"'))
 def excluded_says(sheet, tmp_path, piece, text):
     set_piece_cell(sheet, tmp_path, piece, EXCLUDED_HEADER, text)
 
@@ -148,9 +138,9 @@ def relay_says(sheet, tmp_path, piece, text):
     set_piece_cell(sheet, tmp_path, piece, "Relay", text)
 
 
-@given(parsers.parse('the Línea R of "{piece}" says "{text}"'))
+@given(parsers.parse('the Line R of "{piece}" says "{text}"'))
 def retuned_line_says(sheet, tmp_path, piece, text):
-    set_piece_cell(sheet, tmp_path, piece, "Línea R", text)
+    set_piece_cell(sheet, tmp_path, piece, "Line R", text)
 
 
 @given(parsers.parse('the Slot of "{piece}" says "{text}"'))
@@ -198,14 +188,6 @@ def inventory(read):
 @then(parsers.parse('the piece "{piece}" is in the slot {slot}'))
 def piece_is_in_slot(read, piece, slot):
     assert inventory(read).pieces[piece].slot == slot
-
-
-@then("it reads the same inventory and summary as the Spanish sample sheet")
-def same_as_spanish_sample(read):
-    spanish = XlsxRepository(FIXTURE)
-    assert inventory(read).pieces == spanish.load().pieces
-    assert inventory(read).profiles == spanish.load().profiles
-    assert read["summary"] == spanish.summary()
 
 
 @then(parsers.re(r'(?P<profile>.+) (?P<equips>equips|does not equip) "(?P<piece>[^"]+)"$'))

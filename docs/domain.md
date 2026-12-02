@@ -59,7 +59,7 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 ## Known limitations
 
 - Max Formless always counts towards the "Max Formless / Max Stonesplit" guide row, matching
-  the sheet's `Guías` tab; in a Silkbind or Bamboocut build it does not count as that build's
+  the sheet's `Guides` tab; in a Silkbind or Bamboocut build it does not count as that build's
   path Max.
 - Set bonuses that add or remove Crit or Precision are not modeled: the player adjusts the
   guide in the sheet (`SKILL.md`, "Sets").

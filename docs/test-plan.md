@@ -19,7 +19,7 @@ every option says what it costs.
 Uncovered branches at baseline (since covered by the data-validation and adapter features, except
 the branches that no longer exist):
 no profiles, unknown guide rows, negative guide values, a profile without exactly 2 weapons
-(`domain/validation.py`); file not found, missing tab, `Resumen` without profiles, profile without
+(`domain/validation.py`); file not found, missing tab, `Summary` without profiles, profile without
 a guide (`adapters/xlsx_repository.py`); `MemoryRepository` (unused until the `.feature` files);
 the "dropping a godstat" report line; no solution while computing an alternative; a slot with no
 piece; one command-line error branch.
@@ -189,7 +189,7 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 | Every retune states its libraries, odds and confidence | EC |
 | A retune that depends on a soft rule says "confirm in the in-game preview" | EC |
 | Swap lines name the piece that leaves and the one that enters | EC |
-| Counts are sorted like the sheet's `Resumen` tab | EC |
+| Counts are sorted like the sheet's `Summary` tab | EC |
 | Labels: "loses a godstat", "Crit short by N", "makes <profile> worse (a → b)" | DT |
 
 ### data_validation.feature
@@ -208,14 +208,14 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 
 | Scenario | Technique |
 |---|---|
-| Spanish tab, header and slot names map to the domain | EC |
-| `Resumen` header "Perfil" alone or with a note; a title like "Perfiles" does not count | EC |
+| Slot names are the game's; any other slot stops the reading with the valid ones | EC |
+| `Summary` header "Profile" alone or with a note; a title like "Profiles of the sheet" does not count | EC |
 | Missing tab, missing column, duplicate piece, file not found, not an `.xlsx` | EC |
 | PvP guide derived from PvE when the formula has no cached value | EC |
-| `Excluidas en R` optional: absent, empty, listed outcomes, `?` | DT |
+| `Excluded in R` optional: absent, empty, listed outcomes, `?` | DT |
 | Only `Relay = Sí` freezes a piece | EC |
 | Command line: report on success; `Error: …` without traceback and exit 1 on bad data; exit 2 on usage | EC |
-| Command line on Windows: an error naming a tab with an accent ("Guías") reaches stderr readable | EC |
+| Command line on Windows: an error quoting a piece name with "·" reaches stderr readable | EC |
 
 ### game_fidelity.feature
 

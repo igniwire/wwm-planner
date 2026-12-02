@@ -1,11 +1,11 @@
 """Build fixtures/sample_sheet_rev181.xlsx: a snapshot of the builds sheet (rev 181, 2026-11-28)
-with the same structure as the .xlsx the sheet exports. Its Resumen tab holds the values the
-sheet computed in that revision: they are the oracle of test_oracle.py.
+with the structure of the English template. Its Summary tab holds the values the sheet computed
+in that revision: they are the oracle of test_oracle.py.
 
 Usage: python3 tests/make_fixture.py
 
-Sheet text (tab names, headers, piece and profile names, relay values) stays in Spanish, as in
-the player's sheet.
+Tab names, headers, slots and relay values are the template's (English); piece and profile names
+are the player's, as they wrote them.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import os
 import openpyxl
 from openpyxl.utils import get_column_letter
 
-# name: (slot, relay, R line, outcomes recorded in "Excluidas en R", lines 1-5).
+# name: (slot, relay, R line, outcomes recorded in "Excluded in R", lines 1-5).
 # relay: Si = relayed (frozen), No = not relayed, Origen = origin piece.
 INVENTORY = {
 'Abanico K': ('Abanico','Si',None,[], 'Max Phys,Max Phys,Min Phys,Fan %,Crit'),
@@ -90,7 +90,7 @@ INVENTORY = {
 'Bracer A': ('Bracer','Origen',None,[], 'Power,Min Phys,Max Phys,Power,Affinity'),
 }
 
-# Pieces whose R-line history is incomplete ("?" in the Excluidas en R column).
+# Pieces whose R-line history is incomplete ("?" in the Excluded in R column).
 UNKNOWN_R = {'Paraguas · H', 'Lanza · T', 'Disco B', 'Colgante · J+T+W', 'Colgante A', 'Colgante C',
              'Bracer Q', 'Bracer B', 'Bracer D'}
 
@@ -105,7 +105,7 @@ MARKS = {
  'Tanque PvP': ['Lanza · T', 'Mo Blade · T', 'Disco · J+H+T+W', 'Colgante · J+T+W', 'Casco · J+H', 'Pechera · W', 'Greaves · J PvP', 'Bracer P'],
  'Wings PvP': ['Abanico F', 'Tambor · W', 'Disco · J+H+T+W', 'Colgante · J+T+W', 'Casco · J+H', 'Pechera · W', 'Greaves · H', 'Bracer E'],
 }
-# The sheet's Resumen tab in rev 181: (changes today, extra lines, missing lines).
+# The sheet's Summary tab in rev 181: (changes today, extra lines, missing lines).
 SUMMARY = {
  'Jade PvE': (1, '1 Min Phys', '1 Max Phys'),
  'Jade PvP': (1, '1 Min Phys', '1 Max Phys'),
@@ -131,37 +131,24 @@ GUIDES = {
  'Healer PvP': {'Max Phys': 12, 'Power': 10, 'Crit': 7, 'Agility': 3, 'Precision': 2, 'Min Phys': 1, 'All Mystic': 2, 'Vs. Player': 2, 'Fan %': 1},
 }
 GUIDE_COLUMNS = ['Jade PvE', 'Tanque PvE', 'Healer PvE', 'Wings PvE', 'Healer PvP', 'Jade PvP', 'Tanque PvP', 'Wings PvP']
-# The sheet's text in each template language. Written here by hand, not taken from the reader,
-# so a test that reads both sheets checks the reader against the templates.
-SHEET_TEXTS = {
-    'es': {
-        'summary_tab': 'Resumen', 'inventory_tab': 'Inventario', 'guides_tab': 'Guías',
-        'summary_title': 'Resumen de perfiles (todo calculado: no se escribe a mano)',
-        'summary_headers': ['Perfil', 'Piezas', 'Líneas', 'Cambios hoy', 'Sobra', 'Falta', 'Control'],
-        'piece_headers': ['Pieza', 'Slot', 'Tier', 'Relay', 'Línea 1', 'Línea 2', 'Línea 3',
-                          'Línea 4', 'Línea 5', 'Línea R'],
-        'trailing_headers': ['Nombre en el juego', 'Notas', 'Excluidas en R'],
-        'guide_header': 'Línea',
-        'relay': {'Si': 'Sí', 'No': 'No', 'Origen': 'De origen'},
-        'slots': {},
-    },
-    'en': {
-        'summary_tab': 'Summary', 'inventory_tab': 'Inventory', 'guides_tab': 'Guides',
-        'summary_title': 'Profile summary (all computed: do not type here)',
-        'summary_headers': ['Profile', 'Pieces', 'Lines', 'Changes today', 'Extra', 'Missing', 'Check'],
-        'piece_headers': ['Piece', 'Slot', 'Tier', 'Relay', 'Line 1', 'Line 2', 'Line 3',
-                          'Line 4', 'Line 5', 'Line R'],
-        'trailing_headers': ['In-game name', 'Notes', 'Excluded in R'],
-        'guide_header': 'Line',
-        'relay': {'Si': 'Yes', 'No': 'No', 'Origen': 'Origin'},
-        'slots': {'Abanico': 'Fan', 'Paraguas': 'Umbrella', 'Tambor': 'Drum', 'Lanza': 'Spear',
-                  'Disco': 'Disc', 'Colgante': 'Pendant', 'Casco': 'Helm', 'Pechera': 'Chest'},
-    },
+# The template's text, written here by hand and not taken from the reader, so the tests check
+# the reader against the template.
+SHEET_TEXT = {
+    'summary_tab': 'Summary', 'inventory_tab': 'Inventory', 'guides_tab': 'Guides',
+    'summary_title': 'Profile summary (all computed: do not type here)',
+    'summary_headers': ['Profile', 'Pieces', 'Lines', 'Changes today', 'Extra', 'Missing', 'Check'],
+    'piece_headers': ['Piece', 'Slot', 'Tier', 'Relay', 'Line 1', 'Line 2', 'Line 3',
+                      'Line 4', 'Line 5', 'Line R'],
+    'trailing_headers': ['In-game name', 'Notes', 'Excluded in R'],
+    'guide_header': 'Line',
+    'relay': {'Si': 'Yes', 'No': 'No', 'Origen': 'Origin'},
+    'slots': {'Abanico': 'Fan', 'Paraguas': 'Umbrella', 'Tambor': 'Drum', 'Lanza': 'Spear',
+              'Disco': 'Disc', 'Colgante': 'Pendant', 'Casco': 'Helm', 'Pechera': 'Chest'},
 }
 
-# Guías: row 1 is the header, so the first guide line is on row 2.
+# Guides: row 1 is the header, so the first guide line is on row 2.
 FIRST_GUIDE_ROW = 2
-# Guías: the first profile column is B (column A holds the line names).
+# Guides: the first profile column is B (column A holds the line names).
 FIRST_PROFILE_COLUMN = 2
 # Every piece in the sample sheet has the same tier.
 PIECE_TIER = 100
@@ -216,9 +203,8 @@ def add_guides_sheet(workbook: openpyxl.Workbook, text: dict) -> None:
     guides.append(['Total'])
 
 
-def build_sample_sheet(path: str, language: str = 'es') -> None:
-    """The committed fixture is the Spanish sheet; tests build the English one when they need it."""
-    text = SHEET_TEXTS[language]
+def build_sample_sheet(path: str) -> None:
+    text = SHEET_TEXT
     workbook = openpyxl.Workbook()
     add_summary_sheet(workbook, text)
     add_inventory_sheet(workbook, text)

@@ -22,8 +22,8 @@ traceability matrix).
 | `features/priority_and_shared_pieces.feature` | Priority as information; effects on other profiles; shared-piece conflicts. |
 | `features/report_content.feature` | The report's lines: header, odds, flags, swaps, counts, labels. |
 | `features/data_validation.feature` | Bad data stops with a message that says what to fix. |
-| `features/xlsx_adapter.feature` | Reading the Spanish and English sheets, their errors, and the command line. |
-| `test_oracle.py` | The tool's count matches the sheet's `Resumen` tab (changes, extra and missing). |
+| `features/xlsx_adapter.feature` | Reading the sheet, its errors, and the command line. |
+| `test_oracle.py` | The tool's count matches the sheet's `Summary` tab (changes, extra and missing). |
 | `unit/test_properties.py` | What every result must satisfy: 8 pieces and 40 lines, never worse than today, guaranteed changes count no retune, the priority order changes nothing. |
 | `unit/test_brute_force_cross_check.py` | On small random inventories, the solver finds every non-dominated alternative that brute force finds. |
 | `unit/test_ranking.py`, `unit/test_tie_break.py`, `unit/test_metamorphic.py` | Ranking of alternatives, tie-break between equal scores, metamorphic retune checks. |
@@ -37,8 +37,8 @@ traceability matrix).
 
 ## Testing with your own sheet
 
-Export the sheet as `.xlsx` and put it in `tests/fixtures/real/`. The oracle test picks it up and compares the tool's count with your sheet's `Resumen` tab.
+Export the sheet as `.xlsx` and put it in `tests/fixtures/real/`. The oracle test picks it up and compares the tool's count with your sheet's `Summary` tab. The sheet must hold computed values: open and save it in a spreadsheet, or recalculate it with LibreOffice (`libreoffice_recalculate.py`).
 
-To tell the optimizer what already rolled on each R line, add a column **`Excluidas en R`** to the `Inventario` tab with the outcomes that already rolled, comma-separated. Listed outcomes are flagged "probably will not roll", not removed. If you do not know, write `?`: retunes of that piece are flagged "confirm in the in-game preview" (uncertain).
+To tell the optimizer what already rolled on each R line, add a column **`Excluded in R`** to the `Inventory` tab with the outcomes that already rolled, comma-separated. Listed outcomes are flagged "probably will not roll", not removed. If you do not know, write `?`: retunes of that piece are flagged "confirm in the in-game preview" (uncertain).
 
 `fixtures/sample_sheet_rev181.xlsx` is a sample snapshot built by `make_fixture.py` (`python tests/make_fixture.py`; the regenerated cells must not change).

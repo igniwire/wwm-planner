@@ -1,4 +1,4 @@
-"""Oracle: the tool's count must match the sheet's Resumen tab."""
+"""Oracle: the tool's count must match the sheet's Summary tab."""
 import pytest
 from fixture_paths import FIXTURE, REAL_SHEETS
 

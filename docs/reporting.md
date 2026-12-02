@@ -17,7 +17,7 @@ every number and decision comes from `verification`.
 | `same_score_text(count)` | function | `"+1 option with the same values"`, or "+more than 9 …" past `MAX_SAME_SCORE_COUNTED`. |
 | `describe_variant(variant)` | function | `"as it is"` or `"line 3 Agility → Power"`. |
 | `effect_text(effect, numbers)` | function | `"also improves 3. Healer PvP (3 → 2)"` or `"makes 5. Tanque PvE worse (2 → 3)"`. |
-| `format_counts(counts)` | function | `{'Power': 2, 'Max Phys': 1}` → `"2 Power, 1 Max Phys"`, most first then by name, as in the sheet's `Resumen` tab. |
+| `format_counts(counts)` | function | `{'Power': 2, 'Max Phys': 1}` → `"2 Power, 1 Max Phys"`, most first then by name, as in the sheet's `Summary` tab. |
 
 ## Report format
 
