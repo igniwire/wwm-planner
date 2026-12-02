@@ -8,8 +8,7 @@ in code (tests). The command line (`__main__.py`) wires the sheet, the verifier 
 
 This is the only place in the package that knows the sheet: its tab names, headers and values,
 in Spanish or English, are mapped to the domain here and nowhere else. Only
-`xlsx_repository.py` imports openpyxl. (`tools/translate_template.py`, outside the package,
-builds the English template from the Spanish one.)
+`xlsx_repository.py` imports openpyxl.
 
 ## Public API
 

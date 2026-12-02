@@ -1,4 +1,4 @@
-"""Both blank templates show what the player writes and what is calculated: white input cells,
+"""The blank template shows what the player writes and what is calculated: white input cells,
 yellow cells to fill in first, grey calculated cells that refuse typing (a data validation that
 works in Excel and Google Sheets), green input tabs, grey read-only tabs, a blue help tab."""
 from pathlib import Path
@@ -13,32 +13,22 @@ FIRST_TO_FILL = "FFF9DCA4"
 GUARD_FORMULA = "FALSE"
 INPUT_TAB, READ_TAB, HELP_TAB = "FF93C47D", "FFB7B7B7", "FF6FA8DC"
 
-SPANISH = {
-    "file": "wwm-hoja-de-builds.xlsx", "guard_title": "Celda calculada",
-    "tabs": {"Resumen": READ_TAB, "Builds": READ_TAB, "Inventario": INPUT_TAB, "Pasos": INPUT_TAB,
-             "Historial": INPUT_TAB, "Comparación": READ_TAB, "Guías": INPUT_TAB,
-             "Cómo usar": HELP_TAB},
-    "inputs": {"Inventario": "A2:U303", "Guías": "B2:I31", "Historial": "A2:I200",
-               "Pasos": ("A2:B129", "D2:J129")},
-    "first_to_fill": {"Resumen": "A4:A11", "Comparación": "B1"},
-    "whole_tab_calculated": {"Builds": "A1:J143"},
-    "hidden": "Dropdown options",
-}
-ENGLISH = {
-    **SPANISH, "file": "wwm-builds-sheet.xlsx", "guard_title": "Calculated cell",
+LAYOUT = {
+    "file": "wwm-builds-sheet.xlsx", "guard_title": "Calculated cell",
     "tabs": {"Summary": READ_TAB, "Builds": READ_TAB, "Inventory": INPUT_TAB, "Steps": INPUT_TAB,
              "History": INPUT_TAB, "Comparison": READ_TAB, "Guides": INPUT_TAB,
              "How to use": HELP_TAB},
     "inputs": {"Inventory": "A2:U303", "Guides": "B2:I31", "History": "A2:I200",
                "Steps": ("A2:B129", "D2:J129")},
     "first_to_fill": {"Summary": "A4:A11", "Comparison": "B1"},
+    "whole_tab_calculated": {"Builds": "A1:J143"},
+    "hidden": "Dropdown options",
 }
-LAYOUTS = [pytest.param(SPANISH, id="spanish"), pytest.param(ENGLISH, id="english")]
 
 
-@pytest.fixture(scope="module", params=LAYOUTS)
-def template(request):
-    return request.param, load_workbook(TEMPLATES / request.param["file"])
+@pytest.fixture(scope="module")
+def template():
+    return LAYOUT, load_workbook(TEMPLATES / LAYOUT["file"])
 
 
 def is_formula(cell):

@@ -46,8 +46,11 @@ confirm a test fails.
 | `python -m wwm_planner <sheet.xlsx>` | Runs the optimizer on an exported sheet and prints the report. |
 | `python -m wwm_planner --check` | Self-check: solves a small inventory whose answer is known and prints `Optimizer ready: wwm-planner <version> (Python, numpy, scipy, openpyxl versions)`. Exit 3 with an `Error: …` line on a missing library or a wrong answer. Claude runs it at the start of every conversation. |
 | `python tools/build_skill.py [output.zip]` | Builds the skill zip (default `dist/wwm-planner.zip`): `SKILL.md`, `LICENSE` and a copy of the optimizer. Stops if the `SKILL.md` name or description is longer than claude.ai accepts (64 and 200 characters). |
-| `python tools/translate_template.py` | Builds the English template `plantilla/wwm-builds-sheet.xlsx` from the Spanish one. Run it after every change to the Spanish template (a test fails until you do); it stops on a text it does not know: add it to `CELL_TEXTS` or `FORMULA_TEXTS`. It also translates the titles and messages of data validations (the warning on calculated cells). |
 | `python3 -I tools/clean_xlsx.py in.xlsx out.xlsx <words to check>` | Removes personal metadata from an `.xlsx` before it is committed and checks the words are gone. Exit code 1 when a word is still in the file. |
+
+To run the LibreOffice test locally, install LibreOffice (on Windows its own `python.exe` imports
+`uno`; on Linux install `python3-uno`). `WWM_SOFFICE` and `WWM_LIBREOFFICE_PYTHON` point the test to
+other locations.
 
 ## CI and releases
 
@@ -55,7 +58,7 @@ The workflows are in `.github/workflows/` and run on GitHub once pushed.
 
 | Workflow | When | What |
 |---|---|---|
-| `ci.yml` | every push and pull request | The suite with branch coverage (fails under 90%) on Linux and Windows, Python 3.10 and 3.14; builds the skill zip. |
+| `ci.yml` | every push and pull request | The suite with branch coverage (fails under 90%) on Linux and Windows, Python 3.10 and 3.14; builds the skill zip. A second job installs LibreOffice 24.2 (the version in claude.ai) and runs `tests/test_sheet_in_libreoffice.py` with `WWM_REQUIRE_LIBREOFFICE=1`, so a missing LibreOffice fails instead of skipping. |
 | `mutation.yml` | weekly, or `gh workflow run mutation.yml` | mutmut and its score (information only: the job does not fail below the target). |
 | `release.yml` | a pushed `v*` tag | Runs the suite and attaches `dist/wwm-planner.zip` to a GitHub release. |
 

@@ -11,7 +11,7 @@ when several builds share one inventory. This file is the context for working on
 | Skill (game rules and working method) | `skill/wwm-planner/SKILL.md`                             | Spanish (player-facing)                                        |
 | Optimizer (full verification)         | `src/wwm_planner/` (package, `pyproject.toml`)           | English                                                        |
 | Tests                                 | `tests/`                                                 | English                                                        |
-| Blank spreadsheet templates           | `plantilla/wwm-hoja-de-builds.xlsx` · `wwm-builds-sheet.xlsx` | Spanish (the source) · English (built by `tools/translate_template.py`) |
+| Blank spreadsheet template            | `plantilla/wwm-builds-sheet.xlsx`                        | English (Claude fills it; formulas LibreOffice 24.2 computes)  |
 | Public docs                           | `README.md` (English) · `README.es.md` (neutral Spanish) | Both                                                           |
 | Architecture docs                     | `docs/` (one per package, `test-plan.md`, `commands.md`) | English                                                        |
 | Maintenance tools                     | `tools/`                                                 | English                                                        |
@@ -121,8 +121,8 @@ Patterns and why:
   then `python3 -m pytest -q`. Every command (coverage as CI runs it, the fixture generator,
   mutation, tools, release) is listed in `docs/commands.md`.
 - CI (`.github/workflows/`): `ci.yml` runs the suite with branch coverage (fails under 90%) on
-  Linux and Windows, Python 3.10 and 3.14, on every push and pull request, and checks the skill zip
-  builds; `mutation.yml` runs mutmut weekly and on demand (score in the job summary, information
+  Linux and Windows, Python 3.10 and 3.14, on every push and pull request, checks the skill zip
+  builds, and recalculates the template in LibreOffice 24.2 (the version in claude.ai); `mutation.yml` runs mutmut weekly and on demand (score in the job summary, information
   only); `release.yml` attaches `dist/wwm-planner.zip` to a GitHub release when a `v*` tag is pushed.
 
 ## Current state (2026-12-02)
@@ -167,7 +167,9 @@ Patterns and why:
 4. ~~Add GitHub Actions CI.~~ Done (2026-12-02); it runs once the owner pushes.
 5. ~~English version of the spreadsheet template, built from the Spanish one by
    `tools/translate_template.py`; the xlsx adapter reads both; `SKILL.md` ("Hoja sugerida")
-   says which values to write in the English sheet.~~ Done (2026-12-02).
+   says which values to write in the English sheet.~~ Done (2026-12-02). Superseded the same day
+   (owner decision): one English template that Claude fills and recalculates with LibreOffice in
+   claude.ai; the Spanish template and the translator are gone.
 6. Pending owner decisions (ask, do not assume): add the `Excluidas en R` column to the sheet;
    donation links (postponed); repository topics (postponed). Decided: `SKILL.md` runs the
    optimizer bundled by `tools/build_skill.py` (2026-11-30).

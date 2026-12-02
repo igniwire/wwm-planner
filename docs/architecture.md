@@ -51,8 +51,10 @@ Each package may import only from the packages above it in this list:
 8. `__main__` imports everything it wires, inside the functions that use it, for the same reason.
 
 Sheet names (tabs, headers, slot values, in Spanish or English) appear only in
-`adapters/xlsx_repository.py`, one `SheetLayout` per language. Outside the package,
-`tools/translate_template.py` builds the English template from the Spanish one.
+`adapters/xlsx_repository.py`, one `SheetLayout` per language. The blank template,
+`plantilla/wwm-builds-sheet.xlsx`, is in English; Claude fills it with openpyxl and recalculates it
+with LibreOffice in claude.ai, so its formulas use only functions LibreOffice 24.2 computes and no
+Excel 365 dynamic arrays (`tests/test_sheet_in_libreoffice.py`).
 
 ## Where to add things
 

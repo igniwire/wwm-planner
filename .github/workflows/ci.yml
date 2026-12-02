@@ -32,3 +32,27 @@ jobs:
         run: python -m pytest -q --cov=wwm_planner --cov-branch --cov-report=term-missing --cov-fail-under=90
       - name: Build the skill zip
         run: python tools/build_skill.py
+
+  libreoffice:
+    # Claude fills the template and recalculates it with LibreOffice in claude.ai (24.2 there).
+    # Ubuntu 24.04 packages LibreOffice 24.2: keep the runner pinned so the versions match.
+    name: Template in LibreOffice 24.2
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install LibreOffice
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-calc python3-uno
+          soffice --version
+      - name: Install
+        run: python -m pip install -e ".[test]"
+      - name: Recalculate the filled template
+        env:
+          WWM_REQUIRE_LIBREOFFICE: "1"
+        run: python -m pytest -q tests/test_sheet_in_libreoffice.py

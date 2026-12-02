@@ -105,7 +105,7 @@ Feature: Reading the exported sheet
   Scenario: The blank template is read up to its first profile with no guide
     Given the blank template
     When the sheet is read
-    Then the reading stops with "Could not find the guide for Build 1 PvE in the Guías tab"
+    Then the reading stops with "Could not find the guide for Build 1 PvE in the Guides tab"
 
   @R-PROF-01
   Scenario: A PvP guide with no saved value is the PvE guide with Vs. Player instead of DMG vs Boss
@@ -209,8 +209,3 @@ Feature: Reading the exported sheet
       | the Inventory header "Line R" says "Line 6"  | The Inventory tab is missing columns: ['Line R']                         |
       | the Summary cell A3 says "Profiles"          | Could not find the header row starting with 'Profile' in the Summary tab |
       | the sheet has no Summary tab                 | The sheet has no Resumen or Summary tab                                  |
-
-  Scenario: The English blank template is read up to its first profile with no guide
-    Given the English blank template
-    When the sheet is read
-    Then the reading stops with "Could not find the guide for Build 1 PvE in the Guides tab"

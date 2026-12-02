@@ -15,8 +15,7 @@ from wwm_planner.domain.lines import LINES_PER_BUILD
 
 scenarios("../features/xlsx_adapter.feature")
 
-TEMPLATE = os.path.join(HERE, os.pardir, "plantilla", "wwm-hoja-de-builds.xlsx")
-ENGLISH_TEMPLATE = os.path.join(HERE, os.pardir, "plantilla", "wwm-builds-sheet.xlsx")
+TEMPLATE = os.path.join(HERE, os.pardir, "plantilla", "wwm-builds-sheet.xlsx")
 # A Windows console code page that cannot encode "→".
 NOT_UTF8_CONSOLE = "cp850"
 STREAMS = {"output": "stdout", "errors": "stderr"}
@@ -57,11 +56,6 @@ def the_sample_sheet_in_english(tmp_path):
     build_sample_sheet(path, language="en")
     return {"workbook": openpyxl.load_workbook(path), "path": path, "arguments": None,
             "inventory_tab": "Inventory"}
-
-
-@given("the English blank template")
-def the_english_blank_template(sheet):
-    sheet["path"] = ENGLISH_TEMPLATE
 
 
 @given(parsers.parse("the sheet has no {tab} tab"))

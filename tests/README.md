@@ -31,7 +31,8 @@ traceability matrix).
 | `test_regressions.py` | Solver bugs that happened once and must not come back. |
 | `test_build_skill.py` | The skill zip holds `SKILL.md` and a copy of the optimizer that runs from `scripts/`, and is reproducible. |
 | `test_mutation_score.py` | `tools/mutation_score.py` computes the mutmut score shown in the CI summary. |
-| `test_translate_template.py` | The committed English template is the one `tools/translate_template.py` builds: English tabs, no Spanish text left, dynamic array formulas intact; an unknown text stops the tool. |
+| `test_template_layout.py` | The blank template shows what the player writes (white, yellow) and what is calculated (grey, refuses typing); tab colors. |
+| `test_sheet_in_libreoffice.py` | The template as Claude uses it in claude.ai: filled with openpyxl, recalculated with LibreOffice 24.2 (`libreoffice_recalculate.py`), no formula error, Summary counts the optimizer's changes, each build lists its pieces and pending steps. Skipped without LibreOffice. |
 | `test_clean_xlsx.py` | `tools/clean_xlsx.py` removes personal metadata, keeps cell content and reports words left in the file. |
 
 ## Testing with your own sheet
