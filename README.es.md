@@ -20,7 +20,7 @@ El trabajo que antes se hacía a mano (contar líneas contra la guía, decidir q
 | Carpeta | Contenido |
 |---|---|
 | `skill/wwm-planner/` | La skill (`SKILL.md`): reglas del juego y método de trabajo |
-| `plantilla/` | La hoja vacía (`.xlsx`) con inventario, builds, pasos, historial, comparación y guías |
+| `plantilla/` | La hoja vacía (`.xlsx`), en español y en inglés, con inventario, builds, pasos, historial, comparación y guías |
 | `src/wwm_planner/` | El optimizador que corre la skill (Python), con su documentación en `docs/` (en inglés) |
 | `tools/build_skill.py` | Arma el zip de la skill: `SKILL.md` más una copia del optimizador |
 
@@ -43,7 +43,7 @@ El optimizador necesita `numpy`, `scipy` y `openpyxl` donde lo corre Claude; si 
 
 ### 2. Preparar la hoja
 
-Abre `plantilla/wwm-hoja-de-builds.xlsx` en **Google Sheets** o **Excel 365**. Usa funciones nuevas (`FILTER`, `HSTACK`, `CHOOSEROWS`) que no funcionan en versiones antiguas de Excel ni en todas las de LibreOffice.
+Abre `plantilla/wwm-hoja-de-builds.xlsx` (la versión en inglés es `wwm-builds-sheet.xlsx`) en **Google Sheets** o **Excel 365**. Usa funciones nuevas (`FILTER`, `HSTACK`, `CHOOSEROWS`) que no funcionan en versiones antiguas de Excel ni en todas las de LibreOffice.
 
 1. En **Resumen**, cambia los nombres de los perfiles (celdas amarillas) por los tuyos, en orden de prioridad. El resto de la hoja los toma de ahí.
 2. En **Guías**, carga cuántas líneas de cada tipo pide la guía de cada perfil (tienen que sumar 40).

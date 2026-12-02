@@ -20,11 +20,11 @@ The work that used to be done by hand (counting lines against the guide, decidin
 | Folder | Contents |
 |---|---|
 | `skill/wwm-planner/` | The skill (`SKILL.md`): game rules and working method |
-| `plantilla/` | The blank spreadsheet (`.xlsx`) with inventory, builds, steps, history, comparison and guides |
+| `plantilla/` | The blank spreadsheet (`.xlsx`), in English and Spanish, with inventory, builds, steps, history, comparison and guides |
 | `src/wwm_planner/` | The optimizer the skill runs (Python), with its documentation in `docs/` |
 | `tools/build_skill.py` | Builds the skill zip: `SKILL.md` plus a copy of the optimizer |
 
-The skill and the spreadsheet are written in Spanish. Claude reads them without trouble and **answers in the player's language**, so you can talk to it in English.
+The skill is written in Spanish; the spreadsheet comes in English and Spanish. Claude reads both without trouble and **answers in the player's language**, so you can talk to it in English.
 
 ## Getting started
 
@@ -45,13 +45,13 @@ The optimizer needs `numpy`, `scipy` and `openpyxl` where Claude runs it; if the
 
 ### 2. Set up the spreadsheet
 
-Open `plantilla/wwm-hoja-de-builds.xlsx` in **Google Sheets** or **Excel 365**. It uses newer functions (`FILTER`, `HSTACK`, `CHOOSEROWS`) that don't work in older Excel versions or in every LibreOffice version.
+Open `plantilla/wwm-builds-sheet.xlsx` (English; `wwm-hoja-de-builds.xlsx` is the Spanish one) in **Google Sheets** or **Excel 365**. It uses newer functions (`FILTER`, `HSTACK`, `CHOOSEROWS`) that don't work in older Excel versions or in every LibreOffice version.
 
-1. In **Resumen** (Summary), replace the profile names (yellow cells) with yours, in priority order. The rest of the sheet takes them from there.
-2. In **Guías** (Guides), enter how many lines of each type each profile's guide asks for (they must add up to 40).
-3. In **Inventario** (Inventory), enter your pieces, or ask Claude to enter them from screenshots.
+1. In **Summary**, replace the profile names (yellow cells) with yours, in priority order. The rest of the sheet takes them from there.
+2. In **Guides**, enter how many lines of each type each profile's guide asks for (they must add up to 40).
+3. In **Inventory**, enter your pieces, or ask Claude to enter them from screenshots.
 
-The **Cómo usar** (How to use) tab explains each part.
+The **How to use** tab explains each part.
 
 ### 3. Work with Claude
 
