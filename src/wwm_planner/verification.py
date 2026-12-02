@@ -20,7 +20,8 @@ class ProfileResult:
     priority: 1 for the first profile; information for the player, never a constraint.
     alternatives: up to MAX_ALTERNATIVES non-dominated options, the best on each dimension
         first. best_values: the best value found on each dimension.
-    best_not_shown: dimensions whose best alternative did not fit in the list."""
+    best_not_shown: dimensions whose best alternative did not fit in the list.
+    guide_derived_from: Profile.guide_derived_from, for the report."""
 
     profile_name: str
     priority: int
@@ -28,6 +29,7 @@ class ProfileResult:
     alternatives: tuple[Alternative, ...]
     best_values: Mapping[str, int]
     best_not_shown: tuple[str, ...] = ()
+    guide_derived_from: str | None = None
 
 
 @dataclass(frozen=True)
@@ -75,7 +77,8 @@ class BuildVerifier:
                                     profile.guide),
             alternatives=ranked.shown,
             best_values=ranked.best_values,
-            best_not_shown=ranked.best_not_shown)
+            best_not_shown=ranked.best_not_shown,
+            guide_derived_from=profile.guide_derived_from)
 
 
 def shared_piece_conflicts(results: Sequence[ProfileResult]) -> tuple[SharedPieceConflict, ...]:

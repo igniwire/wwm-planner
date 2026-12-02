@@ -14,7 +14,7 @@ the data comes from (`adapters`). It imports nothing outside the standard librar
 | Name | Kind | What it does |
 |---|---|---|
 | `Piece` | value object | Name, slot, 5 lines, `relayed`, `retuned_line` (the R line), `excluded_outcomes`, `retune_history_known`. Validates slot, line count and R line on creation. |
-| `Profile` | value object | Name, `guide` (guide row → count), `equipped` piece names, `on_hold`. |
+| `Profile` | value object | Name, `guide` (guide row → count), `equipped` piece names, `on_hold`, `guide_derived_from` (the PvE profile a derived PvP guide came from, or `None` when the player wrote it). |
 | `Variant` | value object | A piece as it is or after one retune: `lines`, `line_number`, `old_line`, `new_line`, `libraries`, `flags` (soft-rule `RetuneFlag`s), `odds` (`LibraryOdds`, best first); `is_retune`. |
 | `LibraryOdds` | value object | One library's odds of rolling a wanted line: `library`, `hits`, `fewest_options`, `most_options` (computed by `retuning`). |
 | `RetuneFlag`, `Confidence` | value object, enum | A soft rule's warning that an outcome may not roll: `rule`, `confidence` (`LIKELY`, `UNCERTAIN`), `reason`, `names_the_outcome`. |

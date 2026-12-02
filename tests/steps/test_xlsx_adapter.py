@@ -229,6 +229,14 @@ def guide_has(read, name, count, row, absent):
     assert guide[row] == count and absent not in guide
 
 
+@then(parsers.re(r'the guide of "(?P<name>[^"]+)" is (?P<source>derived from "[^"]+"|written in '
+                 r'the sheet)$'))
+def guide_source(read, name, source):
+    [profile] = [p for p in inventory(read).profiles if p.name == name]
+    expected = source.split('"')[1] if source.startswith("derived") else None
+    assert profile.guide_derived_from == expected
+
+
 @then("every guide adds up to 40 lines")
 def every_guide_adds_up(read):
     assert all(sum(p.guide.values()) == LINES_PER_BUILD for p in inventory(read).profiles)

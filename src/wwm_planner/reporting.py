@@ -104,6 +104,9 @@ class ReportPresenter:
         lines = [f"## {result.priority}. {result.profile_name}: today {result.current_changes} "
                  f"→ possible {best['possible_changes']} · "
                  f"guaranteed {best['guaranteed_changes']}"]
+        if result.guide_derived_from:
+            lines.append(f"{INDENT}guide derived from {result.guide_derived_from} (Vs. Player "
+                         f"instead of DMG vs Boss): write the PvP column to change it")
         for letter, alternative in zip(ascii_uppercase, result.alternatives):
             lines += self._alternative_lines(letter, alternative, numbers)
         lines += [f"{INDENT}best on {DIMENSION_NAMES[dimension]}: see alternative not shown"

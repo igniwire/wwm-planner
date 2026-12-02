@@ -12,6 +12,15 @@ Feature: Report content
     And the guide asks for the Disc lines "Max Phys, Power, Crit, Agility, Momentum"
     When the report is written
     Then the report has the line "## 1. P: today 1 → possible 0 · guaranteed 1"
+    And the report says nothing about a derived guide
+
+  @R-PROF-01
+  Scenario: A PvP guide the reader derived is pointed out under the profile's header
+    Given the equipped relayed Disc "Disc A" with lines "Max Phys, Power, Crit, Agility, Momentum"
+    And the guide asks for the Disc lines "Max Phys, Power, Crit, Agility, Momentum"
+    And the guide of "P" was derived from "P PvE"
+    When the report is written
+    Then the report has the line "guide derived from P PvE (Vs. Player instead of DMG vs Boss): write the PvP column to change it"
 
   @R-RET-06 @R-RET-07
   Scenario: Every retune names each library with its odds

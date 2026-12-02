@@ -53,7 +53,8 @@ one. Spanish / English names:
 - A piece with an R line has a known history only when the `Excluidas en R` column exists and
   does not contain `?`.
 - A PvP guide with no cached values (formula columns) is taken from its PvE twin through
-  `domain.pvp_guide`.
+  `domain.pvp_guide`, and the profile records it in `guide_derived_from` so the report can ask
+  the player to confirm it.
 
 ## Game rules implemented
 
@@ -62,7 +63,7 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 | SKILL.md section | Where in the code | Tests |
 |---|---|---|
 | Hoja sugerida: tabs and columns | `XlsxRepository`, `SheetLayout` | `test_oracle.py`; `xlsx_adapter.feature`: Spanish names, the `Resumen` and `Summary` headers, "A sheet the reader cannot trust…", "An English sheet the reader cannot trust…", "A file that is not the exported sheet…", both blank templates, "The English sheet reads the same as the Spanish one", profile boxes |
-| Perfiles PvE y PvP: PvP uses the same guide with Vs. Player instead of DMG vs Boss | `_derive_unsaved_pvp_guides` finds the PvE twin; the rule is `domain.pvp_guide` | `xlsx_adapter.feature`: "A PvP guide with no saved value…" |
+| Perfiles PvE y PvP: PvP uses the same guide with Vs. Player instead of DMG vs Boss | `_derive_unsaved_pvp_guides` finds the PvE twin and records it; the rule is `domain.pvp_guide` | `xlsx_adapter.feature`: "A PvP guide with no saved value…", "The reader records which PvP guides it derived…"; `report_content.feature`: "A PvP guide the reader derived is pointed out…" |
 | Verificación completa, step 4: unknown R-line history | `_piece` (`Excluidas en R`, `?`) | `xlsx_adapter.feature`: "`Excluidas en R` is optional…" |
 | Relay: only `Sí` / `Yes` freezes a piece; Tier 100 origin pieces are not frozen | `_piece` (`SheetLayout.relayed_value`) | `xlsx_adapter.feature`: "Only Sí in the Relay column…", "Only Yes in the Relay column of the English sheet…" |
 | Verificación completa, step 1: on a sheet error, `Error: …` and no traceback, on any console | `__main__.py` | `xlsx_adapter.feature`: "The command line prints the report, or one error line…" |

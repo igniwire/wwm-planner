@@ -134,9 +134,10 @@ class XlsxRepository(InventoryRepository):
 
     def load(self) -> Inventory:
         names = list(self._summary_rows)
-        guides = self._guides(names)
+        guides, derived_from = self._guides(names)
         pieces, equipped = self._inventory(names)
-        return Inventory(pieces, tuple(Profile(name, guides[name], equipped[name])
+        return Inventory(pieces, tuple(Profile(name, guides[name], equipped[name],
+                                               guide_derived_from=derived_from.get(name))
                                        for name in names))
 
     def summary(self) -> Mapping[str, SummaryRow]:
@@ -191,7 +192,9 @@ class XlsxRepository(InventoryRepository):
 
     # --- Guías / Guides -----------------------------------------------------------------
 
-    def _guides(self, profile_names: list[str]) -> dict[str, dict[str, int]]:
+    def _guides(self, profile_names: list[str]
+                ) -> tuple[dict[str, dict[str, int]], dict[str, str]]:
+        """(profile name -> guide, PvP profile name -> the PvE profile its guide came from)."""
         layout = self._layout
         tab = self._tab(layout.guides_tab)
         headers = _headers(tab, HEADER_ROW)
@@ -208,12 +211,12 @@ class XlsxRepository(InventoryRepository):
                 if isinstance(count, (int, float)) and count:
                     guides[name][str(guide_row).strip()] = int(count)
             row += 1
-        _derive_unsaved_pvp_guides(guides)
+        derived_from = _derive_unsaved_pvp_guides(guides)
         for name, guide in guides.items():
             if not guide:
                 raise DataError(f"Could not find the guide for {name} "
                                 f"in the {layout.guides_tab} tab")
-        return guides
+        return guides, derived_from
 
     # --- Inventario / Inventory ---------------------------------------------------------
 
@@ -277,14 +280,20 @@ def _retuned_line(name: str, value: Any, layout: SheetLayout) -> int | None:
                     f"(must be a line number from 2 to 5, or empty)")
 
 
-def _derive_unsaved_pvp_guides(guides: dict[str, dict[str, int]]) -> None:
+def _derive_unsaved_pvp_guides(guides: dict[str, dict[str, int]]) -> dict[str, str]:
+    """Fills in each PvP guide with no saved value from its PvE twin; returns PvP profile name ->
+    PvE profile name for the guides it derived."""
+    derived_from = {}
     for name in guides:
         if sum(guides[name].values()) or not name.endswith(PVP_SUFFIX):
             continue
-        pve_guide = guides.get(name[:-len(PVP_SUFFIX)] + PVE_SUFFIX)
+        pve_name = name[:-len(PVP_SUFFIX)] + PVE_SUFFIX
+        pve_guide = guides.get(pve_name)
         if not pve_guide:
             continue
         guides[name] = pvp_guide(pve_guide)
+        derived_from[name] = pve_name
+    return derived_from
 
 
 def _headers(tab: Worksheet, row: int) -> dict[str, int]:

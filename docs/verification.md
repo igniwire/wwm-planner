@@ -21,7 +21,7 @@ the solver works: it receives a `Solver` (the command line passes `MilpSolver`, 
 |---|---|---|
 | `BuildVerifier(solver)` | service | `verify(inventory) -> Verification`. |
 | `Verification` | value object | `profiles` (one `ProfileResult` each, in the order given: priority) and `conflicts`. |
-| `ProfileResult` | value object | `profile_name`, `priority` (1 = first), `current_changes`, `alternatives` (shown, see `solving.md`), `best_values` (best found per dimension), `best_not_shown` (dimensions whose best did not fit). |
+| `ProfileResult` | value object | `profile_name`, `priority` (1 = first), `current_changes`, `alternatives` (shown, see `solving.md`), `best_values` (best found per dimension), `best_not_shown` (dimensions whose best did not fit), `guide_derived_from` (from the profile, for the report). |
 | `SharedPieceConflict` | value object | `piece_name` and `proposals`: (profile name, variant) for every profile whose alternative A uses the piece. |
 | `shared_piece_conflicts(results)` | function | Pieces whose lines differ between the profiles' alternatives A. |
 

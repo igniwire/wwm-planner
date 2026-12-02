@@ -95,6 +95,18 @@ Feature: Reading the exported sheet
     Then the guide of "Jade PvP" has 2 "Vs. Player" and no "DMG vs Boss"
     And every guide adds up to 40 lines
 
+  @R-PROF-01
+  Scenario Outline: The reader records which PvP guides it derived, so the player can confirm them
+    When the sheet is read
+    Then the guide of "<profile>" is <source>
+
+    Examples:
+      | profile    | source                     |
+      | Jade PvP   | derived from "Jade PvE"    |
+      | Wings PvP  | derived from "Wings PvE"   |
+      | Healer PvP | written in the sheet       |
+      | Jade PvE   | written in the sheet       |
+
   @R-RET-05c @R-VER-04
   Scenario Outline: "Excluidas en R" is optional; "?" marks an incomplete history
     Given the "Excluidas en R" of "Lanza · T" <cell>
