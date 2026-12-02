@@ -81,6 +81,11 @@ On the rev 181 sample sheet the eight profiles take about 4 seconds.
   Each weight exceeds the most the next ones can add up over 8 pieces (1, 9, 81, 729).
   Selections still tied after that are an arbitrary pick of the solver; the report counts the
   others ("+N options with the same values").
+- "Flagged" means two things on purpose. The `flagged_retunes` dimension counts only flags that
+  name the outcome (S1, S2, S4): an incomplete history (S3) says nothing about this outcome, so
+  it must not make an option look worse than one with the same lines. The tie-break counts every
+  flag, S3 included: between options that are otherwise equal, the one the player can trust
+  without checking a preview comes first.
 
 ## Game rules implemented
 
