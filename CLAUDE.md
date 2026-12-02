@@ -163,9 +163,8 @@ Patterns and why:
 3. ~~Translate `tools/limpiar_xlsx.py` (now `tools/clean_xlsx.py`) and the fixture generator.~~ Done (2026-12-02).
 4. ~~Add GitHub Actions CI.~~ Done (2026-12-02); it runs once the owner pushes.
 5. ~~English version of the spreadsheet template, built from the Spanish one by
-   `tools/translate_template.py`; the xlsx adapter reads both.~~ Done (2026-12-02). Pending:
-   teaching the skill to handle the English sheet changes its behavior (it writes `BUSCAR`,
-   `Pendiente`…): propose the exact `SKILL.md` text to the owner first.
+   `tools/translate_template.py`; the xlsx adapter reads both; `SKILL.md` ("Hoja sugerida")
+   says which values to write in the English sheet.~~ Done (2026-12-02).
 6. Pending owner decisions (ask, do not assume): add the `Excluidas en R` column to the sheet;
    donation links (postponed); repository topics (postponed). Decided: `SKILL.md` runs the
    optimizer bundled by `tools/build_skill.py` (2026-11-30).
