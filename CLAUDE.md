@@ -11,7 +11,7 @@ when several builds share one inventory. This file is the context for working on
 | Skill (game rules and working method) | `skill/wwm-planner/SKILL.md`                             | Spanish (player-facing)                                        |
 | Optimizer (full verification)         | `src/wwm_planner/` (package, `pyproject.toml`)           | English                                                        |
 | Tests                                 | `tests/`                                                 | English                                                        |
-| Blank spreadsheet template            | `plantilla/wwm-hoja-de-builds.xlsx`                      | Spanish (player-facing). English version planned (task 5)      |
+| Blank spreadsheet templates           | `plantilla/wwm-hoja-de-builds.xlsx` · `wwm-builds-sheet.xlsx` | Spanish (the source) · English (built by `tools/translate_template.py`) |
 | Public docs                           | `README.md` (English) · `README.es.md` (neutral Spanish) | Both                                                           |
 | Architecture docs                     | `docs/` (one per package, `test-plan.md`, `commands.md`) | English                                                        |
 | Maintenance tools                     | `tools/`                                                 | English                                                        |
@@ -27,8 +27,8 @@ command updates `docs/commands.md`.
    test names, `.feature` files, technical docs and the optimizer's report. Claude reads the report
    and explains it to each player in their own language.
 2. **Player-facing material keeps its language**: `SKILL.md`, the spreadsheet (its sheet and column
-   names are Spanish: `Pieza`, `Slot`, `Línea R`…) and the Spanish README. Map Spanish sheet headers
-   to English names **only inside the xlsx adapter**.
+   names are Spanish: `Pieza`, `Slot`, `Línea R`…; the English template is built from it) and the
+   Spanish README. Map sheet headers to domain names **only inside the xlsx adapter**.
 3. **The skill is the single source of game rules.** Do not duplicate rules in docs; code must
    implement them and tests must name the rule they check. If code and `SKILL.md` disagree, stop and
    ask the owner.
@@ -125,7 +125,7 @@ Patterns and why:
 
 ## Current state (2026-12-02)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **348 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **372 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. The fixture
   generator and `tools/` are in English too (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
@@ -162,10 +162,10 @@ Patterns and why:
    per capability, tagged with the `SKILL.md` rule IDs of its traceability matrix.~~ Done (2026-12-01).
 3. ~~Translate `tools/limpiar_xlsx.py` (now `tools/clean_xlsx.py`) and the fixture generator.~~ Done (2026-12-02).
 4. ~~Add GitHub Actions CI.~~ Done (2026-12-02); it runs once the owner pushes.
-5. After the refactor: add an English version of the spreadsheet template next to the Spanish
-   one (translated tab names, headers and "Cómo usar", formulas that reference tab names
-   updated). The xlsx adapter must read both header sets. Teaching the skill to handle the
-   English sheet changes its behavior: ask the owner first.
+5. ~~English version of the spreadsheet template, built from the Spanish one by
+   `tools/translate_template.py`; the xlsx adapter reads both.~~ Done (2026-12-02). Pending:
+   teaching the skill to handle the English sheet changes its behavior (it writes `BUSCAR`,
+   `Pendiente`…): propose the exact `SKILL.md` text to the owner first.
 6. Pending owner decisions (ask, do not assume): add the `Excluidas en R` column to the sheet;
    donation links (postponed); repository topics (postponed). Decided: `SKILL.md` runs the
    optimizer bundled by `tools/build_skill.py` (2026-11-30).

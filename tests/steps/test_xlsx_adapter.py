@@ -1,10 +1,12 @@
-"""Steps for features/xlsx_adapter.feature: each scenario edits a copy of the sample sheet."""
+"""Steps for features/xlsx_adapter.feature: each scenario edits a copy of the sample sheet,
+Spanish (the committed fixture) or English (built by make_fixture.py)."""
 import os
 import subprocess
 import sys
 
 import openpyxl
 from fixture_paths import FIXTURE, HERE
+from make_fixture import build_sample_sheet
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from wwm_planner.adapters import XlsxRepository
@@ -14,6 +16,7 @@ from wwm_planner.domain.lines import LINES_PER_BUILD
 scenarios("../features/xlsx_adapter.feature")
 
 TEMPLATE = os.path.join(HERE, os.pardir, "plantilla", "wwm-hoja-de-builds.xlsx")
+ENGLISH_TEMPLATE = os.path.join(HERE, os.pardir, "plantilla", "wwm-builds-sheet.xlsx")
 # A Windows console code page that cannot encode "→".
 NOT_UTF8_CONSOLE = "cp850"
 STREAMS = {"output": "stdout", "errors": "stderr"}
@@ -35,7 +38,7 @@ def row_named(tab, name, first_row=2):
 
 
 def set_piece_cell(sheet, tmp_path, name, header, value):
-    tab = sheet["workbook"]["Inventario"]
+    tab = sheet["workbook"][sheet["inventory_tab"]]
     tab.cell(row_named(tab, name), header_column(tab, header)).value = value
     save(sheet, tmp_path)
 
@@ -44,7 +47,27 @@ def set_piece_cell(sheet, tmp_path, name, header, value):
 
 @given("the sample sheet", target_fixture="sheet")
 def the_sample_sheet():
-    return {"workbook": openpyxl.load_workbook(FIXTURE), "path": FIXTURE, "arguments": None}
+    return {"workbook": openpyxl.load_workbook(FIXTURE), "path": FIXTURE, "arguments": None,
+            "inventory_tab": "Inventario"}
+
+
+@given("the sample sheet in English", target_fixture="sheet")
+def the_sample_sheet_in_english(tmp_path):
+    path = os.path.join(tmp_path, "sample_sheet_english.xlsx")
+    build_sample_sheet(path, language="en")
+    return {"workbook": openpyxl.load_workbook(path), "path": path, "arguments": None,
+            "inventory_tab": "Inventory"}
+
+
+@given("the English blank template")
+def the_english_blank_template(sheet):
+    sheet["path"] = ENGLISH_TEMPLATE
+
+
+@given(parsers.parse("the sheet has no {tab} tab"))
+def no_tab(sheet, tmp_path, tab):
+    del sheet["workbook"][tab]
+    save(sheet, tmp_path)
 
 
 @given("the blank template")
@@ -52,9 +75,9 @@ def the_blank_template(sheet):
     sheet["path"] = TEMPLATE
 
 
-@given(parsers.parse('the Resumen cell A{row:d} says "{text}"'))
-def resumen_cell_says(sheet, tmp_path, row, text):
-    sheet["workbook"]["Resumen"].cell(row, 1).value = text
+@given(parsers.parse('the {tab_name} cell A{row:d} says "{text}"'))
+def summary_cell_says(sheet, tmp_path, tab_name, row, text):
+    sheet["workbook"][tab_name].cell(row, 1).value = text
     save(sheet, tmp_path)
 
 
@@ -66,15 +89,9 @@ def resumen_counts_say(sheet, tmp_path, header, profile, text):
     save(sheet, tmp_path)
 
 
-@given("the sheet has no Guías tab")
-def no_guides_tab(sheet, tmp_path):
-    del sheet["workbook"]["Guías"]
-    save(sheet, tmp_path)
-
-
-@given(parsers.parse('the Inventario header "{header}" says "{text}"'))
-def inventory_header_says(sheet, tmp_path, header, text):
-    tab = sheet["workbook"]["Inventario"]
+@given(parsers.parse('the {tab_name} header "{header}" says "{text}"'))
+def inventory_header_says(sheet, tmp_path, tab_name, header, text):
+    tab = sheet["workbook"][tab_name]
     tab.cell(1, header_column(tab, header)).value = text
     save(sheet, tmp_path)
 
@@ -125,6 +142,11 @@ def slot_says(sheet, tmp_path, piece, text):
     set_piece_cell(sheet, tmp_path, piece, "Slot", text)
 
 
+@given(parsers.parse('the {profile} box of "{piece}" says "{text}"'))
+def profile_box_says(sheet, tmp_path, profile, piece, text):
+    set_piece_cell(sheet, tmp_path, piece, profile, text)
+
+
 @given("no file argument")
 def no_file_argument(sheet):
     sheet["arguments"] = []
@@ -160,6 +182,20 @@ def inventory(read):
 @then(parsers.parse('the piece "{piece}" is in the slot {slot}'))
 def piece_is_in_slot(read, piece, slot):
     assert inventory(read).pieces[piece].slot == slot
+
+
+@then("it reads the same inventory and summary as the Spanish sample sheet")
+def same_as_spanish_sample(read):
+    spanish = XlsxRepository(FIXTURE)
+    assert inventory(read).pieces == spanish.load().pieces
+    assert inventory(read).profiles == spanish.load().profiles
+    assert read["summary"] == spanish.summary()
+
+
+@then(parsers.re(r'(?P<profile>.+) (?P<equips>equips|does not equip) "(?P<piece>[^"]+)"$'))
+def profile_equips(read, profile, equips, piece):
+    equipped = next(p for p in inventory(read).profiles if p.name == profile).equipped
+    assert (piece in equipped) == (equips == "equips")
 
 
 @then(parsers.parse('the profiles are "{names}"'))

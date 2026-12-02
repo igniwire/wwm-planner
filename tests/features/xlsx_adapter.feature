@@ -1,6 +1,7 @@
 Feature: Reading the exported sheet
-  The sheet is in Spanish: its tab, header and slot names are mapped to the optimizer's names
-  only here. A sheet the reader cannot trust stops with a message that says what to fix.
+  The sheet comes in Spanish or English (one template each): its tab, header and slot names are
+  mapped to the optimizer's names only here. A sheet the reader cannot trust stops with a message
+  that says what to fix.
 
   Background:
     Given the sample sheet
@@ -41,6 +42,19 @@ Feature: Reading the exported sheet
       | row | text                           |
       | 3   | Perfil (en orden de prioridad) |
       | 1   | Perfiles de la hoja            |
+      | 1   | Perfil de cada build           |
+
+  @R-VER-01
+  Scenario Outline: The Summary header is "Profile", alone or followed by a note
+    Given the sample sheet in English
+    And the Summary cell A<row> says "<text>"
+    When the sheet is read
+    Then the first profile is "Jade PvE"
+
+    Examples:
+      | row | text                                                                           |
+      | 3   | Profile (in priority order)                                                    |
+      | 1   | Profile summary (all computed: do not type here, except the names in column A) |
 
   @R-VER-01a
   Scenario Outline: A sheet the reader cannot trust stops with what to fix
@@ -105,6 +119,20 @@ Feature: Reading the exported sheet
       | No        | not relayed |
       | De origen | not relayed |
 
+  @R-VER-01
+  Scenario Outline: A profile box counts as checked when it says yes in either language
+    Given the sample sheet in English
+    And the Jade PvE box of "Bracer A" says "<value>"
+    When the sheet is read
+    Then Jade PvE <equips> "Bracer A"
+
+    Examples:
+      | value | equips          |
+      | Yes   | equips          |
+      | Sí    | equips          |
+      | x     | equips          |
+      | No    | does not equip  |
+
   @R-VER-01 @R-VER-01a
   Scenario Outline: The command line prints the report, or one error line, on any console
     Given <input>
@@ -117,3 +145,40 @@ Feature: Reading the exported sheet
       | the Inventario row 3 has the piece of row 2 | 1    | errors | Error: Duplicate piece in the Inventario tab: Abanico K |
       | the sheet has no Guías tab                  | 1    | errors | Error: The sheet has no Guías tab                     |
       | no file argument                            | 2    | errors | Usage: python -m wwm_planner <sheet.xlsx>             |
+
+  @R-VER-01
+  Scenario: The English sheet reads the same as the Spanish one
+    Given the sample sheet in English
+    When the sheet is read
+    Then it reads the same inventory and summary as the Spanish sample sheet
+
+  @R-RELAY-01 @R-RELAY-02
+  Scenario Outline: Only "Yes" in the Relay column of the English sheet freezes a piece
+    Given the sample sheet in English
+    And the Relay of "Lanza · T" says "<relay>"
+    When the sheet is read
+    Then "Lanza · T" is <frozen>
+
+    Examples:
+      | relay  | frozen      |
+      | Yes    | relayed     |
+      | No     | not relayed |
+      | Origin | not relayed |
+
+  Scenario Outline: An English sheet the reader cannot trust stops with what to fix
+    Given the sample sheet in English
+    And <problem>
+    When the sheet is read
+    Then the reading stops with "<message>"
+
+    Examples:
+      | problem                                      | message                                                                  |
+      | the sheet has no Guides tab                  | The sheet has no Guides tab                                              |
+      | the Inventory header "Line R" says "Line 6"  | The Inventory tab is missing columns: ['Line R']                         |
+      | the Summary cell A3 says "Profiles"          | Could not find the header row starting with 'Profile' in the Summary tab |
+      | the sheet has no Summary tab                 | The sheet has no Resumen or Summary tab                                  |
+
+  Scenario: The English blank template is read up to its first profile with no guide
+    Given the English blank template
+    When the sheet is read
+    Then the reading stops with "Could not find the guide for Build 1 PvE in the Guides tab"

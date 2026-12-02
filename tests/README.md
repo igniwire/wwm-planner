@@ -22,7 +22,7 @@ traceability matrix).
 | `features/priority_and_shared_pieces.feature` | Priority as information; effects on other profiles; shared-piece conflicts. |
 | `features/report_content.feature` | The report's lines: header, odds, flags, swaps, counts, labels. |
 | `features/data_validation.feature` | Bad data stops with a message that says what to fix. |
-| `features/xlsx_adapter.feature` | Reading the Spanish sheet, its errors, and the command line. |
+| `features/xlsx_adapter.feature` | Reading the Spanish and English sheets, their errors, and the command line. |
 | `test_oracle.py` | The tool's count matches the sheet's `Resumen` tab (changes, extra and missing). |
 | `unit/test_properties.py` | What every result must satisfy: 8 pieces and 40 lines, never worse than today, guaranteed changes count no retune, the priority order changes nothing. |
 | `unit/test_brute_force_cross_check.py` | On small random inventories, the solver finds every non-dominated alternative that brute force finds. |
@@ -31,6 +31,7 @@ traceability matrix).
 | `test_regressions.py` | Solver bugs that happened once and must not come back. |
 | `test_build_skill.py` | The skill zip holds `SKILL.md` and a copy of the optimizer that runs from `scripts/`, and is reproducible. |
 | `test_mutation_score.py` | `tools/mutation_score.py` computes the mutmut score shown in the CI summary. |
+| `test_translate_template.py` | The committed English template is the one `tools/translate_template.py` builds: English tabs, no Spanish text left, dynamic array formulas intact; an unknown text stops the tool. |
 | `test_clean_xlsx.py` | `tools/clean_xlsx.py` removes personal metadata, keeps cell content and reports words left in the file. |
 
 ## Testing with your own sheet

@@ -44,7 +44,9 @@ Each package may import only from the packages above it in this list:
 6. `adapters` imports `domain`; only `xlsx_repository.py` imports openpyxl.
 7. `__main__` imports everything it wires.
 
-Spanish sheet names (tabs, headers, slot values) appear only in `adapters/xlsx_repository.py`.
+Sheet names (tabs, headers, slot values, in Spanish or English) appear only in
+`adapters/xlsx_repository.py`, one `SheetLayout` per language. Outside the package,
+`tools/translate_template.py` builds the English template from the Spanish one.
 
 ## Where to add things
 

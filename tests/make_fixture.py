@@ -131,7 +131,33 @@ GUIDES = {
  'Healer PvP': {'Max Phys': 12, 'Power': 10, 'Crit': 7, 'Agility': 3, 'Precision': 2, 'Min Phys': 1, 'All Mystic': 2, 'Vs. Player': 2, 'Fan %': 1},
 }
 GUIDE_COLUMNS = ['Jade PvE', 'Tanque PvE', 'Healer PvE', 'Wings PvE', 'Healer PvP', 'Jade PvP', 'Tanque PvP', 'Wings PvP']
-RELAY = {'Si': 'Sí', 'No': 'No', 'Origen': 'De origen'}
+# The sheet's text in each template language. Written here by hand, not taken from the reader,
+# so a test that reads both sheets checks the reader against the templates.
+SHEET_TEXTS = {
+    'es': {
+        'summary_tab': 'Resumen', 'inventory_tab': 'Inventario', 'guides_tab': 'Guías',
+        'summary_title': 'Resumen de perfiles (todo calculado: no se escribe a mano)',
+        'summary_headers': ['Perfil', 'Piezas', 'Líneas', 'Cambios hoy', 'Sobra', 'Falta', 'Control'],
+        'piece_headers': ['Pieza', 'Slot', 'Tier', 'Relay', 'Línea 1', 'Línea 2', 'Línea 3',
+                          'Línea 4', 'Línea 5', 'Línea R'],
+        'trailing_headers': ['Nombre en el juego', 'Notas', 'Excluidas en R'],
+        'guide_header': 'Línea',
+        'relay': {'Si': 'Sí', 'No': 'No', 'Origen': 'De origen'},
+        'slots': {},
+    },
+    'en': {
+        'summary_tab': 'Summary', 'inventory_tab': 'Inventory', 'guides_tab': 'Guides',
+        'summary_title': 'Profile summary (all computed: do not type here)',
+        'summary_headers': ['Profile', 'Pieces', 'Lines', 'Changes today', 'Extra', 'Missing', 'Check'],
+        'piece_headers': ['Piece', 'Slot', 'Tier', 'Relay', 'Line 1', 'Line 2', 'Line 3',
+                          'Line 4', 'Line 5', 'Line R'],
+        'trailing_headers': ['In-game name', 'Notes', 'Excluded in R'],
+        'guide_header': 'Line',
+        'relay': {'Si': 'Yes', 'No': 'No', 'Origen': 'Origin'},
+        'slots': {'Abanico': 'Fan', 'Paraguas': 'Umbrella', 'Tambor': 'Drum', 'Lanza': 'Spear',
+                  'Disco': 'Disc', 'Colgante': 'Pendant', 'Casco': 'Helm', 'Pechera': 'Chest'},
+    },
+}
 
 # Guías: row 1 is the header, so the first guide line is on row 2.
 FIRST_GUIDE_ROW = 2
@@ -156,32 +182,32 @@ def pvp_guide_formula(profile: str, row: int) -> str:
             f'IF({pve_column}{row}="","",{pve_column}{row})))')
 
 
-def add_summary_sheet(workbook: openpyxl.Workbook) -> None:
+def add_summary_sheet(workbook: openpyxl.Workbook, text: dict) -> None:
     summary = workbook.active
-    summary.title = 'Resumen'
-    summary.append(['Resumen de perfiles (todo calculado: no se escribe a mano)'])
+    summary.title = text['summary_tab']
+    summary.append([text['summary_title']])
     summary.append([])
-    summary.append(['Perfil', 'Piezas', 'Líneas', 'Cambios hoy', 'Sobra', 'Falta', 'Control'])
+    summary.append(text['summary_headers'])
     for profile in ORDER:
         changes, extra, missing = SUMMARY[profile]
         summary.append([profile, PIECES_PER_PROFILE, LINES_PER_PROFILE, changes, extra, missing, 'OK'])
 
 
-def add_inventory_sheet(workbook: openpyxl.Workbook) -> None:
-    inventory = workbook.create_sheet('Inventario')
-    inventory.append(['Pieza', 'Slot', 'Tier', 'Relay', 'Línea 1', 'Línea 2', 'Línea 3', 'Línea 4',
-                      'Línea 5', 'Línea R'] + ORDER + ['Nombre en el juego', 'Notas', 'Excluidas en R'])
+def add_inventory_sheet(workbook: openpyxl.Workbook, text: dict) -> None:
+    inventory = workbook.create_sheet(text['inventory_tab'])
+    inventory.append(text['piece_headers'] + ORDER + text['trailing_headers'])
     for name, (slot, relay, r_line, excluded, lines) in INVENTORY.items():
         unknown_history = ['?'] if name in UNKNOWN_R else []
         excluded_in_r = ', '.join(list(excluded) + unknown_history)
         equipped_by = [name in MARKS[profile] for profile in ORDER]
-        inventory.append([name, slot, PIECE_TIER, RELAY[relay]] + lines.split(',') + [r_line]
-                         + equipped_by + [None, None, excluded_in_r or None])
+        sheet_slot = text['slots'].get(slot, slot)
+        inventory.append([name, sheet_slot, PIECE_TIER, text['relay'][relay]] + lines.split(',')
+                         + [r_line] + equipped_by + [None, None, excluded_in_r or None])
 
 
-def add_guides_sheet(workbook: openpyxl.Workbook) -> None:
-    guides = workbook.create_sheet('Guías')
-    guides.append(['Línea'] + GUIDE_COLUMNS)
+def add_guides_sheet(workbook: openpyxl.Workbook, text: dict) -> None:
+    guides = workbook.create_sheet(text['guides_tab'])
+    guides.append([text['guide_header']] + GUIDE_COLUMNS)
     for line in GUIDE_ROWS:
         row = guide_row(line)
         values = [GUIDES[profile].get(line) if profile in GUIDES else pvp_guide_formula(profile, row)
@@ -190,11 +216,13 @@ def add_guides_sheet(workbook: openpyxl.Workbook) -> None:
     guides.append(['Total'])
 
 
-def build_sample_sheet(path: str) -> None:
+def build_sample_sheet(path: str, language: str = 'es') -> None:
+    """The committed fixture is the Spanish sheet; tests build the English one when they need it."""
+    text = SHEET_TEXTS[language]
     workbook = openpyxl.Workbook()
-    add_summary_sheet(workbook)
-    add_inventory_sheet(workbook)
-    add_guides_sheet(workbook)
+    add_summary_sheet(workbook, text)
+    add_inventory_sheet(workbook, text)
+    add_guides_sheet(workbook, text)
     workbook.save(path)
 
 
