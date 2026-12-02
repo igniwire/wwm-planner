@@ -73,6 +73,24 @@ Feature: Reading the exported sheet
       | the Línea R of "Abanico K" says "?"            | Abanico K: Línea R says '?' (must be a line number from 2 to 5, or empty) |
 
   @R-VER-01a
+  Scenario Outline: An empty row between profiles in the Resumen stops the reading instead of hiding the profiles below it
+    Given the Resumen cell A<row> is empty
+    When the sheet is read
+    Then the reading stops with "<message>"
+
+    Examples:
+      | row | message |
+      | 6   | The Guías tab has a column for Tanque PvE, Healer PvE, Wings PvE, Healer PvP, which are not profiles in the Resumen tab (is there an empty row between the profiles, or a column left for a profile you removed?) |
+      | 10  | The Inventario tab has a column for Tanque PvP, Wings PvP, which are not profiles in the Resumen tab (is there an empty row between the profiles, or a column left for a profile you removed?) |
+      | 11  | The Inventario tab has a column for Wings PvP, which is not a profile in the Resumen tab (is there an empty row between the profiles, or a column left for a profile you removed?) |
+
+  @R-VER-01
+  Scenario: Fewer profiles: a profile removed from the Resumen, the Guías and the Inventario is not read
+    Given the profile "Wings PvP" is removed from the Resumen, the Guías and the Inventario
+    When the sheet is read
+    Then the profiles are "Jade PvE, Jade PvP, Healer PvP, Healer PvE, Tanque PvE, Wings PvE, Tanque PvP"
+
+  @R-VER-01a
   Scenario Outline: A file that is not the exported sheet stops with what to fix
     Given <file>
     When the sheet is read

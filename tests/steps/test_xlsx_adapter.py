@@ -81,6 +81,23 @@ def summary_cell_says(sheet, tmp_path, tab_name, row, text):
     save(sheet, tmp_path)
 
 
+@given(parsers.parse("the Resumen cell A{row:d} is empty"))
+def summary_cell_is_empty(sheet, tmp_path, row):
+    sheet["workbook"]["Resumen"].cell(row, 1).value = None
+    save(sheet, tmp_path)
+
+
+@given(parsers.parse('the profile "{profile}" is removed from the Resumen, the Guías and the '
+                     'Inventario'))
+def profile_removed(sheet, tmp_path, profile):
+    summary = sheet["workbook"]["Resumen"]
+    summary.cell(row_named(summary, profile), 1).value = None
+    for tab_name in ("Guías", "Inventario"):
+        tab = sheet["workbook"][tab_name]
+        tab.delete_cols(header_column(tab, profile))
+    save(sheet, tmp_path)
+
+
 @given(parsers.parse('the Resumen "{header}" of "{profile}" says "{text}"'))
 def resumen_counts_say(sheet, tmp_path, header, profile, text):
     tab = sheet["workbook"]["Resumen"]

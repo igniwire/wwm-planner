@@ -198,19 +198,22 @@ class XlsxRepository(InventoryRepository):
         layout = self._layout
         tab = self._tab(layout.guides_tab)
         headers = _headers(tab, HEADER_ROW)
-        guides: dict[str, dict[str, int]] = {name: {} for name in profile_names}
+        columns = {name: column for name, column in headers.items() if column > 0}
+        counts: dict[str, dict[str, int]] = {name: {} for name in columns}
         row = FIRST_DATA_ROW
         while True:
             guide_row = tab.cell(row, 1).value
             if guide_row is None or str(guide_row).strip() == layout.guide_total_row:
                 break
-            for name in profile_names:
-                if name not in headers:
-                    continue
-                count = tab.cell(row, headers[name] + 1).value
-                if isinstance(count, (int, float)) and count:
-                    guides[name][str(guide_row).strip()] = int(count)
+            for name, column in columns.items():
+                count = tab.cell(row, column + 1).value
+                if isinstance(count, (int, float)) and not isinstance(count, bool) and count:
+                    counts[name][str(guide_row).strip()] = int(count)
             row += 1
+        _stop_on_columns_without_profile(
+            layout.guides_tab, [name for name, guide in counts.items() if guide], profile_names,
+            layout)
+        guides = {name: counts.get(name, {}) for name in profile_names}
         derived_from = _derive_unsaved_pvp_guides(guides)
         for name, guide in guides.items():
             if not guide:
@@ -231,6 +234,8 @@ class XlsxRepository(InventoryRepository):
                             f"{missing_headers}")
         pieces: dict[str, Piece] = {}
         equipped: dict[str, list[str]] = {name: [] for name in profile_names}
+        # A checkbox cell holds True; no other inventory column does.
+        checkbox_columns: set[str] = set()
         for values in tab.iter_rows(min_row=FIRST_DATA_ROW, values_only=True):
             name = values[headers[layout.piece_header]]
             if not name:
@@ -239,9 +244,14 @@ class XlsxRepository(InventoryRepository):
             if name in pieces:
                 raise DataError(f"Duplicate piece in the {layout.inventory_tab} tab: {name}")
             pieces[name] = _piece(name, values, headers, layout)
+            checkbox_columns.update(header for header, column in headers.items()
+                                    if values[column] is True)
             for profile_name in profile_names:
                 if profile_name in headers and values[headers[profile_name]] in CHECKED_VALUES:
                     equipped[profile_name].append(name)
+        _stop_on_columns_without_profile(
+            layout.inventory_tab, [h for h in headers if h in checkbox_columns], profile_names,
+            layout)
         return pieces, equipped
 
 
@@ -278,6 +288,19 @@ def _retuned_line(name: str, value: Any, layout: SheetLayout) -> int | None:
         return int(text)
     raise DataError(f"{name}: {layout.retuned_line_header} says '{text}' "
                     f"(must be a line number from 2 to 5, or empty)")
+
+
+def _stop_on_columns_without_profile(tab_name: str, used_columns: list[str],
+                                     profile_names: list[str], layout: SheetLayout) -> None:
+    """A profile column (a guide with counts, or checked boxes) whose profile is not in the
+    summary tab would be dropped without a word: an empty row between profiles ends the list
+    there, so every profile below it would vanish."""
+    orphans = [name for name in used_columns if name not in profile_names]
+    if orphans:
+        not_profiles = "which is not a profile" if len(orphans) == 1 else "which are not profiles"
+        raise DataError(f"The {tab_name} tab has a column for {', '.join(orphans)}, {not_profiles} "
+                        f"in the {layout.summary_tab} tab (is there an empty row between the "
+                        f"profiles, or a column left for a profile you removed?)")
 
 
 def _derive_unsaved_pvp_guides(guides: dict[str, dict[str, int]]) -> dict[str, str]:
