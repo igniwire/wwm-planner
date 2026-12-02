@@ -19,6 +19,10 @@ Nunca copiar un dato de un lugar a otro: referenciarlo. Los conteos se leen de l
 
 ## Primera conversación
 
+0. **Comprobar la skill antes de empezar**, en cada conversación nueva:
+   - Correr `python3 -m wwm_planner --check` desde la carpeta `scripts/` de la skill. Si dice `Optimizer ready`, contarle al jugador en una línea que la skill funciona y con qué versión. Si no, explicarle qué falta (por ejemplo, activar la ejecución de código en Settings > Capabilities > «Code execution and file creation», o «Create and edit files» en la configuración nueva) y no verificar nada hasta resolverlo.
+   - Si el jugador subió el zip o la carpeta de la skill a la conversación (Claude la lee de un archivo subido y no la tiene entre sus skills), avisarle: así funciona solo en esta conversación; para usarla en otras, tiene que agregarla a su cuenta en Customize > Skills > «+» > «+ Create skill» > «Upload a skill», subiendo el zip sin descomprimir.
+
 Al empezar con un jugador sin historial (la hoja no tiene Pasos ni Historial, o dice que es la primera vez), antes de cualquier análisis:
 
 1. **Presentarse en pocas líneas**: esta skill es un método para llevar varias builds de Where Winds Meet que comparten un inventario. Cuenta las líneas de cada perfil contra su guía y propone retuneos (con biblioteca y probabilidades), piezas para buscar y cambios de equipo. No simula daño, no elige guías y no decide por el jugador.
