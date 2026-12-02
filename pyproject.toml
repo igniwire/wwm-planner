@@ -30,5 +30,5 @@ testpaths = ["tests"]
 [tool.mutmut]
 paths_to_mutate = ["src/wwm_planner/"]
 tests_dir = ["tests/"]
-# The packaging and tool tests read these from the repository root.
-also_copy = ["tools/", "skill/", "LICENSE"]
+# The packaging, tool and template tests read these from the repository root.
+also_copy = ["tools/", "skill/", "plantilla/", "LICENSE"]
