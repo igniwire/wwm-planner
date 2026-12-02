@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from wwm_planner.domain.counting import changes, lines_of
+from wwm_planner.domain.counting import changes, equipped_lines
 from wwm_planner.domain.lines import count_key
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.profile import Profile
@@ -69,9 +69,10 @@ def effects_on_other_profiles(variant: Variant, pieces: Mapping[str, Piece],
     for other in other_profiles:
         if variant.piece_name not in other.equipped:
             continue
-        before = changes(lines_of(other.equipped, pieces), other.guide)
-        after = changes(lines_of([variant if name == variant.piece_name else name
-                                  for name in other.equipped], pieces), other.guide)
+        before = changes(equipped_lines(other.equipped, pieces), other.guide)
+        others_lines = equipped_lines([name for name in other.equipped
+                                       if name != variant.piece_name], pieces)
+        after = changes(others_lines + list(variant.lines), other.guide)
         if after != before:
             effects.append(ProfileEffect(other.name, before, after))
     return effects

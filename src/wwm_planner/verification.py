@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from wwm_planner.domain.counting import changes, lines_of
+from wwm_planner.domain.counting import changes, equipped_lines
 from wwm_planner.domain.inventory import Inventory
 from wwm_planner.domain.validation import validate_inventory_and_profiles
 from wwm_planner.domain.variant import Variant
@@ -71,7 +71,8 @@ class BuildVerifier:
         return ProfileResult(
             profile_name=profile.name,
             priority=priority,
-            current_changes=changes(lines_of(profile.equipped, request.pieces), profile.guide),
+            current_changes=changes(equipped_lines(profile.equipped, request.pieces),
+                                    profile.guide),
             alternatives=ranked.shown,
             best_values=ranked.best_values,
             best_not_shown=ranked.best_not_shown)

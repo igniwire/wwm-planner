@@ -11,7 +11,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from types import MappingProxyType
 
-from wwm_planner.domain.counting import changes, diff, lines_of
+from wwm_planner.domain.counting import changes, diff, equipped_lines, lines_of
 from wwm_planner.domain.lines import CAPPED, GODSTATS
 from wwm_planner.domain.slots import PIECES_PER_BUILD
 from wwm_planner.domain.variant import Variant
@@ -156,8 +156,8 @@ class Scorer:
 
     def score(self, selection: Sequence[Variant]) -> AlternativeScore:
         pieces, guide = self.request.pieces, self.request.profile.guide
-        possible = lines_of(selection, pieces)
-        guaranteed = lines_of([variant.piece_name for variant in selection], pieces)
+        possible = lines_of(selection)
+        guaranteed = equipped_lines([variant.piece_name for variant in selection], pieces)
         return AlternativeScore(
             guaranteed_changes=changes(guaranteed, guide),
             possible_changes=changes(possible, guide),
@@ -176,7 +176,7 @@ def build_alternative(scorer: Scorer, selection: Sequence[Variant], score: Alter
                       same_score_options: int = 0) -> Alternative:
     """score: scorer.score(selection), already computed by the solver."""
     request = scorer.request
-    difference = diff(lines_of(selection, request.pieces), request.profile.guide)
+    difference = diff(lines_of(selection), request.profile.guide)
     return Alternative(
         selection=tuple(selection),
         score=score,

@@ -1,7 +1,8 @@
 """Properties every result of the full verification must satisfy."""
 from collections import defaultdict
 
-from wwm_planner.domain import CAPPED, Inventory, Profile, changes, diff, lines_of
+from wwm_planner.domain import (CAPPED, Inventory, Profile, changes, diff, equipped_lines,
+                                lines_of)
 from wwm_planner.solving import MilpSolver
 from wwm_planner.verification import BuildVerifier
 
@@ -17,7 +18,7 @@ def test_eight_pieces_one_per_slot_and_40_lines(sample_sheet, results):
         assert len({v.piece_name for v in a.selection}) == 8
         assert (sorted(pieces[v.piece_name].slot for v in a.selection)
                 == sorted(pieces[name].slot for name in equipped[r.profile_name]))
-        assert len(lines_of(a.selection, pieces)) == 40
+        assert len(lines_of(a.selection)) == 40
 
 
 def test_no_alternative_shown_dominates_another(results):
@@ -32,7 +33,7 @@ def test_guaranteed_changes_never_count_a_retune(sample_sheet, results):
     guides = {p.name: p.guide for p in profiles}
     for r, a in all_alternatives(results):
         as_they_are = [v.piece_name for v in a.selection]
-        assert a.score.guaranteed_changes == changes(lines_of(as_they_are, pieces),
+        assert a.score.guaranteed_changes == changes(equipped_lines(as_they_are, pieces),
                                                      guides[r.profile_name])
 
 
@@ -53,7 +54,7 @@ def test_crit_and_precision_short_is_what_the_alternative_lacks(sample_sheet, re
     pieces, profiles, _ = sample_sheet
     guides = {p.name: p.guide for p in profiles}
     for r, a in all_alternatives(results):
-        difference = diff(lines_of(a.selection, pieces), guides[r.profile_name])
+        difference = diff(lines_of(a.selection), guides[r.profile_name])
         assert a.score.crit_precision_short == -sum(
             min(difference.get(row, 0), 0) for row in CAPPED)
 

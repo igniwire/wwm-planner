@@ -28,9 +28,11 @@ def changes(lines: Iterable[str], guide: Mapping[str, int]) -> int:
     return max(extra, missing)
 
 
-def lines_of(selection: Iterable[str | Variant], pieces: Mapping[str, Piece]) -> list[str]:
-    """All lines of a selection given as piece names or variants."""
-    lines: list[str] = []
-    for item in selection:
-        lines += list(item.lines) if isinstance(item, Variant) else list(pieces[item].lines)
-    return lines
+def lines_of(variants: Iterable[Variant]) -> list[str]:
+    """All lines of a selection of variants (retuned or as they are)."""
+    return [line for variant in variants for line in variant.lines]
+
+
+def equipped_lines(names: Iterable[str], pieces: Mapping[str, Piece]) -> list[str]:
+    """All lines of the named pieces, as they are."""
+    return [line for name in names for line in pieces[name].lines]

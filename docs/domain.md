@@ -21,7 +21,8 @@ the data comes from (`adapters`). It imports nothing outside the standard librar
 | `Inventory` | value object | `pieces` (name → `Piece`) and `profiles` (highest priority first). |
 | `diff(lines, guide)` | function | Guide row → lines over (positive) or under (negative) the guide; equal rows omitted. |
 | `changes(lines, guide)` | function | Change count: the larger of total extra and total missing. |
-| `lines_of(selection, pieces)` | function | All lines of a selection given as piece names or variants. |
+| `lines_of(variants)` | function | All lines of a selection of variants. |
+| `equipped_lines(names, pieces)` | function | All lines of the named pieces, as they are. |
 | `count_key(line)` | function | The guide row a line counts towards. |
 | `pvp_guide(pve_guide)` | function | The PvP guide of a build: its PvE guide with Vs. Player instead of DMG vs Boss. |
 | `validate_inventory_and_profiles(pieces, profiles)` | function | Raises `DataError` on the first problem found. |

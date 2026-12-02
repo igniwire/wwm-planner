@@ -125,9 +125,9 @@ class _Model:
         line_sources: tuple[tuple[int, Callable[[Variant], Sequence[str]]], ...] = (
             (EXTRA, lambda v: v.lines), (GUARANTEED_EXTRA, self._as_it_is))
         for row_index, row in enumerate(self.rows):    # lines - extra + missing = guide, twice
-            for extra_block, lines_of in line_sources:
+            for extra_block, lines_source in line_sources:
                 coefficients: dict[int, float] = {
-                    i: sum(1 for line in lines_of(v) if count_key(line) == row)
+                    i: sum(1 for line in lines_source(v) if count_key(line) == row)
                     for i, v in enumerate(self.candidates)}
                 coefficients[self._row_variable(extra_block, row_index)] = -1
                 coefficients[self._row_variable(extra_block + 1, row_index)] = 1

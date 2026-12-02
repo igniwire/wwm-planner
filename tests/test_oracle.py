@@ -3,7 +3,7 @@ import pytest
 from fixture_paths import FIXTURE, REAL_SHEETS
 
 from wwm_planner.adapters import XlsxRepository
-from wwm_planner.domain import changes, diff, lines_of
+from wwm_planner.domain import changes, diff, equipped_lines
 
 
 @pytest.mark.parametrize("path", [FIXTURE] + REAL_SHEETS)
@@ -12,7 +12,7 @@ def test_count_matches_the_summary(path):
     inventory = repository.load()
     pieces, profiles, summary = inventory.pieces, inventory.profiles, repository.summary()
     for p in profiles:
-        lines = lines_of(p.equipped, pieces)
+        lines = equipped_lines(p.equipped, pieces)
         assert len(lines) == 40, p.name
         d = diff(lines, p.guide)
         expected = summary[p.name]
