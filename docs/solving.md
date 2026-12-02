@@ -32,8 +32,8 @@ Library odds are information, not a dimension.
 
 | Name | Kind | What it does |
 |---|---|---|
-| `SelectionRequest` | value object | `profile`, `pieces` (the whole inventory; nothing is locked), `other_profiles`, `allow_retunes`. |
-| `Solver` | interface | `alternatives(request) -> tuple[Alternative, ...]`: non-dominated, at least the best on every dimension; raises `NoSolution` only when a slot has no piece. |
+| `SelectionRequest` | value object | `profile`, `pieces` (the whole inventory; nothing is locked), `other_profiles`. |
+| `Solver` | interface | `alternatives(request) -> tuple[Alternative, ...]`: non-dominated, at least the best on every dimension. Every profile slot has a candidate: validation guarantees an equipped piece in each. |
 | `MilpSolver` | `Solver` | Production solver: mixed-integer linear programs (scipy `milp`). |
 | `BruteForceSolver` | `Solver` | Test oracle: tries every combination and returns **every** non-dominated alternative. |
 | `AlternativeScore` | value object | The seven dimensions; `values()`, `total`, `dominates(other)`. |
@@ -74,7 +74,7 @@ On the rev 181 sample sheet the eight profiles take about 4 seconds.
 - With `MAX_ALTERNATIVES` or fewer non-dominated scores, `MilpSolver` finds them all
   (`BruteForceSolver` is the oracle).
 - `possible_changes <= guaranteed_changes` for every non-dominated alternative.
-- A profile `on_hold`, or `allow_retunes=False`, gets only the pieces as they are.
+- A profile `on_hold` gets only the pieces as they are.
 - Tie-break between equal scores, in order: no retune that makes another profile worse
   (`HARMFUL_RETUNE_EXTRA_COST`), no flagged outcome (`FLAGGED_OUTCOME_EXTRA_COST`), no retune
   (`RETUNE_COST`), retunes that also improve another profile (`NO_IMPROVEMENT_TO_OTHERS_COST`).

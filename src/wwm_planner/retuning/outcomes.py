@@ -1,7 +1,7 @@
 """What a retune can roll, the odds of each library, and the variants of a piece."""
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from wwm_planner.domain.lines import RETUNABLE_LINE_NUMBERS
@@ -44,27 +44,24 @@ def retune_outcomes(piece: Piece, line_number: int) -> dict[str, RetuneOutcome]:
             for outcome, names in libraries_per_outcome.items()}
 
 
-def library_odds(piece: Piece, line_number: int,
-                 wanted: str | Iterable[str]) -> list[LibraryOdds]:
-    """The odds of each library that can roll something in `wanted`, best first.
+def library_odds(piece: Piece, line_number: int, wanted: str) -> list[LibraryOdds]:
+    """The odds of each library that can roll `wanted` on that line, best first.
 
     Sorted by the odds when no flag holds, then when every flag holds; ties keep the library
     order."""
-    wanted_lines = {wanted} if isinstance(wanted, str) else set(wanted)
-    return _odds_of(retune_outcomes(piece, line_number), wanted_lines)
+    return _odds_of(retune_outcomes(piece, line_number), wanted)
 
 
-def _odds_of(outcomes: Mapping[str, RetuneOutcome],
-             wanted_lines: set[str]) -> list[LibraryOdds]:
+def _odds_of(outcomes: Mapping[str, RetuneOutcome], wanted: str) -> list[LibraryOdds]:
     """library_odds, from the outcomes of the line already computed."""
     odds = []
     for name in LIBRARY_NAMES:
         options = [outcome for outcome in outcomes.values() if name in outcome.libraries]
-        hits = sum(1 for outcome in options if outcome.line in wanted_lines)
+        hits = sum(1 for outcome in options if outcome.line == wanted)
         if not hits:
             continue
         fewest = sum(1 for outcome in options
-                     if outcome.line in wanted_lines
+                     if outcome.line == wanted
                      or not any(flag.names_the_outcome for flag in outcome.flags))
         odds.append(LibraryOdds(name, hits, fewest, len(options)))
     return sorted(odds, key=lambda entry: (-entry.hits / entry.most_options,
@@ -82,5 +79,5 @@ def piece_variants(piece: Piece) -> list[Variant]:
             variants.append(Variant(
                 piece.name, candidate.resulting_lines, line_number, candidate.current_line,
                 outcome.line, outcome.libraries, outcome.flags,
-                tuple(_odds_of(outcomes, {outcome.line}))))
+                tuple(_odds_of(outcomes, outcome.line))))
     return variants

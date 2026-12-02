@@ -59,7 +59,7 @@ src/wwm_planner/
   domain/         lines.py (line catalog, origin-only lines, godstats, capped lines) · slots.py
                   piece.py · profile.py · variant.py · inventory.py   (immutable value objects)
                   counting.py      (diff against a guide, change count)
-                  validation.py    (input checks) · errors.py (DataError, NoSolution)
+                  validation.py    (input checks) · errors.py (DataError)
                   retune_flag.py   (why a soft rule flags an outcome, and its confidence)
   retuning/       libraries.py   Strategy: one class per library (Bellstrike, Silkbind, Bamboocut, Stonesplit)
                   rules.py       Specification: one class per retune rule, composable
@@ -98,7 +98,7 @@ Patterns and why:
 
 - Small functions with one responsibility; names that say what they do (no abbreviations).
 - No magic numbers: tie-break weights and limits are named constants with a comment explaining them.
-- Type hints everywhere; custom exceptions (`DataError`, `NoSolution`) with messages that tell the
+- Type hints everywhere; custom exceptions (`DataError`) with messages that tell the
   user what to fix.
 - No duplicated logic; no dead code; no commented-out code.
 - Domain code never imports scipy, openpyxl or pytest.

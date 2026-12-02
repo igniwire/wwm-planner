@@ -8,7 +8,6 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from wwm_planner.domain.counting import changes, lines_of
-from wwm_planner.domain.errors import NoSolution
 from wwm_planner.domain.lines import count_key
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.profile import Profile
@@ -25,13 +24,11 @@ class SelectionRequest:
 
     other_profiles: every other profile; the changes a retune adds to them is a dimension of
         the score, and the report shows every retune's effect on them.
-    allow_retunes: False = pieces can only be used as they are.
     """
 
     profile: Profile
     pieces: Mapping[str, Piece]
     other_profiles: tuple[Profile, ...] = ()
-    allow_retunes: bool = True
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "pieces", MappingProxyType(dict(self.pieces)))
@@ -42,7 +39,7 @@ class Solver(ABC):
     @abstractmethod
     def alternatives(self, request: SelectionRequest) -> tuple[Alternative, ...]:
         """Non-dominated alternatives, each with its selection in the profile's slot order:
-        at least the best on every dimension. Raises NoSolution when a slot has no piece."""
+        at least the best on every dimension."""
 
 
 def profile_slots(request: SelectionRequest) -> list[str]:
@@ -83,7 +80,7 @@ def effects_on_other_profiles(variant: Variant, pieces: Mapping[str, Piece],
 def candidate_variants(request: SelectionRequest) -> list[Variant]:
     """Every option the solver may pick, for the pieces in the profile's slots."""
     slots = profile_slots(request)
-    retunes_allowed = request.allow_retunes and not request.profile.on_hold
+    retunes_allowed = not request.profile.on_hold
     candidates: list[Variant] = []
     for name, piece in request.pieces.items():
         if piece.slot not in slots:
@@ -93,7 +90,6 @@ def candidate_variants(request: SelectionRequest) -> list[Variant]:
                            if retune_can_help(variant, request.profile.guide)]
         else:
             candidates.append(Variant(name, tuple(piece.lines)))
-    _ensure_every_slot_has_a_candidate(request, slots, candidates)
     return candidates
 
 
@@ -106,14 +102,6 @@ def retune_can_help(variant: Variant, guide: Mapping[str, int]) -> bool:
         return True
     new_row = count_key(variant.new_line)
     return guide.get(new_row, 0) > 0 and new_row != count_key(variant.old_line)
-
-
-def _ensure_every_slot_has_a_candidate(request: SelectionRequest, slots: list[str],
-                                       candidates: list[Variant]) -> None:
-    covered = {request.pieces[variant.piece_name].slot for variant in candidates}
-    for slot in slots:
-        if slot not in covered:
-            raise NoSolution(f"{request.profile.name}: there is no {slot} piece in the inventory")
 
 
 def candidates_in_slot(request: SelectionRequest, candidates: Sequence[Variant],
