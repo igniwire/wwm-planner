@@ -57,8 +57,11 @@ Library odds are information, not a dimension.
 2. Then, up to `MAX_ALTERNATIVES`, the best on possible changes that no found alternative
    dominates: one binary per found alternative and dimension ("at least 1 less here"), with a
    tight bound per dimension; a dimension already at its best value gets no binary.
-3. Each search minimizes its dimension first (`PRIMARY_DIMENSION_WEIGHT`), then the sum of all
-   dimensions (`SCORE_SUM_WEIGHT`, which makes the result non-dominated), then the tie-break.
+3. Each search minimizes its dimension first (`primary_weight`), then the sum of all
+   dimensions (`score_sum_weight`, which makes the result non-dominated), then the tie-break.
+   Both weights are computed per request: `score_sum_weight` is one more than the largest
+   tie-break the candidates can add up, and `primary_weight` exceeds `score_sum_weight` times
+   the sum of the dimensions' upper bounds, so the order holds for any number of profiles.
 4. For each alternative, other selections with exactly the same score are counted with no-good
    cuts, up to `MAX_SAME_SCORE_COUNTED + 1`.
 
@@ -74,7 +77,10 @@ On the rev 181 sample sheet the eight profiles take about 4 seconds.
 - A profile `on_hold`, or `allow_retunes=False`, gets only the pieces as they are.
 - Tie-break between equal scores, in order: no retune that makes another profile worse
   (`HARMFUL_RETUNE_EXTRA_COST`), no flagged outcome (`FLAGGED_OUTCOME_EXTRA_COST`), no retune
-  (`RETUNE_COST`). Each weight exceeds the sum of the next ones over 8 pieces.
+  (`RETUNE_COST`), retunes that also improve another profile (`NO_IMPROVEMENT_TO_OTHERS_COST`).
+  Each weight exceeds the most the next ones can add up over 8 pieces (1, 9, 81, 729).
+  Selections still tied after that are an arbitrary pick of the solver; the report counts the
+  others ("+N options with the same values").
 
 ## Game rules implemented
 
@@ -87,6 +93,7 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 | Verificación completa, step 5: the guide is never relaxed; Crit/Precision short and godstat loss shown | `crit_precision_short`, `godstat_lines_lost` | `alternatives.feature` "An option short of a capped line or a godstat…"; `test_edge_cases.py::test_unreachable_crit_is_listed_short_not_refused` |
 | Verificación completa, step 2: show how a retune changes other profiles | `changes_added_to_others`, `effects_on_other_profiles` | `test_regressions.py::test_retune_that_makes_another_profile_worse_is_shown_next_to_the_one_that_does_not` |
 | Equal scores: prefer an outcome without flags | `FLAGGED_OUTCOME_EXTRA_COST` | `tests/unit/test_tie_break.py` |
+| Equal scores: prefer a retune that also improves another profile (`SKILL.md`, Reglas de trabajo: show who improves) | `NO_IMPROVEMENT_TO_OTHERS_COST` | `test_tie_break.py::test_same_score_prefers_a_retune_that_also_improves_another_profile` |
 | Verificación completa, step 2: no resources on builds on hold | `candidate_variants` (`on_hold`) | `test_properties.py::test_build_on_hold_gets_no_retunes` |
 
 ## Known limitations

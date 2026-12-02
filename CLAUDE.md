@@ -146,7 +146,8 @@ Patterns and why:
     Crit, Precision and godstats are dimensions, not constraints: a short option is listed with
     a label. The completeness cross-check compares the solver with brute force.
   - Tie-break between equal scores: no retune that makes another profile worse, then no flagged
-    outcome, then no retune at all.
+    outcome, then no retune at all, then retunes that also improve another profile (owner
+    decision, 2026-12-02: without it the solver picked among exact ties arbitrarily).
   - Another path Max may roll on a piece that already has one; a path Min never comes from a
     retune (no library lists it).
   - Library odds are a range when outcomes are flagged: e.g. Bracer P line 5 → Max Phys is

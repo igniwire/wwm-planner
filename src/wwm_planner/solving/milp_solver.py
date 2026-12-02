@@ -32,13 +32,6 @@ from wwm_planner.solving.alternatives import (DIMENSIONS, MAX_ALTERNATIVES,
 from wwm_planner.solving.solver import (SelectionRequest, Solver, candidate_variants,
                                         candidates_in_slot, in_slot_order, profile_slots)
 
-# Weight of the sum of all dimensions; larger than any tie-break a selection can add up
-# (8 pieces x (81 + 9 + 1) = 728), so the tie-break only decides between equal scores.
-SCORE_SUM_WEIGHT = 1000
-# Weight of the dimension being searched; larger than SCORE_SUM_WEIGHT times any sum of the
-# dimensions (4 x 40 lines + 8 pieces + 8 retunes x (1 + other profiles) < 1000), so it is
-# minimized first.
-PRIMARY_DIMENSION_WEIGHT = 1000 * SCORE_SUM_WEIGHT
 # HiGHS stops at a relative gap of 1e-4 by default, too coarse for the tie-break weights.
 SOLVER_OPTIONS = {"mip_rel_gap": 0}
 # A solved binary is "selected" when above this (the solver returns floats).
@@ -47,7 +40,8 @@ MILP_SUCCESS = 0
 # Lines a selection can lack or have over the guide on one row, at most.
 ROW_BOUND = LINES_PER_BUILD
 # Blocks of row variables after the candidate binaries.
-EXTRA, MISSING, GUARANTEED_EXTRA, GUARANTEED_MISSING = range(4)
+ROW_BLOCKS = 4
+EXTRA, MISSING, GUARANTEED_EXTRA, GUARANTEED_MISSING = range(ROW_BLOCKS)
 
 
 @dataclass(frozen=True)
@@ -99,12 +93,17 @@ class _Model:
         self.rows = sorted(set(request.profile.guide)
                            | {count_key(line) for variant in self.candidates
                               for line in variant.lines + self._as_it_is(variant)})
-        self.size = len(self.candidates) + 4 * len(self.rows)
+        self.size = len(self.candidates) + ROW_BLOCKS * len(self.rows)
         self.base = self._base_constraints()
         self.dimensions = self._dimension_vectors()
         self.upper_bounds = {dimension: self._upper_bound(dimension) for dimension in DIMENSIONS}
         self.tie_break = self._per_variant(
-            lambda v: tie_break_cost(v, self.scorer.added_to_others(v)))
+            lambda v: tie_break_cost(v, self.scorer.effects(v)))
+        # The objective is lexicographic: the dimension searched, then the sum of all
+        # dimensions, then the tie-break. Each weight is larger than the most everything after
+        # it can add up for this request, so a lower level never outweighs a higher one.
+        self.score_sum_weight = self._most_per_slot(self.tie_break) + 1
+        self.primary_weight = self.score_sum_weight * (sum(self.upper_bounds.values()) + 1)
 
     def _row_variable(self, block: int, row_index: int) -> int:
         return len(self.candidates) + block * len(self.rows) + row_index
@@ -166,13 +165,17 @@ class _Model:
         rows, the lines the guide asks for (nothing can lack more)."""
         vector = self.dimensions[dimension]
         guide = self.request.profile.guide
-        per_slot = sum(max((vector[i] for i, _ in
-                            candidates_in_slot(self.request, self.candidates, slot)), default=0)
-                       for slot in profile_slots(self.request))
+        per_slot = self._most_per_slot(vector)
         on_rows = sum(guide.get(row, 0) for row_index, row in enumerate(self.rows)
                       if any(vector[self._row_variable(block, row_index)]
                              for block in (MISSING, GUARANTEED_MISSING)))
         return round(per_slot + on_rows)
+
+    def _most_per_slot(self, vector: np.ndarray) -> float:
+        """The most the candidate terms of `vector` can add up: the largest in each slot."""
+        return sum(max((vector[i] for i, _ in
+                        candidates_in_slot(self.request, self.candidates, slot)), default=0)
+                   for slot in profile_slots(self.request))
 
     def _on_dimension(self, dimension: str, low: float, high: float) -> _Constraint:
         vector = self.dimensions[dimension]
@@ -216,8 +219,8 @@ class _Model:
     def best(self, dimension: str, extra: list[_Constraint]) -> list[Variant] | None:
         """The best selection on `dimension`, then on the sum of all dimensions, then the
         tie-break; None when `extra` leaves nothing."""
-        objective = (PRIMARY_DIMENSION_WEIGHT * self.dimensions[dimension]
-                     + SCORE_SUM_WEIGHT * sum(self.dimensions.values()) + self.tie_break)
+        objective = (self.primary_weight * self.dimensions[dimension]
+                     + self.score_sum_weight * sum(self.dimensions.values()) + self.tie_break)
         solution = self._solve(objective, extra)
         return None if solution is None else self._selection(solution)
 

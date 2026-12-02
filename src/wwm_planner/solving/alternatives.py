@@ -13,6 +13,7 @@ from types import MappingProxyType
 
 from wwm_planner.domain.counting import changes, diff, lines_of
 from wwm_planner.domain.lines import CAPPED, GODSTATS
+from wwm_planner.domain.slots import PIECES_PER_BUILD
 from wwm_planner.domain.variant import Variant
 from wwm_planner.solving.solver import (ProfileEffect, SelectionRequest,
                                         effects_on_other_profiles)
@@ -28,11 +29,16 @@ MAX_ALTERNATIVES = 5
 MAX_SAME_SCORE_COUNTED = 9
 
 # Tie-break between alternatives with the same score, in this order: no retune that makes
-# another profile worse, no outcome a soft rule flags, no retune. Each weight is larger than the
-# sum of the ones after it over 8 pieces, so the order holds.
-RETUNE_COST = 1
-FLAGGED_OUTCOME_EXTRA_COST = 9
-HARMFUL_RETUNE_EXTRA_COST = 81
+# another profile worse, no outcome a soft rule flags, no retune, retunes that also improve
+# another profile. Each weight is larger than the most the ones after it can add up over a
+# whole build, so the order holds (1, 9, 81, 729).
+NO_IMPROVEMENT_TO_OTHERS_COST = 1
+RETUNE_COST = PIECES_PER_BUILD * NO_IMPROVEMENT_TO_OTHERS_COST + 1
+FLAGGED_OUTCOME_EXTRA_COST = (
+    PIECES_PER_BUILD * (RETUNE_COST + NO_IMPROVEMENT_TO_OTHERS_COST) + 1)
+HARMFUL_RETUNE_EXTRA_COST = (
+    PIECES_PER_BUILD
+    * (FLAGGED_OUTCOME_EXTRA_COST + RETUNE_COST + NO_IMPROVEMENT_TO_OTHERS_COST) + 1)
 
 
 @dataclass(frozen=True)
@@ -100,15 +106,17 @@ def names_its_outcome(variant: Variant) -> bool:
     return any(flag.names_the_outcome for flag in variant.flags)
 
 
-def tie_break_cost(variant: Variant, added_to_others: int) -> int:
-    """added_to_others: Scorer.added_to_others(variant), passed in because it is slow."""
+def tie_break_cost(variant: Variant, effects: Sequence[ProfileEffect]) -> int:
+    """effects: Scorer.effects(variant), passed in because they are slow to compute."""
     if not variant.is_retune:
         return 0
     cost = RETUNE_COST
     if variant.flags:
         cost += FLAGGED_OUTCOME_EXTRA_COST
-    if added_to_others:
+    if any(effect.makes_worse for effect in effects):
         cost += HARMFUL_RETUNE_EXTRA_COST
+    if all(effect.makes_worse for effect in effects):    # improves no other profile
+        cost += NO_IMPROVEMENT_TO_OTHERS_COST
     return cost
 
 
@@ -160,7 +168,7 @@ class Scorer:
             flagged_retunes=sum(names_its_outcome(variant) for variant in selection))
 
     def tie_break(self, selection: Sequence[Variant]) -> int:
-        return sum(tie_break_cost(variant, self.added_to_others(variant))
+        return sum(tie_break_cost(variant, self.effects(variant))
                    for variant in selection)
 
 
