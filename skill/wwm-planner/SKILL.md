@@ -1,6 +1,6 @@
 ---
 name: "wwm-planner"
-description: "Armar, revisar y mantener builds de Where Winds Meet con inventario compartido y perfiles PvE/PvP: contar líneas contra la guía, planear retuneos, relays y búsquedas, y registrar piezas nuevas."
+description: "Plan Where Winds Meet gear builds that share one inventory, with PvE/PvP profiles: count lines against each guide, plan retunes, relays and searches, and log new pieces."
 ---
 
 # Builds de Where Winds Meet
