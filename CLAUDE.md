@@ -10,11 +10,11 @@ when several builds share one inventory. This file is the context for working on
 | ------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
 | Skill (game rules and working method) | `skill/wwm-planner/SKILL.md`                             | Spanish (player-facing)                                        |
 | Optimizer (full verification)         | `src/wwm_planner/` (package, `pyproject.toml`)           | English                                                        |
-| Tests                                 | `tests/`                                                 | English (fixture generator being migrated, task 3)             |
+| Tests                                 | `tests/`                                                 | English                                                        |
 | Blank spreadsheet template            | `plantilla/wwm-hoja-de-builds.xlsx`                      | Spanish (player-facing). English version planned (task 5)      |
 | Public docs                           | `README.md` (English) · `README.es.md` (neutral Spanish) | Both                                                           |
 | Architecture docs                     | `docs/` (one per package)                                | English                                                        |
-| Maintenance tools                     | `tools/`                                                 | English (being migrated)                                       |
+| Maintenance tools                     | `tools/`                                                 | English                                                        |
 
 **Before touching code, read `docs/architecture.md` and the doc of the package you will change**
 (`docs/domain.md`, `retuning.md`, `solving.md`, `verification.md`, `reporting.md`, `adapters.md`),
@@ -121,8 +121,8 @@ Patterns and why:
 ## Current state (2026-12-01)
 
 - The code is in `src/wwm_planner/` with the architecture above, in English; **338 tests pass**
-  (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. Only
-  the fixture generator `tests/make_fixture.py` is still in Spanish (task 3). Mutation checks were
+  (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. The fixture
+  generator and `tools/` are in English too (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
 - Findings already encoded in the code and tests:
   - Retune rules are hard (the game never rolls it: not offered) or soft (it may not roll:
@@ -155,7 +155,7 @@ Patterns and why:
    English. Keep behavior identical: the suite must stay green at every step.~~ Done (2026-11-30).
 2. ~~Follow the test plan in `docs/test-plan.md`: add pytest-bdd and move the tests to one `.feature`
    per capability, tagged with the `SKILL.md` rule IDs of its traceability matrix.~~ Done (2026-12-01).
-3. Translate `tools/clean_xlsx.py` (done, 2026-12-02) and the fixture generator.
+3. ~~Translate `tools/limpiar_xlsx.py` (now `tools/clean_xlsx.py`) and the fixture generator.~~ Done (2026-12-02).
 4. Add GitHub Actions CI.
 5. After the refactor: add an English version of the spreadsheet template next to the Spanish
    one (translated tab names, headers and "Cómo usar", formulas that reference tab names

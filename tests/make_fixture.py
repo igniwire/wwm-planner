@@ -1,13 +1,22 @@
-"""Genera fixtures/sample_sheet_rev181.xlsx: foto de la hoja de builds (rev 181, 28/11/2026)
-con la misma estructura que el .xlsx que exporta la hoja. Resumen trae los valores que
-calculaba la hoja en esa revisión: son el oráculo de test_oraculo.py.
-Uso: python3 make_fixture.py
-"""
-import os
-import openpyxl
+"""Build fixtures/sample_sheet_rev181.xlsx: a snapshot of the builds sheet (rev 181, 2026-11-28)
+with the same structure as the .xlsx the sheet exports. Its Resumen tab holds the values the
+sheet computed in that revision: they are the oracle of test_oracle.py.
 
-# nombre: (slot, relay, R, excluidas en R, líneas). relay: Si = relayeada (congelada).
-INV = {
+Usage: python3 tests/make_fixture.py
+
+Sheet text (tab names, headers, piece and profile names, relay values) stays in Spanish, as in
+the player's sheet.
+"""
+from __future__ import annotations
+
+import os
+
+import openpyxl
+from openpyxl.utils import get_column_letter
+
+# name: (slot, relay, R line, outcomes recorded in "Excluidas en R", lines 1-5).
+# relay: Si = relayed (frozen), No = not relayed, Origen = origin piece.
+INVENTORY = {
 'Abanico K': ('Abanico','Si',None,[], 'Max Phys,Max Phys,Min Phys,Fan %,Crit'),
 'Abanico · W': ('Abanico','No',3,['Max Formless'], 'Max Phys,Power,Momentum,Max Phys,Crit'),
 'Abanico · J': ('Abanico','Si',2,[], 'Max Phys,Momentum,Fan %,Crit,Power'),
@@ -81,7 +90,7 @@ INV = {
 'Bracer A': ('Bracer','Origen',None,[], 'Power,Min Phys,Max Phys,Power,Affinity'),
 }
 
-# Piezas con el historial de la R incompleto («?» en la columna Excluidas en R).
+# Pieces whose R-line history is incomplete ("?" in the Excluidas en R column).
 UNKNOWN_R = {'Paraguas · H', 'Lanza · T', 'Disco B', 'Colgante · J+T+W', 'Colgante A', 'Colgante C',
              'Bracer Q', 'Bracer B', 'Bracer D'}
 
@@ -96,7 +105,7 @@ MARKS = {
  'Tanque PvP': ['Lanza · T', 'Mo Blade · T', 'Disco · J+H+T+W', 'Colgante · J+T+W', 'Casco · J+H', 'Pechera · W', 'Greaves · J PvP', 'Bracer P'],
  'Wings PvP': ['Abanico F', 'Tambor · W', 'Disco · J+H+T+W', 'Colgante · J+T+W', 'Casco · J+H', 'Pechera · W', 'Greaves · H', 'Bracer E'],
 }
-# Resumen de la hoja en la rev 181 (cambios, sobra, falta).
+# The sheet's Resumen tab in rev 181: (changes today, extra lines, missing lines).
 SUMMARY = {
  'Jade PvE': (1, '1 Min Phys', '1 Max Phys'),
  'Jade PvP': (1, '1 Min Phys', '1 Max Phys'),
@@ -112,48 +121,84 @@ GUIDE_ROWS = ['Max Phys', 'Power', 'Crit', 'Agility', 'Precision', 'Min Phys', '
  'Max Bamboocut', 'Min Stonesplit', 'Min Bamboocut', 'Min Formless', 'All Martial', 'All Mystic',
  'Single-Target Mystic', 'Area Mystic', 'DMG vs Boss', 'Vs. Player', 'Fan %', 'Umbrella %',
  'Mo Blade %', 'Art of Drum', 'Body', 'Physical Defense', 'Max HP']
-GUIDES = {  # columnas con valores en la hoja; los PvP de Jade, Tanque y Wings son fórmulas
+# Guide columns with values in the sheet; the PvP columns of Jade, Tanque and Wings are formulas
+# that copy their PvE column (see pvp_guide_formula).
+GUIDES = {
  'Jade PvE': {'Max Phys': 12, 'Power': 8, 'Crit': 9, 'Agility': 1, 'Precision': 1, 'Momentum': 1, 'All Martial': 2, 'All Mystic': 2, 'DMG vs Boss': 2, 'Fan %': 1, 'Umbrella %': 1},
  'Tanque PvE': {'Max Phys': 12, 'Power': 10, 'Crit': 6, 'Precision': 2, 'Momentum': 3, 'Affinity': 1, 'Max Formless / Max Stonesplit': 1, 'All Martial': 2, 'DMG vs Boss': 2, 'Mo Blade %': 1},
  'Healer PvE': {'Max Phys': 12, 'Power': 10, 'Crit': 7, 'Agility': 3, 'Precision': 2, 'Min Phys': 1, 'All Mystic': 2, 'DMG vs Boss': 2, 'Fan %': 1},
  'Wings PvE': {'Max Phys': 12, 'Power': 8, 'Crit': 8, 'Agility': 3, 'Precision': 3, 'Momentum': 1, 'All Martial': 2, 'DMG vs Boss': 2, 'Art of Drum': 1},
  'Healer PvP': {'Max Phys': 12, 'Power': 10, 'Crit': 7, 'Agility': 3, 'Precision': 2, 'Min Phys': 1, 'All Mystic': 2, 'Vs. Player': 2, 'Fan %': 1},
 }
-GUIDE_COLS = ['Jade PvE', 'Tanque PvE', 'Healer PvE', 'Wings PvE', 'Healer PvP', 'Jade PvP', 'Tanque PvP', 'Wings PvP']
+GUIDE_COLUMNS = ['Jade PvE', 'Tanque PvE', 'Healer PvE', 'Wings PvE', 'Healer PvP', 'Jade PvP', 'Tanque PvP', 'Wings PvP']
 RELAY = {'Si': 'Sí', 'No': 'No', 'Origen': 'De origen'}
 
+# Guías: row 1 is the header, so the first guide line is on row 2.
+FIRST_GUIDE_ROW = 2
+# Guías: the first profile column is B (column A holds the line names).
+FIRST_PROFILE_COLUMN = 2
+# Every piece in the sample sheet has the same tier.
+PIECE_TIER = 100
+PIECES_PER_PROFILE = 8
+LINES_PER_PROFILE = 40
 
-def build(path):
-    wb = openpyxl.Workbook()
-    ws = wb.active; ws.title = 'Resumen'
-    ws.append(['Resumen de perfiles (todo calculado: no se escribe a mano)']); ws.append([])
-    ws.append(['Perfil', 'Piezas', 'Líneas', 'Cambios hoy', 'Sobra', 'Falta', 'Control'])
-    for p in ORDER:
-        ch, so, fa = SUMMARY[p]
-        ws.append([p, 8, 40, ch, so, fa, 'OK'])
-    inv = wb.create_sheet('Inventario')
-    inv.append(['Pieza', 'Slot', 'Tier', 'Relay', 'Línea 1', 'Línea 2', 'Línea 3', 'Línea 4', 'Línea 5',
-                'Línea R'] + ORDER + ['Nombre en el juego', 'Notas', 'Excluidas en R'])
-    for name, (slot, relay, r, excl, lines) in INV.items():
-        ex = ', '.join(list(excl) + (['?'] if name in UNKNOWN_R else []))
-        inv.append([name, slot, 100, RELAY[relay]] + lines.split(',') + [r]
-                   + [name in MARKS[p] for p in ORDER] + [None, None, ex or None])
-    g = wb.create_sheet('Guías')
-    g.append(['Línea'] + GUIDE_COLS)
-    for i, row in enumerate(GUIDE_ROWS, start=2):
-        vals = []
-        for col, p in enumerate(GUIDE_COLS):
-            if p in GUIDES:
-                vals.append(GUIDES[p].get(row))
-            else:
-                src = openpyxl.utils.get_column_letter(GUIDE_COLS.index(p[:-3] + 'PvE') + 2)
-                vals.append(f'=IF($A{i}="DMG vs Boss","",IF($A{i}="Vs. Player",SUM({src}$23:{src}$24),IF({src}{i}="","",{src}{i})))')
-        g.append([row] + vals)
-    g.append(['Total'])
-    wb.save(path)
+
+def guide_row(line: str) -> int:
+    return FIRST_GUIDE_ROW + GUIDE_ROWS.index(line)
+
+
+def pvp_guide_formula(profile: str, row: int) -> str:
+    """The sheet's PvP guide copies the PvE column; DMG vs Boss becomes Vs. Player."""
+    pve_column = get_column_letter(GUIDE_COLUMNS.index(profile.replace('PvP', 'PvE')) + FIRST_PROFILE_COLUMN)
+    boss_row, player_row = guide_row('DMG vs Boss'), guide_row('Vs. Player')
+    return (f'=IF($A{row}="DMG vs Boss","",IF($A{row}="Vs. Player",'
+            f'SUM({pve_column}${boss_row}:{pve_column}${player_row}),'
+            f'IF({pve_column}{row}="","",{pve_column}{row})))')
+
+
+def add_summary_sheet(workbook: openpyxl.Workbook) -> None:
+    summary = workbook.active
+    summary.title = 'Resumen'
+    summary.append(['Resumen de perfiles (todo calculado: no se escribe a mano)'])
+    summary.append([])
+    summary.append(['Perfil', 'Piezas', 'Líneas', 'Cambios hoy', 'Sobra', 'Falta', 'Control'])
+    for profile in ORDER:
+        changes, extra, missing = SUMMARY[profile]
+        summary.append([profile, PIECES_PER_PROFILE, LINES_PER_PROFILE, changes, extra, missing, 'OK'])
+
+
+def add_inventory_sheet(workbook: openpyxl.Workbook) -> None:
+    inventory = workbook.create_sheet('Inventario')
+    inventory.append(['Pieza', 'Slot', 'Tier', 'Relay', 'Línea 1', 'Línea 2', 'Línea 3', 'Línea 4',
+                      'Línea 5', 'Línea R'] + ORDER + ['Nombre en el juego', 'Notas', 'Excluidas en R'])
+    for name, (slot, relay, r_line, excluded, lines) in INVENTORY.items():
+        unknown_history = ['?'] if name in UNKNOWN_R else []
+        excluded_in_r = ', '.join(list(excluded) + unknown_history)
+        equipped_by = [name in MARKS[profile] for profile in ORDER]
+        inventory.append([name, slot, PIECE_TIER, RELAY[relay]] + lines.split(',') + [r_line]
+                         + equipped_by + [None, None, excluded_in_r or None])
+
+
+def add_guides_sheet(workbook: openpyxl.Workbook) -> None:
+    guides = workbook.create_sheet('Guías')
+    guides.append(['Línea'] + GUIDE_COLUMNS)
+    for line in GUIDE_ROWS:
+        row = guide_row(line)
+        values = [GUIDES[profile].get(line) if profile in GUIDES else pvp_guide_formula(profile, row)
+                  for profile in GUIDE_COLUMNS]
+        guides.append([line] + values)
+    guides.append(['Total'])
+
+
+def build_sample_sheet(path: str) -> None:
+    workbook = openpyxl.Workbook()
+    add_summary_sheet(workbook)
+    add_inventory_sheet(workbook)
+    add_guides_sheet(workbook)
+    workbook.save(path)
 
 
 if __name__ == '__main__':
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'sample_sheet_rev181.xlsx')
-    build(out)
-    print('ok:', out)
+    output = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'sample_sheet_rev181.xlsx')
+    build_sample_sheet(output)
+    print('ok:', output)
