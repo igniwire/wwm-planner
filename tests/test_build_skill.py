@@ -64,6 +64,10 @@ def test_bundled_package_runs_from_scripts(built_zip, tmp_path):
                             capture_output=True, text=True, encoding="utf-8", env=environment)
     assert report.returncode == 0, report.stderr
     assert "## 1. Jade PvE: today 1 → possible 1 · guaranteed 1" in report.stdout
+    check = subprocess.run([sys.executable, "-m", "wwm_planner", "--check"], cwd=scripts,
+                           capture_output=True, text=True, encoding="utf-8", env=environment)
+    assert check.returncode == 0, check.stderr
+    assert check.stdout.startswith("Optimizer ready: wwm-planner ")
 
 
 

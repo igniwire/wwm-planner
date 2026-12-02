@@ -21,7 +21,8 @@ builds the English template from the Spanish one.)
 | `MemoryRepository(pieces, profiles)` | repository | Returns the inventory it was built with. |
 | `SummaryRow` | value object | `changes`, `extra`, `missing` from one `Resumen` row (`None` when the column is absent). |
 | `parse_counts(text, tab_name)` | function | `"1 Min Phys, 2 Power"` → `{'Min Phys': 1, 'Power': 2}`; `tab_name` goes in the error message. |
-| `python -m wwm_planner <sheet.xlsx>` | command line | Prints the report; exit 0, `EXIT_BAD_DATA` (1) with an `Error: …` line and no traceback, or `EXIT_USAGE` (2). stdout and stderr are UTF-8 on every console (the report uses "→", errors name tabs such as `Guías`). |
+| `python -m wwm_planner <sheet.xlsx>` | command line | Prints the report; exit 0, `EXIT_BAD_DATA` (1) with an `Error: …` line and no traceback, `EXIT_NOT_READY` (3) when a Python library is missing (`Error: missing Python library: scipy`), or `EXIT_USAGE` (2). stdout and stderr are UTF-8 on every console (the report uses "→", errors name tabs such as `Guías`). |
+| `python -m wwm_planner --check` | command line | Runs `self_check.run_self_check()`: prints `Optimizer ready: …` and exits 0, or exits `EXIT_NOT_READY` (3) with an `Error: …` line when a library is missing or the known answer is not found (`SelfCheckFailed`). |
 
 ## Sheet mapping
 

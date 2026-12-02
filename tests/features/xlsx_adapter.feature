@@ -158,7 +158,7 @@ Feature: Reading the exported sheet
       | the sample sheet                            | 0    | output | ## 1. Jade PvE: today 1 → possible 1 · guaranteed 1   |
       | the Inventario row 3 has the piece of row 2 | 1    | errors | Error: Duplicate piece in the Inventario tab: Abanico K |
       | the sheet has no Guías tab                  | 1    | errors | Error: The sheet has no Guías tab                     |
-      | no file argument                            | 2    | errors | Usage: python -m wwm_planner <sheet.xlsx>             |
+      | no file argument                            | 2    | errors | Usage: python -m wwm_planner <sheet.xlsx>, or --check to test the optimizer |
 
   @R-VER-01
   Scenario: The English sheet reads the same as the Spanish one

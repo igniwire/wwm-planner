@@ -13,6 +13,7 @@ live only in `skill/wwm-planner/SKILL.md`; these docs point to its sections and 
 | `verification.py` | Solves every profile with the whole shared inventory; reports retune effects and shared-piece conflicts. | [verification.md](verification.md) |
 | `reporting.py` | Turns results into the report text Claude explains to the player. | [reporting.md](reporting.md) |
 | `adapters/`, `__main__.py` | Where the inventory comes from (the exported sheet, or memory for tests) and the command line. | [adapters.md](adapters.md) |
+| `self_check.py` | Solves a small inventory whose answer is known (`--check`): proves the optimizer runs where Claude runs it. | [adapters.md](adapters.md) |
 
 ## Flow
 
@@ -30,8 +31,8 @@ sheet.xlsx ──► XlsxRepository.load() ──► Inventory (pieces + profile
                   Verification (profiles, conflicts) ──► ReportPresenter.render() ──► report text
 ```
 
-`python -m wwm_planner <sheet.xlsx>` (`__main__.py`) wires these steps together: it is the only
-place that picks the production solver (`BuildVerifier(MilpSolver())`).
+`python -m wwm_planner <sheet.xlsx>` (`__main__.py`) wires these steps together. It and
+`self_check.py` are the only places that pick the production solver (`BuildVerifier(MilpSolver())`).
 
 ## Dependency rules
 
@@ -44,7 +45,10 @@ Each package may import only from the packages above it in this list:
 5. `reporting` imports `domain`, `solving` (the result types) and `verification`; it only formats:
    the odds it shows come computed in each retune (`Variant.odds`).
 6. `adapters` imports `domain`; only `xlsx_repository.py` imports openpyxl.
-7. `__main__` imports everything it wires.
+7. `self_check` imports `domain`, `solving` and `verification`, and numpy, scipy and openpyxl only
+   to report their versions; it imports them inside `run_self_check`, so a missing library is a
+   `ModuleNotFoundError` that `__main__` reports.
+8. `__main__` imports everything it wires, inside the functions that use it, for the same reason.
 
 Sheet names (tabs, headers, slot values, in Spanish or English) appear only in
 `adapters/xlsx_repository.py`, one `SheetLayout` per language. Outside the package,

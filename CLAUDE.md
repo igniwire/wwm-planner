@@ -73,7 +73,8 @@ src/wwm_planner/
   adapters/       repository.py       InventoryRepository interface
                   xlsx_repository.py  Repository + Adapter for the exported sheet
                   memory_repository.py  in-memory repository for tests
-  __main__.py     command line: python -m wwm_planner <sheet.xlsx>
+  self_check.py   known small inventory: python -m wwm_planner --check proves the optimizer runs
+  __main__.py     command line: python -m wwm_planner <sheet.xlsx> | --check
 tests/
   features/       *.feature (pytest-bdd)
   steps/          step definitions, Test Data Builders (a_piece().in_slot("Bracer")...)

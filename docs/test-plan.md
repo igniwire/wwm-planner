@@ -77,6 +77,8 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 | R-ATT-* | Attunements | all attunement rules | not implemented | evals |
 | R-SET-* | Sets | set choices and guide compensation | not implemented | evals |
 | R-NAME-* | Nombres | piece naming | not implemented | evals |
+| R-FIRST-00 | Primera conversación, step 0 | check the skill runs (`--check`); warn that a skill uploaded to the conversation works only there | implemented (`--check`) + Claude | `self_check.feature`, evals |
+| R-FIRST-01..04 | Primera conversación, steps 1–4 | introduce the skill, explain how it works and the useful prompts, ask to check everything, ask only what the sheet does not say | Claude | evals |
 | R-VER-00 | Verificación completa, step 0 | remind the player to load missing pieces | Claude | evals |
 | R-VER-01 | Verificación completa, step 1 | every combination with the whole inventory, with the bundled optimizer | implemented | `alternatives.feature`, unit cross-check |
 | R-VER-01a | Verificación completa, step 1 | on a sheet error, explain what to fix; never make up a result | implemented (error messages) + Claude | `data_validation.feature`, evals |

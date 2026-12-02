@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wwm-planner"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Gear build planner for Where Winds Meet when several builds share one inventory."
 readme = "README.md"
 license = "MIT"
@@ -19,6 +19,9 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest", "pytest-bdd", "pytest-cov"]
+
+[tool.setuptools.dynamic]
+version = { attr = "wwm_planner.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

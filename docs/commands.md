@@ -44,6 +44,7 @@ confirm a test fails.
 | Command | What it does |
 |---|---|
 | `python -m wwm_planner <sheet.xlsx>` | Runs the optimizer on an exported sheet and prints the report. |
+| `python -m wwm_planner --check` | Self-check: solves a small inventory whose answer is known and prints `Optimizer ready: wwm-planner <version> (Python, numpy, scipy, openpyxl versions)`. Exit 3 with an `Error: …` line on a missing library or a wrong answer. Claude runs it at the start of every conversation. |
 | `python tools/build_skill.py [output.zip]` | Builds the skill zip (default `dist/wwm-planner.zip`): `SKILL.md`, `LICENSE` and a copy of the optimizer. Stops if the `SKILL.md` name or description is longer than claude.ai accepts (64 and 200 characters). |
 | `python tools/translate_template.py` | Builds the English template `plantilla/wwm-builds-sheet.xlsx` from the Spanish one. Run it after every change to the Spanish template (a test fails until you do); it stops on a text it does not know: add it to `CELL_TEXTS` or `FORMULA_TEXTS`. |
 | `python3 -I tools/clean_xlsx.py in.xlsx out.xlsx <words to check>` | Removes personal metadata from an `.xlsx` before it is committed and checks the words are gone. Exit code 1 when a word is still in the file. |
