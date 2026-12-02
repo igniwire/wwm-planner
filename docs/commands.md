@@ -48,7 +48,10 @@ confirm a test fails.
 | `python tools/build_skill.py [output.zip]` | Builds the skill zip (default `dist/wwm-planner.zip`): `SKILL.md`, `LICENSE` and a copy of the optimizer. Stops if the `SKILL.md` name or description is longer than claude.ai accepts (64 and 200 characters). |
 | `python3 -I tools/clean_xlsx.py in.xlsx out.xlsx <words to check>` | Removes personal metadata from an `.xlsx` before it is committed and checks the words are gone. Exit code 1 when a word is still in the file. |
 
-To run the LibreOffice test locally, install LibreOffice (on Windows its own `python.exe` imports
+`"C:/Program Files/LibreOffice/program/python.exe" tests/libreoffice_recalculate.py <soffice> in.xlsx out.xlsx`
+recalculates a sheet the way Claude does in claude.ai (LibreOffice's own Python, which imports
+`uno`); the output has values but loses the calculated-cell guard, so use it to check values,
+not to hand a sheet to a player. To run the LibreOffice test locally, install LibreOffice (on Windows its own `python.exe` imports
 `uno`; on Linux install `python3-uno`). `WWM_SOFFICE` and `WWM_LIBREOFFICE_PYTHON` point the test to
 other locations.
 

@@ -30,7 +30,7 @@ COMMON_LINES: frozenset[str] = frozenset(
     {"Max Phys", "Power", "Crit", "Agility", "Precision", "Min Phys", "Momentum", "Affinity",
      "Body", "Physical Defense", "Max HP"})
 
-# Every line a piece can have (the rows of the sheet's Guías tab).
+# Every line a piece can have (the rows of the sheet's Guides tab).
 KNOWN_LINES: frozenset[str] = COMMON_LINES | PATH_MAX | PATH_MIN | ORIGIN_ONLY
 
 # Guide row that some lines count towards (the sheet groups them in one row).

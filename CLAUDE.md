@@ -125,7 +125,7 @@ Patterns and why:
   builds, and recalculates the template in LibreOffice 24.2 (the version in claude.ai); `mutation.yml` runs mutmut weekly and on demand (score in the job summary, information
   only); `release.yml` attaches `dist/wwm-planner.zip` to a GitHub release when a `v*` tag is pushed.
 
-## Current state (2026-12-02)
+## Current state (2026-12-02, end of day)
 
 - The code is in `src/wwm_planner/` with the architecture above, in English; **388 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. The fixture
@@ -154,6 +154,15 @@ Patterns and why:
     retune (no library lists it).
   - Library odds are a range when outcomes are flagged: e.g. Bracer P line 5 → Max Phys is
     1 in 4–5 with Silkbind vs 1 in 5–6 with Bellstrike.
+  - The sheet (owner decision, 2026-12-02): one English template, `plantilla/wwm-builds-sheet.xlsx`.
+    The player brings data in any form; Claude fills the template with openpyxl, recalculates it
+    with LibreOffice (the xlsx skill's `recalc.py` in claude.ai, which keeps the guard) and hands
+    it back; the player checks it. Formulas: nothing newer than Excel 2010 (no `_xlfn.`: TEXTJOIN
+    gave #NAME? in the owner's Excel), nothing LibreOffice 24.2 lacks (the claude.ai version), no
+    dynamic arrays. `tests/test_sheet_in_libreoffice.py` checks it; a CI job runs it. The reader
+    needs computed values (profile names in Guides and Inventory headers are formulas).
+  - New piece names use the English slot (Disc · J+H+T+W, Helm D, SEARCH [piece] for [build]);
+    existing names stay until the player changes them (owner, 2026-12-02).
 - Known limitations: the R-line history is often incomplete (sheet column `Excluded in R`, "?" for
   unknown, is proposed but not yet in the player's sheet).
 

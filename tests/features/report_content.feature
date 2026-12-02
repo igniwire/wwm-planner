@@ -50,7 +50,7 @@ Feature: Report content
     Then the report has the line "equip Disc B instead of Disc A"
 
   @R-VER-05
-  Scenario: Counts are sorted like the sheet's Resumen tab: most first, then by name
+  Scenario: Counts are sorted like the sheet's Summary tab: most first, then by name
     Given the equipped relayed Disc "Disc A" with lines "Max Phys, Power, Crit, Agility, Min Phys"
     And the guide asks for the Disc lines "Max Phys, Affinity, Crit, Momentum, Momentum"
     When the report is written

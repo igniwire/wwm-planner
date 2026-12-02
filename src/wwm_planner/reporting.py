@@ -30,7 +30,7 @@ DIMENSION_NAMES = {
 
 def format_counts(counts: Mapping[str, int]) -> str:
     """{'Power': 2, 'Max Phys': 1} -> '2 Power, 1 Max Phys' (most first, then by name), the
-    same format as the sheet's Resumen tab."""
+    same format as the sheet's Summary tab."""
     ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
     return ", ".join(f"{count} {row}" for row, count in ordered)
 
