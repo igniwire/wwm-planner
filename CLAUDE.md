@@ -37,7 +37,8 @@ then the code. A code change updates its package doc in the same commit.
      fixtures, commits, docs, screenshots, issue text.
    - Commits use the alias and the GitHub noreply address. Set them per repository (not `--global`):
      `git config user.name "intelliwire"` and `git config user.email "<id>+intelliwire@users.noreply.github.com"`.
-   - Clean metadata of every `.xlsx` before committing it: `python3 -I tools/limpiar_xlsx.py in.xlsx out.xlsx <words to check>`.
+   - Clean metadata of every `.xlsx` before committing it: `python3 -I tools/clean_xlsx.py in.xlsx out.xlsx <words to check>`
+     (exit code 1 when a word is still in the file).
    - Before every push, grep the tree for personal data.
 6. **Retunes and relays in the game cannot be undone.** Every retune the tool proposes must say which
    library to use and its odds, and must be flagged "confirm in the in-game preview" when the line's
@@ -119,7 +120,7 @@ Patterns and why:
 
 ## Current state (2026-12-01)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **331 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **338 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. Only
   the fixture generator `tests/make_fixture.py` is still in Spanish (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
@@ -154,7 +155,7 @@ Patterns and why:
    English. Keep behavior identical: the suite must stay green at every step.~~ Done (2026-11-30).
 2. ~~Follow the test plan in `docs/test-plan.md`: add pytest-bdd and move the tests to one `.feature`
    per capability, tagged with the `SKILL.md` rule IDs of its traceability matrix.~~ Done (2026-12-01).
-3. Translate `tools/limpiar_xlsx.py` and the fixture generator.
+3. Translate `tools/clean_xlsx.py` (done, 2026-12-02) and the fixture generator.
 4. Add GitHub Actions CI.
 5. After the refactor: add an English version of the spreadsheet template next to the Spanish
    one (translated tab names, headers and "Cómo usar", formulas that reference tab names

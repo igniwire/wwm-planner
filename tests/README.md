@@ -28,6 +28,7 @@ traceability matrix).
 | `test_edge_cases.py` | Edge cases of the sample sheet that are not bad data. |
 | `test_regressions.py` | Solver bugs that happened once and must not come back. |
 | `test_build_skill.py` | The skill zip holds `SKILL.md` and a copy of the optimizer that runs from `scripts/`, and is reproducible. |
+| `test_clean_xlsx.py` | `tools/clean_xlsx.py` removes personal metadata, keeps cell content and reports words left in the file. |
 
 ## Testing with your own sheet
 
