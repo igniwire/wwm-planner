@@ -116,11 +116,14 @@ Patterns and why:
   Watch for tests that fail for the wrong reason (example below).
 - Setup: in a virtual environment, `pip install -e ".[test]"` (add `pytest-bdd` to the `test` extra in
   `pyproject.toml`), then `python3 -m pytest -q`.
-- CI: GitHub Actions running the suite on every push and pull request.
+- CI (`.github/workflows/`): `ci.yml` runs the suite with branch coverage (fails under 90%) on
+  Linux and Windows, Python 3.10 and 3.14, on every push and pull request, and checks the skill zip
+  builds; `mutation.yml` runs mutmut weekly and on demand (score in the job summary, information
+  only); `release.yml` attaches `dist/wwm-planner.zip` to a GitHub release when a `v*` tag is pushed.
 
 ## Current state (2026-12-01)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **338 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **346 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. The fixture
   generator and `tools/` are in English too (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
@@ -156,7 +159,7 @@ Patterns and why:
 2. ~~Follow the test plan in `docs/test-plan.md`: add pytest-bdd and move the tests to one `.feature`
    per capability, tagged with the `SKILL.md` rule IDs of its traceability matrix.~~ Done (2026-12-01).
 3. ~~Translate `tools/limpiar_xlsx.py` (now `tools/clean_xlsx.py`) and the fixture generator.~~ Done (2026-12-02).
-4. Add GitHub Actions CI.
+4. ~~Add GitHub Actions CI.~~ Done (2026-12-02); it runs once the owner pushes.
 5. After the refactor: add an English version of the spreadsheet template next to the Spanish
    one (translated tab names, headers and "Cómo usar", formulas that reference tab names
    updated). The xlsx adapter must read both header sets. Teaching the skill to handle the

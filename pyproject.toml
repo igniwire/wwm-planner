@@ -25,3 +25,10 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+# Runs in CI only (.github/workflows/mutation.yml): mutmut does not run natively on Windows.
+[tool.mutmut]
+paths_to_mutate = ["src/wwm_planner/"]
+tests_dir = ["tests/"]
+# The packaging and tool tests read these from the repository root.
+also_copy = ["tools/", "skill/", "LICENSE"]

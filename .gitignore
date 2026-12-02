@@ -7,3 +7,4 @@ tests/fixtures/real/
 build/
 dist/
 .coverage
+mutants/

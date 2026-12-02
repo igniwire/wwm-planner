@@ -13,8 +13,8 @@ every option says what it costs.
 | Axis | Measure | Target | Baseline (2026-11-30) |
 |---|---|---|---|
 | Requirements | implemented `SKILL.md` rules with at least one scenario (section 2) | 100% | every capability the optimizer implements has its `.feature` (2026-12-01) |
-| Code | branch coverage, `pytest --cov=wwm_planner --cov-branch` | ≥ 90% | **97%** (801 statements, 180 branches); **97%** after phase 5 (2026-12-01: 1047 statements, 216 branches; `__main__.py` now runs in a subprocess, which coverage does not follow) |
-| Mutation | `mutmut` score | ≥ 80% | not measured yet: mutmut does not run on Windows; it runs in CI (Linux) |
+| Code | branch coverage, `pytest --cov=wwm_planner --cov-branch` (CI fails below the target) | ≥ 90% | **97%** (801 statements, 180 branches); **97%** after phase 5 (2026-12-01: 1047 statements, 216 branches; `__main__.py` now runs in a subprocess, which coverage does not follow) |
+| Mutation | `mutmut` score | ≥ 80% | not measured yet: mutmut does not run on Windows; it runs in CI (Linux), weekly and on demand (`.github/workflows/mutation.yml`), and the score is in the job summary |
 
 Uncovered branches at baseline (since covered by the data-validation and adapter features, except
 the branches that no longer exist):
