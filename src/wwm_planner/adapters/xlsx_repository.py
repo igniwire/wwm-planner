@@ -60,7 +60,9 @@ CHECKED_VALUES = {True, "TRUE", "True", "true", "VERDADERO", 1, "1", "Sí", "x",
 # Slot values in the Spanish sheet -> slot names in the domain. Values not listed (already
 # English, or unknown) pass through unchanged; Piece rejects unknown ones.
 SLOT_FROM_SHEET = {"Disco": "Disc", "Colgante": "Pendant", "Casco": "Helm", "Pechera": "Chest",
-                   "Abanico": "Fan", "Paraguas": "Umbrella", "Tambor": "Drum", "Lanza": "Spear"}
+                   "Abanico": "Fan", "Paraguas": "Umbrella", "Tambor": "Drum", "Lanza": "Spear",
+                   # Older templates listed these duplicates in the Slot dropdown.
+                   "Espada": "Mo Blade", "Lanza larga": "Spear"}
 
 # The Resumen header row is searched for in the first rows of the tab.
 HEADER_SEARCH_ROWS = 20

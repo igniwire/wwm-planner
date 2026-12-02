@@ -16,6 +16,17 @@ Feature: Reading the exported sheet
       | Disco · H | Disc  |
 
   @R-VER-01
+  Scenario Outline: Older sheets name two weapon slots differently
+    Given the Slot of "<piece>" says "<older name>"
+    When the sheet is read
+    Then the piece "<piece>" is in the slot <slot>
+
+    Examples:
+      | piece         | older name  | slot     |
+      | Mo Blade · T  | Espada      | Mo Blade |
+      | Lanza · T     | Lanza larga | Spear    |
+
+  @R-VER-01
   Scenario: Profiles are read in the Resumen order, which is the priority
     When the sheet is read
     Then the profiles are "Jade PvE, Jade PvP, Healer PvP, Healer PvE, Tanque PvE, Wings PvE, Tanque PvP, Wings PvP"

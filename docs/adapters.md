@@ -34,6 +34,7 @@ openpyxl.
 | `Inventario`, `Excluidas en R` (optional, comma-separated; `?` = unknown) | `Piece.excluded_outcomes`, `retune_history_known` |
 | `Inventario`, one checkbox column per profile | `Profile.equipped` |
 | Slot values `Disco`, `Colgante`, `Casco`, `Pechera`, `Abanico`, `Paraguas`, `Tambor`, `Lanza` | `Disc`, `Pendant`, `Helm`, `Chest`, `Fan`, `Umbrella`, `Drum`, `Spear` |
+| Slot values `Espada`, `Lanza larga` (duplicates older templates listed) | `Mo Blade`, `Spear` |
 
 ## Invariants
 
