@@ -72,7 +72,7 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 | R-RET-09 | Retuneo | identify the piece by its in-game name and a value | Claude | evals |
 | R-RELAY-01 | Relay | a relayed piece is frozen | implemented | `retune_rules.feature` |
 | R-RELAY-02 | Relay | Tier 100 origin pieces are not frozen | implemented (only `Relay` marks a piece frozen) | `xlsx_adapter.feature` |
-| R-LIM-01 | Límites por pieza | at most 2 Max and 3 Max+Power; Helm and Chest at most 1 Max and 1 Power | implemented; Helm/Chest changing (flagged, not excluded) | `retune_rules.feature`, unit |
+| R-LIM-01 | Límites por pieza | at most 2 Max and 3 Max+Power; Helm and Chest at most 1 Max and 1 Power | implemented: the 2 Max / 3 Max+Power limit follows from R-LIM-02 (no rule of its own); Helm/Chest flagged, not excluded | `retune_rules.feature`, unit |
 | R-LIM-02 | Límites por pieza | only line 1 may repeat; lines 2–5 distinct | implemented | `retune_rules.feature` |
 | R-ATT-* | Attunements | all attunement rules | not implemented | evals |
 | R-SET-* | Sets | set choices and guide compensation | not implemented | evals |

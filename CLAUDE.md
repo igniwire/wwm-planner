@@ -13,12 +13,13 @@ when several builds share one inventory. This file is the context for working on
 | Tests                                 | `tests/`                                                 | English                                                        |
 | Blank spreadsheet template            | `plantilla/wwm-hoja-de-builds.xlsx`                      | Spanish (player-facing). English version planned (task 5)      |
 | Public docs                           | `README.md` (English) · `README.es.md` (neutral Spanish) | Both                                                           |
-| Architecture docs                     | `docs/` (one per package)                                | English                                                        |
+| Architecture docs                     | `docs/` (one per package, `test-plan.md`, `commands.md`) | English                                                        |
 | Maintenance tools                     | `tools/`                                                 | English                                                        |
 
 **Before touching code, read `docs/architecture.md` and the doc of the package you will change**
 (`docs/domain.md`, `retuning.md`, `solving.md`, `verification.md`, `reporting.md`, `adapters.md`),
-then the code. A code change updates its package doc in the same commit.
+then the code. A code change updates its package doc in the same commit, and a new or changed
+command updates `docs/commands.md`.
 
 ## Ground rules
 
@@ -114,14 +115,15 @@ Patterns and why:
   `tests/fixtures/real/` (git-ignored: it contains a player's data) runs the oracle too.
 - **Mutation check**: after changing a rule, inject the bug on purpose and confirm a test fails.
   Watch for tests that fail for the wrong reason (example below).
-- Setup: in a virtual environment, `pip install -e ".[test]"` (add `pytest-bdd` to the `test` extra in
-  `pyproject.toml`), then `python3 -m pytest -q`.
+- Setup: in a virtual environment, `pip install -e ".[test]"` (pytest, pytest-bdd, pytest-cov),
+  then `python3 -m pytest -q`. Every command (coverage as CI runs it, the fixture generator,
+  mutation, tools, release) is listed in `docs/commands.md`.
 - CI (`.github/workflows/`): `ci.yml` runs the suite with branch coverage (fails under 90%) on
   Linux and Windows, Python 3.10 and 3.14, on every push and pull request, and checks the skill zip
   builds; `mutation.yml` runs mutmut weekly and on demand (score in the job summary, information
   only); `release.yml` attaches `dist/wwm-planner.zip` to a GitHub release when a `v*` tag is pushed.
 
-## Current state (2026-12-01)
+## Current state (2026-12-02)
 
 - The code is in `src/wwm_planner/` with the architecture above, in English; **346 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. The fixture

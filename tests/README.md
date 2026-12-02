@@ -5,6 +5,8 @@ pip install -e ".[test]"
 python3 -m pytest -q
 ```
 
+Coverage as CI runs it, mutation testing and the other commands are in `docs/commands.md`.
+
 The suite follows `docs/test-plan.md`: one `.feature` per capability in `features/`, its steps
 and the Test Data Builders (`steps/builders.py`) in `steps/`, and properties and cross-checks in
 `unit/`. Each scenario is tagged with the `SKILL.md` rule it checks (`@R-COUNT-01`, see the
@@ -37,4 +39,4 @@ Export the sheet as `.xlsx` and put it in `tests/fixtures/real/`. The oracle tes
 
 To tell the optimizer what already rolled on each R line, add a column **`Excluidas en R`** to the `Inventario` tab with the outcomes that already rolled, comma-separated. Listed outcomes are flagged "probably will not roll", not removed. If you do not know, write `?`: retunes of that piece are flagged "confirm in the in-game preview" (uncertain).
 
-`fixtures/sample_sheet_rev181.xlsx` is a sample snapshot built by `make_fixture.py`.
+`fixtures/sample_sheet_rev181.xlsx` is a sample snapshot built by `make_fixture.py` (`python tests/make_fixture.py`; the regenerated cells must not change).

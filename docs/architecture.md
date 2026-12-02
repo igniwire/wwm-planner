@@ -8,7 +8,7 @@ live only in `skill/wwm-planner/SKILL.md`; these docs point to its sections and 
 | Package | Responsibility | Doc |
 |---|---|---|
 | `domain/` | Game concepts as immutable value objects, counting against a guide, input checks. | [domain.md](domain.md) |
-| `retuning/` | What a retune can roll on one piece, library odds, piece-line limits. | [retuning.md](retuning.md) |
+| `retuning/` | What a retune can roll on one piece: hard rules (never offered) and soft rules (offered, flagged), library odds. | [retuning.md](retuning.md) |
 | `solving/` | Picks the best 8 pieces for one profile (MILP in production, brute force as test oracle). | [solving.md](solving.md) |
 | `verification.py` | Solves every profile with the whole shared inventory; reports retune effects and shared-piece conflicts. | [verification.md](verification.md) |
 | `reporting.py` | Turns results into the report text Claude explains to the player. | [reporting.md](reporting.md) |
@@ -64,6 +64,9 @@ Spanish sheet names (tabs, headers, slot values) appear only in `adapters/xlsx_r
 and a copy of `src/wwm_planner/` under `scripts/`, so the skill runs the optimizer with
 `python -m wwm_planner <sheet.xlsx>` from `scripts/`. The zip is reproducible (sorted entries,
 fixed timestamps). `tests/test_build_skill.py` builds it, extracts it and runs the bundled copy.
+A pushed `v*` tag attaches it to a GitHub release (`.github/workflows/release.yml`).
+
+Every command (tests, coverage, mutation, tools, CI, releases) is in [commands.md](commands.md).
 
 ## Keeping the docs in sync
 

@@ -1,0 +1,67 @@
+# Commands
+
+Every command used to develop, test and release the tool. Run them from the repository root, in
+a virtual environment with Python 3.10 or newer (`python3` on Linux and macOS, `python` on Windows).
+
+## Setup
+
+```
+python -m venv .venv
+source .venv/bin/activate               # Windows: .venv\Scripts\activate
+pip install -e ".[test]"                # the package plus pytest, pytest-bdd and pytest-cov
+```
+
+## Tests
+
+| Command | What it does |
+|---|---|
+| `python -m pytest -q` | The whole suite (features, unit, oracle, tools). |
+| `python -m pytest -q --cov=wwm_planner --cov-branch --cov-report=term-missing --cov-fail-under=90` | The suite with branch coverage, as CI runs it: fails under 90% (`docs/test-plan.md`, section 1). |
+| `python -m pytest -q tests/steps/test_retune_rules.py` | One capability: each `features/<name>.feature` runs through `steps/test_<name>.py` (pytest does not collect a `.feature` path). |
+| `python -m pytest -q -k "Helm"` | Only the scenarios and tests whose name contains the word. |
+| `python tests/make_fixture.py` | Regenerates `tests/fixtures/sample_sheet_rev181.xlsx`. Its cells must not change: if they do, the oracle values change too. When only its internal dates changed, `git checkout -- tests/fixtures/sample_sheet_rev181.xlsx`. |
+
+The oracle also runs on every `.xlsx` in `tests/fixtures/real/` (git-ignored).
+
+## Mutation testing
+
+mutmut does not run natively on Windows: use Linux, WSL or CI. Its settings are in
+`[tool.mutmut]` in `pyproject.toml`; it works in `mutants/` (git-ignored).
+
+| Command | What it does |
+|---|---|
+| `pip install mutmut` then `mutmut run` | Mutates `src/wwm_planner/` and runs the tests against each mutant. Slow. |
+| `mutmut results` | Lists the mutants that survived. |
+| `mutmut export-cicd-stats` | Writes `mutants/mutmut-cicd-stats.json`. |
+| `python tools/mutation_score.py mutants/mutmut-cicd-stats.json` | Prints the score and the counts as Markdown (target 80%). |
+| `gh workflow run mutation.yml` | Runs the mutation job in CI now (it also runs every Monday); the score is in the job summary. |
+
+The manual mutation check of `CLAUDE.md` still applies to every rule change: inject the bug,
+confirm a test fails.
+
+## Tools
+
+| Command | What it does |
+|---|---|
+| `python -m wwm_planner <sheet.xlsx>` | Runs the optimizer on an exported sheet and prints the report. |
+| `python tools/build_skill.py [output.zip]` | Builds the skill zip (default `dist/wwm-planner.zip`): `SKILL.md`, `LICENSE` and a copy of the optimizer. |
+| `python3 -I tools/clean_xlsx.py in.xlsx out.xlsx <words to check>` | Removes personal metadata from an `.xlsx` before it is committed and checks the words are gone. Exit code 1 when a word is still in the file. |
+
+## CI and releases
+
+The workflows are in `.github/workflows/` and run on GitHub once pushed.
+
+| Workflow | When | What |
+|---|---|---|
+| `ci.yml` | every push and pull request | The suite with branch coverage (fails under 90%) on Linux and Windows, Python 3.10 and 3.14; builds the skill zip. |
+| `mutation.yml` | weekly, or `gh workflow run mutation.yml` | mutmut and its score (information only: the job does not fail below the target). |
+| `release.yml` | a pushed `v*` tag | Runs the suite and attaches `dist/wwm-planner.zip` to a GitHub release. |
+
+To publish a release (update `version` in `pyproject.toml` first):
+
+```
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Before every push, check the tree for personal data (`CLAUDE.md`, ground rule 5).
