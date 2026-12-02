@@ -35,6 +35,7 @@ from wwm_planner.domain.lines import LINES_PER_PIECE
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.profile import Profile, pvp_guide
 
+
 @dataclass(frozen=True)
 class SheetLayout:
     """The tab names, headers and values of one language of the sheet."""
@@ -60,7 +61,8 @@ class SheetLayout:
 
     @property
     def line_headers(self) -> tuple[str, ...]:
-        return tuple(f"{self.line_header_prefix} {number}" for number in range(1, LINES_PER_PIECE + 1))
+        return tuple(f"{self.line_header_prefix} {number}"
+                     for number in range(1, LINES_PER_PIECE + 1))
 
     @property
     def required_inventory_headers(self) -> tuple[str, ...]:
@@ -112,8 +114,8 @@ class SummaryRow:
     missing: Mapping[str, int] | None
 
 
-def parse_counts(text: Any, tab_name: str = SPANISH_LAYOUT.summary_tab) -> dict[str, int]:
-    """'1 Min Phys, 2 Power' -> {'Min Phys': 1, 'Power': 2}."""
+def parse_counts(text: Any, tab_name: str) -> dict[str, int]:
+    """'1 Min Phys, 2 Power' -> {'Min Phys': 1, 'Power': 2}. tab_name goes in the error."""
     if not text:
         return {}
     counts = {}
@@ -131,7 +133,7 @@ class XlsxRepository(InventoryRepository):
         self._path = path
 
     def load(self) -> Inventory:
-        names = list(self._summary_rows())
+        names = list(self._summary_rows)
         guides = self._guides(names)
         pieces, equipped = self._inventory(names)
         return Inventory(pieces, tuple(Profile(name, guides[name], equipped[name])
@@ -139,7 +141,7 @@ class XlsxRepository(InventoryRepository):
 
     def summary(self) -> Mapping[str, SummaryRow]:
         """Profile name -> what the summary tab computes; used by the oracle test."""
-        return MappingProxyType(self._summary_rows())
+        return MappingProxyType(self._summary_rows)
 
     @cached_property
     def _workbook(self) -> Workbook:
@@ -167,7 +169,9 @@ class XlsxRepository(InventoryRepository):
 
     # --- Resumen / Summary --------------------------------------------------------------
 
+    @cached_property
     def _summary_rows(self) -> dict[str, SummaryRow]:
+        """Read once: load() takes the profile names, summary() the computed values."""
         layout = self._layout
         tab = self._tab(layout.summary_tab)
         header_row = _find_header_row(tab, layout.profile_header)
@@ -207,18 +211,21 @@ class XlsxRepository(InventoryRepository):
         _derive_unsaved_pvp_guides(guides)
         for name, guide in guides.items():
             if not guide:
-                raise DataError(f"Could not find the guide for {name} in the {layout.guides_tab} tab")
+                raise DataError(f"Could not find the guide for {name} "
+                                f"in the {layout.guides_tab} tab")
         return guides
 
     # --- Inventario / Inventory ---------------------------------------------------------
 
-    def _inventory(self, profile_names: list[str]) -> tuple[dict[str, Piece], dict[str, list[str]]]:
+    def _inventory(self, profile_names: list[str]
+                   ) -> tuple[dict[str, Piece], dict[str, list[str]]]:
         layout = self._layout
         tab = self._tab(layout.inventory_tab)
         headers = _headers(tab, HEADER_ROW)
         missing_headers = [h for h in layout.required_inventory_headers if h not in headers]
         if missing_headers:
-            raise DataError(f"The {layout.inventory_tab} tab is missing columns: {missing_headers}")
+            raise DataError(f"The {layout.inventory_tab} tab is missing columns: "
+                            f"{missing_headers}")
         pieces: dict[str, Piece] = {}
         equipped: dict[str, list[str]] = {name: [] for name in profile_names}
         for values in tab.iter_rows(min_row=FIRST_DATA_ROW, values_only=True):
@@ -235,23 +242,28 @@ class XlsxRepository(InventoryRepository):
         return pieces, equipped
 
 
-def _piece(name: str, values: tuple[Any, ...], headers: dict[str, int], layout: SheetLayout) -> Piece:
+def _piece(name: str, values: tuple[Any, ...], headers: dict[str, int],
+           layout: SheetLayout) -> Piece:
     lines = tuple(str(values[headers[header]] or "").strip() for header in layout.line_headers)
     retuned_line = _retuned_line(name, values[headers[layout.retuned_line_header]], layout)
-    has_history_column = layout.excluded_outcomes_header in headers
-    excluded: frozenset[str] = frozenset()
-    history_known = retuned_line is None or has_history_column
-    if has_history_column and values[headers[layout.excluded_outcomes_header]]:
-        entries = [entry.strip() for entry in
-                   str(values[headers[layout.excluded_outcomes_header]]).split(",") if entry.strip()]
-        if UNKNOWN_HISTORY_MARK in entries:
-            history_known = retuned_line is None
-        excluded = frozenset(entry for entry in entries if entry != UNKNOWN_HISTORY_MARK)
+    excluded, history_known = _retune_history(values, headers, layout, retuned_line)
     slot = str(values[headers[layout.slot_header]]).strip()
     return Piece(name=name, slot=layout.slot_names.get(slot, slot), lines=lines,
                  relayed=str(values[headers[layout.relay_header]]).strip() == layout.relayed_value,
                  retuned_line=retuned_line, excluded_outcomes=excluded,
                  retune_history_known=history_known)
+
+
+def _retune_history(values: tuple[Any, ...], headers: dict[str, int], layout: SheetLayout,
+                    retuned_line: int | None) -> tuple[frozenset[str], bool]:
+    """(outcomes recorded as retuned out, whether the R-line history is known). Without the
+    optional column, or with "?" in it, the history of a piece with an R line is unknown."""
+    if layout.excluded_outcomes_header not in headers:
+        return frozenset(), retuned_line is None
+    cell = values[headers[layout.excluded_outcomes_header]]
+    entries = [entry.strip() for entry in str(cell or "").split(",") if entry.strip()]
+    history_known = retuned_line is None or UNKNOWN_HISTORY_MARK not in entries
+    return frozenset(entry for entry in entries if entry != UNKNOWN_HISTORY_MARK), history_known
 
 
 def _retuned_line(name: str, value: Any, layout: SheetLayout) -> int | None:
