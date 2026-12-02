@@ -12,6 +12,7 @@ the same sources gives the same bytes.
 """
 from __future__ import annotations
 
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -25,10 +26,28 @@ LICENSE_FILE = Path("LICENSE")
 PACKAGE_DIRECTORY = Path("src") / "wwm_planner"
 PACKAGE_DESTINATION = "scripts/wwm_planner"
 
+# claude.ai refuses to upload a skill whose frontmatter goes over these lengths
+# (support.claude.com, "How to create custom skills").
+NAME_MAX_LENGTH = 64
+DESCRIPTION_MAX_LENGTH = 200
+FRONTMATTER_LIMITS = {"name": NAME_MAX_LENGTH, "description": DESCRIPTION_MAX_LENGTH}
+
 # Earliest date a zip entry can carry; a fixed value keeps the zip reproducible.
 FIXED_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 # rw-r--r-- for every file, stored in the high bits of external_attr.
 FILE_PERMISSIONS = 0o644 << 16
+
+
+def check_frontmatter_limits(skill_text: str) -> None:
+    """Raise ValueError if a frontmatter field is missing or longer than claude.ai accepts."""
+    for field, limit in FRONTMATTER_LIMITS.items():
+        match = re.search(rf'^{field}: "?(.*?)"?$', skill_text, re.MULTILINE)
+        if match is None:
+            raise ValueError(f"SKILL.md has no '{field}' in its frontmatter")
+        length = len(match.group(1))
+        if length > limit:
+            raise ValueError(f"SKILL.md '{field}' has {length} characters; claude.ai accepts "
+                             f"{limit} at most: shorten it by {length - limit}")
 
 
 def zip_entries(repository_root: Path) -> dict[str, Path]:
@@ -44,6 +63,7 @@ def zip_entries(repository_root: Path) -> dict[str, Path]:
     missing = [str(source) for source in entries.values() if not source.is_file()]
     if missing:
         raise FileNotFoundError(f"Cannot build the skill, missing files: {missing}")
+    check_frontmatter_limits(entries[f"{SKILL_NAME}/SKILL.md"].read_text(encoding="utf-8"))
     return entries
 
 
@@ -65,7 +85,11 @@ def main(arguments: list[str]) -> int:
         print(__doc__.splitlines()[2], file=sys.stderr)
         return 2
     output = Path(arguments[0]) if arguments else DEFAULT_OUTPUT
-    names = build_skill_zip(output)
+    try:
+        names = build_skill_zip(output)
+    except ValueError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
     print(f"Built {output} ({len(names)} files)")
     return 0
 

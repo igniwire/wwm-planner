@@ -64,3 +64,22 @@ def test_bundled_package_runs_from_scripts(built_zip, tmp_path):
                             capture_output=True, text=True, encoding="utf-8", env=environment)
     assert report.returncode == 0, report.stderr
     assert "## 1. Jade PvE: today 1 → possible 1 · guaranteed 1" in report.stdout
+
+
+
+def frontmatter(**fields: str) -> str:
+    values = {"name": "wwm-planner", "description": "Plan builds.", **fields}
+    return "\n".join(f'{key}: "{value}"' for key, value in values.items())
+
+
+@pytest.mark.parametrize("field, limit", [("name", 64), ("description", 200)])
+def test_frontmatter_over_the_claude_ai_limit_stops_the_build(field, limit):
+    check = load_build_script().check_frontmatter_limits
+    check(frontmatter(**{field: "x" * limit}))
+    with pytest.raises(ValueError, match=f"'{field}' has {limit + 1} characters.*shorten it by 1"):
+        check(frontmatter(**{field: "x" * (limit + 1)}))
+
+
+def test_frontmatter_without_a_description_stops_the_build():
+    with pytest.raises(ValueError, match="no 'description'"):
+        load_build_script().check_frontmatter_limits('name: "wwm-planner"')
