@@ -34,6 +34,12 @@ Feature: Data validation
     Then the verification stops with "Fan: unknown line ['Powr'] (typo?)"
 
   @R-VER-01a
+  Scenario: A misspelled outcome recorded as retuned out is named
+    Given the piece "Bracer" has "Powr" recorded as retuned out
+    When the builds are verified
+    Then the verification stops with "Bracer: unknown line ['Powr'] recorded as retuned out (typo?)"
+
+  @R-VER-01a
   Scenario Outline: A profile equips 8 pieces, one per slot, 2 of them weapons
     Given <change>
     When the builds are verified

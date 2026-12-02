@@ -69,6 +69,8 @@ Feature: Reading the exported sheet
       | the Inventario row 3 has the piece of row 2    | Duplicate piece in the Inventario tab: Abanico K                 |
       | the Resumen cell A3 says "Perfiles"            | Could not find the header row starting with 'Perfil' in the Resumen tab |
       | the Resumen "Sobra" of "Jade PvE" says "Agility" | Cannot read 'Agility' in the Resumen tab (expected a count and a line, e.g. '2 Power') |
+      | the Línea R of "Abanico K" says "3a"           | Abanico K: Línea R says '3a' (must be a line number from 2 to 5, or empty) |
+      | the Línea R of "Abanico K" says "?"            | Abanico K: Línea R says '?' (must be a line number from 2 to 5, or empty) |
 
   @R-VER-01a
   Scenario Outline: A file that is not the exported sheet stops with what to fix

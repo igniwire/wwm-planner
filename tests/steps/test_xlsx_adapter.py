@@ -137,6 +137,11 @@ def relay_says(sheet, tmp_path, piece, text):
     set_piece_cell(sheet, tmp_path, piece, "Relay", text)
 
 
+@given(parsers.parse('the Línea R of "{piece}" says "{text}"'))
+def retuned_line_says(sheet, tmp_path, piece, text):
+    set_piece_cell(sheet, tmp_path, piece, "Línea R", text)
+
+
 @given(parsers.parse('the Slot of "{piece}" says "{text}"'))
 def slot_says(sheet, tmp_path, piece, text):
     set_piece_cell(sheet, tmp_path, piece, "Slot", text)

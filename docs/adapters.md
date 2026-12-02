@@ -47,8 +47,9 @@ one. Spanish / English names:
 - Columns are found by header text, never by position. The summary header row is the first of
   its first 20 rows whose column A is `Perfil` / `Profile`, alone or followed by a note in
   parentheses, so the English title `Profile summary (…)` above it is not taken for it.
-- A missing required column, a missing tab, a duplicate piece or a file that is not an `.xlsx`
-  raises `DataError` with a message that says what to fix.
+- A missing required column, a missing tab, a duplicate piece, a `Línea R` / `Line R` that is
+  not a number or a file that is not an `.xlsx` raises `DataError` with a message that says
+  what to fix.
 - A piece with an R line has a known history only when the `Excluidas en R` column exists and
   does not contain `?`.
 - A PvP guide with no cached values (formula columns) is derived from its PvE twin, turning

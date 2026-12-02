@@ -35,7 +35,7 @@ the data comes from (`adapters`). It imports nothing outside the standard librar
 - `changes` is 0 exactly when `diff` is empty.
 - After `validate_inventory_and_profiles`: every guide uses known rows, has no negative values
   and adds up to 40; every profile equips 8 existing pieces in 8 distinct slots, 2 of them
-  weapons; every piece line is known.
+  weapons; every piece line and every outcome recorded as retuned out is known.
 - Line positions do not matter for counting; only totals per guide row do.
 
 ## Game rules implemented

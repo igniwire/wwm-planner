@@ -237,8 +237,7 @@ class XlsxRepository(InventoryRepository):
 
 def _piece(name: str, values: tuple[Any, ...], headers: dict[str, int], layout: SheetLayout) -> Piece:
     lines = tuple(str(values[headers[header]] or "").strip() for header in layout.line_headers)
-    retuned_line = values[headers[layout.retuned_line_header]]
-    retuned_line = int(retuned_line) if retuned_line not in (None, "") else None
+    retuned_line = _retuned_line(name, values[headers[layout.retuned_line_header]], layout)
     has_history_column = layout.excluded_outcomes_header in headers
     excluded: frozenset[str] = frozenset()
     history_known = retuned_line is None or has_history_column
@@ -253,6 +252,17 @@ def _piece(name: str, values: tuple[Any, ...], headers: dict[str, int], layout: 
                  relayed=str(values[headers[layout.relay_header]]).strip() == layout.relayed_value,
                  retuned_line=retuned_line, excluded_outcomes=excluded,
                  retune_history_known=history_known)
+
+
+def _retuned_line(name: str, value: Any, layout: SheetLayout) -> int | None:
+    """The R line number, or None when the cell is empty. Piece checks that it is 2 to 5."""
+    text = str(value if value is not None else "").strip()
+    if not text:
+        return None
+    if text.isdigit():
+        return int(text)
+    raise DataError(f"{name}: {layout.retuned_line_header} says '{text}' "
+                    f"(must be a line number from 2 to 5, or empty)")
 
 
 def _derive_unsaved_pvp_guides(guides: dict[str, dict[str, int]]) -> None:

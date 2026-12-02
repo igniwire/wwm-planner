@@ -49,6 +49,12 @@ def piece_has_a_misspelled_line(data, name, number, line):
     data["pieces"][name] = replace(piece, lines=tuple(lines))
 
 
+@given(parsers.parse('the piece "{name}" has "{outcome}" recorded as retuned out'))
+def piece_has_a_misspelled_outcome(data, name, outcome):
+    piece = data["pieces"][name]
+    data["pieces"][name] = replace(piece, excluded_outcomes=frozenset({outcome}))
+
+
 def add_spare(data, slot, name):
     data["pieces"][name] = (a_piece(name).in_slot(slot)
                             .with_lines(*MATCHING_BUILD_LINES.get(slot, MATCHING_BUILD_LINES["Fan"]))

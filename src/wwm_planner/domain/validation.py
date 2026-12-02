@@ -51,3 +51,8 @@ def _validate_piece_lines(piece: Piece) -> None:
     unknown_lines = [line for line in piece.lines if line not in KNOWN_LINES]
     if unknown_lines:
         raise DataError(f"{piece.name}: unknown line {unknown_lines} (typo?)")
+    unknown_outcomes = sorted(outcome for outcome in piece.excluded_outcomes
+                              if outcome not in KNOWN_LINES)
+    if unknown_outcomes:
+        raise DataError(f"{piece.name}: unknown line {unknown_outcomes} recorded as retuned out "
+                        f"(typo?)")
