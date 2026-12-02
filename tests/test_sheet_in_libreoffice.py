@@ -16,21 +16,24 @@ import pytest
 from fixture_paths import FIXTURE, HERE
 from openpyxl import load_workbook
 
-from wwm_planner.adapters import XlsxRepository
-from wwm_planner.domain.counting import changes, equipped_lines
+from wwm_planner.adapters import XlsxRepository, parse_counts
+from wwm_planner.domain.counting import changes, diff, equipped_lines
 
 TEMPLATE = Path(HERE).parent / "plantilla" / "wwm-builds-sheet.xlsx"
 RECALCULATE_SCRIPT = Path(HERE) / "libreoffice_recalculate.py"
 RECALCULATE_SECONDS = 300
-# Functions LibreOffice 24.2 cannot compute, or that only work as Excel 365 dynamic arrays.
-UNSUPPORTED_FUNCTIONS = ("FILTER(", "HSTACK(", "VSTACK(", "CHOOSEROWS(", "CHOOSECOLS(", "SORT(", "UNIQUE(",
-                         "SEQUENCE(", "XLOOKUP(", "XMATCH(", "LET(", "LAMBDA(", "AGGREGATE(")
+# Excel stores every function newer than Excel 2010 with this prefix (TEXTJOIN, FILTER, XLOOKUP…).
+# Without them the sheet works in any Excel the player may have (TEXTJOIN gave #NAME? in an older
+# one), in Google Sheets and in LibreOffice 24.2. AGGREGATE (Excel 2010) is not in LibreOffice 24.2.
+NEWER_FUNCTION_PREFIX = "_XLFN."
+UNSUPPORTED_FUNCTIONS = ("AGGREGATE(",)
 DYNAMIC_ARRAY_METADATA = "xl/metadata.xml"
 WINDOWS_PROGRAM = Path(os.environ.get("PROGRAMFILES", r"C:\Program Files")) / "LibreOffice" / "program"
 LINUX_UNO_PYTHON = "/usr/bin/python3"
 
 # Layout of the English template (the reader maps it by header; these are its fixed places).
 SUMMARY_FIRST_ROW, SUMMARY_CHANGES_COLUMN, SUMMARY_CHECK_COLUMN = 4, 4, 7
+SUMMARY_EXTRA_COLUMN, SUMMARY_MISSING_COLUMN = 5, 6
 INVENTORY_FIRST_PROFILE_COLUMN = 11
 FIRST_LINE_COLUMN, LINE_R_COLUMN, RELAY_COLUMN = 5, 10, 4
 BUILDS_BLOCK_ROWS, BUILDS_FIRST_PIECE_ROW, BUILDS_PIECE_ROWS, BUILDS_FIRST_STEP_ROW = 18, 3, 10, 14
@@ -48,9 +51,10 @@ def every_formula(workbook):
                 yield sheet.title, cell.coordinate, text
 
 
-def test_the_template_uses_no_function_libreoffice_24_2_cannot_compute():
+def test_the_template_uses_no_function_newer_than_excel_2010_or_missing_in_libreoffice():
     offending = [(tab, coordinate) for tab, coordinate, text in every_formula(load_workbook(TEMPLATE))
-                 if any(function in text.upper() for function in UNSUPPORTED_FUNCTIONS)]
+                 if NEWER_FUNCTION_PREFIX in text.upper()
+                 or any(function in text.upper() for function in UNSUPPORTED_FUNCTIONS)]
     assert offending == []
 
 
@@ -130,14 +134,19 @@ def test_no_formula_gives_an_error_after_the_recalculation(recalculated):
     assert errors == []
 
 
-def test_the_summary_counts_the_changes_the_optimizer_counts(recalculated):
+def test_the_summary_counts_the_changes_extra_and_missing_the_optimizer_counts(recalculated):
     inventory, values, _ = recalculated
     summary = values["Summary"]
     for offset, profile in enumerate(inventory.profiles):
         row = SUMMARY_FIRST_ROW + offset
-        expected = changes(equipped_lines(profile.equipped, inventory.pieces), profile.guide)
+        lines = equipped_lines(profile.equipped, inventory.pieces)
+        expected = changes(lines, profile.guide)
         assert summary.cell(row, SUMMARY_CHANGES_COLUMN).value == expected, profile.name
         assert summary.cell(row, SUMMARY_CHECK_COLUMN).value == "OK", profile.name
+        assert parse_counts(summary.cell(row, SUMMARY_EXTRA_COLUMN).value, "Summary") == {
+            line: count for line, count in diff(lines, profile.guide).items() if count > 0}, profile.name
+        assert parse_counts(summary.cell(row, SUMMARY_MISSING_COLUMN).value, "Summary") == {
+            line: -count for line, count in diff(lines, profile.guide).items() if count < 0}, profile.name
 
 
 def builds_block(values, offset):

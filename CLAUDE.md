@@ -11,7 +11,7 @@ when several builds share one inventory. This file is the context for working on
 | Skill (game rules and working method) | `skill/wwm-planner/SKILL.md`                             | Spanish (player-facing)                                        |
 | Optimizer (full verification)         | `src/wwm_planner/` (package, `pyproject.toml`)           | English                                                        |
 | Tests                                 | `tests/`                                                 | English                                                        |
-| Blank spreadsheet template            | `plantilla/wwm-builds-sheet.xlsx`                        | English (Claude fills it; formulas LibreOffice 24.2 computes)  |
+| Blank spreadsheet template            | `plantilla/wwm-builds-sheet.xlsx`                        | English (Claude fills it; Excel 2010 functions, LibreOffice 24.2) |
 | Public docs                           | `README.md` (English) · `README.es.md` (neutral Spanish) | Both                                                           |
 | Architecture docs                     | `docs/` (one per package, `test-plan.md`, `commands.md`) | English                                                        |
 | Maintenance tools                     | `tools/`                                                 | English                                                        |

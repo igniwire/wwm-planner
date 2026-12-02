@@ -51,7 +51,7 @@ The optimizer needs `numpy`, `scipy` and `openpyxl` where Claude runs it; if the
 
 ### 2. Set up the spreadsheet
 
-Open `plantilla/wwm-builds-sheet.xlsx` in **Google Sheets**, **Excel 2019 or later** or **LibreOffice**.
+Open `plantilla/wwm-builds-sheet.xlsx` in **Google Sheets**, **Excel** (2010 or later) or **LibreOffice**.
 
 1. In **Summary**, replace the profile names (yellow cells) with yours, in priority order. The rest of the sheet takes them from there.
 2. In **Guides**, enter how many lines of each type each profile's guide asks for (they must add up to 40).

@@ -88,8 +88,9 @@ can still overwrite it. `Dropdown options` is hidden. `tests/test_template_layou
 the reader does not depend on colors.
 
 Claude fills the template with openpyxl and recalculates it with LibreOffice in claude.ai
-(24.2 there), so the formulas use only functions LibreOffice 24.2 computes and no Excel 365
-dynamic arrays (openpyxl drops them). LibreOffice's own save drops the calculated-cell guard, so
+(24.2 there), so the formulas use no function newer than Excel 2010 (TEXTJOIN gave #NAME? in an
+older Excel; Extra and Missing join their terms with `&` instead), only functions LibreOffice 24.2
+computes and no Excel 365 dynamic arrays (openpyxl drops them). LibreOffice's own save drops the calculated-cell guard, so
 the values go back into the filled file instead (the xlsx skill's `recalc.py` does that).
 `tests/test_sheet_in_libreoffice.py` fills the template, recalculates it and compares it with the
 optimizer.

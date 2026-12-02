@@ -49,7 +49,7 @@ El optimizador necesita `numpy`, `scipy` y `openpyxl` donde lo corre Claude; si 
 
 ### 2. Preparar la hoja
 
-Abre `plantilla/wwm-builds-sheet.xlsx` (en inglés) en **Google Sheets**, **Excel 2019 o posterior** o **LibreOffice**.
+Abre `plantilla/wwm-builds-sheet.xlsx` (en inglés) en **Google Sheets**, **Excel** (2010 o posterior) o **LibreOffice**.
 
 1. En **Resumen**, cambia los nombres de los perfiles (celdas amarillas) por los tuyos, en orden de prioridad. El resto de la hoja los toma de ahí.
 2. En **Guías**, carga cuántas líneas de cada tipo pide la guía de cada perfil (tienen que sumar 40).
