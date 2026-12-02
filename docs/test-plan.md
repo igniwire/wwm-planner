@@ -82,7 +82,7 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 | R-VER-00 | Verificación completa, step 0 | remind the player to load missing pieces | Claude | evals |
 | R-VER-01 | Verificación completa, step 1 | every combination with the whole inventory, with the bundled optimizer | implemented | `alternatives.feature`, unit cross-check |
 | R-VER-01a | Verificación completa, step 1 | on a sheet error, explain what to fix; never make up a result | implemented (error messages) + Claude | `data_validation.feature`, evals |
-| R-VER-01b | Verificación completa, step 1 | check the result against what the conversation knows; manual analysis on request | Claude | evals |
+| R-VER-01b | Verificación completa, step 1 | independent check on every verification (blind count of today's changes, retune rules, targeted search), against what the conversation knows; full manual analysis on request | Claude | evals |
 | R-VER-02 | Verificación completa, step 2 | shared pieces and priority; no resources on builds on hold | implemented | `priority_and_shared_pieces.feature` |
 | R-VER-03 | Verificación completa, step 3 | pending steps | not implemented | — |
 | R-VER-04 | Verificación completa, step 4 | retunes are not restrictive; confidence levels; guaranteed vs possible changes | implemented | `retune_rules.feature`, `alternatives.feature`, `report_content.feature`, `game_fidelity.feature` |
@@ -278,8 +278,13 @@ Checklist (one row per eval, pass/fail):
 
 - [ ] Runs the bundled optimizer; does not write its own (R-VER-01).
 - [ ] On a sheet error, explains what to fix and does not make up a result (R-VER-01a).
-- [ ] Checks the result against previews and history from the conversation; does a manual
+- [ ] On every verification, counts today's changes by hand before running the optimizer,
+      checks each proposed retune against the rules, previews and history, and searches by hand
+      when a profile cannot improve; says it matches or lists each difference; does a full manual
       analysis only when asked (R-VER-01b).
+- [ ] When the Resumen has no values, says so first and asks to open, save and upload the sheet
+      again (R-VER-01b).
+- [ ] The first answer follows the order of «Primera conversación» (R-FIRST-01..04).
 - [ ] Explains the English report in the player's language.
 - [ ] Before each retune: names the library, what can roll and its odds, and asks for the
       in-game preview (R-RET-07, R-RET-08).

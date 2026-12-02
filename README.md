@@ -63,6 +63,8 @@ The **How to use** tab explains each part.
 
 In the first conversation, Claude introduces itself, explains how the work goes and asks what the sheet doesn't say (which builds you use, which guide each one follows, your priority order). Upload the updated sheet at the start of every conversation.
 
+Before uploading the sheet, open it and save it in Excel or Google Sheets: that computes the Summary.
+
 Useful prompts (you can also ask in your own words):
 
 | To | Write |

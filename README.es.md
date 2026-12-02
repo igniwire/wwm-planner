@@ -61,6 +61,8 @@ La pestaña **Cómo usar** explica cada parte.
 
 En la primera conversación, Claude se presenta, explica cómo se trabaja y te pregunta lo que la hoja no dice (qué builds usas, qué guía sigue cada una, el orden de prioridad). Sube la hoja actualizada al empezar cada conversación.
 
+Antes de subir la hoja, ábrela y guárdala en Excel o Google Sheets: así se calcula el Resumen.
+
 Frases útiles (también puedes pedir las cosas con tus palabras):
 
 | Para | Escribe |

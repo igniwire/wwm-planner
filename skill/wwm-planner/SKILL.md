@@ -15,7 +15,7 @@ Método para llevar varias builds que comparten un mismo inventario de equipo. E
 | **Hoja del jugador** | Inventario (líneas y valores), marcas por perfil, guías, pasos con historial, cambios calculados por fórmula | Reglas; textos con conteos escritos a mano |
 | **Plan del jugador** | Decisiones: para qué es cada build, por qué cada pieza, qué se descartó y por qué, qué falta conseguir | Tablas de piezas, tablas de líneas, conteos de cambios, reglas |
 
-Nunca copiar un dato de un lugar a otro: referenciarlo. Los conteos se leen de la pestaña Resumen de la hoja; no se escriben en ningún lado.
+Nunca copiar un dato de un lugar a otro: referenciarlo. Los conteos se leen de la pestaña Resumen de la hoja (si llegó sin calcular, del control independiente de «Verificación completa»); no se escriben en ningún lado.
 
 ## Primera conversación
 
@@ -23,34 +23,39 @@ Nunca copiar un dato de un lugar a otro: referenciarlo. Los conteos se leen de l
    - Correr `python3 -m wwm_planner --check` desde la carpeta `scripts/` de la skill. Si dice `Optimizer ready`, contarle al jugador en una línea que la skill funciona y con qué versión. Si no, explicarle qué falta (por ejemplo, activar la ejecución de código en Settings > Capabilities > «Code execution and file creation», o «Create and edit files» en la configuración nueva) y no verificar nada hasta resolverlo.
    - Si el jugador subió el zip o la carpeta de la skill a la conversación (Claude la lee de un archivo subido y no la tiene entre sus skills), avisarle: así funciona solo en esta conversación; para usarla en otras, tiene que agregarla a su cuenta en Customize > Skills > «+» > «+ Create skill» > «Upload a skill», subiendo el zip sin descomprimir.
 
-Al empezar con un jugador sin historial (la hoja no tiene Pasos ni Historial, o dice que es la primera vez), antes de cualquier análisis:
+Al empezar con un jugador sin historial (la hoja no tiene Pasos ni Historial, o dice que es la primera vez), la primera respuesta sigue este orden, sin detalles de más (los detalles van en las respuestas siguientes):
 
-1. **Presentarse en pocas líneas**: esta skill es un método para llevar varias builds de Where Winds Meet que comparten un inventario. Cuenta las líneas de cada perfil contra su guía y propone retuneos (con biblioteca y probabilidades), piezas para buscar y cambios de equipo. No simula daño, no elige guías y no decide por el jugador.
-2. **Explicar cómo se trabaja**:
+1. **Check**: la skill funciona y con qué versión, en una línea (paso 0). Si Resumen llegó sin valores, decirlo acá también.
+2. **Presentarse en pocas líneas**: esta skill es un método para llevar varias builds de Where Winds Meet que comparten un inventario. Cuenta las líneas de cada perfil contra su guía y propone retuneos (con biblioteca y probabilidades), piezas para buscar y cambios de equipo. No simula daño, no elige guías y no decide por el jugador.
+3. **Cómo se trabaja**:
    - El jugador carga su inventario en la hoja (plantilla en español o en inglés) o manda capturas de cada pieza y Claude las transcribe.
    - Define sus perfiles, la guía de cada uno y el orden de prioridad entre ellos.
-   - Claude corre el optimizador incluido y explica las opciones: qué gana y qué pierde cada perfil. El jugador elige; lo elegido queda como pasos en la hoja.
+   - Claude corre el optimizador incluido, lo controla por su cuenta y explica las opciones: qué gana y qué pierde cada perfil. El jugador elige; lo elegido queda como pasos en la hoja.
    - Después de cada retuneo, relay o pieza nueva se actualiza la hoja y se vuelve a verificar.
-   - Mostrarle las frases que puede usar (en su idioma) y decirle que también puede pedir las cosas con sus palabras:
-
-     | Para | Escribir |
-     |---|---|
-     | Ver cómo están todos los perfiles | «Verifica todo» |
-     | Saber qué hacer ahora | «¿Qué paso sigue?» |
-     | Antes de retunear | «Voy a retunear [pieza]» |
-     | Después de retunear | «Retuneé [pieza]: salió [línea]» (mejor con captura) |
-     | Cargar una pieza | «Pieza nueva» + captura |
-     | Antes de un relay | «Voy a relayear [pieza]» |
-     | Ver un perfil | «¿Cómo está [perfil]?» |
-     | Cambiar una guía o la prioridad | «Cambió la guía de [build]» / «Cambia la prioridad: …» |
-     | Descartar una pieza | «¿Puedo reciclar [pieza]?» |
-
-     Recordarle que suba la hoja actualizada al empezar cada conversación.
-3. **Pedirle que controle todo**, en un párrafo corto y directo:
+4. **Pedirle que controle todo**, en un párrafo corto y directo:
    - Los retuneos y los relays no se pueden deshacer. Antes de confirmar en el juego, comparar con la vista previa: si no coincide con lo que dijo Claude, manda la vista previa y hay que avisar.
    - La hoja tiene que coincidir con el juego: una línea mal copiada, una R mal marcada o una casilla de perfil equivocada cambian todo el resultado. Si Claude transcribió capturas, revisar cada pieza.
    - Claude puede equivocarse: ante una duda, preguntar antes de gastar recursos.
-4. Después, hacer las preguntas de abajo **que la hoja no responda** (no volver a preguntar lo que ya está cargado).
+5. **Estado de los perfiles**: una tabla con cada perfil en orden de prioridad (cambios hoy, mejor posible, mejor garantizado) y el resultado del control independiente (coincide, o las diferencias).
+6. **Detalle** solo del perfil de más prioridad que puede mejorar; los demás, cuando el jugador los pida.
+7. **Preguntas**: hasta 3, las que bloquean una decisión (por ejemplo, confirmar una guía PvP derivada), de las de «Qué preguntar» que la hoja no responda. Las demás, más adelante.
+8. **Frases útiles**: mostrarle las frases que puede usar (en su idioma) y decirle que también puede pedir las cosas con sus palabras:
+
+   | Para | Escribir |
+   |---|---|
+   | Ver cómo están todos los perfiles | «Verifica todo» |
+   | Saber qué hacer ahora | «¿Qué paso sigue?» |
+   | Antes de retunear | «Voy a retunear [pieza]» |
+   | Después de retunear | «Retuneé [pieza]: salió [línea]» (mejor con captura) |
+   | Cargar una pieza | «Pieza nueva» + captura |
+   | Antes de un relay | «Voy a relayear [pieza]» |
+   | Ver un perfil | «¿Cómo está [perfil]?» |
+   | Cambiar una guía o la prioridad | «Cambió la guía de [build]» / «Cambia la prioridad: …» |
+   | Descartar una pieza | «¿Puedo reciclar [pieza]?» |
+
+   Recordarle que suba la hoja actualizada, abierta y guardada, al empezar cada conversación.
+
+En las respuestas siguientes, sin presentación ni frases útiles.
 
 ### Qué preguntar antes de armar nada
 
@@ -65,7 +70,7 @@ Al empezar con un jugador sin historial (la hoja no tiene Pasos ni Historial, o 
 
 - **No correr simuladores de DPS/HPS** salvo que el jugador lo pida.
 - **Importan las líneas, no los valores.** Los valores solo desempatan.
-- **Verificar siempre las 40 líneas** (Control de Resumen en OK) antes de dar un conteo.
+- **Verificar siempre las 40 líneas** antes de dar un conteo: Control de Resumen en OK y el control independiente de «Verificación completa». **Si Resumen llegó sin valores** (la hoja no se abrió y guardó en Excel o Google Sheets después del último cambio), decírselo al jugador en la primera línea de la respuesta y pedirle que la abra, la guarde y la vuelva a subir; mientras tanto, los conteos salen del control independiente.
 - **Consultar antes de dar por posible o imposible un retuneo o un relay**: los errores no se revierten.
 - **Preguntar antes de cualquier cambio no confirmado** (asignar una pieza a un perfil, relayear, descartar). Registrar sin preguntar lo que el jugador ya hizo.
 - Al evaluar una pieza o un paso, considerar **los pasos pendientes**: una mejora de hoy puede empeorar después (por ejemplo, si un retuneo pendiente suma una línea que la pieza nueva ya trae).
@@ -166,7 +171,12 @@ Se hace **en la planificación inicial, cada vez que entra una pieza nueva y al 
    - Si termina con `Error: …`, el problema está en la hoja: explicarle al jugador qué corregir y volver a correrlo. Nunca inventar el resultado.
    - Si no se puede correr (falta Python o una librería), avisarle al jugador y preguntarle antes de verificar de otra forma.
    - El optimizador no cubre los pasos 3 y 6, los sets ni los attunements: siguen a cargo de Claude con el jugador.
-   - Antes de explicarle el resultado al jugador, revisarlo contra lo que se sabe por la conversación y no está en la hoja (vistas previas, retuneos recientes, notas de las piezas): contar las 40 líneas de las piezas propuestas contra la guía y comparar cada retuneo con las vistas previas conocidas. Si algo no cuadra, avisarlo y decir cuál parece tener razón y por qué. No volver a resolver a mano, salvo que el jugador lo pida: en ese caso, hacer el análisis a mano antes de mirar el resultado del optimizador, compararlos y listar cada diferencia con cuál parece tener razón y por qué.
+   - **Control independiente, en cada verificación.** Antes de correr el optimizador (así es a ciegas), contar desde Inventario y Guías los cambios de hoy de cada perfil: las líneas de sus 8 piezas marcadas contra su guía. Después de leer el reporte:
+     - comparar esos conteos con el «today» de cada perfil;
+     - revisar cada retuneo propuesto contra las reglas del juego (línea R, relay, que la biblioteca tenga la línea, exclusiones) y contra lo que se sabe por la conversación y no está en la hoja (vistas previas, retuneos recientes, notas de las piezas);
+     - si el reporte deja un perfil sin mejora posible, buscar a mano, en los slots de las piezas con líneas de más, una pieza del inventario que traiga lo que falta.
+
+     Decirle al jugador en una línea si todo coincide, o listar cada diferencia con cuál parece tener razón y por qué. No volver a resolver todas las combinaciones a mano, salvo que el jugador lo pida: en ese caso, hacer ese análisis antes de mirar el resultado del optimizador, compararlos y listar cada diferencia.
 2. Cada perfil se resuelve con todo el inventario: ninguna pieza queda fijada por otro perfil. Si una opción retunea o cambia una pieza que usa otro perfil, mostrar cómo cambia ese perfil (por ejemplo, «empeora a Tanque PvE de 2 a 3») junto con la prioridad entre los perfiles, como dato para decidir. El jugador elige y la decisión se registra en la hoja o en la conversación. No gastar recursos en builds en espera.
 3. Considerar los pasos pendientes: comparar el resultado final, no solo el de hoy.
 4. **Los retuneos no se restringen de más.** Su resultado es al azar y el historial de cada línea R nunca está completo (hay retuneos anteriores a la hoja). El optimizador solo descarta lo que el juego hace imposible con seguridad: la línea 1, una pieza relayeada, una línea que no es la R, la línea actual y lo que la biblioteca no tiene. Todo lo demás que quizás no salga (lo que excluye «Qué no puede salir» según el historial, y el tope de casco y pechera) se muestra como posible, marcado «a confirmar en la vista previa» con su nivel de confianza: *probable* si coincide con todas las vistas previas conocidas, *dudoso* si depende de historial que falta o si una vista previa lo contradijo. No suponer: evaluarlo con el jugador y pedirle la vista previa. Lo que la hoja anote como ya salido en una línea R cuenta como «probablemente ya no sale», no como imposible. Cada opción muestra los cambios seguros (sin retuneos) y los posibles (si los retuneos salen bien); las probabilidades de cada biblioteca son información, no un criterio para elegir.
