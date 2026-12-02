@@ -116,6 +116,13 @@ def _ensure_every_slot_has_a_candidate(request: SelectionRequest, slots: list[st
             raise NoSolution(f"{request.profile.name}: there is no {slot} piece in the inventory")
 
 
+def candidates_in_slot(request: SelectionRequest, candidates: Sequence[Variant],
+                       slot: str) -> list[tuple[int, Variant]]:
+    """(index in candidates, variant) for every candidate of a piece in that slot."""
+    return [(index, variant) for index, variant in enumerate(candidates)
+            if request.pieces[variant.piece_name].slot == slot]
+
+
 def in_slot_order(request: SelectionRequest, selection: list[Variant]) -> list[Variant]:
     order = {slot: position for position, slot in enumerate(profile_slots(request))}
     return sorted(selection, key=lambda variant: order[request.pieces[variant.piece_name].slot])

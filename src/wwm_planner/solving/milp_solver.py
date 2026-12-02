@@ -22,14 +22,15 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 
-from wwm_planner.domain.lines import CAPPED, GODSTATS, LINES_PER_BUILD, count_key
+from wwm_planner.domain.lines import CAPPED, LINES_PER_BUILD, count_key
 from wwm_planner.domain.variant import Variant
 from wwm_planner.solving.alternatives import (DIMENSIONS, MAX_ALTERNATIVES,
                                               MAX_SAME_SCORE_COUNTED, Alternative,
-                                              AlternativeScore, Scorer, build_alternative,
-                                              is_moved, names_its_outcome, tie_break_cost)
+                                              AlternativeScore, Scorer, asked_godstats,
+                                              build_alternative, is_moved, names_its_outcome,
+                                              tie_break_cost)
 from wwm_planner.solving.solver import (SelectionRequest, Solver, candidate_variants,
-                                        in_slot_order, profile_slots)
+                                        candidates_in_slot, in_slot_order, profile_slots)
 
 # Weight of the sum of all dimensions; larger than any tie-break a selection can add up
 # (8 pieces x (81 + 9 + 1) = 728), so the tie-break only decides between equal scores.
@@ -85,7 +86,7 @@ class MilpSolver(Solver):
             if selection is None:
                 break
             add(selection)
-        return tuple(build_alternative(request, selection,
+        return tuple(build_alternative(model.scorer, selection, score,
                                        model.count_same_score(selection, score))
                      for selection, score in zip(found, scores))
 
@@ -103,7 +104,7 @@ class _Model:
         self.dimensions = self._dimension_vectors()
         self.upper_bounds = {dimension: self._upper_bound(dimension) for dimension in DIMENSIONS}
         self.tie_break = self._per_variant(
-            lambda v: tie_break_cost(request, v, self.scorer.added_to_others(v)))
+            lambda v: tie_break_cost(v, self.scorer.added_to_others(v)))
 
     def _row_variable(self, block: int, row_index: int) -> int:
         return len(self.candidates) + block * len(self.rows) + row_index
@@ -114,12 +115,11 @@ class _Model:
     # --- constraints -------------------------------------------------------------------------
 
     def _base_constraints(self) -> list[_Constraint]:
-        pieces, guide = self.request.pieces, self.request.profile.guide
+        guide = self.request.profile.guide
         constraints = []
         for slot in profile_slots(self.request):                       # one piece per slot
             constraints.append(_Constraint(
-                {i: 1 for i, v in enumerate(self.candidates) if pieces[v.piece_name].slot == slot},
-                1, 1))
+                {i: 1 for i, _ in candidates_in_slot(self.request, self.candidates, slot)}, 1, 1))
         for name in {v.piece_name for v in self.candidates}:           # one variant per piece
             constraints.append(_Constraint(
                 {i: 1 for i, v in enumerate(self.candidates) if v.piece_name == name}, 0, 1))
@@ -150,13 +150,12 @@ class _Model:
         return vector
 
     def _dimension_vectors(self) -> dict[str, np.ndarray]:
-        guide = self.request.profile.guide
-        asked_godstats = {row for row in GODSTATS if guide.get(row, 0) > 0}
         return {
             "guaranteed_changes": self._missing_on(GUARANTEED_MISSING, self.rows),
             "possible_changes": self._missing_on(MISSING, self.rows),
             "pieces_moved": self._per_variant(lambda v: is_moved(self.request, v)),
-            "godstat_lines_lost": self._missing_on(MISSING, asked_godstats),
+            "godstat_lines_lost": self._missing_on(MISSING,
+                                                   asked_godstats(self.request.profile.guide)),
             "crit_precision_short": self._missing_on(MISSING, CAPPED),
             "changes_added_to_others": self._per_variant(self.scorer.added_to_others),
             "flagged_retunes": self._per_variant(names_its_outcome),
@@ -166,9 +165,9 @@ class _Model:
         """The most a dimension can take: per slot, the largest term of its candidates; on the
         rows, the lines the guide asks for (nothing can lack more)."""
         vector = self.dimensions[dimension]
-        pieces, guide = self.request.pieces, self.request.profile.guide
-        per_slot = sum(max((vector[i] for i, v in enumerate(self.candidates)
-                            if pieces[v.piece_name].slot == slot), default=0)
+        guide = self.request.profile.guide
+        per_slot = sum(max((vector[i] for i, _ in
+                            candidates_in_slot(self.request, self.candidates, slot)), default=0)
                        for slot in profile_slots(self.request))
         on_rows = sum(guide.get(row, 0) for row_index, row in enumerate(self.rows)
                       if any(vector[self._row_variable(block, row_index)]

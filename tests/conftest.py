@@ -24,12 +24,11 @@ def sample_sheet():
 
 
 @pytest.fixture(scope="session")
-def results(sample_sheet):
-    pieces, profiles, _ = sample_sheet
-    return {r.profile_name: r for r in BuildVerifier().verify(pieces, profiles).profiles}
-
-
-@pytest.fixture(scope="session")
 def verification(sample_sheet):
     pieces, profiles, _ = sample_sheet
     return BuildVerifier().verify(pieces, profiles)
+
+
+@pytest.fixture(scope="session")
+def results(verification):
+    return {result.profile_name: result for result in verification.profiles}

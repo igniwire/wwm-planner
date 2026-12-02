@@ -100,17 +100,8 @@ def names_its_outcome(variant: Variant) -> bool:
     return any(flag.names_the_outcome for flag in variant.flags)
 
 
-def changes_added_to_others(request: SelectionRequest, variant: Variant) -> int:
-    if not variant.is_retune:
-        return 0
-    return sum(effect.changes_after - effect.changes_before
-               for effect in effects_on_other_profiles(variant, request.pieces,
-                                                       request.other_profiles)
-               if effect.makes_worse)
-
-
-def tie_break_cost(request: SelectionRequest, variant: Variant, added_to_others: int) -> int:
-    """added_to_others: changes_added_to_others(request, variant), passed in because it is slow."""
+def tie_break_cost(variant: Variant, added_to_others: int) -> int:
+    """added_to_others: Scorer.added_to_others(variant), passed in because it is slow."""
     if not variant.is_retune:
         return 0
     cost = RETUNE_COST
@@ -119,6 +110,11 @@ def tie_break_cost(request: SelectionRequest, variant: Variant, added_to_others:
     if added_to_others:
         cost += HARMFUL_RETUNE_EXTRA_COST
     return cost
+
+
+def asked_godstats(guide: Mapping[str, int]) -> frozenset[str]:
+    """The godstats the guide asks for: only those can be lost."""
+    return frozenset(row for row in GODSTATS if guide.get(row, 0) > 0)
 
 
 # --- Scoring and building -----------------------------------------------------------------
@@ -133,49 +129,54 @@ class Scorer:
     profiles (the slow part)."""
 
     def __init__(self, request: SelectionRequest) -> None:
-        self._request = request
-        guide = request.profile.guide
-        self._asked_godstats = frozenset(row for row in GODSTATS if guide.get(row, 0) > 0)
-        self._added: dict[Variant, int] = {}
+        self.request = request
+        self._asked_godstats = asked_godstats(request.profile.guide)
+        self._effects: dict[Variant, tuple[ProfileEffect, ...]] = {}
+
+    def effects(self, variant: Variant) -> tuple[ProfileEffect, ...]:
+        """How this retune changes the other profiles that equip the piece today."""
+        if variant not in self._effects:
+            self._effects[variant] = (
+                tuple(effects_on_other_profiles(variant, self.request.pieces,
+                                                self.request.other_profiles))
+                if variant.is_retune else ())
+        return self._effects[variant]
 
     def added_to_others(self, variant: Variant) -> int:
-        if variant not in self._added:
-            self._added[variant] = changes_added_to_others(self._request, variant)
-        return self._added[variant]
+        return sum(effect.changes_after - effect.changes_before
+                   for effect in self.effects(variant) if effect.makes_worse)
 
     def score(self, selection: Sequence[Variant]) -> AlternativeScore:
-        pieces, guide = self._request.pieces, self._request.profile.guide
+        pieces, guide = self.request.pieces, self.request.profile.guide
         possible = lines_of(selection, pieces)
         guaranteed = lines_of([variant.piece_name for variant in selection], pieces)
         return AlternativeScore(
             guaranteed_changes=changes(guaranteed, guide),
             possible_changes=changes(possible, guide),
-            pieces_moved=sum(is_moved(self._request, variant) for variant in selection),
+            pieces_moved=sum(is_moved(self.request, variant) for variant in selection),
             godstat_lines_lost=lines_short(possible, guide, self._asked_godstats),
             crit_precision_short=lines_short(possible, guide, CAPPED),
             changes_added_to_others=sum(self.added_to_others(variant) for variant in selection),
             flagged_retunes=sum(names_its_outcome(variant) for variant in selection))
 
     def tie_break(self, selection: Sequence[Variant]) -> int:
-        return sum(tie_break_cost(self._request, variant, self.added_to_others(variant))
+        return sum(tie_break_cost(variant, self.added_to_others(variant))
                    for variant in selection)
 
 
-def score_selection(request: SelectionRequest, selection: Sequence[Variant]) -> AlternativeScore:
-    return Scorer(request).score(selection)
-
-
-def build_alternative(request: SelectionRequest, selection: Sequence[Variant],
+def build_alternative(scorer: Scorer, selection: Sequence[Variant], score: AlternativeScore,
                       same_score_options: int = 0) -> Alternative:
+    """score: scorer.score(selection), already computed by the solver."""
+    request = scorer.request
     difference = diff(lines_of(selection, request.pieces), request.profile.guide)
     return Alternative(
         selection=tuple(selection),
-        score=score_selection(request, selection),
+        score=score,
         missing=MappingProxyType({row: -count for row, count in difference.items()
                                   if count < 0}),
         extra=MappingProxyType({row: count for row, count in difference.items() if count > 0}),
         swaps=swaps(request, selection),
-        effects=MappingProxyType(retune_effects(request, selection)),
+        effects=MappingProxyType(retune_effects(scorer, selection)),
         same_score_options=same_score_options)
 
 
@@ -192,16 +193,12 @@ def swaps(request: SelectionRequest,
     return tuple(found)
 
 
-def retune_effects(request: SelectionRequest,
+def retune_effects(scorer: Scorer,
                    selection: Sequence[Variant]) -> dict[str, tuple[ProfileEffect, ...]]:
-    effects = {}
-    for variant in selection:
-        if not variant.is_retune:
-            continue
-        found = effects_on_other_profiles(variant, request.pieces, request.other_profiles)
-        if found:
-            effects[variant.piece_name] = tuple(found)
-    return effects
+    """Per retuned piece of the selection, its effects on other profiles (pieces with none are
+    left out)."""
+    return {variant.piece_name: scorer.effects(variant)
+            for variant in selection if scorer.effects(variant)}
 
 
 # --- Ranking ------------------------------------------------------------------------------

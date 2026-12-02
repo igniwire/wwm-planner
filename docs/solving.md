@@ -38,13 +38,15 @@ Library odds are information, not a dimension.
 | `BruteForceSolver` | `Solver` | Test oracle: tries every combination and returns **every** non-dominated alternative. |
 | `AlternativeScore` | value object | The seven dimensions; `values()`, `total`, `dominates(other)`. |
 | `Alternative` | value object | `selection`, `score`, `missing`, `extra` (if the retunes roll), `swaps`, `effects`, `best_on`, `same_score_options`; `retunes`. |
-| `Scorer` | class | Scores selections for one request, caching each variant's effect on other profiles; `score`, `tie_break`. |
-| `score_selection(request, selection)` | function | One score, without the cache. |
+| `Scorer` | class | Scores selections for one request, caching each variant's effect on other profiles; `score`, `tie_break`, `effects(variant)`, `added_to_others(variant)`. Both solvers use one per request. |
+| `build_alternative(scorer, selection, score, same_score_options)` | function | The `Alternative` for a selection the solver already scored (missing, extra, swaps, effects from the scorer's cache). |
+| `asked_godstats(guide)` | function | The godstats the guide asks for; only those count as lost (both solvers). |
 | `rank_alternatives(found)` | function | `RankedAlternatives`: `shown` (up to `MAX_ALTERNATIVES`, the best on each dimension first, then by possible changes), `best_values`, `best_not_shown`. |
 | `DIMENSIONS`, `MAX_ALTERNATIVES`, `MAX_SAME_SCORE_COUNTED` | constants | Table order; 5 shown; same-score options counted up to 9 (more is reported as "more than 9"). |
 | `candidate_variants(request)` | function | Every option both solvers choose from (shared on purpose, so the cross-check tests the search, not the candidates). |
 | `retune_can_help(variant, guide)` | function | False for a retune to a line the guide does not ask for (never better on any dimension); left out to speed up the search. |
 | `profile_slots(request)` | function | The profile's slots, in the order of its equipped pieces. |
+| `candidates_in_slot(request, candidates, slot)` | function | `(index, variant)` for the candidates of that slot (both solvers). |
 | `ProfileEffect` | value object | How a retune changes another profile that equips the piece today: `changes_before`, `changes_after`; `makes_worse`. |
 | `effects_on_other_profiles(variant, pieces, other_profiles)` | function | Every other profile that equips the piece today whose change count the retune changes, either direction. |
 
