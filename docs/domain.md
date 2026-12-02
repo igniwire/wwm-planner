@@ -51,8 +51,8 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 | Cómo se cuenta: a change is one extra plus one missing line | `changes` | `test_oracle.py::test_count_matches_the_summary` |
 | Líneas de camino: Max Formless counts as the build's own path | `COUNT_AS` (one guide row "Max Formless / Max Stonesplit") | `test_oracle.py::test_count_matches_the_summary` |
 | Tuneo y líneas de origen: origin-only lines | `ORIGIN_ONLY` (used by `retuning`) | `retune_rules.feature`: "Origin-only lines and path Min never roll" |
-| Perfiles PvE y PvP: the PvP guide is the PvE one with Vs. Player instead of DMG vs Boss | `pvp_guide` (used by `adapters` when a PvP column has no saved values) | `xlsx_adapter.feature`: "A PvP guide with no saved value…" |
-| Perfiles PvE y PvP: godstats | `GODSTATS` (used by `solving`: the godstat-lines-lost dimension) | `alternatives.feature`: "An option short of a capped line or a godstat…" |
+| Perfiles PvE y PvP: by default the PvP guide is the PvE one with Vs. Player instead of DMG vs Boss | `pvp_guide` (used by `adapters` when a PvP column has no saved values) | `xlsx_adapter.feature`: "A PvP guide with no saved value…" |
+| Perfiles PvE y PvP: godstats; adopting them is the player's choice (only those the guide asks for can be lost, any other is an extra line) | `GODSTATS` (used by `solving`: the godstat-lines-lost dimension) | `alternatives.feature`: "An option short of a capped line or a godstat…", "Adopting godstats is the player's choice…" |
 | Verificación completa, step 5: Crit and Precision have a cap | `CAPPED` (used by `solving`: the Crit/Precision-short dimension) | `test_properties.py::test_crit_and_precision_short_is_what_the_alternative_lacks`, `test_edge_cases.py::test_unreachable_crit_is_listed_short_not_refused` |
 | Input checks (bad data never gives a made-up answer) | `validation.py`, `Piece.__post_init__` | `data_validation.feature` |
 

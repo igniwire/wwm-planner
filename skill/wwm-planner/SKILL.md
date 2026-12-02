@@ -40,8 +40,8 @@ Nunca copiar un dato de un lugar a otro: referenciarlo. Los conteos se leen de l
 
 ## Perfiles PvE y PvP
 
-- Cada build puede tener dos perfiles. El **PvP usa la misma guía con Vs. Player en lugar de los DMG vs Boss**; topes y demás líneas iguales.
-- **Godstats**: líneas de daño solo de origen (DMG vs Boss, Vs. Player, All Martial, All Mystic y el % de arma).
+- Cada build puede tener dos perfiles. **Por defecto**, el PvP usa la misma guía con Vs. Player en lugar de los DMG vs Boss; topes y demás líneas iguales. Si el jugador quiere otra guía PvP, la escribe en la columna del perfil PvP en la hoja.
+- **Godstats**: líneas de daño solo de origen (DMG vs Boss, Vs. Player, All Martial, All Mystic y el % de arma). **Adoptarlas o no es decisión del jugador**: la guía de cada perfil dice cuántas quiere. Una godstat que la guía no pide cuenta como línea de más, igual que cualquier otra.
 - Una pieza **sin godstats pero sin líneas perdidas** (Power, Max, Crit, Precision…) sirve para los dos perfiles aunque no sea la óptima: también se evalúa.
 
 ## Cómo se cuenta
