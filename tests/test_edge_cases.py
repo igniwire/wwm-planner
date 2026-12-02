@@ -2,6 +2,8 @@
 features/data_validation.feature and features/xlsx_adapter.feature."""
 from dataclasses import replace
 
+from wwm_planner.domain import Inventory
+from wwm_planner.solving import MilpSolver
 from wwm_planner.verification import BuildVerifier
 
 
@@ -12,7 +14,8 @@ def test_unreachable_crit_is_listed_short_not_refused(sample_sheet):
     guide = dict(profiles[0].guide)
     guide["Max Phys"] -= 8
     guide["Crit"] += 8
-    [result] = BuildVerifier().verify(pieces, [replace(profiles[0], guide=guide)]).profiles
+    profile = replace(profiles[0], guide=guide)
+    [result] = BuildVerifier(MilpSolver()).verify(Inventory(pieces, (profile,))).profiles
     shortfalls = {(a.score.crit_precision_short > 0, a.score.godstat_lines_lost > 0)
                   for a in result.alternatives}
     assert {(True, False), (False, True)} <= shortfalls

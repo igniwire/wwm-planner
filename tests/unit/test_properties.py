@@ -1,7 +1,8 @@
 """Properties every result of the full verification must satisfy."""
 from collections import defaultdict
 
-from wwm_planner.domain import CAPPED, Profile, changes, diff, lines_of
+from wwm_planner.domain import CAPPED, Inventory, Profile, changes, diff, lines_of
+from wwm_planner.solving import MilpSolver
 from wwm_planner.verification import BuildVerifier
 
 
@@ -73,7 +74,8 @@ def test_priority_order_does_not_change_any_result(sample_sheet, results):
     same alternatives for each (R-VER-02). Only the order of the effects listed under a retune
     follows the priority."""
     pieces, profiles, _ = sample_sheet
-    reversed_results = BuildVerifier().verify(pieces, profiles[::-1]).profiles
+    reversed_results = BuildVerifier(MilpSolver()).verify(
+        Inventory(pieces, tuple(profiles[::-1]))).profiles
 
     def options(result):
         return [(a.selection, a.score) for a in result.alternatives]
@@ -96,7 +98,8 @@ def test_build_on_hold_gets_no_retunes(sample_sheet):
     on_hold_profiles = [Profile(p.name, p.guide, p.equipped, on_hold=(p.name == "Wings PvP"))
                         for p in profiles]
     res = {r.profile_name: r
-           for r in BuildVerifier().verify(pieces, on_hold_profiles).profiles}
+           for r in BuildVerifier(MilpSolver()).verify(
+               Inventory(pieces, tuple(on_hold_profiles))).profiles}
     assert all(a.retunes == [] for a in res["Wings PvP"].alternatives)
 
 

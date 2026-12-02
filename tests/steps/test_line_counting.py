@@ -2,6 +2,7 @@
 from builders import a_matching_build, a_profile, an_inventory
 from pytest_bdd import given, parsers, scenarios, then, when
 
+from wwm_planner.solving import MilpSolver
 from wwm_planner.verification import BuildVerifier
 
 scenarios("../features/line_counting.feature")
@@ -22,7 +23,7 @@ def guide_swaps_one_line(build, wanted, current):
 def verify(build):
     inventory = (an_inventory().with_pieces(build["pieces"])
                  .with_profiles(build["profile"].build()).build().load())
-    [result] = BuildVerifier().verify(inventory.pieces, inventory.profiles).profiles
+    [result] = BuildVerifier(MilpSolver()).verify(inventory).profiles
     return result
 
 

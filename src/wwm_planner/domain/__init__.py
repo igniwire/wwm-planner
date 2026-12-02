@@ -12,13 +12,13 @@ from wwm_planner.domain.retune_flag import Confidence, RetuneFlag
 from wwm_planner.domain.slots import (ALL_SLOTS, ARMOR_SLOTS, PIECES_PER_BUILD,
                                       WEAPON_SLOTS, WEAPONS_PER_BUILD)
 from wwm_planner.domain.validation import validate_inventory_and_profiles
-from wwm_planner.domain.variant import Variant
+from wwm_planner.domain.variant import LibraryOdds, Variant
 
 __all__ = [
     "ALL_SLOTS", "ARMOR_SLOTS", "CAPPED", "COUNT_AS", "FIRST_LINE", "GODSTATS", "GUIDE_KEYS",
     "KNOWN_LINES", "LINES_PER_BUILD", "LINES_PER_PIECE", "ORIGIN_ONLY", "PATH_MAX", "PATH_MIN",
     "PIECES_PER_BUILD", "RETUNABLE_LINE_NUMBERS", "WEAPON_SLOTS", "WEAPONS_PER_BUILD",
-    "Confidence", "DataError", "Inventory", "NoSolution", "Piece", "Profile", "RetuneFlag",
+    "Confidence", "DataError", "Inventory", "LibraryOdds", "NoSolution", "Piece", "Profile", "RetuneFlag",
     "Variant",
     "changes", "count_key", "diff", "lines_of", "validate_inventory_and_profiles",
 ]

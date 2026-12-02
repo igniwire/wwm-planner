@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from wwm_planner.adapters.xlsx_repository import XlsxRepository
 from wwm_planner.domain.errors import DataError, NoSolution
 from wwm_planner.reporting import ReportPresenter
+from wwm_planner.solving.milp_solver import MilpSolver
 from wwm_planner.verification import BuildVerifier
 
 USAGE = "Usage: python -m wwm_planner <sheet.xlsx>"
@@ -24,11 +25,11 @@ def main(arguments: Sequence[str]) -> int:
         return EXIT_USAGE
     try:
         inventory = XlsxRepository(arguments[0]).load()
-        verification = BuildVerifier().verify(inventory.pieces, inventory.profiles)
+        verification = BuildVerifier(MilpSolver()).verify(inventory)
     except (DataError, NoSolution) as error:
         print(f"Error: {error}", file=sys.stderr)
         return EXIT_BAD_DATA
-    print(ReportPresenter().render(verification, inventory.pieces))
+    print(ReportPresenter().render(verification))
     return 0
 
 

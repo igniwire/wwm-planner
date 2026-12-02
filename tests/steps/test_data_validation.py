@@ -5,7 +5,8 @@ import pytest
 from builders import MATCHING_BUILD_LINES, a_matching_build, a_piece, a_profile
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from wwm_planner.domain import DataError
+from wwm_planner.domain import DataError, Inventory
+from wwm_planner.solving import MilpSolver
 from wwm_planner.verification import BuildVerifier
 
 scenarios("../features/data_validation.feature")
@@ -95,7 +96,7 @@ def no_profiles(data):
 @when("the builds are verified", target_fixture="error")
 def the_builds_are_verified(data):
     with pytest.raises(DataError) as error:
-        BuildVerifier().verify(data["pieces"], data["profiles"])
+        BuildVerifier(MilpSolver()).verify(Inventory(data["pieces"], tuple(data["profiles"])))
     return str(error.value)
 
 

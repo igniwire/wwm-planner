@@ -12,13 +12,14 @@ No piece is locked by another profile. Priority is information for the player (t
 numbers the profiles), never a constraint.
 
 It does not read the sheet or format text (`adapters`, `reporting`), and it does not know how
-the solver works: it receives any `Solver` and uses `MilpSolver` by default.
+the solver works: it receives a `Solver` (the command line passes `MilpSolver`, tests may pass
+`BruteForceSolver`) and never imports scipy.
 
 ## Public API
 
 | Name | Kind | What it does |
 |---|---|---|
-| `BuildVerifier(solver=None)` | service | `verify(pieces, profiles) -> Verification`. |
+| `BuildVerifier(solver)` | service | `verify(inventory) -> Verification`. |
 | `Verification` | value object | `profiles` (one `ProfileResult` each, in the order given: priority) and `conflicts`. |
 | `ProfileResult` | value object | `profile_name`, `priority` (1 = first), `current_changes`, `alternatives` (shown, see `solving.md`), `best_values` (best found per dimension), `best_not_shown` (dimensions whose best did not fit). |
 | `SharedPieceConflict` | value object | `piece_name` and `proposals`: (profile name, variant) for every profile whose alternative A uses the piece. |

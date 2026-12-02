@@ -35,12 +35,12 @@ needs the owner's approval: it hides options from the player.
 | `HardRetuneRule`, `HARD_RETUNE_RULES` | class, constant | `is_satisfied_by(candidate)`; every hard rule must hold. |
 | `SoftRetuneRule`, `SOFT_RETUNE_RULES` | class, constant | `flags(candidate)` and `flag()`; each has a `confidence`, a `reason` and `names_the_outcome`. |
 | `RetuneOutcome` | value object | `line`, `libraries` that can roll it, `flags`. |
-| `LibraryOdds` | value object | `library`, `hits`, `fewest_options`, `most_options`. |
+| `LibraryOdds` | value object | `library`, `hits`, `fewest_options`, `most_options`. Defined in `domain/variant.py` (a `Variant` carries its odds); re-exported here. |
 | `retune_is_allowed(candidate)` | function | Every hard rule holds. |
 | `retune_flags(candidate)` | function | The flags of the soft rules that apply. |
 | `retune_outcomes(piece, line_number)` | function | `{outcome: RetuneOutcome}` for that line. |
 | `library_odds(piece, line_number, wanted)` | function | `[LibraryOdds]` for libraries that can roll something wanted, best first. |
-| `piece_variants(piece)` | function | The piece as it is plus every one-retune variant, each with its libraries and flags. |
+| `piece_variants(piece)` | function | The piece as it is plus every one-retune variant, each with its libraries, flags and odds (`library_odds` for its outcome). |
 
 ## Odds
 

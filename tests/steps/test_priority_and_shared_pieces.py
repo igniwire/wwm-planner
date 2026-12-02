@@ -2,8 +2,9 @@
 from builders import MATCHING_BUILD_LINES, a_piece, a_profile
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from wwm_planner.domain import Piece
+from wwm_planner.domain import Inventory, Piece
 from wwm_planner.reporting import ReportPresenter
+from wwm_planner.solving import MilpSolver
 from wwm_planner.verification import BuildVerifier
 
 scenarios("../features/priority_and_shared_pieces.feature")
@@ -28,7 +29,7 @@ def names(text):
 def verify(builds, order):
     pieces = {piece.name: piece for piece in builds["pieces"]}
     profiles = [builds["profiles"][name].build() for name in order]
-    return BuildVerifier().verify(pieces, profiles), pieces
+    return BuildVerifier(MilpSolver()).verify(Inventory(pieces, tuple(profiles)))
 
 
 def disc_of(alternative):
@@ -72,16 +73,16 @@ def the_priority_is(builds, order):
 
 @when("the builds are verified", target_fixture="verified")
 def the_builds_are_verified(builds):
-    verification, pieces = verify(builds, builds["order"])
+    verification = verify(builds, builds["order"])
     return {"results": {r.profile_name: r for r in verification.profiles},
-            "report": ReportPresenter().render(verification, pieces)}
+            "report": ReportPresenter().render(verification)}
 
 
 @when(parsers.parse('the builds are verified in the order "{first}" and in the order "{second}"'),
       target_fixture="both_orders")
 def verified_in_two_orders(builds, first, second):
     return [{r.profile_name: [(a.selection, a.score) for a in r.alternatives]
-             for r in verify(builds, names(order))[0].profiles}
+             for r in verify(builds, names(order)).profiles}
             for order in (first, second)]
 
 

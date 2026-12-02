@@ -6,7 +6,8 @@ use_disc_build_steps() to register these in its own namespace (stacklevel)."""
 from builders import MATCHING_BUILD_LINES, a_piece
 from pytest_bdd import given, parsers, when
 
-from wwm_planner.domain import Piece, Profile
+from wwm_planner.domain import Inventory, Piece, Profile
+from wwm_planner.solving import MilpSolver
 from wwm_planner.verification import BuildVerifier
 
 DISC = "Disc"
@@ -30,7 +31,7 @@ def verify_disc_build(setup):
     for line in wanted:
         guide[line] = guide.get(line, 0) + 1
     profile = Profile("P", guide, tuple(setup["equipped"]))
-    return BuildVerifier().verify(setup["pieces"], [profile])
+    return BuildVerifier(MilpSolver()).verify(Inventory(setup["pieces"], (profile,)))
 
 
 def use_disc_build_steps():

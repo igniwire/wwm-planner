@@ -1,13 +1,13 @@
 """What a retune can roll, the odds of each library, and the variants of a piece."""
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
 from wwm_planner.domain.lines import RETUNABLE_LINE_NUMBERS
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.retune_flag import RetuneFlag
-from wwm_planner.domain.variant import Variant
+from wwm_planner.domain.variant import LibraryOdds, Variant
 from wwm_planner.retuning.libraries import LIBRARIES, LIBRARY_NAMES
 from wwm_planner.retuning.rules import (HARD_RETUNE_RULES, SOFT_RETUNE_RULES,
                                         RetuneCandidate)
@@ -21,20 +21,6 @@ class RetuneOutcome:
     line: str
     libraries: tuple[str, ...]
     flags: tuple[RetuneFlag, ...]
-
-
-@dataclass(frozen=True)
-class LibraryOdds:
-    """hits wanted outcomes among what the library can roll on that line.
-
-    fewest_options: if every outcome a flag names really cannot roll (wanted ones still count;
-        an incomplete history names no outcome, so it does not narrow the odds).
-    most_options: if none of them is excluded."""
-
-    library: str
-    hits: int
-    fewest_options: int
-    most_options: int
 
 
 def retune_is_allowed(candidate: RetuneCandidate) -> bool:
@@ -65,7 +51,12 @@ def library_odds(piece: Piece, line_number: int,
     Sorted by the odds when no flag holds, then when every flag holds; ties keep the library
     order."""
     wanted_lines = {wanted} if isinstance(wanted, str) else set(wanted)
-    outcomes = retune_outcomes(piece, line_number)
+    return _odds_of(retune_outcomes(piece, line_number), wanted_lines)
+
+
+def _odds_of(outcomes: Mapping[str, RetuneOutcome],
+             wanted_lines: set[str]) -> list[LibraryOdds]:
+    """library_odds, from the outcomes of the line already computed."""
     odds = []
     for name in LIBRARY_NAMES:
         options = [outcome for outcome in outcomes.values() if name in outcome.libraries]
@@ -85,9 +76,11 @@ def piece_variants(piece: Piece) -> list[Variant]:
     """The piece as it is, plus every piece it can become with one retune."""
     variants = [Variant(piece.name, tuple(piece.lines))]
     for line_number in RETUNABLE_LINE_NUMBERS:
-        for outcome in retune_outcomes(piece, line_number).values():
+        outcomes = retune_outcomes(piece, line_number)
+        for outcome in outcomes.values():
             candidate = RetuneCandidate(piece, line_number, outcome.line)
             variants.append(Variant(
                 piece.name, candidate.resulting_lines, line_number, candidate.current_line,
-                outcome.line, outcome.libraries, outcome.flags))
+                outcome.line, outcome.libraries, outcome.flags,
+                tuple(_odds_of(outcomes, {outcome.line}))))
     return variants

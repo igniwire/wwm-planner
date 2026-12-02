@@ -10,7 +10,7 @@ use_disc_build_steps()
 
 @when("the report is written", target_fixture="report")
 def the_report_is_written(setup):
-    return ReportPresenter().render(verify_disc_build(setup), setup["pieces"])
+    return ReportPresenter().render(verify_disc_build(setup))
 
 
 @then(parsers.parse('the report has the line "{line}"'))

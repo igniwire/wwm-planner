@@ -6,12 +6,10 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from wwm_planner.domain.counting import changes, lines_of
-from wwm_planner.domain.piece import Piece
-from wwm_planner.domain.profile import Profile
+from wwm_planner.domain.inventory import Inventory
 from wwm_planner.domain.validation import validate_inventory_and_profiles
 from wwm_planner.domain.variant import Variant
 from wwm_planner.solving.alternatives import Alternative, rank_alternatives
-from wwm_planner.solving.milp_solver import MilpSolver
 from wwm_planner.solving.solver import SelectionRequest, Solver
 
 
@@ -55,10 +53,11 @@ class BuildVerifier:
     """Finds the alternatives of each profile with the whole inventory. No piece is locked by
     another profile: priority is information for the player, not a constraint."""
 
-    def __init__(self, solver: Solver | None = None) -> None:
-        self._solver = solver if solver is not None else MilpSolver()
+    def __init__(self, solver: Solver) -> None:
+        self._solver = solver
 
-    def verify(self, pieces: Mapping[str, Piece], profiles: Sequence[Profile]) -> Verification:
+    def verify(self, inventory: Inventory) -> Verification:
+        pieces, profiles = inventory.pieces, inventory.profiles
         validate_inventory_and_profiles(pieces, profiles)
         results = tuple(
             self._verify_profile(priority, SelectionRequest(

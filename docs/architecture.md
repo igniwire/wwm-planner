@@ -30,7 +30,8 @@ sheet.xlsx ──► XlsxRepository.load() ──► Inventory (pieces + profile
                   Verification (profiles, conflicts) ──► ReportPresenter.render() ──► report text
 ```
 
-`python -m wwm_planner <sheet.xlsx>` (`__main__.py`) wires these steps together.
+`python -m wwm_planner <sheet.xlsx>` (`__main__.py`) wires these steps together: it is the only
+place that picks the production solver (`BuildVerifier(MilpSolver())`).
 
 ## Dependency rules
 
@@ -40,7 +41,8 @@ Each package may import only from the packages above it in this list:
 2. `retuning` imports `domain`.
 3. `solving` imports `domain` and `retuning`; only `milp_solver.py` imports numpy and scipy.
 4. `verification` imports `domain` and `solving`.
-5. `reporting` imports `domain`, `retuning` and `verification`.
+5. `reporting` imports `domain`, `solving` (the result types) and `verification`; it only formats:
+   the odds it shows come computed in each retune (`Variant.odds`).
 6. `adapters` imports `domain`; only `xlsx_repository.py` imports openpyxl.
 7. `__main__` imports everything it wires.
 

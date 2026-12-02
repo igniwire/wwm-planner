@@ -10,7 +10,7 @@ every number and decision comes from `verification`.
 
 | Name | Kind | What it does |
 |---|---|---|
-| `ReportPresenter` | presenter | `render(verification, pieces=None) -> str`. With `pieces`, each retune lists every library that can roll it with its odds; without, only the library names. |
+| `ReportPresenter` | presenter | `render(verification) -> str`. Each retune lists every library that can roll it with its odds (`Variant.odds`, computed by `retuning`). |
 | `format_odds(odds)` | function | A `LibraryOdds` → `"1 in 4"`, or `"1 in 4–5"` when flagged outcomes make the number of options uncertain. |
 | `format_score(score)`, `format_best_on(dimensions)` | functions | The full score line; "every dimension" or the dimension names (`DIMENSION_NAMES`). |
 | `deviation_labels(alternative)` | function | `"Crit short by 1"`, `"loses 1 DMG vs Boss (godstat)"`. |
@@ -49,7 +49,7 @@ Lines after the header appear only when they apply.
 
 ## Invariants
 
-- Every proposed retune names its libraries; with `pieces`, also the odds of each.
+- Every proposed retune names its libraries and the odds of each.
 - A retune whose outcome a soft rule flags is followed by one "confirm in the in-game preview"
   line per flag, with its reason and confidence (`likely`, `uncertain`).
 - Counts are always sorted the same way, so two runs give the same text.
@@ -62,7 +62,7 @@ Sections refer to `skill/wwm-planner/SKILL.md`; the last row is a ground rule in
 
 | SKILL.md section | Where in the code | Tests |
 |---|---|---|
-| Retuneo, "Antes de cada retuneo": say which library to use and what can roll | `_retune_lines` (with `library_odds`, `format_odds`) | `report_content.feature`: "Every retune names each library with its odds" |
+| Retuneo, "Antes de cada retuneo": say which library to use and what can roll | `_retune_lines` (with `Variant.odds`, `format_odds`) | `report_content.feature`: "Every retune names each library with its odds" |
 | Verificación completa, step 4: "confirm in the in-game preview" with its confidence | `_retune_lines` | `retune_rules.feature` (the flags); `report_content.feature`: "An outcome that may not roll…" |
 | Verificación completa, step 2: show how a retune changes every other profile, with the priority as information | `_alternative_lines`, `effect_text` | `priority_and_shared_pieces.feature`: "A retune states its effect…" |
 | Reglas de trabajo: a shared piece has one configuration; the player decides | `_conflict_lines` | `priority_and_shared_pieces.feature`: "A piece the A alternatives configure differently is a conflict…" |

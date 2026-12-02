@@ -6,9 +6,7 @@ from collections.abc import Mapping, Sequence
 from string import ascii_uppercase
 
 from wwm_planner.domain.lines import CAPPED, GODSTATS
-from wwm_planner.domain.piece import Piece
-from wwm_planner.domain.variant import Variant
-from wwm_planner.retuning.outcomes import LibraryOdds, library_odds
+from wwm_planner.domain.variant import LibraryOdds, Variant
 from wwm_planner.solving.alternatives import (DIMENSIONS, MAX_SAME_SCORE_COUNTED, Alternative,
                                               AlternativeScore)
 from wwm_planner.solving.solver import ProfileEffect
@@ -92,33 +90,28 @@ class ReportPresenter:
     """Profiles are numbered in priority order; the number is information for the player and
     is repeated wherever another profile is named. Alternatives are lettered A, B, C…"""
 
-    def render(self, verification: Verification,
-               pieces: Mapping[str, Piece] | None = None) -> str:
-        """pieces: when given, each retune shows every library's odds instead of only the
-        libraries that can roll it."""
+    def render(self, verification: Verification) -> str:
         numbers = {result.profile_name: result.priority for result in verification.profiles}
         lines: list[str] = []
         for result in verification.profiles:
-            lines += self._profile_lines(result, numbers, pieces)
+            lines += self._profile_lines(result, numbers)
         if verification.conflicts:
             lines += self._conflict_lines(verification.conflicts, numbers)
         return "\n".join(lines)
 
-    def _profile_lines(self, result: ProfileResult, numbers: Mapping[str, int],
-                       pieces: Mapping[str, Piece] | None) -> list[str]:
+    def _profile_lines(self, result: ProfileResult, numbers: Mapping[str, int]) -> list[str]:
         best = result.best_values
         lines = [f"## {result.priority}. {result.profile_name}: today {result.current_changes} "
                  f"→ possible {best['possible_changes']} · "
                  f"guaranteed {best['guaranteed_changes']}"]
         for letter, alternative in zip(ascii_uppercase, result.alternatives):
-            lines += self._alternative_lines(letter, alternative, numbers, pieces)
+            lines += self._alternative_lines(letter, alternative, numbers)
         lines += [f"{INDENT}best on {DIMENSION_NAMES[dimension]}: see alternative not shown"
                   for dimension in result.best_not_shown]
         return lines
 
     def _alternative_lines(self, letter: str, alternative: Alternative,
-                           numbers: Mapping[str, int],
-                           pieces: Mapping[str, Piece] | None) -> list[str]:
+                           numbers: Mapping[str, int]) -> list[str]:
         lines = [f"{INDENT}{letter}. {format_score(alternative.score)}"]
         if alternative.best_on:
             lines.append(f"{NESTED_INDENT}best on: {format_best_on(alternative.best_on)}")
@@ -133,7 +126,7 @@ class ReportPresenter:
         for unequipped, equipped in alternative.swaps:
             lines.append(f"{NESTED_INDENT}equip {equipped} instead of {unequipped}")
         for retune in alternative.retunes:
-            lines += self._retune_lines(retune, pieces)
+            lines += self._retune_lines(retune)
             lines += [f"{DEEP_INDENT}{effect_text(effect, numbers)}"
                       for effect in alternative.effects.get(retune.piece_name, ())]
         if alternative.same_score_options:
@@ -141,12 +134,9 @@ class ReportPresenter:
         return lines
 
     @staticmethod
-    def _retune_lines(retune: Variant, pieces: Mapping[str, Piece] | None) -> list[str]:
-        """The retune, then one line per soft-rule flag."""
-        libraries = ", ".join(retune.libraries)
-        if pieces is not None:
-            odds = library_odds(pieces[retune.piece_name], retune.line_number, retune.new_line)
-            libraries = " · ".join(f"{entry.library} {format_odds(entry)}" for entry in odds)
+    def _retune_lines(retune: Variant) -> list[str]:
+        """The retune with each library's odds, then one line per soft-rule flag."""
+        libraries = " · ".join(f"{entry.library} {format_odds(entry)}" for entry in retune.odds)
         lines = [f"{NESTED_INDENT}retune {retune.piece_name}: line {retune.line_number} "
                  f"{retune.old_line} → {retune.new_line} [{libraries}]"]
         lines += [f"{DEEP_INDENT}confirm in the in-game preview: {flag.reason} "

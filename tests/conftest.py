@@ -2,6 +2,8 @@ import pytest
 from fixture_paths import FIXTURE
 
 from wwm_planner.adapters import XlsxRepository
+from wwm_planner.domain import Inventory
+from wwm_planner.solving import MilpSolver
 from wwm_planner.verification import BuildVerifier
 
 
@@ -26,7 +28,7 @@ def sample_sheet():
 @pytest.fixture(scope="session")
 def verification(sample_sheet):
     pieces, profiles, _ = sample_sheet
-    return BuildVerifier().verify(pieces, profiles)
+    return BuildVerifier(MilpSolver()).verify(Inventory(pieces, tuple(profiles)))
 
 
 @pytest.fixture(scope="session")
