@@ -26,7 +26,8 @@ command updates `docs/commands.md`.
 1. **Everything technical is in English**: identifiers, docstrings, comments, error messages,
    test names, `.feature` files, technical docs and the optimizer's report. Claude reads the report
    and explains it to each player in their own language.
-2. **Player-facing material keeps its language**: `SKILL.md`, the spreadsheet (its sheet and column
+2. **Player-facing material keeps its language**: `SKILL.md` (except the frontmatter `description`,
+   which is in English: it is what Claude reads to pick the skill), the spreadsheet (its sheet and column
    names are Spanish: `Pieza`, `Slot`, `Línea R`…; the English template is built from it) and the
    Spanish README. Map sheet headers to domain names **only inside the xlsx adapter**.
 3. **The skill is the single source of game rules.** Do not duplicate rules in docs; code must
