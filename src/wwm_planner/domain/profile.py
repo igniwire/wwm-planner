@@ -23,3 +23,11 @@ class Profile:
     def __post_init__(self) -> None:
         object.__setattr__(self, "guide", MappingProxyType(dict(self.guide)))
         object.__setattr__(self, "equipped", tuple(self.equipped))
+
+
+def pvp_guide(pve_guide: Mapping[str, int]) -> dict[str, int]:
+    """The PvP guide of a build: its PvE guide with Vs. Player instead of DMG vs Boss (SKILL.md,
+    "Perfiles PvE y PvP")."""
+    guide = dict(pve_guide)
+    guide["Vs. Player"] = guide.pop("DMG vs Boss", 0) + guide.get("Vs. Player", 0)
+    return {row: count for row, count in guide.items() if count}

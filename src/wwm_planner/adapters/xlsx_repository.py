@@ -33,7 +33,7 @@ from wwm_planner.domain.errors import DataError
 from wwm_planner.domain.inventory import Inventory
 from wwm_planner.domain.lines import LINES_PER_PIECE
 from wwm_planner.domain.piece import Piece
-from wwm_planner.domain.profile import Profile
+from wwm_planner.domain.profile import Profile, pvp_guide
 
 @dataclass(frozen=True)
 class SheetLayout:
@@ -97,8 +97,8 @@ HEADER_SEARCH_ROWS = 20
 HEADER_ROW = 1
 FIRST_DATA_ROW = 2
 
-# PvP guide columns are formulas; without a saved value, a PvP guide is derived from its PvE
-# twin by turning DMG vs Boss into Vs. Player.
+# PvP guide columns are formulas; without a saved value, a PvP guide is taken from its PvE twin
+# (the profile named the same with PvE instead of PvP) through the domain rule pvp_guide.
 PVE_SUFFIX = "PvE"
 PVP_SUFFIX = "PvP"
 
@@ -272,9 +272,7 @@ def _derive_unsaved_pvp_guides(guides: dict[str, dict[str, int]]) -> None:
         pve_guide = guides.get(name[:-len(PVP_SUFFIX)] + PVE_SUFFIX)
         if not pve_guide:
             continue
-        guide = dict(pve_guide)
-        guide["Vs. Player"] = guide.pop("DMG vs Boss", 0) + guide.get("Vs. Player", 0)
-        guides[name] = {row: count for row, count in guide.items() if count}
+        guides[name] = pvp_guide(pve_guide)
 
 
 def _headers(tab: Worksheet, row: int) -> dict[str, int]:
