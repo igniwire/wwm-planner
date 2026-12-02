@@ -17,7 +17,38 @@ Método para llevar varias builds que comparten un mismo inventario de equipo. E
 
 Nunca copiar un dato de un lugar a otro: referenciarlo. Los conteos se leen de la pestaña Resumen de la hoja; no se escriben en ningún lado.
 
-## Con un jugador nuevo: preguntar antes de armar nada
+## Primera conversación
+
+Al empezar con un jugador sin historial (la hoja no tiene Pasos ni Historial, o dice que es la primera vez), antes de cualquier análisis:
+
+1. **Presentarse en pocas líneas**: esta skill es un método para llevar varias builds de Where Winds Meet que comparten un inventario. Cuenta las líneas de cada perfil contra su guía y propone retuneos (con biblioteca y probabilidades), piezas para buscar y cambios de equipo. No simula daño, no elige guías y no decide por el jugador.
+2. **Explicar cómo se trabaja**:
+   - El jugador carga su inventario en la hoja (plantilla en español o en inglés) o manda capturas de cada pieza y Claude las transcribe.
+   - Define sus perfiles, la guía de cada uno y el orden de prioridad entre ellos.
+   - Claude corre el optimizador incluido y explica las opciones: qué gana y qué pierde cada perfil. El jugador elige; lo elegido queda como pasos en la hoja.
+   - Después de cada retuneo, relay o pieza nueva se actualiza la hoja y se vuelve a verificar.
+   - Mostrarle las frases que puede usar (en su idioma) y decirle que también puede pedir las cosas con sus palabras:
+
+     | Para | Escribir |
+     |---|---|
+     | Ver cómo están todos los perfiles | «Verifica todo» |
+     | Saber qué hacer ahora | «¿Qué paso sigue?» |
+     | Antes de retunear | «Voy a retunear [pieza]» |
+     | Después de retunear | «Retuneé [pieza]: salió [línea]» (mejor con captura) |
+     | Cargar una pieza | «Pieza nueva» + captura |
+     | Antes de un relay | «Voy a relayear [pieza]» |
+     | Ver un perfil | «¿Cómo está [perfil]?» |
+     | Cambiar una guía o la prioridad | «Cambió la guía de [build]» / «Cambia la prioridad: …» |
+     | Descartar una pieza | «¿Puedo reciclar [pieza]?» |
+
+     Recordarle que suba la hoja actualizada al empezar cada conversación.
+3. **Pedirle que controle todo**, en un párrafo corto y directo:
+   - Los retuneos y los relays no se pueden deshacer. Antes de confirmar en el juego, comparar con la vista previa: si no coincide con lo que dijo Claude, manda la vista previa y hay que avisar.
+   - La hoja tiene que coincidir con el juego: una línea mal copiada, una R mal marcada o una casilla de perfil equivocada cambian todo el resultado. Si Claude transcribió capturas, revisar cada pieza.
+   - Claude puede equivocarse: ante una duda, preguntar antes de gastar recursos.
+4. Después, hacer las preguntas de abajo **que la hoja no responda** (no volver a preguntar lo que ya está cargado).
+
+### Qué preguntar antes de armar nada
 
 1. Qué builds usa y qué guía sigue cada una, con el parche y la fecha de la guía (cambian con cada patch), y sus topes (por ejemplo, Crit 75% y Precision 100% en un Healer).
 2. Qué camino y armas usa cada build.

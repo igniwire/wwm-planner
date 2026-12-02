@@ -55,13 +55,21 @@ The **How to use** tab explains each part.
 
 ### 3. Work with Claude
 
-Ask things like:
+In the first conversation, Claude introduces itself, explains how the work goes and asks what the sheet doesn't say (which builds you use, which guide each one follows, your priority order). Upload the updated sheet at the start of every conversation.
 
-- "Check my builds and tell me how many changes away each one is."
-- "I got this piece, is it useful?" (with a screenshot)
-- "Which retunes can I do today?"
+Useful prompts (you can also ask in your own words):
 
-Before setting anything up, Claude will ask which builds you use, which guide each one follows and your priority order.
+| To | Write |
+|---|---|
+| See how every profile is doing | "Check everything" |
+| Know what to do now | "What's the next step?" |
+| Before a retune | "I'm about to retune [piece]" |
+| After a retune | "I retuned [piece]: got [line]" (better with a screenshot) |
+| Add a piece | "New piece" + screenshot |
+| Before a relay | "I'm about to relay [piece]" |
+| See one profile | "How is [profile] doing?" |
+| Change a guide or the priority | "The guide for [build] changed" / "Change the priority: …" |
+| Get rid of a piece | "Can I recycle [piece]?" |
 
 ## Important
 

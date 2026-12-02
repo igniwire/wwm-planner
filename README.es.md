@@ -53,13 +53,21 @@ La pestaña **Cómo usar** explica cada parte.
 
 ### 3. Trabajar con Claude
 
-Pídele, por ejemplo:
+En la primera conversación, Claude se presenta, explica cómo se trabaja y te pregunta lo que la hoja no dice (qué builds usas, qué guía sigue cada una, el orden de prioridad). Sube la hoja actualizada al empezar cada conversación.
 
-- «Revisa mis builds y dime a cuántos cambios está cada una.»
-- «Me salió esta pieza, ¿sirve para algo?» (con una captura)
-- «¿Qué retuneos puedo hacer hoy?»
+Frases útiles (también puedes pedir las cosas con tus palabras):
 
-Antes de armar nada, Claude te va a preguntar qué builds usas, qué guía sigue cada una y el orden de prioridad.
+| Para | Escribe |
+|---|---|
+| Ver cómo están todos los perfiles | «Verifica todo» |
+| Saber qué hacer ahora | «¿Qué paso sigue?» |
+| Antes de retunear | «Voy a retunear [pieza]» |
+| Después de retunear | «Retuneé [pieza]: salió [línea]» (mejor con captura) |
+| Cargar una pieza | «Pieza nueva» + captura |
+| Antes de un relay | «Voy a relayear [pieza]» |
+| Ver un perfil | «¿Cómo está [perfil]?» |
+| Cambiar una guía o la prioridad | «Cambió la guía de [build]» / «Cambia la prioridad: …» |
+| Descartar una pieza | «¿Puedo reciclar [pieza]?» |
 
 ## Importante
 
