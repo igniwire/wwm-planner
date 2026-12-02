@@ -15,7 +15,7 @@ Método para llevar varias builds que comparten un mismo inventario de equipo. E
 | **Hoja del jugador** | Inventario (líneas y valores), marcas por perfil, guías, pasos con historial, cambios calculados por fórmula | Reglas; textos con conteos escritos a mano |
 | **Plan del jugador** | Decisiones: para qué es cada build, por qué cada pieza, qué se descartó y por qué, qué falta conseguir | Tablas de piezas, tablas de líneas, conteos de cambios, reglas |
 
-Nunca copiar un dato de un lugar a otro: referenciarlo. Los conteos se leen de la pestaña Resumen de la hoja (si llegó sin calcular, del control independiente de «Verificación completa»); no se escriben en ningún lado.
+Nunca copiar un dato de un lugar a otro: referenciarlo. Los conteos se leen de la pestaña Summary de la hoja, recalculada (ver «Cómo completa Claude la hoja»); no se escriben en ningún lado.
 
 ## Primera conversación
 
@@ -23,18 +23,18 @@ Nunca copiar un dato de un lugar a otro: referenciarlo. Los conteos se leen de l
    - Correr `python3 -m wwm_planner --check` desde la carpeta `scripts/` de la skill. Si dice `Optimizer ready`, contarle al jugador en una línea que la skill funciona y con qué versión. Si no, explicarle qué falta (por ejemplo, activar la ejecución de código en Settings > Capabilities > «Code execution and file creation», o «Create and edit files» en la configuración nueva) y no verificar nada hasta resolverlo.
    - Si el jugador subió el zip o la carpeta de la skill a la conversación (Claude la lee de un archivo subido y no la tiene entre sus skills), avisarle: así funciona solo en esta conversación; para usarla en otras, tiene que agregarla a su cuenta en Customize > Skills > «+» > «+ Create skill» > «Upload a skill», subiendo el zip sin descomprimir.
 
-Al empezar con un jugador sin historial (la hoja no tiene Pasos ni Historial, o dice que es la primera vez), la primera respuesta sigue este orden, sin detalles de más (los detalles van en las respuestas siguientes):
+Al empezar con un jugador sin historial (la hoja no tiene Steps ni History, o dice que es la primera vez), la primera respuesta sigue este orden, sin detalles de más (los detalles van en las respuestas siguientes):
 
-1. **Check**: la skill funciona y con qué versión, en una línea (paso 0). Si Resumen llegó sin valores, decirlo acá también.
+1. **Check**: la skill funciona y con qué versión, en una línea (paso 0).
 2. **Presentarse en pocas líneas**: esta skill es un método para llevar varias builds de Where Winds Meet que comparten un inventario. Cuenta las líneas de cada perfil contra su guía y propone retuneos (con biblioteca y probabilidades), piezas para buscar y cambios de equipo. No simula daño, no elige guías y no decide por el jugador.
 3. **Cómo se trabaja**:
-   - El jugador carga su inventario en la hoja (plantilla en español o en inglés) o manda capturas de cada pieza y Claude las transcribe.
+   - El jugador trae sus datos como los tenga (su hoja, una versión anterior, capturas, una lista) y Claude los pasa a la plantilla, la recalcula y se la devuelve en la conversación para que la revise.
    - Define sus perfiles, la guía de cada uno y el orden de prioridad entre ellos.
    - Claude corre el optimizador incluido, lo controla por su cuenta y explica las opciones: qué gana y qué pierde cada perfil. El jugador elige; lo elegido queda como pasos en la hoja.
-   - Después de cada retuneo, relay o pieza nueva se actualiza la hoja y se vuelve a verificar.
+   - Después de cada retuneo, relay o pieza nueva, Claude actualiza la hoja, se la devuelve y se vuelve a verificar.
 4. **Pedirle que controle todo**, en un párrafo corto y directo:
    - Los retuneos y los relays no se pueden deshacer. Antes de confirmar en el juego, comparar con la vista previa: si no coincide con lo que dijo Claude, manda la vista previa y hay que avisar.
-   - La hoja tiene que coincidir con el juego: una línea mal copiada, una R mal marcada o una casilla de perfil equivocada cambian todo el resultado. Si Claude transcribió capturas, revisar cada pieza.
+   - La hoja tiene que coincidir con el juego: una línea mal copiada, una R mal marcada o una casilla de perfil equivocada cambian todo el resultado. Claude carga y actualiza los datos, y el jugador los revisa: cada pieza y cada guía la primera vez, y después lo que Claude dice que cambió.
    - Claude puede equivocarse: ante una duda, preguntar antes de gastar recursos.
 5. **Estado de los perfiles**: una tabla con cada perfil en orden de prioridad (cambios hoy, mejor posible, mejor garantizado) y el resultado del control independiente (coincide, o las diferencias).
 6. **Detalle** solo del perfil de más prioridad que puede mejorar; los demás, cuando el jugador los pida.
@@ -53,7 +53,7 @@ Al empezar con un jugador sin historial (la hoja no tiene Pasos ni Historial, o 
    | Cambiar una guía o la prioridad | «Cambió la guía de [build]» / «Cambia la prioridad: …» |
    | Descartar una pieza | «¿Puedo reciclar [pieza]?» |
 
-   Recordarle que suba la hoja actualizada, abierta y guardada, al empezar cada conversación.
+   Recordarle que guarde la última hoja que le dio Claude y la suba al empezar cada conversación.
 
 En las respuestas siguientes, sin presentación ni frases útiles.
 
@@ -70,7 +70,7 @@ En las respuestas siguientes, sin presentación ni frases útiles.
 
 - **No correr simuladores de DPS/HPS** salvo que el jugador lo pida.
 - **Importan las líneas, no los valores.** Los valores solo desempatan.
-- **Verificar siempre las 40 líneas** antes de dar un conteo: Control de Resumen en OK y el control independiente de «Verificación completa». **Si Resumen llegó sin valores** (la hoja no se abrió y guardó en Excel o Google Sheets después del último cambio), decírselo al jugador en la primera línea de la respuesta y pedirle que la abra, la guarde y la vuelva a subir; mientras tanto, los conteos salen del control independiente.
+- **Verificar siempre las 40 líneas** antes de dar un conteo: Control de Summary en OK y el control independiente de «Verificación completa». Si la hoja llegó sin valores calculados, recalcularla antes de leerla (ver «Cómo completa Claude la hoja»); no hace falta pedirle al jugador que la abra y la guarde.
 - **Consultar antes de dar por posible o imposible un retuneo o un relay**: los errores no se revierten.
 - **Preguntar antes de cualquier cambio no confirmado** (asignar una pieza a un perfil, relayear, descartar). Registrar sin preguntar lo que el jugador ya hizo.
 - Al evaluar una pieza o un paso, considerar **los pasos pendientes**: una mejora de hoy puede empeorar después (por ejemplo, si un retuneo pendiente suma una línea que la pieza nueva ya trae).
@@ -80,7 +80,7 @@ En las respuestas siguientes, sin presentación ni frases útiles.
 
 ## Perfiles PvE y PvP
 
-- Cada build puede tener dos perfiles. **Por defecto**, el PvP usa la misma guía con Vs. Player en lugar de los DMG vs Boss; topes y demás líneas iguales. Si el jugador quiere otra guía PvP, la escribe en la columna del perfil PvP en la hoja. Si el reporte dice que una guía PvP se derivó, confirmarla con el jugador antes de proponer cambios para ese perfil.
+- Cada build puede tener dos perfiles. **Por defecto**, el PvP usa la misma guía con Vs. Player en lugar de los DMG vs Boss; topes y demás líneas iguales. Si el jugador quiere otra guía PvP, va en la columna del perfil PvP en Guides. Si esa columna está vacía, Claude escribe ahí la guía derivada, con números, y se la confirma al jugador antes de proponer cambios para ese perfil (lo mismo si el reporte dice que una guía PvP se derivó).
 - **Godstats**: líneas de daño solo de origen (DMG vs Boss, Vs. Player, All Martial, All Mystic y el % de arma). **Adoptarlas o no es decisión del jugador**: la guía de cada perfil dice cuántas quiere. Una godstat que la guía no pide cuenta como línea de más, igual que cualquier otra.
 - Una pieza **sin godstats pero sin líneas perdidas** (Power, Max, Crit, Precision…) sirve para los dos perfiles aunque no sea la óptima: también se evalúa.
 
@@ -145,7 +145,7 @@ Atributos: Power sube el ataque físico (sobre todo el Max); Agility da Crit y M
 - **Solo se trabajan los de PvE.** Los de PvP no se proponen ni se documentan: los maneja el jugador.
 - **Physical Penetration en armas, disco y colgante es obligatorio en PvE.**
 - **Proponer attunements solo para las builds prioritarias** (preguntarle al jugador cuáles). En una pieza compartida, el attunement es el de la build de mayor prioridad que la usa: no proponer cambiarlo para otra build. En una pieza única de otra build, se puede sugerir.
-- En cada EQUIPAR, indicar pieza por pieza qué attunement poner y en cuáles no tocar el que tienen.
+- En cada paso EQUIP, indicar pieza por pieza qué attunement poner y en cuáles no tocar el que tienen.
 - Al revisar una build, recordar o preguntar el estado de sus attunements.
 
 ### Sets
@@ -158,20 +158,21 @@ Atributos: Power sube el ataque físico (sobre todo el Max); Agility da Crit y M
 
 ## Nombres
 
-- Pieza terminada: **«Slot · builds»** con iniciales (por ejemplo J, H, T, W): Disco · J+H+T+W. Una letra = pieza única de esa build; varias con + = compartida. Sin sufijo, incluye el perfil PvE de esas builds; con **«PvP» al final**, es solo del perfil PvP (Greaves · J PvP).
-- Pieza con paso pendiente o material: slot + letra (Bracer O, Casco D). Al terminar su paso pasa al nombre final.
-- Pieza que falta: **«BUSCAR [pieza] para [build]»**.
+- Pieza terminada: **«Slot · builds»** con iniciales (por ejemplo J, H, T, W): Disc · J+H+T+W. Una letra = pieza única de esa build; varias con + = compartida. Sin sufijo, incluye el perfil PvE de esas builds; con **«PvP» al final**, es solo del perfil PvP (Greaves · J PvP).
+- Pieza con paso pendiente o material: slot + letra (Bracer O, Helm D). Al terminar su paso pasa al nombre final.
+- Pieza que falta: **«SEARCH [piece] for [build]»**.
+- El slot del nombre va como en la hoja, en inglés. Las piezas que ya tienen nombre lo conservan hasta que el jugador quiera cambiarlo.
 
 ## Verificación completa (flujo de cada sesión)
 
 Se hace **en la planificación inicial, cada vez que entra una pieza nueva y al cerrar cada paso**. No alcanza con reemplazar la pieza del mismo slot.
 
 0. **Antes de definir o cambiar una build en el plan** (en la planificación inicial o cuando una verificación propone cambiar sus piezas o sus pasos), recordarle al jugador que revise si tiene piezas sin cargar: de cajas abiertas o que quedaron afuera de la carga inicial. A partir de esa definición se cambia equipo y se buscan piezas, y la verificación solo ve lo que está en el inventario. Un recordatorio corto, sin pedir procesos extra.
-1. Se hace **con el optimizador incluido en esta skill**, no a mano ni con código escrito en el momento. Con la hoja exportada como `.xlsx`, desde la carpeta `scripts/` de la skill: `python3 -m wwm_planner <hoja.xlsx>`. Para cada perfil (el reporte los lista en orden de prioridad), prueba todas las combinaciones de 8 piezas con **todo el inventario, material incluido**, y los retuneos posibles de cada pieza que se puede retunear (sin relay o Tier 100 de origen), respetando bibliotecas, exclusiones y límites. El reporte ya aplica lo que piden los pasos 2, 4 y 5 sobre prioridad, vista previa, Crit, Precision y godstats. Está en inglés: explicárselo al jugador en su idioma.
+1. Se hace **con el optimizador incluido en esta skill**, no a mano ni con código escrito en el momento. Con la hoja `.xlsx` recalculada, desde la carpeta `scripts/` de la skill: `python3 -m wwm_planner <hoja.xlsx>`. Para cada perfil (el reporte los lista en orden de prioridad), prueba todas las combinaciones de 8 piezas con **todo el inventario, material incluido**, y los retuneos posibles de cada pieza que se puede retunear (sin relay o Tier 100 de origen), respetando bibliotecas, exclusiones y límites. El reporte ya aplica lo que piden los pasos 2, 4 y 5 sobre prioridad, vista previa, Crit, Precision y godstats. Está en inglés: explicárselo al jugador en su idioma.
    - Si termina con `Error: …`, el problema está en la hoja: explicarle al jugador qué corregir y volver a correrlo. Nunca inventar el resultado.
    - Si no se puede correr (falta Python o una librería), avisarle al jugador y preguntarle antes de verificar de otra forma.
    - El optimizador no cubre los pasos 3 y 6, los sets ni los attunements: siguen a cargo de Claude con el jugador.
-   - **Control independiente, en cada verificación.** Antes de correr el optimizador (así es a ciegas), contar desde Inventario y Guías los cambios de hoy de cada perfil: las líneas de sus 8 piezas marcadas contra su guía. Después de leer el reporte:
+   - **Control independiente, en cada verificación.** Antes de correr el optimizador (así es a ciegas), contar desde Inventory y Guides los cambios de hoy de cada perfil: las líneas de sus 8 piezas marcadas contra su guía. Después de leer el reporte:
      - comparar esos conteos con el «today» de cada perfil;
      - revisar cada retuneo propuesto contra las reglas del juego (línea R, relay, que la biblioteca tenga la línea, exclusiones) y contra lo que se sabe por la conversación y no está en la hoja (vistas previas, retuneos recientes, notas de las piezas);
      - si el reporte deja un perfil sin mejora posible, buscar a mano, en los slots de las piezas con líneas de más, una pieza del inventario que traiga lo que falta.
@@ -189,10 +190,10 @@ Se hace **en la planificación inicial, cada vez que entra una pieza nueva y al 
 Biblioteca recomendada, qué puede salir, qué resultados sirven (y cuáles también) y aviso de revisar la vista previa.
 
 ### Resultado de un retuneo
-1. Inventario: actualizar la línea, el valor y la R.
-2. Pasos: anotar el resultado y la fecha; si el paso se cerró, marcar Hecho y pasar la fila a Historial.
+1. Inventory: actualizar la línea, el valor y la R.
+2. Steps: anotar el resultado y la fecha; si el paso se cerró, marcar Done y pasar la fila a History.
 3. Renombrar la pieza si quedó terminada.
-4. Leer Resumen de los perfiles afectados (Control en OK).
+4. Recalcular, leer Summary de los perfiles afectados (Control en OK) y devolverle la hoja al jugador.
 5. Tocar el plan solo si cambia una decisión.
 
 ### Pieza nueva
@@ -204,19 +205,26 @@ Biblioteca recomendada, qué puede salir, qué resultados sirven (y cuáles tamb
 ### Pasos
 - Numerados, ordenados según la prioridad de los perfiles; «Para» lista los perfiles que mejora.
 - Cada paso dice pieza, línea a cambiar (o «conseguir la pieza»), qué buscar, qué más sirve, biblioteca y efecto.
-- Cada cambio de equipo aprobado que el jugador todavía no hizo en el juego es un paso **«EQUIPAR en el perfil …»**: qué pieza sale, cuál entra, su nombre en el juego y sus valores para reconocerla, y el attunement que lleva.
-- Los pasos de builds en espera siguen listados como Pendientes para avisar cuándo se pueden hacer; el jugador decide si los hace según su material.
+- Cada cambio de equipo aprobado que el jugador todavía no hizo en el juego es un paso **«EQUIP in profile …»**: qué pieza sale, cuál entra, su nombre en el juego y sus valores para reconocerla, y el attunement que lleva.
+- Los pasos de builds en espera siguen listados como Pending para avisar cuándo se pueden hacer; el jugador decide si los hace según su material.
 - Antes de dar por cerrada una build, verificar que todos los cambios restantes estén cubiertos por un paso o explicados como no resolubles (pieza relayeada, límite de pieza).
 
 ## Hoja sugerida
 
-- **Resumen**: un perfil por fila (orden de prioridad) con piezas, líneas, cambios, qué sobra, qué falta y Control; controles de nombres repetidos. Todo fórmula.
-- **Builds**: cada perfil con su color (PvP en tono más claro), estado tomado de Resumen, sus 8 piezas y sus pasos pendientes.
-- **Inventario**: una fila por pieza, ordenada por slot (en uso primero): slot, tier, relay, 5 líneas, línea R, una casilla por perfil, nombre en el juego, notas y valores.
-- **Pasos**: solo los pendientes, ordenados por la prioridad de los perfiles, con el color de su build (si es de varias builds, la mezcla). Columnas: Para · Estado · Disponible (último retuneo + 3 días) · Pieza · Línea R hoy · Buscar · También sirve · Resultado · Último retuneo · Paso (el número, al final).
-- **Historial**: los pasos hechos o descartados, con su resultado o el motivo. La fila se mueve ahí cuando el paso se cierra.
-- **Comparación**: un perfil a la vez, línea por línea.
-- **Guías**: totales por perfil; los PvP calculados desde el PvE.
-- **Cómo usar**: instrucciones de la hoja (no reglas del juego).
+- **Summary**: un perfil por fila (orden de prioridad) con piezas, líneas, cambios, qué sobra, qué falta y Control; controles de nombres repetidos. Todo fórmula.
+- **Builds**: cada perfil con su color (PvP en tono más claro), estado tomado de Summary, sus 8 piezas y sus pasos pendientes.
+- **Inventory**: una fila por pieza, ordenada por slot (en uso primero): slot, tier, relay, 5 líneas, línea R, una casilla por perfil, nombre en el juego, notas y valores.
+- **Steps**: solo los pendientes, ordenados por la prioridad de los perfiles, con el color de su build (si es de varias builds, la mezcla). Columnas: For · Status · Available (último retuneo + 3 días) · Piece · Line R today · Looking for · Also works · Result · Last retune · Step (el número, al final).
+- **History**: los pasos hechos o descartados, con su resultado o el motivo. La fila se mueve ahí cuando el paso se cierra.
+- **Comparison**: un perfil a la vez, línea por línea.
+- **Guides**: totales por perfil, con números (los PvP también; ver «Perfiles PvE y PvP»).
+- **How to use**: instrucciones de la hoja (no reglas del juego).
 - **Qué se escribe y qué no**: blanco, lo escribe el jugador; amarillo, lo primero que se completa; gris, calculado (la hoja rechaza lo que se escribe ahí). Claude escribe solo en celdas blancas o amarillas y, si el jugador pregunta dónde va un dato, se lo dice por color y pestaña.
-- **Hoja en inglés.** Hay dos plantillas con las mismas pestañas y columnas: `wwm-hoja-de-builds.xlsx` (español) y `wwm-builds-sheet.xlsx` (inglés). Equivalencias de pestañas: Resumen = Summary, Builds = Builds, Inventario = Inventory, Pasos = Steps, Historial = History, Comparación = Comparison, Guías = Guides, Cómo usar = How to use; esta skill las nombra en español. Si el jugador usa la hoja en inglés, lo que se escribe en ella va en inglés: «SEARCH [piece] for [build]» en lugar de «BUSCAR [pieza] para [build]», «EQUIP in profile …» en lugar de «EQUIPAR en el perfil …», estados Pending · Done · Discarded, relay Yes · No · Origin y slots Disc, Pendant, Helm, Chest, Fan, Umbrella, Drum, Spear (Greaves, Bracer y Mo Blade no cambian).
+- **Una sola plantilla, en inglés**: `wwm-builds-sheet.xlsx`. Los valores que usan las fórmulas y los desplegables van en inglés: slots (Fan, Umbrella, Mo Blade, Spear, Drum, Disc, Pendant, Helm, Chest, Greaves, Bracer), relay Yes · No · Origin, estados Pending · Done · Discarded, y SEARCH y EQUIP al principio de un paso. Las notas y las descripciones de los pasos van en el idioma del jugador.
+
+### Cómo completa Claude la hoja
+
+- **Carga inicial**: el jugador trae sus datos como los tenga (otra hoja, una versión anterior de esta, capturas, una lista). Claude los pasa a la plantilla sin herramientas especiales: perfiles en orden de prioridad, guías, piezas con sus casillas, pasos e historial. Si algo no se puede leer o no tiene lugar en la plantilla, preguntar en vez de suponer.
+- **Escribir** solo en celdas blancas y amarillas, con los valores de los desplegables, sin borrar fórmulas ni validaciones (con openpyxl, abriendo la plantilla o la hoja del jugador).
+- **Recalcular antes de leerla o entregarla**: con LibreOffice, agregando los valores calculados a la hoja sin cambiar formato ni validaciones (el `recalc.py` de la skill de xlsx lo hace). Sin recalcular, Summary y Builds se ven vacíos y el optimizador no lee la hoja. Después, comprobar que ninguna fórmula da error y que Control está en OK.
+- **Entregarla** como archivo en la conversación, con un resumen de qué cambió (pestaña, fila, antes → después), y pedirle al jugador que lo revise contra el juego: él es quien confirma que los datos están bien. La próxima conversación empieza con esa hoja.

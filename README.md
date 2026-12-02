@@ -20,11 +20,11 @@ The work that used to be done by hand (counting lines against the guide, decidin
 | Folder | Contents |
 |---|---|
 | `skill/wwm-planner/` | The skill (`SKILL.md`): game rules and working method |
-| `plantilla/` | The blank spreadsheet (`.xlsx`), in English and Spanish, with inventory, builds, steps, history, comparison and guides |
+| `plantilla/` | The blank spreadsheet (`.xlsx`, in English) with inventory, builds, steps, history, comparison and guides |
 | `src/wwm_planner/` | The optimizer the skill runs (Python), with its documentation in `docs/` |
 | `tools/build_skill.py` | Builds the skill zip: `SKILL.md` plus a copy of the optimizer |
 
-The skill is written in Spanish; the spreadsheet comes in English and Spanish. Claude reads both without trouble and **answers in the player's language**, so you can talk to it in English.
+The skill is written in Spanish and the spreadsheet in English. Claude reads both without trouble and **answers in the player's language**, so you can talk to it in English.
 
 ## Getting started
 
@@ -49,21 +49,21 @@ This writes `dist/wwm-planner.zip`.
 
 The optimizer needs `numpy`, `scipy` and `openpyxl` where Claude runs it; if they are missing, Claude tells you and asks before checking by hand.
 
-### 2. Set up the spreadsheet
+### 2. Bring your data
 
-Open `plantilla/wwm-builds-sheet.xlsx` in **Google Sheets**, **Excel** (2010 or later) or **LibreOffice**.
+You don't have to fill in the spreadsheet by hand. Bring your data as you have it (your own sheet, screenshots of each piece, a list) and Claude fills in the template `plantilla/wwm-builds-sheet.xlsx` and hands it back in the conversation. **Check it against the game**: every piece, every profile box and every guide. Claude can make mistakes copying data, and you are the one who confirms it is right. After that, Claude updates the sheet with every change and tells you what it changed.
+
+To fill it in yourself, open the template in **Google Sheets**, **Excel** (2010 or later) or **LibreOffice**:
 
 1. In **Summary**, replace the profile names (yellow cells) with yours, in priority order. The rest of the sheet takes them from there.
 2. In **Guides**, enter how many lines of each type each profile's guide asks for (they must add up to 40).
-3. In **Inventory**, enter your pieces, or ask Claude to enter them from screenshots.
+3. In **Inventory**, enter your pieces.
 
-The **How to use** tab explains each part.
+White cells are yours, yellow ones come first and grey ones are calculated. The **How to use** tab explains each part.
 
 ### 3. Work with Claude
 
-In the first conversation, Claude introduces itself, explains how the work goes and asks what the sheet doesn't say (which builds you use, which guide each one follows, your priority order). Upload the updated sheet at the start of every conversation.
-
-Before uploading the sheet, open it and save it in Excel or Google Sheets: that computes the Summary.
+In the first conversation, Claude introduces itself, explains how the work goes and asks what the sheet doesn't say (which builds you use, which guide each one follows, your priority order). Upload the last sheet Claude gave you at the start of every conversation.
 
 Useful prompts (you can also ask in your own words):
 

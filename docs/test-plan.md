@@ -282,8 +282,13 @@ Checklist (one row per eval, pass/fail):
       checks each proposed retune against the rules, previews and history, and searches by hand
       when a profile cannot improve; says it matches or lists each difference; does a full manual
       analysis only when asked (R-VER-01b).
-- [ ] When the Resumen has no values, says so first and asks to open, save and upload the sheet
-      again (R-VER-01b).
+- [ ] When the sheet has no computed values, recalculates it before reading it, without asking
+      the player to open and save it (R-VER-01b).
+- [ ] Fills the English template from whatever the player brings (another sheet, screenshots, a
+      list), writes only white and yellow cells with dropdown values, writes a derived PvP guide
+      as numbers and asks to confirm it, recalculates, and hands the file back with what changed.
+- [ ] Names new pieces with the slot in English (Disc · J+H+T+W, Helm D, SEARCH [piece] for
+      [build]); keeps the names pieces already have.
 - [ ] The first answer follows the order of «Primera conversación» (R-FIRST-01..04).
 - [ ] Explains the English report in the player's language.
 - [ ] Before each retune: names the library, what can roll and its odds, and asks for the

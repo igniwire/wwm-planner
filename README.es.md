@@ -20,7 +20,7 @@ El trabajo que antes se hacía a mano (contar líneas contra la guía, decidir q
 | Carpeta | Contenido |
 |---|---|
 | `skill/wwm-planner/` | La skill (`SKILL.md`): reglas del juego y método de trabajo |
-| `plantilla/` | La hoja vacía (`.xlsx`), en español y en inglés, con inventario, builds, pasos, historial, comparación y guías |
+| `plantilla/` | La hoja vacía (`.xlsx`, en inglés) con inventario, builds, pasos, historial, comparación y guías |
 | `src/wwm_planner/` | El optimizador que corre la skill (Python), con su documentación en `docs/` (en inglés) |
 | `tools/build_skill.py` | Arma el zip de la skill: `SKILL.md` más una copia del optimizador |
 
@@ -47,21 +47,21 @@ Eso genera `dist/wwm-planner.zip`.
 
 El optimizador necesita `numpy`, `scipy` y `openpyxl` donde lo corre Claude; si faltan, Claude te avisa y te pregunta antes de verificar a mano.
 
-### 2. Preparar la hoja
+### 2. Traer tus datos
 
-Abre `plantilla/wwm-builds-sheet.xlsx` (en inglés) en **Google Sheets**, **Excel** (2010 o posterior) o **LibreOffice**.
+No hace falta completar la hoja a mano. Trae tus datos como los tengas (tu propia hoja, capturas de cada pieza, una lista) y Claude completa la plantilla `plantilla/wwm-builds-sheet.xlsx` y te la devuelve en la conversación. **Revísala contra el juego**: cada pieza, cada casilla de perfil y cada guía. Claude puede equivocarse al copiar datos, y eres tú quien confirma que están bien. Después, Claude actualiza la hoja con cada cambio y te dice qué cambió.
 
-1. En **Resumen**, cambia los nombres de los perfiles (celdas amarillas) por los tuyos, en orden de prioridad. El resto de la hoja los toma de ahí.
-2. En **Guías**, carga cuántas líneas de cada tipo pide la guía de cada perfil (tienen que sumar 40).
-3. En **Inventario**, carga tus piezas o pídele a Claude que las cargue desde capturas.
+Para completarla tú, abre la plantilla (está en inglés) en **Google Sheets**, **Excel** (2010 o posterior) o **LibreOffice**:
 
-La pestaña **Cómo usar** explica cada parte.
+1. En **Summary**, cambia los nombres de los perfiles (celdas amarillas) por los tuyos, en orden de prioridad. El resto de la hoja los toma de ahí.
+2. En **Guides**, carga cuántas líneas de cada tipo pide la guía de cada perfil (tienen que sumar 40).
+3. En **Inventory**, carga tus piezas.
+
+Las celdas blancas son tuyas, las amarillas van primero y las grises se calculan. La pestaña **How to use** explica cada parte.
 
 ### 3. Trabajar con Claude
 
-En la primera conversación, Claude se presenta, explica cómo se trabaja y te pregunta lo que la hoja no dice (qué builds usas, qué guía sigue cada una, el orden de prioridad). Sube la hoja actualizada al empezar cada conversación.
-
-Antes de subir la hoja, ábrela y guárdala en Excel o Google Sheets: así se calcula el Resumen.
+En la primera conversación, Claude se presenta, explica cómo se trabaja y te pregunta lo que la hoja no dice (qué builds usas, qué guía sigue cada una, el orden de prioridad). Sube la última hoja que te dio Claude al empezar cada conversación.
 
 Frases útiles (también puedes pedir las cosas con tus palabras):
 

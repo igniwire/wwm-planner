@@ -71,8 +71,6 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 
 ## Known limitations
 
-- The skill (`SKILL.md`) still names the Spanish sheet and writes Spanish values (`BUSCAR`,
-  `Pendiente`); it needs an approved `SKILL.md` change.
 - `Excluded in R` is not in the player's sheet or the blank template yet.
 - A piece is frozen only when its `Relay` column is `Yes`; the reader does not look at the Tier
   (`SKILL.md`, "Relay": Tier 100 origin pieces are not frozen).
