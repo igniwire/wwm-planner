@@ -37,7 +37,8 @@ source_paths = ["src/wwm_planner/"]
 only_mutate = ["src/wwm_planner/domain/*", "src/wwm_planner/retuning/*"]
 pytest_add_cli_args_test_selection = ["tests/"]
 # Each mutant runs only the fast tests: no brute-force cross-check, no LibreOffice, no zip build and
-# no command line in a new process (it would not even run the mutant). The full suite runs in ci.yml.
+# no command line in a new process (it would not even run the mutant), and nothing that reads
+# .github/ (mutmut does not copy it). The full suite runs in ci.yml.
 pytest_add_cli_args = [
     "--ignore=tests/unit/test_brute_force_cross_check.py",
     "--ignore=tests/test_sheet_in_libreoffice.py",
@@ -45,6 +46,7 @@ pytest_add_cli_args = [
     "--ignore=tests/test_template_layout.py",
     "--ignore=tests/test_clean_xlsx.py",
     "--ignore=tests/test_mutation_score.py",
+    "--ignore=tests/test_workflows.py",
     "-k", "not command_line",
 ]
 # The packaging, tool and template tests read these from the repository root.

@@ -13,8 +13,17 @@ WORKFLOWS = sorted((REPOSITORY / ".github" / "workflows").glob("*.yml"))
 FIRST_NODE_24_MAJOR = {"actions/checkout": 5, "actions/setup-python": 6, "actions/upload-artifact": 5}
 GITHUB_JOB_LIMIT_MINUTES = 360
 MUTATED_PATHS = ["src/wwm_planner/domain/*", "src/wwm_planner/retuning/*"]
+# What mutmut copies into mutants/ besides also_copy: a test reading anything else fails there.
+MUTMUT_ALWAYS_COPIES = {"src", "tests", "pyproject.toml"}
+# A path a test reads from the repository root: Path(HERE).parent / "x", os.pardir, "x" or REPOSITORY / "x".
+REPOSITORY_PATH = re.compile(r'(?:parent\s*/\s*|os\.pardir,\s*|REPOSITORY\s*/\s*)"([^"]+)"')
 SLOW_TESTS = ["tests/unit/test_brute_force_cross_check.py", "tests/test_sheet_in_libreoffice.py",
               "tests/test_build_skill.py"]
+
+
+def test_the_workflows_are_found():
+    """The next test is parametrized on them: with none it would be skipped, not failed."""
+    assert WORKFLOWS
 
 
 @pytest.mark.parametrize("workflow", WORKFLOWS, ids=lambda path: path.name)
@@ -47,3 +56,17 @@ def test_mutmut_leaves_out_the_slow_tests_and_they_still_exist(mutmut_settings):
                if argument.startswith("--ignore=")]
     assert set(SLOW_TESTS) <= set(ignored)
     assert [path for path in ignored if not (REPOSITORY / path).exists()] == []
+
+
+def test_every_test_mutmut_runs_finds_the_files_it_reads(mutmut_settings):
+    """mutmut runs the tests in a copy of the repository with only src/, tests/, pyproject.toml
+    and also_copy: a test that reads anything else (as .github/ once was) stops the whole run
+    before any mutant is tested."""
+    copied = MUTMUT_ALWAYS_COPIES | {path.rstrip("/") for path in mutmut_settings["also_copy"]}
+    ignored = {argument.removeprefix("--ignore=") for argument in mutmut_settings["pytest_add_cli_args"]
+               if argument.startswith("--ignore=")}
+    tests = REPOSITORY / "tests"
+    missing = {f"{path.relative_to(REPOSITORY).as_posix()}: {top}"
+               for path in tests.rglob("*.py") if path.relative_to(REPOSITORY).as_posix() not in ignored
+               for top in REPOSITORY_PATH.findall(path.read_text(encoding="utf-8")) if top not in copied}
+    assert missing == set()
