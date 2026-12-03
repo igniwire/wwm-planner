@@ -34,46 +34,21 @@ from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.profile import Profile, pvp_guide
 
 
-@dataclass(frozen=True)
-class SheetLayout:
-    """The tab names, headers and values of the sheet."""
-
-    summary_tab: str
-    inventory_tab: str
-    guides_tab: str
-    profile_header: str
-    changes_header: str
-    extra_header: str
-    missing_header: str
-    piece_header: str
-    line_header_prefix: str
-    retuned_line_header: str
-    excluded_outcomes_header: str
-    relayed_value: str
-    # Every value the Relay dropdown offers; any other value stops the reading, because a
-    # relayed piece read as not relayed would get retunes the game refuses.
-    relay_values: tuple[str, ...]
-    slot_header: str = "Slot"
-    relay_header: str = "Relay"
-    guide_total_row: str = "Total"
-
-    @property
-    def line_headers(self) -> tuple[str, ...]:
-        return tuple(f"{self.line_header_prefix} {number}"
-                     for number in range(1, LINES_PER_PIECE + 1))
-
-    @property
-    def required_inventory_headers(self) -> tuple[str, ...]:
-        return (self.piece_header, self.slot_header, self.relay_header, *self.line_headers,
-                self.retuned_line_header)
-
-
-SHEET_LAYOUT = SheetLayout(
-    summary_tab="Summary", inventory_tab="Inventory", guides_tab="Guides",
-    profile_header="Profile", changes_header="Changes today", extra_header="Extra",
-    missing_header="Missing", piece_header="Piece", line_header_prefix="Line",
-    retuned_line_header="Line R", excluded_outcomes_header="Excluded in R", relayed_value="Yes",
-    relay_values=("Yes", "No", "Origin"))
+# The template's tab names, headers and values (mapped to the domain only in this module).
+SUMMARY_TAB, INVENTORY_TAB, GUIDES_TAB = "Summary", "Inventory", "Guides"
+PROFILE_HEADER = "Profile"
+CHANGES_HEADER, EXTRA_HEADER, MISSING_HEADER = "Changes today", "Extra", "Missing"
+PIECE_HEADER, SLOT_HEADER, RELAY_HEADER = "Piece", "Slot", "Relay"
+LINE_HEADERS: tuple[str, ...] = tuple(f"Line {number}" for number in range(1, LINES_PER_PIECE + 1))
+RETUNED_LINE_HEADER = "Line R"
+EXCLUDED_OUTCOMES_HEADER = "Excluded in R"
+REQUIRED_INVENTORY_HEADERS: tuple[str, ...] = (
+    PIECE_HEADER, SLOT_HEADER, RELAY_HEADER, *LINE_HEADERS, RETUNED_LINE_HEADER)
+GUIDE_TOTAL_ROW = "Total"
+RELAYED_VALUE = "Yes"
+# Every value the Relay dropdown offers; any other value stops the reading, because a relayed
+# piece read as not relayed would get retunes the game refuses.
+RELAY_VALUES: tuple[str, ...] = ("Yes", "No", "Origin")
 
 # The tab that tells the old Spanish sheet, which is no longer read.
 OLD_SPANISH_SUMMARY_TAB = "Resumen"
@@ -142,7 +117,7 @@ class XlsxRepository(InventoryRepository):
 
     def _tab(self, name: str) -> Worksheet:
         sheetnames = self._workbook.sheetnames
-        if (name == SHEET_LAYOUT.summary_tab and name not in sheetnames
+        if (name == SUMMARY_TAB and name not in sheetnames
                 and OLD_SPANISH_SUMMARY_TAB in sheetnames):
             raise DataError(f"This is the old Spanish sheet (it has a {OLD_SPANISH_SUMMARY_TAB} tab): "
                             f"the optimizer reads only the English template. Copy the data into "
@@ -156,21 +131,20 @@ class XlsxRepository(InventoryRepository):
     @cached_property
     def _summary_rows(self) -> dict[str, SummaryRow]:
         """Read once: load() takes the profile names, summary() the computed values."""
-        layout = SHEET_LAYOUT
-        tab = self._tab(layout.summary_tab)
-        header_row = _find_header_row(tab, layout.profile_header)
+        tab = self._tab(SUMMARY_TAB)
+        header_row = _find_header_row(tab, PROFILE_HEADER)
         headers = _headers(tab, header_row)
         rows = {}
         row = header_row + 1
         while tab.cell(row, 1).value:
             name = str(tab.cell(row, 1).value).strip()
             rows[name] = SummaryRow(
-                changes=_cell(tab, row, headers, layout.changes_header),
-                extra=_counts_or_none(tab, row, headers, layout.extra_header),
-                missing=_counts_or_none(tab, row, headers, layout.missing_header))
+                changes=_cell(tab, row, headers, CHANGES_HEADER),
+                extra=_counts_or_none(tab, row, headers, EXTRA_HEADER),
+                missing=_counts_or_none(tab, row, headers, MISSING_HEADER))
             row += 1
         if not rows:
-            raise DataError(f"The {layout.summary_tab} tab has no profiles")
+            raise DataError(f"The {SUMMARY_TAB} tab has no profiles")
         return rows
 
     # --- Guides -------------------------------------------------------------------------
@@ -178,15 +152,14 @@ class XlsxRepository(InventoryRepository):
     def _guides(self, profile_names: list[str]
                 ) -> tuple[dict[str, dict[str, int]], dict[str, str]]:
         """(profile name -> guide, PvP profile name -> the PvE profile its guide came from)."""
-        layout = SHEET_LAYOUT
-        tab = self._tab(layout.guides_tab)
+        tab = self._tab(GUIDES_TAB)
         headers = _headers(tab, HEADER_ROW)
         columns = {name: column for name, column in headers.items() if column > 0}
         counts: dict[str, dict[str, int]] = {name: {} for name in columns}
         row = FIRST_DATA_ROW
         while True:
             guide_row = tab.cell(row, 1).value
-            if guide_row is None or str(guide_row).strip() == layout.guide_total_row:
+            if guide_row is None or str(guide_row).strip() == GUIDE_TOTAL_ROW:
                 break
             for name, column in columns.items():
                 count = tab.cell(row, column + 1).value
@@ -194,39 +167,37 @@ class XlsxRepository(InventoryRepository):
                     counts[name][str(guide_row).strip()] = int(count)
             row += 1
         _stop_on_columns_without_profile(
-            layout.guides_tab, [name for name, guide in counts.items() if guide], profile_names,
-            layout)
+            GUIDES_TAB, [name for name, guide in counts.items() if guide], profile_names)
         guides = {name: counts.get(name, {}) for name in profile_names}
         derived_from = _derive_unsaved_pvp_guides(guides)
         for name, guide in guides.items():
             if not guide:
                 raise DataError(f"Could not find the guide for {name} "
-                                f"in the {layout.guides_tab} tab")
+                                f"in the {GUIDES_TAB} tab")
         return guides, derived_from
 
     # --- Inventory --------------------------------------------------------------------
 
     def _inventory(self, profile_names: list[str]
                    ) -> tuple[dict[str, Piece], dict[str, list[str]]]:
-        layout = SHEET_LAYOUT
-        tab = self._tab(layout.inventory_tab)
+        tab = self._tab(INVENTORY_TAB)
         headers = _headers(tab, HEADER_ROW)
-        missing_headers = [h for h in layout.required_inventory_headers if h not in headers]
+        missing_headers = [h for h in REQUIRED_INVENTORY_HEADERS if h not in headers]
         if missing_headers:
-            raise DataError(f"The {layout.inventory_tab} tab is missing columns: "
+            raise DataError(f"The {INVENTORY_TAB} tab is missing columns: "
                             f"{missing_headers}")
         pieces: dict[str, Piece] = {}
         equipped: dict[str, list[str]] = {name: [] for name in profile_names}
         # A checkbox cell holds True; no other inventory column does.
         checkbox_columns: set[str] = set()
         for values in tab.iter_rows(min_row=FIRST_DATA_ROW, values_only=True):
-            name = values[headers[layout.piece_header]]
+            name = values[headers[PIECE_HEADER]]
             if not name:
                 continue
             name = str(name).strip()
             if name in pieces:
-                raise DataError(f"Duplicate piece in the {layout.inventory_tab} tab: {name}")
-            pieces[name] = _piece(name, values, headers, layout)
+                raise DataError(f"Duplicate piece in the {INVENTORY_TAB} tab: {name}")
+            pieces[name] = _piece(name, values, headers)
             checkbox_columns.update(header for header, column in headers.items()
                                     if values[column] is True)
             for profile_name in profile_names:
@@ -234,29 +205,26 @@ class XlsxRepository(InventoryRepository):
                                                               values[headers[profile_name]]):
                     equipped[profile_name].append(name)
         _stop_on_columns_without_profile(
-            layout.inventory_tab, [h for h in headers if h in checkbox_columns], profile_names,
-            layout)
+            INVENTORY_TAB, [h for h in headers if h in checkbox_columns], profile_names)
         return pieces, equipped
 
 
-def _piece(name: str, values: tuple[Any, ...], headers: dict[str, int],
-           layout: SheetLayout) -> Piece:
-    lines = tuple(str(values[headers[header]] or "").strip() for header in layout.line_headers)
-    retuned_line = _retuned_line(name, values[headers[layout.retuned_line_header]], layout)
-    excluded, history_known = _retune_history(values, headers, layout, retuned_line)
-    slot = str(values[headers[layout.slot_header]]).strip()
+def _piece(name: str, values: tuple[Any, ...], headers: dict[str, int]) -> Piece:
+    lines = tuple(str(values[headers[header]] or "").strip() for header in LINE_HEADERS)
+    retuned_line = _retuned_line(name, values[headers[RETUNED_LINE_HEADER]])
+    excluded, history_known = _retune_history(values, headers, retuned_line)
+    slot = str(values[headers[SLOT_HEADER]]).strip()
     return Piece(name=name, slot=slot, lines=lines,
-                 relayed=_relay(name, values[headers[layout.relay_header]], layout)
-                 == layout.relayed_value,
+                 relayed=_relay(name, values[headers[RELAY_HEADER]]) == RELAYED_VALUE,
                  retuned_line=retuned_line, excluded_outcomes=excluded,
                  retune_history_known=history_known)
 
 
-def _relay(name: str, value: Any, layout: SheetLayout) -> str:
+def _relay(name: str, value: Any) -> str:
     text = str(value if value is not None else "").strip()
-    if text not in layout.relay_values:
-        raise DataError(f"{name}: {layout.relay_header} says '{text}' "
-                        f"(must be {', '.join(layout.relay_values[:-1])} or {layout.relay_values[-1]})")
+    if text not in RELAY_VALUES:
+        raise DataError(f"{name}: {RELAY_HEADER} says '{text}' "
+                        f"(must be {', '.join(RELAY_VALUES[:-1])} or {RELAY_VALUES[-1]})")
     return text
 
 
@@ -272,31 +240,31 @@ def _box_is_ticked(piece: str, profile: str, value: Any) -> bool:
                     f"(must be a ticked or unticked checkbox: TRUE or FALSE)")
 
 
-def _retune_history(values: tuple[Any, ...], headers: dict[str, int], layout: SheetLayout,
+def _retune_history(values: tuple[Any, ...], headers: dict[str, int],
                     retuned_line: int | None) -> tuple[frozenset[str], bool]:
     """(outcomes recorded as retuned out, whether the R-line history is known). Without the
     optional column, or with "?" in it, the history of a piece with an R line is unknown."""
-    if layout.excluded_outcomes_header not in headers:
+    if EXCLUDED_OUTCOMES_HEADER not in headers:
         return frozenset(), retuned_line is None
-    cell = values[headers[layout.excluded_outcomes_header]]
+    cell = values[headers[EXCLUDED_OUTCOMES_HEADER]]
     entries = [entry.strip() for entry in str(cell or "").split(",") if entry.strip()]
     history_known = retuned_line is None or UNKNOWN_HISTORY_MARK not in entries
     return frozenset(entry for entry in entries if entry != UNKNOWN_HISTORY_MARK), history_known
 
 
-def _retuned_line(name: str, value: Any, layout: SheetLayout) -> int | None:
+def _retuned_line(name: str, value: Any) -> int | None:
     """The R line number, or None when the cell is empty. Piece checks that it is 2 to 5."""
     text = str(value if value is not None else "").strip()
     if not text:
         return None
     if text.isdigit():
         return int(text)
-    raise DataError(f"{name}: {layout.retuned_line_header} says '{text}' "
+    raise DataError(f"{name}: {RETUNED_LINE_HEADER} says '{text}' "
                     f"(must be a line number from 2 to 5, or empty)")
 
 
 def _stop_on_columns_without_profile(tab_name: str, used_columns: list[str],
-                                     profile_names: list[str], layout: SheetLayout) -> None:
+                                     profile_names: list[str]) -> None:
     """A profile column (a guide with counts, or checked boxes) whose profile is not in the
     summary tab would be dropped without a word: an empty row between profiles ends the list
     there, so every profile below it would vanish."""
@@ -304,7 +272,7 @@ def _stop_on_columns_without_profile(tab_name: str, used_columns: list[str],
     if orphans:
         not_profiles = "which is not a profile" if len(orphans) == 1 else "which are not profiles"
         raise DataError(f"The {tab_name} tab has a column for {', '.join(orphans)}, {not_profiles} "
-                        f"in the {layout.summary_tab} tab (is there an empty row between the "
+                        f"in the {SUMMARY_TAB} tab (is there an empty row between the "
                         f"profiles, or a column left for a profile you removed?)")
 
 

@@ -51,7 +51,7 @@ Each package may import only from the packages above it in this list:
 8. `__main__` imports everything it wires, inside the functions that use it, for the same reason.
 
 Sheet names (tabs, headers, slot values) appear only in `adapters/xlsx_repository.py`, in its
-`SheetLayout`. The blank template,
+module constants (`SUMMARY_TAB`, `PIECE_HEADER`…). The blank template,
 `plantilla/wwm-builds-sheet.xlsx`, is in English; Claude fills it with openpyxl and recalculates it
 with LibreOffice in claude.ai, so its formulas use no function newer than Excel 2010 (none with the
 `_xlfn.` prefix: they give #NAME? in an older Excel), only functions LibreOffice 24.2 computes and
