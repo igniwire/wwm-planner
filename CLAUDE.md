@@ -125,9 +125,9 @@ Patterns and why:
   builds, and recalculates the template in LibreOffice 24.2 (the version in claude.ai); `mutation.yml` runs mutmut on the game rules (`domain/`, `retuning/`) with the fast tests, weekly and on demand, capped at 2 hours (score in the job summary, information
   only); `release.yml` attaches `dist/wwm-planner.zip` to a GitHub release when a `v*` tag is pushed.
 
-## Current state (2026-12-02, end of day)
+## Current state (2026-12-03)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **388 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **430 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. The fixture
   generator and `tools/` are in English too (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
@@ -160,9 +160,22 @@ Patterns and why:
     it back; the player checks it. Formulas: nothing newer than Excel 2010 (no `_xlfn.`: TEXTJOIN
     gave #NAME? in the owner's Excel), nothing LibreOffice 24.2 lacks (the claude.ai version), no
     dynamic arrays. `tests/test_sheet_in_libreoffice.py` checks it; a CI job runs it. The reader
-    needs computed values (profile names in Guides and Inventory headers are formulas).
+    needs computed values (profile names in Guides and Inventory headers are formulas) and says
+    to recalculate a sheet that lacks them. The skill zip carries the template as
+    `assets/wwm-builds-sheet.xlsx`.
+  - The reader is strict where a wrong reading would cost a retune: Relay must be Yes, No or
+    Origin; a profile box must be a real checkbox (text, even TRUE, stops the reading).
+  - Guard tests: `test_architecture.py` (layer imports, score dimensions in step),
+    `test_skill_names_the_template.py` (SKILL.md uses the template's column names),
+    `test_workflows.py` (Node 24 actions, mutation job limits, every test mutmut runs finds its
+    files). mutmut mutates only `domain/` and `retuning/` against the fast tests.
   - New piece names use the English slot (Disc · J+H+T+W, Helm D, SEARCH [piece] for [build]);
     existing names stay until the player changes them (owner, 2026-12-02).
+- Open question (owner, 2026-12-03): how PvP profiles are built. A player may not care about PvP,
+  may want a PvP build tuned differently from PvE, or may not use one at all; deriving a PvP
+  guide by default imposes it on the player and on the calculation. Review before changing
+  anything PvP-related (the reader's `_derive_unsaved_pvp_guides`, SKILL.md «Perfiles PvE y PvP»,
+  the template's PvP rows).
 - Known limitations: the R-line history is often incomplete (sheet column `Excluded in R`, "?" for
   unknown, is proposed but not yet in the player's sheet).
 
