@@ -21,7 +21,7 @@ from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.worksheet import Worksheet
 from template_filling import (
     PENDING_STEP,
-    PENDING_STEP_PROFILE,
+    PENDING_STEP_PROFILES,
     SUMMARY_FIRST_ROW,
     fill_template,
 )
@@ -165,13 +165,13 @@ def test_each_build_lists_the_pieces_its_profile_equips(recalculated):
         assert sorted(name for name in shown if name) == sorted(profile.equipped), profile.name
 
 
-def test_a_pending_step_shows_only_in_the_build_it_is_for(recalculated):
+def test_a_pending_step_shows_only_in_the_builds_it_is_for(recalculated):
     inventory, values, _, _ = recalculated
     for offset, profile in enumerate(inventory.profiles):
         builds, top = builds_block(values, offset)
         step_row = top + BUILDS_FIRST_STEP_ROW - 1
         shown = [builds.cell(step_row, column).value for column in range(1, BUILDS_STEP_COLUMNS + 1)]
-        if offset == PENDING_STEP_PROFILE:
+        if offset in PENDING_STEP_PROFILES:
             assert shown == [str(PENDING_STEP["number"]), PENDING_STEP["piece"], PENDING_STEP["line"],
                              PENDING_STEP["looking_for"]]
         else:

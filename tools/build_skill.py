@@ -5,6 +5,7 @@ Usage: python tools/build_skill.py [output.zip]      (default: dist/wwm-planner.
 Zip layout:
     wwm-planner/SKILL.md
     wwm-planner/LICENSE
+    wwm-planner/assets/wwm-builds-sheet.xlsx   the blank template Claude fills
     wwm-planner/scripts/wwm_planner/...      run from scripts/: python -m wwm_planner <sheet.xlsx>
 
 The zip is reproducible: entries are sorted and carry a fixed timestamp, so building twice from
@@ -23,6 +24,8 @@ DEFAULT_OUTPUT = REPOSITORY_ROOT / "dist" / f"{SKILL_NAME}.zip"
 
 SKILL_FILE = Path("skill") / SKILL_NAME / "SKILL.md"
 LICENSE_FILE = Path("LICENSE")
+TEMPLATE_FILE = Path("template") / "wwm-builds-sheet.xlsx"
+TEMPLATE_DESTINATION = "assets/wwm-builds-sheet.xlsx"
 PACKAGE_DIRECTORY = Path("src") / "wwm_planner"
 PACKAGE_DESTINATION = "scripts/wwm_planner"
 
@@ -55,6 +58,7 @@ def zip_entries(repository_root: Path) -> dict[str, Path]:
     entries = {
         f"{SKILL_NAME}/SKILL.md": repository_root / SKILL_FILE,
         f"{SKILL_NAME}/LICENSE": repository_root / LICENSE_FILE,
+        f"{SKILL_NAME}/{TEMPLATE_DESTINATION}": repository_root / TEMPLATE_FILE,
     }
     package = repository_root / PACKAGE_DIRECTORY
     for source in sorted(package.rglob("*.py")):

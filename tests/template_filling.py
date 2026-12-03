@@ -19,9 +19,11 @@ STEPS_FOR, STEPS_STATUS, STEPS_PIECE, STEPS_LINE_R, STEPS_LOOKING_FOR, STEPS_RET
     1, 2, 4, 5, 6, 9, 10
 COMPARISON_PROFILE_CELL = "B1"
 
-# One pending step, for the profile at this position in priority order (not the first, so a
-# step listed under every build would be caught).
-PENDING_STEP_PROFILE = 1
+# One pending step for the profiles at these positions in priority order, written in "For" as
+# SKILL.md says (comma and space). Not the first profile, and not all of them, so a step listed
+# under every build, or only under the first profile it names, would be caught.
+PENDING_STEP_PROFILES = (1, 3)
+FOR_SEPARATOR = ", "
 PENDING_STEP = {"number": 7, "piece": "Bracer P", "line": "Min Phys", "looking_for": "Max Phys"}
 PENDING_STEP_RETUNED = datetime.datetime(2026, 1, 1)
 
@@ -45,7 +47,9 @@ def fill_template(inventory: Inventory, path: Path) -> None:
         pieces.cell(row, LINE_R_COLUMN).value = piece.retuned_line
         for offset, profile in enumerate(inventory.profiles):
             pieces.cell(row, INVENTORY_FIRST_PROFILE_COLUMN + offset).value = piece.name in profile.equipped
-    step = {STEPS_FOR: inventory.profiles[PENDING_STEP_PROFILE].name, STEPS_STATUS: "Pending",
+    step = {STEPS_FOR: FOR_SEPARATOR.join(inventory.profiles[position].name
+                                          for position in PENDING_STEP_PROFILES),
+            STEPS_STATUS: "Pending",
             STEPS_PIECE: PENDING_STEP["piece"], STEPS_LINE_R: PENDING_STEP["line"],
             STEPS_LOOKING_FOR: PENDING_STEP["looking_for"], STEPS_RETUNED: PENDING_STEP_RETUNED,
             STEPS_NUMBER: PENDING_STEP["number"]}

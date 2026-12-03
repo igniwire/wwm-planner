@@ -1,15 +1,19 @@
-"""The skill zip holds SKILL.md and a copy of the optimizer that runs on its own."""
+"""The skill zip holds SKILL.md, the template and a copy of the optimizer that runs on its own."""
 import importlib.util
 import os
+import re
 import subprocess
 import sys
 import zipfile
 from pathlib import Path
 
 import pytest
-from fixture_paths import FIXTURE, HERE
+from fixture_paths import FIXTURE, HERE, TEMPLATE
 
 BUILD_SCRIPT = Path(HERE).parent / "tools" / "build_skill.py"
+SKILL = Path(HERE).parent / "skill" / "wwm-planner" / "SKILL.md"
+# A file of the skill that SKILL.md names by its path inside the skill: `assets/...` or `scripts/...`.
+SKILL_FILE_PATH = re.compile(r"`((?:assets|scripts)/[^`\s]+\.\w+)`")
 
 
 def load_build_script():
@@ -32,6 +36,20 @@ def test_zip_has_the_skill_license_and_package(built_zip):
     assert "wwm-planner/LICENSE" in names
     assert "wwm-planner/scripts/wwm_planner/__main__.py" in names
     assert "wwm-planner/scripts/wwm_planner/retuning/rules.py" in names
+
+
+def test_zip_has_the_blank_template_as_it_is_in_the_repository(built_zip):
+    output, _ = built_zip
+    with zipfile.ZipFile(output) as archive:
+        assert archive.read("wwm-planner/assets/wwm-builds-sheet.xlsx") == Path(TEMPLATE).read_bytes()
+
+
+def test_every_skill_file_skill_md_names_is_in_the_zip(built_zip):
+    """In claude.ai Claude has only the zip: a file SKILL.md sends it to must be there."""
+    _, names = built_zip
+    named = SKILL_FILE_PATH.findall(SKILL.read_text(encoding="utf-8"))
+    assert named
+    assert [path for path in named if f"wwm-planner/{path}" not in names] == []
 
 
 def test_zip_has_no_compiled_files_or_private_material(built_zip):

@@ -203,7 +203,7 @@ Biblioteca recomendada, qué puede salir, qué resultados sirven (y cuáles tamb
 4. Si una pieza de material tiene 2 o más líneas perdidas y no mejora ningún perfil, preguntarle al jugador si quiere reciclarla y explicarle por qué: qué líneas pierde, que no mejora a nadie y para qué podría servir si la guarda.
 
 ### Pasos
-- Numerados, ordenados según la prioridad de los perfiles; «For» lista los perfiles que mejora.
+- Numerados, ordenados según la prioridad de los perfiles; «For» lista los perfiles que mejora, separados por coma y espacio («Jade PvE, Jade PvP»).
 - Cada paso dice pieza, línea a cambiar (o «conseguir la pieza»), qué buscar, qué más sirve, biblioteca y efecto.
 - Cada cambio de equipo aprobado que el jugador todavía no hizo en el juego es un paso **«EQUIP in profile …»**: qué pieza sale, cuál entra, su nombre en el juego y sus valores para reconocerla, y el attunement que lleva.
 - Los pasos de builds en espera siguen listados como Pending para avisar cuándo se pueden hacer; el jugador decide si los hace según su material.
@@ -220,11 +220,11 @@ Biblioteca recomendada, qué puede salir, qué resultados sirven (y cuáles tamb
 - **Guides**: totales por perfil, con números (los PvP también; ver «Perfiles PvE y PvP»).
 - **How to use**: instrucciones de la hoja (no reglas del juego).
 - **Qué se escribe y qué no**: blanco, lo escribe el jugador; amarillo, lo primero que se completa; gris, calculado (la hoja rechaza lo que se escribe ahí). Claude escribe solo en celdas blancas o amarillas y, si el jugador pregunta dónde va un dato, se lo dice por color y pestaña.
-- **Una sola plantilla, en inglés**: `wwm-builds-sheet.xlsx`. Los valores que usan las fórmulas y los desplegables van en inglés: slots (Fan, Umbrella, Mo Blade, Spear, Drum, Disc, Pendant, Helm, Chest, Greaves, Bracer), relay Yes · No · Origin, estados Pending · Done · Discarded, y SEARCH y EQUIP al principio de un paso. Las notas y las descripciones de los pasos van en el idioma del jugador.
+- **Una sola plantilla, en inglés**: `assets/wwm-builds-sheet.xlsx`, dentro de la skill; para un jugador nuevo, Claude trabaja sobre una copia. Los valores que usan las fórmulas y los desplegables van en inglés: slots (Fan, Umbrella, Mo Blade, Spear, Drum, Disc, Pendant, Helm, Chest, Greaves, Bracer), relay Yes · No · Origin, estados Pending · Done · Discarded, y SEARCH y EQUIP al principio de un paso. Las notas y las descripciones de los pasos van en el idioma del jugador.
 
 ### Cómo completa Claude la hoja
 
-- **Carga inicial**: el jugador trae sus datos como los tenga (otra hoja, una versión anterior de esta, capturas, una lista). Claude los pasa a la plantilla sin herramientas especiales: perfiles en orden de prioridad, guías, piezas con sus casillas, pasos e historial. Si algo no se puede leer o no tiene lugar en la plantilla, preguntar en vez de suponer.
+- **Carga inicial**: el jugador trae sus datos como los tenga (otra hoja, una versión anterior de esta, capturas, una lista). Claude los pasa a la plantilla sin herramientas especiales: perfiles en orden de prioridad, guías, piezas con sus casillas, pasos e historial. En Comparison B1, el primer perfil. Si algo no se puede leer o no tiene lugar en la plantilla, preguntar en vez de suponer.
 - **Escribir** solo en celdas blancas y amarillas, con los valores de los desplegables, sin borrar fórmulas ni validaciones (con openpyxl, abriendo la plantilla o la hoja del jugador).
 - **Recalcular antes de leerla o entregarla**: con LibreOffice, agregando los valores calculados a la hoja sin cambiar formato ni validaciones (el `recalc.py` de la skill de xlsx lo hace). Sin recalcular, Summary y Builds se ven vacíos y el optimizador no lee la hoja. Después, comprobar que ninguna fórmula da error y que Check está en OK.
 - **Entregarla** como archivo en la conversación, con un resumen de qué cambió (pestaña, fila, antes → después), y pedirle al jugador que lo revise contra el juego: él es quien confirma que los datos están bien. La próxima conversación empieza con esa hoja.
