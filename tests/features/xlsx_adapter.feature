@@ -57,6 +57,18 @@ Feature: Reading the exported sheet
     Then the reading stops with "This is the old Spanish sheet (it has a Resumen tab): the optimizer reads only the English template. Copy the data into template/wwm-builds-sheet.xlsx first, then check it"
 
   @R-VER-01a
+  Scenario: A sheet saved without the values of its formulas says to recalculate it, not that a guide is missing
+    Given the sample sheet filled into the template and saved without recalculating it
+    When the sheet is read
+    Then the reading stops with "The Guides tab has no profile names in its header row: the sheet was saved without the values of its formulas. Recalculate it (LibreOffice, or open and save it in Excel) before reading it"
+
+  @R-VER-01a
+  Scenario: An empty Slot says it is empty, not "None"
+    Given the Slot of "Lanza · T" is empty
+    When the sheet is read
+    Then the reading stops with a message that starts with "Lanza · T: unknown slot '' (valid slots: Bracer, Chest"
+
+  @R-VER-01a
   Scenario: A slot the game does not have stops the reading, with the valid slots
     Given the Slot of "Lanza · T" says "Lanza"
     When the sheet is read
@@ -92,10 +104,10 @@ Feature: Reading the exported sheet
       | a text file named notes.md | Cannot open      |
 
   @R-VER-01a
-  Scenario: The blank template is read up to its first profile with no guide
+  Scenario: The blank template, never recalculated, says to recalculate it
     Given the blank template
     When the sheet is read
-    Then the reading stops with "Could not find the guide for Build 1 PvE in the Guides tab"
+    Then the reading stops with "The Guides tab has no profile names in its header row: the sheet was saved without the values of its formulas. Recalculate it (LibreOffice, or open and save it in Excel) before reading it"
 
   @R-PROF-01
   Scenario: A PvP guide with no saved value is the PvE guide with Vs. Player instead of DMG vs Boss
@@ -170,7 +182,7 @@ Feature: Reading the exported sheet
   Scenario Outline: Text in a profile box stops the reading, because the sheet's formulas count only ticked boxes
     Given the Jade PvE box of "Bracer A" says "<value>"
     When the sheet is read
-    Then the reading stops with "Bracer A: the Jade PvE box says '<value>' (must be a ticked or unticked checkbox: TRUE or FALSE)"
+    Then the reading stops with "Bracer A: the Jade PvE box holds the text '<value>' (it must be a checkbox, ticked or unticked: typed text is not a tick, not even TRUE)"
 
     Examples:
       | value     |
@@ -191,4 +203,5 @@ Feature: Reading the exported sheet
       | the sample sheet                            | 0    | output | ## 1. Jade PvE: today 1 → possible 1 · guaranteed 1   |
       | the Inventory row 3 has the piece of row 2  | 1    | errors | Error: Duplicate piece in the Inventory tab: Abanico K  |
       | the sheet has no Guides tab                 | 1    | errors | Error: The sheet has no Guides tab                    |
+      | the Relay of "Abanico K" says "Yes → No"    | 1    | errors | Error: Abanico K: Relay says 'Yes → No' (must be Yes, No or Origin) |
       | no file argument                            | 2    | errors | Usage: python -m wwm_planner <sheet.xlsx>, or --check to test the optimizer |

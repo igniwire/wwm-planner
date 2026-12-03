@@ -52,6 +52,7 @@ def test_marking_the_history_unknown_never_removes_outcomes(seed):
     piece = replace(random_piece(seed), retune_history_known=True)
     unknown = replace(piece, retune_history_known=False)
     before, after = offered_per_line(piece), offered_per_line(unknown)
+    assert any(before.values())
     assert all(set(after[n]) >= set(before[n]) for n in RETUNABLE_LINE_NUMBERS)
 
 
@@ -60,6 +61,7 @@ def test_marking_the_history_unknown_never_removes_outcomes(seed):
 def test_dropping_a_soft_rule_only_adds_outcomes(seed, dropped, monkeypatch):
     piece = random_piece(seed)
     before = offered_per_line(piece)
+    assert any(before.values())
     rules = outcomes_module.SOFT_RETUNE_RULES
     monkeypatch.setattr(outcomes_module, "SOFT_RETUNE_RULES", rules[:dropped] + rules[dropped + 1:])
     after = offered_per_line(piece)

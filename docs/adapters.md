@@ -39,15 +39,18 @@ are mapped to the domain here and nowhere else. The sheet is the English templat
 
 The profile names in the `Guides` and `Inventory` headers are formulas (`='Summary'!A4`): the
 reader needs the values a spreadsheet computed, so a sheet Claude filled is recalculated before it
-is read.
+is read. A sheet with no profile name in the `Guides` header (saved by openpyxl and never
+recalculated, like the blank template) stops with a message that says to recalculate it, not
+that a guide is missing.
 
 ## Invariants
 
 - Columns are found by header text, never by position. The summary header row is the first of
   its first 20 rows whose column A is `Profile`, alone or followed by a note in parentheses, so
   the title `Profile summary (…)` above it is not taken for it.
-- A missing required column, a missing tab, a duplicate piece, an unknown slot, a `Relay` the
-  dropdown does not offer, a profile box that is not a checkbox, a `Line R` that is not a number
+- A missing required column, a missing tab, a duplicate piece, an unknown or empty slot, a `Relay` the
+  dropdown does not offer, a profile box that is not a checkbox (text, even `TRUE`, is named as
+text), a `Line R` that is not a number
   or a file that is not an `.xlsx` raises `DataError` with a message that says what to fix. The
   old Spanish sheet (a `Resumen` tab and no `Summary`) says it must be copied into the English
   template first.

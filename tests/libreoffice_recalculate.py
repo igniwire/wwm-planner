@@ -9,6 +9,8 @@ the xlsx skill's recalc.py writes only the computed values into the original fil
 Usage: <python with uno> libreoffice_recalculate.py <soffice> <in.xlsx> <out.xlsx>
 """
 import os
+import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -72,12 +74,24 @@ def save_recalculated(context: Any, source: str, output: str) -> None:
         pass   # LibreOffice closes the connection as it quits
 
 
+def stop_process_tree(office: subprocess.Popen) -> None:
+    """soffice starts soffice.bin and exits or waits for it: killing soffice alone would leave
+    soffice.bin running, holding the temporary profile."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(office.pid)], capture_output=True)
+    else:
+        os.killpg(office.pid, signal.SIGKILL)
+    office.wait()
+
+
 def recalculate(soffice: str, source: str, output: str) -> None:
     port = free_port()
-    with tempfile.TemporaryDirectory() as profile:
+    profile = tempfile.mkdtemp()
+    try:
         office = subprocess.Popen([soffice, "--headless", "--invisible", "--nologo", "--norestore",
                                    f"-env:UserInstallation={uno.systemPathToFileUrl(profile)}",
-                                   f"--accept=socket,host={LOCALHOST},port={port};urp;"])
+                                   f"--accept=socket,host={LOCALHOST},port={port};urp;"],
+                                  start_new_session=os.name != "nt")
         try:
             save_recalculated(connect(port, office), source, output)
             try:
@@ -86,8 +100,11 @@ def recalculate(soffice: str, source: str, output: str) -> None:
                 pass   # the sheet is saved: a slow shutdown is not a failure (finally kills it)
         finally:
             if office.poll() is None:
-                office.kill()
-                office.wait()
+                stop_process_tree(office)
+    finally:
+        # A profile LibreOffice still holds must not turn a saved sheet into a failure (and
+        # LibreOffice's own Python, 3.8 on Windows, has no TemporaryDirectory(ignore_cleanup_errors)).
+        shutil.rmtree(profile, ignore_errors=True)
 
 
 if __name__ == "__main__":

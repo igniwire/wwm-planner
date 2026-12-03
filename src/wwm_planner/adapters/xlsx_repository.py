@@ -155,6 +155,7 @@ class XlsxRepository(InventoryRepository):
         tab = self._tab(GUIDES_TAB)
         headers = _headers(tab, HEADER_ROW)
         columns = {name: column for name, column in headers.items() if column > 0}
+        _stop_if_not_recalculated(GUIDES_TAB, headers, profile_names)
         counts: dict[str, dict[str, int]] = {name: {} for name in columns}
         row = FIRST_DATA_ROW
         while True:
@@ -209,11 +210,21 @@ class XlsxRepository(InventoryRepository):
         return pieces, equipped
 
 
+def _stop_if_not_recalculated(tab_name: str, headers: Mapping[str, int],
+                              profile_names: list[str]) -> None:
+    """The profile names in the Guides header are formulas: a sheet saved by openpyxl without
+    recalculating it has no value in them, and every guide would look missing."""
+    if not any(name in headers for name in profile_names):
+        raise DataError(f"The {tab_name} tab has no profile names in its header row: the sheet was "
+                        f"saved without the values of its formulas. Recalculate it (LibreOffice, "
+                        f"or open and save it in Excel) before reading it")
+
+
 def _piece(name: str, values: tuple[Any, ...], headers: dict[str, int]) -> Piece:
     lines = tuple(str(values[headers[header]] or "").strip() for header in LINE_HEADERS)
     retuned_line = _retuned_line(name, values[headers[RETUNED_LINE_HEADER]])
     excluded, history_known = _retune_history(values, headers, retuned_line)
-    slot = str(values[headers[SLOT_HEADER]]).strip()
+    slot = str(values[headers[SLOT_HEADER]] or "").strip()
     return Piece(name=name, slot=slot, lines=lines,
                  relayed=_relay(name, values[headers[RELAY_HEADER]]) == RELAYED_VALUE,
                  retuned_line=retuned_line, excluded_outcomes=excluded,
@@ -236,8 +247,9 @@ def _box_is_ticked(piece: str, profile: str, value: Any) -> bool:
         return True
     if value is False or value is None:
         return False
-    raise DataError(f"{piece}: the {profile} box says '{value}' "
-                    f"(must be a ticked or unticked checkbox: TRUE or FALSE)")
+    kind = "the text" if isinstance(value, str) else "the value"
+    raise DataError(f"{piece}: the {profile} box holds {kind} '{value}' (it must be a checkbox, "
+                    f"ticked or unticked: typed text is not a tick, not even TRUE)")
 
 
 def _retune_history(values: tuple[Any, ...], headers: dict[str, int],

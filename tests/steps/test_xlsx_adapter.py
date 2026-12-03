@@ -6,6 +6,7 @@ import sys
 import openpyxl
 from fixture_paths import FIXTURE, HERE, TEMPLATE
 from pytest_bdd import given, parsers, scenarios, then, when
+from template_filling import fill_template
 
 from wwm_planner.adapters import XlsxRepository
 from wwm_planner.domain import DataError
@@ -162,6 +163,17 @@ def retuned_line_says(sheet, tmp_path, piece, text):
 @given(parsers.parse('the Slot of "{piece}" says "{text}"'))
 def slot_says(sheet, tmp_path, piece, text):
     set_piece_cell(sheet, tmp_path, piece, "Slot", text)
+
+
+@given(parsers.parse('the Slot of "{piece}" is empty'))
+def slot_is_empty(sheet, tmp_path, piece):
+    set_piece_cell(sheet, tmp_path, piece, "Slot", None)
+
+
+@given("the sample sheet filled into the template and saved without recalculating it")
+def filled_not_recalculated(sheet, tmp_path):
+    sheet["path"] = os.path.join(tmp_path, "filled.xlsx")
+    fill_template(XlsxRepository(FIXTURE).load(), sheet["path"])
 
 
 @given(parsers.parse('the {profile} box of "{piece}" says "{text}"'))
