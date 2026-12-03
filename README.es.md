@@ -20,7 +20,7 @@ El trabajo que antes se hacía a mano (contar líneas contra la guía, decidir q
 | Carpeta | Contenido |
 |---|---|
 | `skill/wwm-planner/` | La skill (`SKILL.md`): reglas del juego y método de trabajo |
-| `plantilla/` | La hoja vacía (`.xlsx`, en inglés) con inventario, builds, pasos, historial, comparación y guías |
+| `template/` | La hoja vacía (`.xlsx`, en inglés) con inventario, builds, pasos, historial, comparación y guías |
 | `src/wwm_planner/` | El optimizador que corre la skill (Python), con su documentación en `docs/` (en inglés) |
 | `tools/build_skill.py` | Arma el zip de la skill: `SKILL.md` más una copia del optimizador |
 
@@ -49,7 +49,7 @@ El optimizador necesita `numpy`, `scipy` y `openpyxl` donde lo corre Claude; si 
 
 ### 2. Traer tus datos
 
-No hace falta completar la hoja a mano. Trae tus datos como los tengas (tu propia hoja, capturas de cada pieza, una lista) y Claude completa la plantilla `plantilla/wwm-builds-sheet.xlsx` y te la devuelve en la conversación. **Revísala contra el juego**: cada pieza, cada casilla de perfil y cada guía. Claude puede equivocarse al copiar datos, y eres tú quien confirma que están bien. Después, Claude actualiza la hoja con cada cambio y te dice qué cambió.
+No hace falta completar la hoja a mano. Trae tus datos como los tengas (tu propia hoja, capturas de cada pieza, una lista) y Claude completa la plantilla `template/wwm-builds-sheet.xlsx` y te la devuelve en la conversación. **Revísala contra el juego**: cada pieza, cada casilla de perfil y cada guía. Claude puede equivocarse al copiar datos, y eres tú quien confirma que están bien. Después, Claude actualiza la hoja con cada cambio y te dice qué cambió.
 
 Para completarla tú, abre la plantilla (está en inglés) en **Google Sheets**, **Excel** (2010 o posterior) o **LibreOffice**:
 

@@ -11,7 +11,7 @@ when several builds share one inventory. This file is the context for working on
 | Skill (game rules and working method) | `skill/wwm-planner/SKILL.md`                             | Spanish (player-facing)                                        |
 | Optimizer (full verification)         | `src/wwm_planner/` (package, `pyproject.toml`)           | English                                                        |
 | Tests                                 | `tests/`                                                 | English                                                        |
-| Blank spreadsheet template            | `plantilla/wwm-builds-sheet.xlsx`                        | English (Claude fills it; Excel 2010 functions, LibreOffice 24.2) |
+| Blank spreadsheet template            | `template/wwm-builds-sheet.xlsx`                        | English (Claude fills it; Excel 2010 functions, LibreOffice 24.2) |
 | Public docs                           | `README.md` (English) · `README.es.md` (neutral Spanish) | Both                                                           |
 | Architecture docs                     | `docs/` (one per package, `test-plan.md`, `commands.md`) | English                                                        |
 | Maintenance tools                     | `tools/`                                                 | English                                                        |
@@ -154,7 +154,7 @@ Patterns and why:
     retune (no library lists it).
   - Library odds are a range when outcomes are flagged: e.g. Bracer P line 5 → Max Phys is
     1 in 4–5 with Silkbind vs 1 in 5–6 with Bellstrike.
-  - The sheet (owner decision, 2026-12-02): one English template, `plantilla/wwm-builds-sheet.xlsx`.
+  - The sheet (owner decision, 2026-12-02): one English template, `template/wwm-builds-sheet.xlsx`.
     The player brings data in any form; Claude fills the template with openpyxl, recalculates it
     with LibreOffice (the xlsx skill's `recalc.py` in claude.ai, which keeps the guard) and hands
     it back; the player checks it. Formulas: nothing newer than Excel 2010 (no `_xlfn.`: TEXTJOIN

@@ -54,7 +54,7 @@ Feature: Reading the exported sheet
   Scenario: The old Spanish sheet stops with what to do, instead of a missing tab
     Given the sheet is the old Spanish sheet, with a Resumen tab
     When the sheet is read
-    Then the reading stops with "This is the old Spanish sheet (it has a Resumen tab): the optimizer reads only the English template. Copy the data into plantilla/wwm-builds-sheet.xlsx first, then check it"
+    Then the reading stops with "This is the old Spanish sheet (it has a Resumen tab): the optimizer reads only the English template. Copy the data into template/wwm-builds-sheet.xlsx first, then check it"
 
   @R-VER-01a
   Scenario: A slot the game does not have stops the reading, with the valid slots

@@ -20,7 +20,7 @@ The work that used to be done by hand (counting lines against the guide, decidin
 | Folder | Contents |
 |---|---|
 | `skill/wwm-planner/` | The skill (`SKILL.md`): game rules and working method |
-| `plantilla/` | The blank spreadsheet (`.xlsx`, in English) with inventory, builds, steps, history, comparison and guides |
+| `template/` | The blank spreadsheet (`.xlsx`, in English) with inventory, builds, steps, history, comparison and guides |
 | `src/wwm_planner/` | The optimizer the skill runs (Python), with its documentation in `docs/` |
 | `tools/build_skill.py` | Builds the skill zip: `SKILL.md` plus a copy of the optimizer |
 
@@ -51,7 +51,7 @@ The optimizer needs `numpy`, `scipy` and `openpyxl` where Claude runs it; if the
 
 ### 2. Bring your data
 
-You don't have to fill in the spreadsheet by hand. Bring your data as you have it (your own sheet, screenshots of each piece, a list) and Claude fills in the template `plantilla/wwm-builds-sheet.xlsx` and hands it back in the conversation. **Check it against the game**: every piece, every profile box and every guide. Claude can make mistakes copying data, and you are the one who confirms it is right. After that, Claude updates the sheet with every change and tells you what it changed.
+You don't have to fill in the spreadsheet by hand. Bring your data as you have it (your own sheet, screenshots of each piece, a list) and Claude fills in the template `template/wwm-builds-sheet.xlsx` and hands it back in the conversation. **Check it against the game**: every piece, every profile box and every guide. Claude can make mistakes copying data, and you are the one who confirms it is right. After that, Claude updates the sheet with every change and tells you what it changed.
 
 To fill it in yourself, open the template in **Google Sheets**, **Excel** (2010 or later) or **LibreOffice**:
 

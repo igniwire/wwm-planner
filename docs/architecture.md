@@ -52,7 +52,7 @@ Each package may import only from the packages above it in this list:
 
 Sheet names (tabs, headers, slot values) appear only in `adapters/xlsx_repository.py`, in its
 module constants (`SUMMARY_TAB`, `PIECE_HEADER`…). The blank template,
-`plantilla/wwm-builds-sheet.xlsx`, is in English; Claude fills it with openpyxl and recalculates it
+`template/wwm-builds-sheet.xlsx`, is in English; Claude fills it with openpyxl and recalculates it
 with LibreOffice in claude.ai, so its formulas use no function newer than Excel 2010 (none with the
 `_xlfn.` prefix: they give #NAME? in an older Excel), only functions LibreOffice 24.2 computes and
 no Excel 365 dynamic arrays (`tests/test_sheet_in_libreoffice.py`).

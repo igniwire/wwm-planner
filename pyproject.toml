@@ -48,4 +48,4 @@ pytest_add_cli_args = [
     "-k", "not command_line",
 ]
 # The packaging, tool and template tests read these from the repository root.
-also_copy = ["tools/", "skill/", "plantilla/", "LICENSE"]
+also_copy = ["tools/", "skill/", "template/", "LICENSE"]

@@ -1,6 +1,6 @@
 """Reads the build sheet exported as .xlsx (Repository + Adapter).
 
-The sheet is the English template (plantilla/wwm-builds-sheet.xlsx), which Claude fills from
+The sheet is the English template (template/wwm-builds-sheet.xlsx), which Claude fills from
 whatever the player brings; its tab names, headers and values are mapped to the domain only here.
 
 Tabs used:
@@ -121,7 +121,7 @@ class XlsxRepository(InventoryRepository):
                 and OLD_SPANISH_SUMMARY_TAB in sheetnames):
             raise DataError(f"This is the old Spanish sheet (it has a {OLD_SPANISH_SUMMARY_TAB} tab): "
                             f"the optimizer reads only the English template. Copy the data into "
-                            f"plantilla/wwm-builds-sheet.xlsx first, then check it")
+                            f"template/wwm-builds-sheet.xlsx first, then check it")
         if name not in sheetnames:
             raise DataError(f"The sheet has no {name} tab")
         return self._workbook[name]
