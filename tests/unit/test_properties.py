@@ -11,6 +11,13 @@ def all_alternatives(results):
     return [(r, a) for r in results.values() for a in r.alternatives]
 
 
+def test_every_profile_gets_at_least_one_alternative(sample_sheet, results):
+    """The other properties loop over the alternatives: with none they would pass on nothing."""
+    _, profiles, _ = sample_sheet
+    assert sorted(results) == sorted(p.name for p in profiles)
+    assert [name for name, result in results.items() if not result.alternatives] == []
+
+
 def test_eight_pieces_one_per_slot_and_40_lines(sample_sheet, results):
     pieces, profiles, _ = sample_sheet
     equipped = {p.name: p.equipped for p in profiles}
@@ -101,6 +108,7 @@ def test_build_on_hold_gets_no_retunes(sample_sheet):
     res = {r.profile_name: r
            for r in BuildVerifier(MilpSolver()).verify(
                Inventory(pieces, tuple(on_hold_profiles))).profiles}
+    assert res["Wings PvP"].alternatives
     assert all(a.retunes == [] for a in res["Wings PvP"].alternatives)
 
 

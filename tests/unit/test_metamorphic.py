@@ -41,6 +41,7 @@ def test_adding_an_exclusion_never_adds_outcomes_and_only_adds_flags(seed):
     piece = random_piece(seed)
     more = replace(piece, excluded_outcomes=piece.excluded_outcomes | {random.Random(seed).choice(POOL)})
     before, after = offered_per_line(piece), offered_per_line(more)
+    assert any(before.values())
     assert all(set(after[n]) <= set(before[n]) for n in RETUNABLE_LINE_NUMBERS)
     flags_before = flags_per_outcome(before)
     assert all(flags >= flags_before[key] for key, flags in flags_per_outcome(after).items())

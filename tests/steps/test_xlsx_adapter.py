@@ -249,7 +249,9 @@ def guide_source(read, name, source):
 
 @then("every guide adds up to 40 lines")
 def every_guide_adds_up(read):
-    assert all(sum(p.guide.values()) == LINES_PER_BUILD for p in inventory(read).profiles)
+    profiles = inventory(read).profiles
+    assert profiles
+    assert all(sum(p.guide.values()) == LINES_PER_BUILD for p in profiles)
 
 
 @then(parsers.parse('"{piece}" has "{recorded}" recorded as retuned out and its history is '

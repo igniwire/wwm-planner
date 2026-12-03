@@ -62,7 +62,9 @@ def every_formula(workbook: Workbook) -> Iterator[tuple[str, str, str]]:
 
 
 def test_the_template_uses_no_function_newer_than_excel_2010_or_missing_in_libreoffice():
-    offending = [(tab, coordinate) for tab, coordinate, text in every_formula(load_workbook(TEMPLATE))
+    formulas = list(every_formula(load_workbook(TEMPLATE)))
+    assert formulas
+    offending = [(tab, coordinate) for tab, coordinate, text in formulas
                  if NEWER_FUNCTION_PREFIX in text.upper()
                  or any(function in text.upper() for function in UNSUPPORTED_FUNCTIONS)]
     assert offending == []
@@ -111,8 +113,10 @@ def recalculated(libreoffice, tmp_path_factory) -> Recalculated:
 
 
 def test_no_formula_gives_an_error_after_the_recalculation(recalculated):
-    _, values, formulas, _ = recalculated
-    errors = [(tab, coordinate, values[tab][coordinate].value) for tab, coordinate, _ in every_formula(formulas)
+    _, values, filled, _ = recalculated
+    formulas = list(every_formula(filled))
+    assert formulas
+    errors = [(tab, coordinate, values[tab][coordinate].value) for tab, coordinate, _ in formulas
               if str(values[tab][coordinate].value).startswith(ERROR_PREFIX)]
     assert errors == []
 

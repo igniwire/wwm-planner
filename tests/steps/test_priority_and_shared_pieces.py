@@ -127,5 +127,6 @@ def same_proposal_in_both_orders(both_orders):
                     'change'))
 def proposes_no_retune(verified, name, count):
     result = verified["results"][name]
+    assert result.alternatives
     assert all(a.retunes == [] for a in result.alternatives)
     assert result.best_values["possible_changes"] == count
