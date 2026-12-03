@@ -70,7 +70,7 @@ En las respuestas siguientes, sin presentación ni frases útiles.
 
 - **No correr simuladores de DPS/HPS** salvo que el jugador lo pida.
 - **Importan las líneas, no los valores.** Los valores solo desempatan.
-- **Verificar siempre las 40 líneas** antes de dar un conteo: Control de Summary en OK y el control independiente de «Verificación completa». Si la hoja llegó sin valores calculados, recalcularla antes de leerla (ver «Cómo completa Claude la hoja»); no hace falta pedirle al jugador que la abra y la guarde.
+- **Verificar siempre las 40 líneas** antes de dar un conteo: Check de Summary en OK y el control independiente de «Verificación completa». Si la hoja llegó sin valores calculados, recalcularla antes de leerla (ver «Cómo completa Claude la hoja»); no hace falta pedirle al jugador que la abra y la guarde.
 - **Consultar antes de dar por posible o imposible un retuneo o un relay**: los errores no se revierten.
 - **Preguntar antes de cualquier cambio no confirmado** (asignar una pieza a un perfil, relayear, descartar). Registrar sin preguntar lo que el jugador ya hizo.
 - Al evaluar una pieza o un paso, considerar **los pasos pendientes**: una mejora de hoy puede empeorar después (por ejemplo, si un retuneo pendiente suma una línea que la pieza nueva ya trae).
@@ -193,7 +193,7 @@ Biblioteca recomendada, qué puede salir, qué resultados sirven (y cuáles tamb
 1. Inventory: actualizar la línea, el valor y la R.
 2. Steps: anotar el resultado y la fecha; si el paso se cerró, marcar Done y pasar la fila a History.
 3. Renombrar la pieza si quedó terminada.
-4. Recalcular, leer Summary de los perfiles afectados (Control en OK) y devolverle la hoja al jugador.
+4. Recalcular, leer Summary de los perfiles afectados (Check en OK) y devolverle la hoja al jugador.
 5. Tocar el plan solo si cambia una decisión.
 
 ### Pieza nueva
@@ -203,7 +203,7 @@ Biblioteca recomendada, qué puede salir, qué resultados sirven (y cuáles tamb
 4. Si una pieza de material tiene 2 o más líneas perdidas y no mejora ningún perfil, preguntarle al jugador si quiere reciclarla y explicarle por qué: qué líneas pierde, que no mejora a nadie y para qué podría servir si la guarda.
 
 ### Pasos
-- Numerados, ordenados según la prioridad de los perfiles; «Para» lista los perfiles que mejora.
+- Numerados, ordenados según la prioridad de los perfiles; «For» lista los perfiles que mejora.
 - Cada paso dice pieza, línea a cambiar (o «conseguir la pieza»), qué buscar, qué más sirve, biblioteca y efecto.
 - Cada cambio de equipo aprobado que el jugador todavía no hizo en el juego es un paso **«EQUIP in profile …»**: qué pieza sale, cuál entra, su nombre en el juego y sus valores para reconocerla, y el attunement que lleva.
 - Los pasos de builds en espera siguen listados como Pending para avisar cuándo se pueden hacer; el jugador decide si los hace según su material.
@@ -211,7 +211,7 @@ Biblioteca recomendada, qué puede salir, qué resultados sirven (y cuáles tamb
 
 ## Hoja sugerida
 
-- **Summary**: un perfil por fila (orden de prioridad) con piezas, líneas, cambios, qué sobra, qué falta y Control; controles de nombres repetidos. Todo fórmula.
+- **Summary**: un perfil por fila (orden de prioridad) con piezas, líneas, cambios, qué sobra, qué falta y Check; controles de nombres repetidos. Todo fórmula.
 - **Builds**: cada perfil con su color (PvP en tono más claro), estado tomado de Summary, sus 8 piezas y sus pasos pendientes.
 - **Inventory**: una fila por pieza, ordenada por slot (en uso primero): slot, tier, relay, 5 líneas, línea R, una casilla por perfil, nombre en el juego, notas y valores.
 - **Steps**: solo los pendientes, ordenados por la prioridad de los perfiles, con el color de su build (si es de varias builds, la mezcla). Columnas: For · Status · Available (último retuneo + 3 días) · Piece · Line R today · Looking for · Also works · Result · Last retune · Step (el número, al final).
@@ -226,5 +226,5 @@ Biblioteca recomendada, qué puede salir, qué resultados sirven (y cuáles tamb
 
 - **Carga inicial**: el jugador trae sus datos como los tenga (otra hoja, una versión anterior de esta, capturas, una lista). Claude los pasa a la plantilla sin herramientas especiales: perfiles en orden de prioridad, guías, piezas con sus casillas, pasos e historial. Si algo no se puede leer o no tiene lugar en la plantilla, preguntar en vez de suponer.
 - **Escribir** solo en celdas blancas y amarillas, con los valores de los desplegables, sin borrar fórmulas ni validaciones (con openpyxl, abriendo la plantilla o la hoja del jugador).
-- **Recalcular antes de leerla o entregarla**: con LibreOffice, agregando los valores calculados a la hoja sin cambiar formato ni validaciones (el `recalc.py` de la skill de xlsx lo hace). Sin recalcular, Summary y Builds se ven vacíos y el optimizador no lee la hoja. Después, comprobar que ninguna fórmula da error y que Control está en OK.
+- **Recalcular antes de leerla o entregarla**: con LibreOffice, agregando los valores calculados a la hoja sin cambiar formato ni validaciones (el `recalc.py` de la skill de xlsx lo hace). Sin recalcular, Summary y Builds se ven vacíos y el optimizador no lee la hoja. Después, comprobar que ninguna fórmula da error y que Check está en OK.
 - **Entregarla** como archivo en la conversación, con un resumen de qué cambió (pestaña, fila, antes → después), y pedirle al jugador que lo revise contra el juego: él es quien confirma que los datos están bien. La próxima conversación empieza con esa hoja.
