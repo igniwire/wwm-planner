@@ -27,7 +27,6 @@ conflicts:
 
 ```
 ## <n>. <profile>: today <n> → possible <best possible> · guaranteed <best guaranteed>
-   guide derived from <PvE profile> (Vs. Player instead of DMG vs Boss): write the PvP column to change it
    A. possible <n> · guaranteed <n> · moved <n> · godstats lost <n> · Crit/Precision short <n> · added to others <n> · flagged retunes <n>
       best on: <dimensions | every dimension>
       Crit short by <n> · loses <n> <line> (godstat)

@@ -31,7 +31,7 @@ from wwm_planner.domain.errors import DataError
 from wwm_planner.domain.inventory import Inventory
 from wwm_planner.domain.lines import LINES_PER_PIECE
 from wwm_planner.domain.piece import Piece
-from wwm_planner.domain.profile import Profile, pvp_guide
+from wwm_planner.domain.profile import Profile
 
 
 # The template's tab names, headers and values (mapped to the domain only in this module).
@@ -60,10 +60,6 @@ HEADER_SEARCH_ROWS = 20
 HEADER_ROW = 1
 FIRST_DATA_ROW = 2
 
-# PvP guide columns are formulas; without a saved value, a PvP guide is taken from its PvE twin
-# (the profile named the same with PvE instead of PvP) through the domain rule pvp_guide.
-PVE_SUFFIX = "PvE"
-PVP_SUFFIX = "PvP"
 
 
 @dataclass(frozen=True)
@@ -95,10 +91,9 @@ class XlsxRepository(InventoryRepository):
 
     def load(self) -> Inventory:
         names = list(self._summary_rows)
-        guides, derived_from = self._guides(names)
+        guides = self._guides(names)
         pieces, equipped = self._inventory(names)
-        return Inventory(pieces, tuple(Profile(name, guides[name], equipped[name],
-                                               guide_derived_from=derived_from.get(name))
+        return Inventory(pieces, tuple(Profile(name, guides[name], equipped[name])
                                        for name in names))
 
     def summary(self) -> Mapping[str, SummaryRow]:
@@ -149,9 +144,9 @@ class XlsxRepository(InventoryRepository):
 
     # --- Guides -------------------------------------------------------------------------
 
-    def _guides(self, profile_names: list[str]
-                ) -> tuple[dict[str, dict[str, int]], dict[str, str]]:
-        """(profile name -> guide, PvP profile name -> the PvE profile its guide came from)."""
+    def _guides(self, profile_names: list[str]) -> dict[str, dict[str, int]]:
+        """Profile name -> guide. Every profile, PvE or PvP, needs its own column with numbers:
+        nothing is derived from another profile."""
         tab = self._tab(GUIDES_TAB)
         headers = _headers(tab, HEADER_ROW)
         columns = {name: column for name, column in headers.items() if column > 0}
@@ -170,12 +165,11 @@ class XlsxRepository(InventoryRepository):
         _stop_on_columns_without_profile(
             GUIDES_TAB, [name for name, guide in counts.items() if guide], profile_names)
         guides = {name: counts.get(name, {}) for name in profile_names}
-        derived_from = _derive_unsaved_pvp_guides(guides)
         for name, guide in guides.items():
             if not guide:
                 raise DataError(f"Could not find the guide for {name} "
                                 f"in the {GUIDES_TAB} tab")
-        return guides, derived_from
+        return guides
 
     # --- Inventory --------------------------------------------------------------------
 
@@ -286,22 +280,6 @@ def _stop_on_columns_without_profile(tab_name: str, used_columns: list[str],
         raise DataError(f"The {tab_name} tab has a column for {', '.join(orphans)}, {not_profiles} "
                         f"in the {SUMMARY_TAB} tab (is there an empty row between the "
                         f"profiles, or a column left for a profile you removed?)")
-
-
-def _derive_unsaved_pvp_guides(guides: dict[str, dict[str, int]]) -> dict[str, str]:
-    """Fills in each PvP guide with no saved value from its PvE twin; returns PvP profile name ->
-    PvE profile name for the guides it derived."""
-    derived_from = {}
-    for name in guides:
-        if sum(guides[name].values()) or not name.endswith(PVP_SUFFIX):
-            continue
-        pve_name = name[:-len(PVP_SUFFIX)] + PVE_SUFFIX
-        pve_guide = guides.get(pve_name)
-        if not pve_guide:
-            continue
-        guides[name] = pvp_guide(pve_guide)
-        derived_from[name] = pve_name
-    return derived_from
 
 
 def _headers(tab: Worksheet, row: int) -> dict[str, int]:

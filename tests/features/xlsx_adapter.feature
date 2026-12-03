@@ -82,9 +82,15 @@ Feature: Reading the exported sheet
 
     Examples:
       | row | message |
-      | 6   | The Guides tab has a column for Tanque PvE, Healer PvE, Wings PvE, Healer PvP, which are not profiles in the Summary tab (is there an empty row between the profiles, or a column left for a profile you removed?) |
-      | 10  | The Inventory tab has a column for Tanque PvP, Wings PvP, which are not profiles in the Summary tab (is there an empty row between the profiles, or a column left for a profile you removed?) |
-      | 11  | The Inventory tab has a column for Wings PvP, which is not a profile in the Summary tab (is there an empty row between the profiles, or a column left for a profile you removed?) |
+      | 6   | The Guides tab has a column for Tanque PvE, Healer PvE, Wings PvE, Healer PvP, Tanque PvP, Wings PvP, which are not profiles in the Summary tab (is there an empty row between the profiles, or a column left for a profile you removed?) |
+      | 10  | The Guides tab has a column for Tanque PvP, Wings PvP, which are not profiles in the Summary tab (is there an empty row between the profiles, or a column left for a profile you removed?) |
+      | 11  | The Guides tab has a column for Wings PvP, which is not a profile in the Summary tab (is there an empty row between the profiles, or a column left for a profile you removed?) |
+
+  @R-VER-01
+  Scenario: Ticked boxes under a profile the Summary does not have stop the reading
+    Given the Inventory has a column "Ghost PvE" with a ticked box for "Bracer A"
+    When the sheet is read
+    Then the reading stops with "The Inventory tab has a column for Ghost PvE, which is not a profile in the Summary tab (is there an empty row between the profiles, or a column left for a profile you removed?)"
 
   @R-VER-01
   Scenario: Fewer profiles: a profile removed from the Summary, the Guides and the Inventory is not read
@@ -110,22 +116,21 @@ Feature: Reading the exported sheet
     Then the reading stops with "The Guides tab has no profile names in its header row: the sheet was saved without the values of its formulas. Recalculate it (LibreOffice, or open and save it in Excel) before reading it"
 
   @R-PROF-01
-  Scenario: A PvP guide with no saved value is the PvE guide with Vs. Player instead of DMG vs Boss
+  Scenario: A PvP profile's guide is the one written in its column, like any other profile's
     When the sheet is read
     Then the guide of "Jade PvP" has 2 "Vs. Player" and no "DMG vs Boss"
     And every guide adds up to 40 lines
 
   @R-PROF-01
-  Scenario Outline: The reader records which PvP guides it derived, so the player can confirm them
+  Scenario Outline: A profile with no guide stops the reading: no guide is taken from another profile
+    Given the Guides column of "<profile>" is empty
     When the sheet is read
-    Then the guide of "<profile>" is <source>
+    Then the reading stops with "Could not find the guide for <profile> in the Guides tab"
 
     Examples:
-      | profile    | source                     |
-      | Jade PvP   | derived from "Jade PvE"    |
-      | Wings PvP  | derived from "Wings PvE"   |
-      | Healer PvP | written in the sheet       |
-      | Jade PvE   | written in the sheet       |
+      | profile   |
+      | Jade PvP  |
+      | Jade PvE  |
 
   @R-RET-05c @R-VER-04
   Scenario Outline: "Excluded in R" is optional; "?" marks an incomplete history

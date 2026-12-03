@@ -12,7 +12,6 @@ from __future__ import annotations
 import os
 
 import openpyxl
-from openpyxl.utils import get_column_letter
 
 # name: (slot, relay, R line, outcomes recorded in "Excluded in R", lines 1-5).
 # relay: Si = relayed (frozen), No = not relayed, Origen = origin piece.
@@ -121,14 +120,16 @@ GUIDE_ROWS = ['Max Phys', 'Power', 'Crit', 'Agility', 'Precision', 'Min Phys', '
  'Max Bamboocut', 'Min Stonesplit', 'Min Bamboocut', 'Min Formless', 'All Martial', 'All Mystic',
  'Single-Target Mystic', 'Area Mystic', 'DMG vs Boss', 'Vs. Player', 'Fan %', 'Umbrella %',
  'Mo Blade %', 'Art of Drum', 'Body', 'Physical Defense', 'Max HP']
-# Guide columns with values in the sheet; the PvP columns of Jade, Tanque and Wings are formulas
-# that copy their PvE column (see pvp_guide_formula).
+# Every guide column holds numbers: a PvP profile's guide is the player's, like any other.
 GUIDES = {
  'Jade PvE': {'Max Phys': 12, 'Power': 8, 'Crit': 9, 'Agility': 1, 'Precision': 1, 'Momentum': 1, 'All Martial': 2, 'All Mystic': 2, 'DMG vs Boss': 2, 'Fan %': 1, 'Umbrella %': 1},
  'Tanque PvE': {'Max Phys': 12, 'Power': 10, 'Crit': 6, 'Precision': 2, 'Momentum': 3, 'Affinity': 1, 'Max Formless / Max Stonesplit': 1, 'All Martial': 2, 'DMG vs Boss': 2, 'Mo Blade %': 1},
  'Healer PvE': {'Max Phys': 12, 'Power': 10, 'Crit': 7, 'Agility': 3, 'Precision': 2, 'Min Phys': 1, 'All Mystic': 2, 'DMG vs Boss': 2, 'Fan %': 1},
  'Wings PvE': {'Max Phys': 12, 'Power': 8, 'Crit': 8, 'Agility': 3, 'Precision': 3, 'Momentum': 1, 'All Martial': 2, 'DMG vs Boss': 2, 'Art of Drum': 1},
  'Healer PvP': {'Max Phys': 12, 'Power': 10, 'Crit': 7, 'Agility': 3, 'Precision': 2, 'Min Phys': 1, 'All Mystic': 2, 'Vs. Player': 2, 'Fan %': 1},
+ 'Jade PvP': {'Max Phys': 12, 'Power': 8, 'Crit': 9, 'Agility': 1, 'Precision': 1, 'Momentum': 1, 'All Martial': 2, 'All Mystic': 2, 'Fan %': 1, 'Umbrella %': 1, 'Vs. Player': 2},
+ 'Tanque PvP': {'Max Phys': 12, 'Power': 10, 'Crit': 6, 'Precision': 2, 'Momentum': 3, 'Affinity': 1, 'Max Formless / Max Stonesplit': 1, 'All Martial': 2, 'Mo Blade %': 1, 'Vs. Player': 2},
+ 'Wings PvP': {'Max Phys': 12, 'Power': 8, 'Crit': 8, 'Agility': 3, 'Precision': 3, 'Momentum': 1, 'All Martial': 2, 'Art of Drum': 1, 'Vs. Player': 2},
 }
 GUIDE_COLUMNS = ['Jade PvE', 'Tanque PvE', 'Healer PvE', 'Wings PvE', 'Healer PvP', 'Jade PvP', 'Tanque PvP', 'Wings PvP']
 # The template's text, written here by hand and not taken from the reader, so the tests check
@@ -146,27 +147,10 @@ SHEET_TEXT = {
               'Disco': 'Disc', 'Colgante': 'Pendant', 'Casco': 'Helm', 'Pechera': 'Chest'},
 }
 
-# Guides: row 1 is the header, so the first guide line is on row 2.
-FIRST_GUIDE_ROW = 2
-# Guides: the first profile column is B (column A holds the line names).
-FIRST_PROFILE_COLUMN = 2
 # Every piece in the sample sheet has the same tier.
 PIECE_TIER = 100
 PIECES_PER_PROFILE = 8
 LINES_PER_PROFILE = 40
-
-
-def guide_row(line: str) -> int:
-    return FIRST_GUIDE_ROW + GUIDE_ROWS.index(line)
-
-
-def pvp_guide_formula(profile: str, row: int) -> str:
-    """The sheet's PvP guide copies the PvE column; DMG vs Boss becomes Vs. Player."""
-    pve_column = get_column_letter(GUIDE_COLUMNS.index(profile.replace('PvP', 'PvE')) + FIRST_PROFILE_COLUMN)
-    boss_row, player_row = guide_row('DMG vs Boss'), guide_row('Vs. Player')
-    return (f'=IF($A{row}="DMG vs Boss","",IF($A{row}="Vs. Player",'
-            f'SUM({pve_column}${boss_row}:{pve_column}${player_row}),'
-            f'IF({pve_column}{row}="","",{pve_column}{row})))')
 
 
 def add_summary_sheet(workbook: openpyxl.Workbook, text: dict) -> None:
@@ -196,9 +180,7 @@ def add_guides_sheet(workbook: openpyxl.Workbook, text: dict) -> None:
     guides = workbook.create_sheet(text['guides_tab'])
     guides.append([text['guide_header']] + GUIDE_COLUMNS)
     for line in GUIDE_ROWS:
-        row = guide_row(line)
-        values = [GUIDES[profile].get(line) if profile in GUIDES else pvp_guide_formula(profile, row)
-                  for profile in GUIDE_COLUMNS]
+        values = [GUIDES[profile].get(line) for profile in GUIDE_COLUMNS]
         guides.append([line] + values)
     guides.append(['Total'])
 

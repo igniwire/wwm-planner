@@ -38,7 +38,7 @@ Al empezar con un jugador sin historial (la hoja no tiene Steps ni History, o di
    - Claude puede equivocarse: ante una duda, preguntar antes de gastar recursos.
 5. **Estado de los perfiles**: una tabla con cada perfil en orden de prioridad (cambios hoy, mejor posible, mejor garantizado) y el resultado del control independiente (coincide, o las diferencias).
 6. **Detalle** solo del perfil de más prioridad que puede mejorar; los demás, cuando el jugador los pida.
-7. **Preguntas**: hasta 3, las que bloquean una decisión (por ejemplo, confirmar una guía PvP derivada), de las de «Qué preguntar» que la hoja no responda. Las demás, más adelante.
+7. **Preguntas**: hasta 3, las que bloquean una decisión (por ejemplo, la guía de un perfil que falta), de las de «Qué preguntar» que la hoja no responda. Las demás, más adelante.
 8. **Frases útiles**: mostrarle las frases que puede usar (en su idioma) y decirle que también puede pedir las cosas con sus palabras:
 
    | Para | Escribir |
@@ -61,7 +61,7 @@ En las respuestas siguientes, sin presentación ni frases útiles.
 
 1. Qué builds usa y qué guía sigue cada una, con el parche y la fecha de la guía (cambian con cada patch), y sus topes (por ejemplo, Crit 75% y Precision 100% en un Healer).
 2. Qué camino y armas usa cada build.
-3. Si quiere perfiles PvE y PvP, y **el orden de prioridad entre todos los perfiles**. Nunca suponerlo: cada jugador tiene el suyo.
+3. Qué perfiles quiere (por ejemplo, PvE y PvP de una build, solo uno, o uno PvP afinado distinto) y **el orden de prioridad entre todos los perfiles**. Nunca suponerlo: cada jugador tiene el suyo.
 4. En qué builds no quiere gastar recursos todavía (quedan como planificación).
 5. Los attunements de PvE de cada build y para qué builds se planifican (las prioritarias).
 6. Qué sets usa o quiere usar cada build (ver «Sets»).
@@ -80,7 +80,7 @@ En las respuestas siguientes, sin presentación ni frases útiles.
 
 ## Perfiles PvE y PvP
 
-- Cada build puede tener dos perfiles. **Por defecto**, el PvP usa la misma guía con Vs. Player en lugar de los DMG vs Boss; topes y demás líneas iguales. Si el jugador quiere otra guía PvP, va en la columna del perfil PvP en Guides. Si esa columna está vacía, Claude escribe ahí la guía derivada, con números, y se la confirma al jugador antes de proponer cambios para ese perfil (lo mismo si el reporte dice que una guía PvP se derivó).
+- Un perfil PvP es un perfil como cualquier otro: su guía es la meta y la define el jugador. Puede no tener perfil PvP, tener uno con otras líneas que el PvE, o tenerlo sin trabajarlo (en espera). Claude nunca deriva ni completa una guía: si un perfil no la tiene, la pide.
 - **Godstats**: líneas de daño solo de origen (DMG vs Boss, Vs. Player, All Martial, All Mystic y el % de arma). **Adoptarlas o no es decisión del jugador**: la guía de cada perfil dice cuántas quiere. Una godstat que la guía no pide cuenta como línea de más, igual que cualquier otra.
 - Una pieza **sin godstats pero sin líneas perdidas** (Power, Max, Crit, Precision…) sirve para los dos perfiles aunque no sea la óptima: también se evalúa.
 
@@ -217,7 +217,7 @@ Biblioteca recomendada, qué puede salir, qué resultados sirven (y cuáles tamb
 - **Steps**: solo los pendientes, ordenados por la prioridad de los perfiles, con el color de su build (si es de varias builds, la mezcla). Columnas: For · Status · Available (último retuneo + 3 días) · Piece · Line R today · Looking for · Also works · Result · Last retune · Step (el número, al final).
 - **History**: los pasos hechos o descartados, con su resultado o el motivo. La fila se mueve ahí cuando el paso se cierra.
 - **Comparison**: un perfil a la vez, línea por línea.
-- **Guides**: totales por perfil, con números (los PvP también; ver «Perfiles PvE y PvP»).
+- **Guides**: totales por perfil, con números; cada perfil, PvE o PvP, tiene la suya.
 - **How to use**: instrucciones de la hoja (no reglas del juego).
 - **Qué se escribe y qué no**: blanco, lo escribe el jugador; amarillo, lo primero que se completa; gris, calculado (la hoja rechaza lo que se escribe ahí). Claude escribe solo en celdas blancas o amarillas y, si el jugador pregunta dónde va un dato, se lo dice por color y pestaña.
 - **Una sola plantilla, en inglés**: `assets/wwm-builds-sheet.xlsx`, dentro de la skill; para un jugador nuevo, Claude trabaja sobre una copia. Los valores que usan las fórmulas y los desplegables van en inglés: slots (Fan, Umbrella, Mo Blade, Spear, Drum, Disc, Pendant, Helm, Chest, Greaves, Bracer), relay Yes · No · Origin, estados Pending · Done · Discarded, y SEARCH y EQUIP al principio de un paso. Las notas y las descripciones de los pasos van en el idioma del jugador.

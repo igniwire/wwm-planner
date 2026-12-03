@@ -171,11 +171,10 @@ Patterns and why:
     files). mutmut mutates only `domain/` and `retuning/` against the fast tests.
   - New piece names use the English slot (Disc · J+H+T+W, Helm D, SEARCH [piece] for [build]);
     existing names stay until the player changes them (owner, 2026-12-02).
-- Open question (owner, 2026-12-03): how PvP profiles are built. A player may not care about PvP,
-  may want a PvP build tuned differently from PvE, or may not use one at all; deriving a PvP
-  guide by default imposes it on the player and on the calculation. Review before changing
-  anything PvP-related (the reader's `_derive_unsaved_pvp_guides`, SKILL.md «Perfiles PvE y PvP»,
-  the template's PvP rows).
+  - PvP profiles (owner decision, 2026-12-03): a PvP profile is a profile like any other; its
+    guide is the player's goal. Nothing is derived from a PvE profile: an empty guide column stops
+    the reading and Claude asks for the guide. PvP attunements stay with the player (each class
+    uses them differently).
 - Known limitations: the R-line history is often incomplete (sheet column `Excluded in R`, "?" for
   unknown, is proposed but not yet in the player's sheet).
 

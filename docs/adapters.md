@@ -56,9 +56,8 @@ text), a `Line R` that is not a number
   template first.
 - A piece with an R line has a known history only when the `Excluded in R` column exists and
   does not contain `?`.
-- A PvP guide with no cached values (formula columns) is taken from its PvE twin through
-  `domain.pvp_guide`, and the profile records it in `guide_derived_from` so the report can ask
-  the player to confirm it.
+- Every profile, PvE or PvP, needs a guide column with numbers; an empty one stops the reading.
+  No guide is taken from another profile.
 
 ## Game rules implemented
 
@@ -67,8 +66,8 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 | SKILL.md section | Where in the code | Tests |
 |---|---|---|
 | Hoja sugerida: tabs and columns | `XlsxRepository` and its tab and header constants | `test_oracle.py`; `xlsx_adapter.feature`: slot names, the `Summary` header, "A sheet the reader cannot trust…", "A slot the game does not have…", "A file that is not the exported sheet…", the blank template, profile boxes |
-| Never hide an option silently (`CLAUDE.md`, ground rule 7): no profile is dropped by an empty row, no box is misread | `_stop_on_columns_without_profile`, `_box_is_ticked` | `xlsx_adapter.feature`: "An empty row between profiles in the Summary stops the reading…", "Fewer profiles…", "A profile box is a checkbox…", "Text in a profile box stops the reading…" |
-| Perfiles PvE y PvP: PvP uses the same guide with Vs. Player instead of DMG vs Boss | `_derive_unsaved_pvp_guides` finds the PvE twin and records it; the rule is `domain.pvp_guide` | `xlsx_adapter.feature`: "A PvP guide with no saved value…", "The reader records which PvP guides it derived…"; `report_content.feature`: "A PvP guide the reader derived is pointed out…" |
+| Never hide an option silently (`CLAUDE.md`, ground rule 7): no profile is dropped by an empty row, no box is misread | `_stop_on_columns_without_profile`, `_box_is_ticked` | `xlsx_adapter.feature`: "An empty row between profiles in the Summary stops the reading…", "Ticked boxes under a profile the Summary does not have…", "Fewer profiles…", "A profile box is a checkbox…", "Text in a profile box stops the reading…" |
+| Perfiles PvE y PvP: a PvP profile is a profile like any other; its guide is the player's | `_guides` (an empty column stops the reading) | `xlsx_adapter.feature`: "A PvP profile's guide is the one written in its column…", "A profile with no guide stops the reading…" |
 | Verificación completa, step 4: unknown R-line history | `_piece` (`Excluded in R`, `?`) | `xlsx_adapter.feature`: "`Excluded in R` is optional…" |
 | Relay: only `Yes` freezes a piece; Tier 100 origin pieces are not frozen | `_relay`, `_piece` (`RELAYED_VALUE`, `RELAY_VALUES`) | `xlsx_adapter.feature`: "Only Yes in the Relay column…", "A Relay the dropdown does not offer…" |
 | Verificación completa, step 1: on a sheet error, `Error: …` and no traceback, on any console | `__main__.py` | `xlsx_adapter.feature`: "The command line prints the report, or one error line…" |

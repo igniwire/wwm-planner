@@ -181,6 +181,24 @@ def profile_box_says(sheet, tmp_path, profile, piece, text):
     set_piece_cell(sheet, tmp_path, piece, profile, text)
 
 
+@given(parsers.parse('the Guides column of "{profile}" is empty'))
+def guide_column_is_empty(sheet, tmp_path, profile):
+    tab = sheet["workbook"]["Guides"]
+    column = header_column(tab, profile)
+    for row in range(2, tab.max_row + 1):
+        tab.cell(row, column).value = None
+    save(sheet, tmp_path)
+
+
+@given(parsers.parse('the Inventory has a column "{header}" with a ticked box for "{piece}"'))
+def extra_profile_column(sheet, tmp_path, header, piece):
+    tab = sheet["workbook"]["Inventory"]
+    column = tab.max_column + 1
+    tab.cell(1, column).value = header
+    tab.cell(row_named(tab, piece), column).value = True
+    save(sheet, tmp_path)
+
+
 @given("no file argument")
 def no_file_argument(sheet):
     sheet["arguments"] = []
@@ -250,12 +268,6 @@ def guide_has(read, name, count, row, absent):
     assert guide[row] == count and absent not in guide
 
 
-@then(parsers.re(r'the guide of "(?P<name>[^"]+)" is (?P<source>derived from "[^"]+"|written in '
-                 r'the sheet)$'))
-def guide_source(read, name, source):
-    [profile] = [p for p in inventory(read).profiles if p.name == name]
-    expected = source.split('"')[1] if source.startswith("derived") else None
-    assert profile.guide_derived_from == expected
 
 
 @then("every guide adds up to 40 lines")

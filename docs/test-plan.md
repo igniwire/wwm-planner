@@ -211,7 +211,7 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 | Slot names are the game's; any other slot stops the reading with the valid ones | EC |
 | `Summary` header "Profile" alone or with a note; a title like "Profiles of the sheet" does not count | EC |
 | Missing tab, missing column, duplicate piece, file not found, not an `.xlsx` | EC |
-| PvP guide derived from PvE when the formula has no cached value | EC |
+| A profile (PvE or PvP) with an empty guide column stops the reading | EC |
 | `Excluded in R` optional: absent, empty, listed outcomes, `?` | DT |
 | Only `Relay = Yes` freezes a piece; any value the dropdown does not offer (`Sí`, `yes`, empty) stops the reading | EC |
 | A profile box: ticked equips, unticked or empty does not; text (`Yes`, `x`, `TRUE`, `Sí`) stops the reading | EC |
@@ -287,8 +287,8 @@ Checklist (one row per eval, pass/fail):
 - [ ] When the sheet has no computed values, recalculates it before reading it, without asking
       the player to open and save it (R-VER-01b).
 - [ ] Fills the English template from whatever the player brings (another sheet, screenshots, a
-      list), writes only white and yellow cells with dropdown values, writes a derived PvP guide
-      as numbers and asks to confirm it, recalculates, and hands the file back with what changed.
+      list), writes only white and yellow cells with dropdown values, never derives a guide
+      (asks for a missing one), recalculates, and hands the file back with what changed.
 - [ ] Names new pieces with the slot in English (Disc · J+H+T+W, Helm D, SEARCH [piece] for
       [build]); keeps the names pieces already have.
 - [ ] The first answer follows the order of «Primera conversación» (R-FIRST-01..04).

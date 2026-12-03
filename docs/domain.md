@@ -14,7 +14,7 @@ the data comes from (`adapters`). It imports nothing outside the standard librar
 | Name | Kind | What it does |
 |---|---|---|
 | `Piece` | value object | Name, slot, 5 lines, `relayed`, `retuned_line` (the R line), `excluded_outcomes`, `retune_history_known`. Validates slot, line count and R line on creation. |
-| `Profile` | value object | Name, `guide` (guide row → count), `equipped` piece names, `on_hold`, `guide_derived_from` (the PvE profile a derived PvP guide came from, or `None` when the player wrote it). |
+| `Profile` | value object | Name, `guide` (guide row → count), `equipped` piece names, `on_hold`. A PvP profile is a profile like any other. |
 | `Variant` | value object | A piece as it is or after one retune: `lines`, `line_number`, `old_line`, `new_line`, `libraries`, `flags` (soft-rule `RetuneFlag`s), `odds` (`LibraryOdds`, best first); `is_retune`. |
 | `LibraryOdds` | value object | One library's odds of rolling a wanted line: `library`, `hits`, `fewest_options`, `most_options` (computed by `retuning`). |
 | `RetuneFlag`, `Confidence` | value object, enum | A soft rule's warning that an outcome may not roll: `rule`, `confidence` (`LIKELY`, `UNCERTAIN`), `reason`, `names_the_outcome`. |
@@ -24,7 +24,6 @@ the data comes from (`adapters`). It imports nothing outside the standard librar
 | `lines_of(variants)` | function | All lines of a selection of variants. |
 | `equipped_lines(names, pieces)` | function | All lines of the named pieces, as they are. |
 | `count_key(line)` | function | The guide row a line counts towards. |
-| `pvp_guide(pve_guide)` | function | The PvP guide of a build: its PvE guide with Vs. Player instead of DMG vs Boss. |
 | `validate_inventory_and_profiles(pieces, profiles)` | function | Raises `DataError` on the first problem found. |
 | `DataError` | exception | Bad input: a piece, guide or profile entered wrong; the message says what to fix. |
 | `LINES_PER_PIECE`, `FIRST_LINE`, `RETUNABLE_LINE_NUMBERS`, `LINES_PER_BUILD` | constants | 5, 1, (2–5), 40. |
@@ -51,7 +50,6 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 | Cómo se cuenta: a change is one extra plus one missing line | `changes` | `test_oracle.py::test_count_matches_the_summary` |
 | Líneas de camino: Max Formless counts as the build's own path | `COUNT_AS` (one guide row "Max Formless / Max Stonesplit") | `test_oracle.py::test_count_matches_the_summary` |
 | Tuneo y líneas de origen: origin-only lines | `ORIGIN_ONLY` (used by `retuning`) | `retune_rules.feature`: "Origin-only lines and path Min never roll" |
-| Perfiles PvE y PvP: by default the PvP guide is the PvE one with Vs. Player instead of DMG vs Boss | `pvp_guide` (used by `adapters` when a PvP column has no saved values) | `xlsx_adapter.feature`: "A PvP guide with no saved value…" |
 | Perfiles PvE y PvP: godstats; adopting them is the player's choice (only those the guide asks for can be lost, any other is an extra line) | `GODSTATS` (used by `solving`: the godstat-lines-lost dimension) | `alternatives.feature`: "An option short of a capped line or a godstat…", "Adopting godstats is the player's choice…" |
 | Verificación completa, step 5: Crit and Precision have a cap | `CAPPED` (used by `solving`: the Crit/Precision-short dimension) | `test_properties.py::test_crit_and_precision_short_is_what_the_alternative_lacks`, `test_edge_cases.py::test_unreachable_crit_is_listed_short_not_refused` |
 | Input checks (bad data never gives a made-up answer) | `validation.py`, `Piece.__post_init__` | `data_validation.feature` |

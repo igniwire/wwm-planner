@@ -30,8 +30,7 @@ def verify_disc_build(setup):
               for line in lines] + setup["disc_guide"]
     for line in wanted:
         guide[line] = guide.get(line, 0) + 1
-    profile = Profile("P", guide, tuple(setup["equipped"]),
-                      guide_derived_from=setup.get("guide_derived_from"))
+    profile = Profile("P", guide, tuple(setup["equipped"]))
     return BuildVerifier(MilpSolver()).verify(Inventory(setup["pieces"], (profile,)))
 
 
