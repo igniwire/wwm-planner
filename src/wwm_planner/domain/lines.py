@@ -9,19 +9,17 @@ RETUNABLE_LINE_NUMBERS: tuple[int, ...] = (2, 3, 4, 5)
 # 8 pieces x 5 lines: every guide must add up to this.
 LINES_PER_BUILD = 40
 
-PATH_MAX: frozenset[str] = frozenset(
-    {"Max Formless", "Max Stonesplit", "Max Silkbind", "Max Bellstrike", "Max Bamboocut"})
-PATH_MIN: frozenset[str] = frozenset(
-    {"Min Formless", "Min Stonesplit", "Min Silkbind", "Min Bellstrike", "Min Bamboocut"})
-
-# Lines a retune never rolls: they only come with the piece.
-ORIGIN_ONLY: frozenset[str] = frozenset(
-    {"Precision", "All Martial", "All Mystic", "Single-Target Mystic", "Area Mystic",
-     "DMG vs Boss", "Vs. Player", "Fan %", "Umbrella %", "Mo Blade %", "Art of Drum"})
+# The martial paths: each has a Max and a Min line.
+PATHS: tuple[str, ...] = ("Formless", "Stonesplit", "Silkbind", "Bellstrike", "Bamboocut")
+PATH_MAX: frozenset[str] = frozenset(f"Max {path}" for path in PATHS)
+PATH_MIN: frozenset[str] = frozenset(f"Min {path}" for path in PATHS)
 
 GODSTATS: frozenset[str] = frozenset(
     {"All Martial", "All Mystic", "Single-Target Mystic", "Area Mystic", "DMG vs Boss",
      "Vs. Player", "Fan %", "Umbrella %", "Mo Blade %", "Art of Drum"})
+
+# Lines a retune never rolls: they only come with the piece (every godstat, and Precision).
+ORIGIN_ONLY: frozenset[str] = GODSTATS | {"Precision"}
 
 # Lines whose total must reach the guide (they can never be missing).
 CAPPED: frozenset[str] = frozenset({"Crit", "Precision"})

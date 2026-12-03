@@ -8,7 +8,7 @@ not probabilities.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from types import MappingProxyType
 
 from wwm_planner.domain.counting import changes, diff, equipped_lines, lines_of
@@ -18,10 +18,6 @@ from wwm_planner.domain.variant import Variant
 from wwm_planner.solving.solver import (ProfileEffect, SelectionRequest,
                                         effects_on_other_profiles)
 
-# The dimensions, in table order: the best alternative on each is shown first, in this order.
-DIMENSIONS: tuple[str, ...] = (
-    "guaranteed_changes", "possible_changes", "pieces_moved", "godstat_lines_lost",
-    "crit_precision_short", "changes_added_to_others", "flagged_retunes")
 # How many alternatives a profile shows at most.
 MAX_ALTERNATIVES = 5
 # Other selections with the same score the production solver counts per alternative; one
@@ -69,6 +65,11 @@ class AlternativeScore:
     def dominates(self, other: AlternativeScore) -> bool:
         mine, theirs = self.values(), other.values()
         return mine != theirs and all(a <= b for a, b in zip(mine, theirs))
+
+
+# The dimensions, in table order (the fields of AlternativeScore): the best alternative on each
+# is shown first, in this order.
+DIMENSIONS: tuple[str, ...] = tuple(dimension.name for dimension in fields(AlternativeScore))
 
 
 @dataclass(frozen=True)

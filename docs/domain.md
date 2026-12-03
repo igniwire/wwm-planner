@@ -28,7 +28,7 @@ the data comes from (`adapters`). It imports nothing outside the standard librar
 | `validate_inventory_and_profiles(pieces, profiles)` | function | Raises `DataError` on the first problem found. |
 | `DataError` | exception | Bad input: a piece, guide or profile entered wrong; the message says what to fix. |
 | `LINES_PER_PIECE`, `FIRST_LINE`, `RETUNABLE_LINE_NUMBERS`, `LINES_PER_BUILD` | constants | 5, 1, (2–5), 40. |
-| `PATH_MAX`, `PATH_MIN`, `ORIGIN_ONLY`, `GODSTATS`, `CAPPED`, `KNOWN_LINES`, `GUIDE_KEYS`, `COUNT_AS` | constants | Line catalog. |
+| `PATHS`, `PATH_MAX`, `PATH_MIN`, `ORIGIN_ONLY`, `GODSTATS`, `CAPPED`, `KNOWN_LINES`, `GUIDE_KEYS`, `COUNT_AS` | constants | Line catalog (PATH_MAX and PATH_MIN derive from PATHS, ORIGIN_ONLY from GODSTATS plus Precision). |
 | `WEAPON_SLOTS`, `ARMOR_SLOTS`, `ALL_SLOTS`, `PIECES_PER_BUILD`, `WEAPONS_PER_BUILD` | constants | Slots; a build is 8 pieces, 2 of them weapons. |
 
 ## Invariants

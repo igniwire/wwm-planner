@@ -12,9 +12,10 @@ from wwm_planner import __version__
 from wwm_planner.domain.inventory import Inventory
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.profile import Profile
+from wwm_planner.domain.slots import ARMOR_SLOTS
 
 FINISHED_LINES = ("Max Phys", "Power", "Crit", "Agility", "Momentum")
-SLOTS = ("Fan", "Umbrella", "Disc", "Pendant", "Helm", "Chest", "Greaves", "Bracer")
+SLOTS = ("Fan", "Umbrella", *ARMOR_SLOTS)
 RETUNABLE_PIECE = "Bracer"
 # The retunable piece has a Min Phys where the guide wants Momentum, on line 5 (no R line yet).
 RETUNABLE_LINES = ("Max Phys", "Power", "Crit", "Agility", "Min Phys")
