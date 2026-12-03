@@ -130,7 +130,7 @@ Atributos: Power sube el ataque físico (sobre todo el Max); Agility da Crit y M
 - **Antes de cada retuneo**: decir qué biblioteca usar y qué puede salir, y recomendar revisarlo en la vista previa del juego (muestra en gris lo que no puede salir). Ante la duda, consultar.
 - **La vista previa manda**: pedirle al jugador una captura de la vista previa de la biblioteca que va a usar y dar las opciones según esa captura. Si contradice lo registrado en la hoja, avisarle y actualizar la nota de la pieza.
 - **Identificar la pieza** por su nombre en el juego y un valor que la distinga (por ejemplo, «Fathomless Bracers con Precision 9,0% y DMG vs Boss 3,6%»), no por la letra de la hoja: varias piezas comparten nombre en el juego.
-- «Disponible» va por fecha, pero el juego cuenta 3 días desde la hora exacta del retuneo anterior.
+- «Available» va por fecha, pero el juego cuenta 3 días desde la hora exacta del retuneo anterior.
 
 ### Relay
 - Sube el Tier (91→96→100) y **congela** la pieza. Relayear recién cuando tiene su línea final.
