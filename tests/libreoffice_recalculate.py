@@ -1,6 +1,10 @@
-"""Recalculate an .xlsx with LibreOffice and save it, as Claude does in claude.ai before handing
-a sheet back. Run it with a Python that can import uno (LibreOffice's own on Windows, the system
-python3 with python3-uno on Linux), not with the test runner's Python.
+"""Recalculate an .xlsx with LibreOffice and save it, as Claude does in claude.ai before reading a
+sheet or handing it back. Run it with a Python that can import uno (LibreOffice's own on Windows,
+the system python3 with python3-uno on Linux), not with the test runner's Python.
+
+LibreOffice's own save rewrites the whole file (the calculated-cell guard keeps working but its
+formula becomes 0): use the output to check values, not to hand a sheet to a player. In claude.ai,
+the xlsx skill's recalc.py writes only the computed values into the original file.
 
 Usage: <python with uno> libreoffice_recalculate.py <soffice> <in.xlsx> <out.xlsx>
 """
@@ -10,63 +14,80 @@ import subprocess
 import sys
 import tempfile
 import time
+from typing import Any
 
 import uno
 from com.sun.star.beans import PropertyValue
 
 STARTUP_SECONDS = 120
 SHUTDOWN_SECONDS = 30
+RETRY_SECONDS = 1
 XLSX_FILTER = "Calc MS Excel 2007 XML"
+LOCALHOST = "127.0.0.1"
 
 
-def property_value(name, value):
+class LibreOfficeFailed(RuntimeError):
+    """LibreOffice exited or did not answer before the sheet was saved."""
+
+
+def property_value(name: str, value: Any) -> PropertyValue:
     prop = PropertyValue()
     prop.Name, prop.Value = name, value
     return prop
 
 
-def free_port():
+def free_port() -> int:
     with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
+        probe.bind((LOCALHOST, 0))
         return probe.getsockname()[1]
 
 
-def connect(port):
+def connect(port: int, office: subprocess.Popen) -> Any:
+    """The LibreOffice component context; stops at once if LibreOffice already exited."""
     local = uno.getComponentContext()
     resolver = local.ServiceManager.createInstanceWithContext("com.sun.star.bridge.UnoUrlResolver", local)
     deadline = time.monotonic() + STARTUP_SECONDS
     while True:
         try:
-            return resolver.resolve(f"uno:socket,host=127.0.0.1,port={port};urp;StarOffice.ComponentContext")
+            return resolver.resolve(f"uno:socket,host={LOCALHOST},port={port};urp;StarOffice.ComponentContext")
         except Exception:
+            if office.poll() is not None:
+                raise LibreOfficeFailed(f"LibreOffice exited with code {office.returncode} while starting")
             if time.monotonic() > deadline:
-                raise
-            time.sleep(1)
+                raise LibreOfficeFailed(f"LibreOffice did not answer in {STARTUP_SECONDS} s") from None
+            time.sleep(RETRY_SECONDS)
 
 
-def recalculate(soffice, source, output):
+def save_recalculated(context: Any, source: str, output: str) -> None:
+    desktop = context.ServiceManager.createInstanceWithContext("com.sun.star.frame.Desktop", context)
+    document = desktop.loadComponentFromURL(uno.systemPathToFileUrl(os.path.abspath(source)),
+                                            "_blank", 0, (property_value("Hidden", True),))
+    document.calculateAll()
+    document.storeToURL(uno.systemPathToFileUrl(os.path.abspath(output)),
+                        (property_value("FilterName", XLSX_FILTER),))
+    document.close(True)
+    try:
+        desktop.terminate()
+    except Exception:
+        pass   # LibreOffice closes the connection as it quits
+
+
+def recalculate(soffice: str, source: str, output: str) -> None:
     port = free_port()
     with tempfile.TemporaryDirectory() as profile:
         office = subprocess.Popen([soffice, "--headless", "--invisible", "--nologo", "--norestore",
                                    f"-env:UserInstallation={uno.systemPathToFileUrl(profile)}",
-                                   f"--accept=socket,host=127.0.0.1,port={port};urp;"])
+                                   f"--accept=socket,host={LOCALHOST},port={port};urp;"])
         try:
-            context = connect(port)
-            desktop = context.ServiceManager.createInstanceWithContext("com.sun.star.frame.Desktop", context)
-            document = desktop.loadComponentFromURL(uno.systemPathToFileUrl(os.path.abspath(source)),
-                                                    "_blank", 0, (property_value("Hidden", True),))
-            document.calculateAll()
-            document.storeToURL(uno.systemPathToFileUrl(os.path.abspath(output)),
-                                (property_value("FilterName", XLSX_FILTER),))
-            document.close(True)
+            save_recalculated(connect(port, office), source, output)
             try:
-                desktop.terminate()
-            except Exception:
-                pass   # LibreOffice closes the connection as it quits
-            office.wait(timeout=SHUTDOWN_SECONDS)
+                office.wait(timeout=SHUTDOWN_SECONDS)
+            except subprocess.TimeoutExpired:
+                pass   # the sheet is saved: a slow shutdown is not a failure (finally kills it)
         finally:
             if office.poll() is None:
                 office.kill()
+                office.wait()
 
 
 if __name__ == "__main__":

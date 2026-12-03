@@ -1,0 +1,57 @@
+"""Fills the English template the way Claude does in claude.ai: openpyxl writes the player's data
+into the white and yellow cells and leaves every formula and data validation in place. Shared by
+the template layout test and the LibreOffice test."""
+import datetime
+from pathlib import Path
+
+from fixture_paths import HERE
+from openpyxl import load_workbook
+
+from wwm_planner.domain.inventory import Inventory
+
+TEMPLATE = Path(HERE).parent / "plantilla" / "wwm-builds-sheet.xlsx"
+
+# Fixed places in the template (the reader finds columns by header; Claude writes by place).
+FIRST_DATA_ROW = 2
+SUMMARY_FIRST_ROW = 4
+GUIDES_FIRST_PROFILE_COLUMN = 2
+PIECE_COLUMN, SLOT_COLUMN, RELAY_COLUMN, FIRST_LINE_COLUMN, LINE_R_COLUMN = 1, 2, 4, 5, 10
+INVENTORY_FIRST_PROFILE_COLUMN = 11
+STEPS_FOR, STEPS_STATUS, STEPS_PIECE, STEPS_LINE_R, STEPS_LOOKING_FOR, STEPS_RETUNED, STEPS_NUMBER = \
+    1, 2, 4, 5, 6, 9, 10
+COMPARISON_PROFILE_CELL = "B1"
+
+# One pending step, for the profile at this position in priority order (not the first, so a
+# step listed under every build would be caught).
+PENDING_STEP_PROFILE = 1
+PENDING_STEP = {"number": 7, "piece": "Bracer P", "line": "Min Phys", "looking_for": "Max Phys"}
+PENDING_STEP_RETUNED = datetime.datetime(2026, 1, 1)
+
+
+def fill_template(inventory: Inventory, path: Path) -> None:
+    """Profiles, guides (PvP ones as numbers), pieces, one pending step and the yellow cells
+    (Comparison shows #N/A until its B1 names a profile)."""
+    workbook = load_workbook(TEMPLATE)
+    summary, pieces, guides, steps = (workbook[tab] for tab in ("Summary", "Inventory", "Guides", "Steps"))
+    guide_rows = {guides.cell(row, 1).value: row for row in range(FIRST_DATA_ROW, guides.max_row + 1)}
+    for offset, profile in enumerate(inventory.profiles):
+        summary.cell(SUMMARY_FIRST_ROW + offset, 1).value = profile.name
+        for line, count in profile.guide.items():
+            guides.cell(guide_rows[line], GUIDES_FIRST_PROFILE_COLUMN + offset).value = count
+    for row, piece in enumerate(inventory.pieces.values(), start=FIRST_DATA_ROW):
+        pieces.cell(row, PIECE_COLUMN).value = piece.name
+        pieces.cell(row, SLOT_COLUMN).value = piece.slot
+        pieces.cell(row, RELAY_COLUMN).value = "Yes" if piece.relayed else "No"
+        for index, line in enumerate(piece.lines):
+            pieces.cell(row, FIRST_LINE_COLUMN + index).value = line
+        pieces.cell(row, LINE_R_COLUMN).value = piece.retuned_line
+        for offset, profile in enumerate(inventory.profiles):
+            pieces.cell(row, INVENTORY_FIRST_PROFILE_COLUMN + offset).value = piece.name in profile.equipped
+    step = {STEPS_FOR: inventory.profiles[PENDING_STEP_PROFILE].name, STEPS_STATUS: "Pending",
+            STEPS_PIECE: PENDING_STEP["piece"], STEPS_LINE_R: PENDING_STEP["line"],
+            STEPS_LOOKING_FOR: PENDING_STEP["looking_for"], STEPS_RETUNED: PENDING_STEP_RETUNED,
+            STEPS_NUMBER: PENDING_STEP["number"]}
+    for column, value in step.items():
+        steps.cell(FIRST_DATA_ROW, column).value = value
+    workbook["Comparison"][COMPARISON_PROFILE_CELL] = inventory.profiles[0].name
+    workbook.save(path)

@@ -1,11 +1,16 @@
 """The blank template shows what the player writes and what is calculated: white input cells,
 yellow cells to fill in first, grey calculated cells that refuse typing (a data validation that
-works in Excel and Google Sheets), green input tabs, grey read-only tabs, a blue help tab."""
+works in Excel and Google Sheets), green input tabs, grey read-only tabs, a blue help tab.
+Every check also runs on the template after Claude fills it with openpyxl, the way it does in
+claude.ai: the save must keep the guard and the colors."""
 from pathlib import Path
 
 import pytest
-from fixture_paths import HERE
+from fixture_paths import FIXTURE, HERE
 from openpyxl import load_workbook
+from template_filling import fill_template
+
+from wwm_planner.adapters import XlsxRepository
 
 TEMPLATES = Path(HERE).parent / "plantilla"
 CALCULATED_FILL = "FFDDDDDD"
@@ -26,9 +31,13 @@ LAYOUT = {
 }
 
 
-@pytest.fixture(scope="module")
-def template():
-    return LAYOUT, load_workbook(TEMPLATES / LAYOUT["file"])
+@pytest.fixture(scope="module", params=["blank", "filled by Claude"])
+def template(request, tmp_path_factory):
+    path = TEMPLATES / LAYOUT["file"]
+    if request.param == "filled by Claude":
+        path = tmp_path_factory.mktemp("filled") / LAYOUT["file"]
+        fill_template(XlsxRepository(FIXTURE).load(), path)
+    return LAYOUT, load_workbook(path)
 
 
 def is_formula(cell):

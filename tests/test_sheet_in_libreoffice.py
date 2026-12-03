@@ -1,25 +1,36 @@
 """The English template works the way Claude uses it in claude.ai: Claude fills it with openpyxl,
-recalculates it with LibreOffice 24.2 (the version there) and hands it back, so the player sees the
-numbers. Every formula must survive the openpyxl save and compute in LibreOffice, and the counts the
-sheet shows must be the optimizer's.
+recalculates it with LibreOffice 24.2 (the version there), reads it with the optimizer and hands it
+back, so the player sees the numbers. Every formula must survive the openpyxl save and compute in
+LibreOffice, the counts the sheet shows must be the optimizer's, and the optimizer must read the
+recalculated sheet (its profile headers are formulas).
 
-The recalculation test needs LibreOffice and a Python that imports uno; it is skipped without them,
-unless WWM_REQUIRE_LIBREOFFICE=1 (the CI job that installs LibreOffice sets it)."""
-import datetime
+The recalculation tests need LibreOffice and a Python that imports uno; they are skipped without
+them, unless WWM_REQUIRE_LIBREOFFICE=1 (the CI job that installs LibreOffice sets it)."""
 import os
 import shutil
 import subprocess
 import zipfile
 from pathlib import Path
+from typing import Iterator
 
 import pytest
 from fixture_paths import FIXTURE, HERE
+from make_fixture import MARKS, ORDER
 from openpyxl import load_workbook
+from openpyxl.workbook.workbook import Workbook
+from openpyxl.worksheet.worksheet import Worksheet
+from template_filling import (
+    PENDING_STEP,
+    PENDING_STEP_PROFILE,
+    SUMMARY_FIRST_ROW,
+    TEMPLATE,
+    fill_template,
+)
 
 from wwm_planner.adapters import XlsxRepository, parse_counts
 from wwm_planner.domain.counting import changes, diff, equipped_lines
+from wwm_planner.domain.inventory import Inventory
 
-TEMPLATE = Path(HERE).parent / "plantilla" / "wwm-builds-sheet.xlsx"
 RECALCULATE_SCRIPT = Path(HERE) / "libreoffice_recalculate.py"
 RECALCULATE_SECONDS = 300
 # Excel stores every function newer than Excel 2010 with this prefix (TEXTJOIN, FILTER, XLOOKUP…).
@@ -31,19 +42,18 @@ DYNAMIC_ARRAY_METADATA = "xl/metadata.xml"
 WINDOWS_PROGRAM = Path(os.environ.get("PROGRAMFILES", r"C:\Program Files")) / "LibreOffice" / "program"
 LINUX_UNO_PYTHON = "/usr/bin/python3"
 
-# Layout of the English template (the reader maps it by header; these are its fixed places).
-SUMMARY_FIRST_ROW, SUMMARY_CHANGES_COLUMN, SUMMARY_CHECK_COLUMN = 4, 4, 7
-SUMMARY_EXTRA_COLUMN, SUMMARY_MISSING_COLUMN = 5, 6
-INVENTORY_FIRST_PROFILE_COLUMN = 11
-FIRST_LINE_COLUMN, LINE_R_COLUMN, RELAY_COLUMN = 5, 10, 4
+# What the template computes, by place.
+SUMMARY_CHANGES_COLUMN, SUMMARY_EXTRA_COLUMN, SUMMARY_MISSING_COLUMN, SUMMARY_CHECK_COLUMN = 4, 5, 6, 7
+SUMMARY_CHECK_OK = "OK"
 BUILDS_BLOCK_ROWS, BUILDS_FIRST_PIECE_ROW, BUILDS_PIECE_ROWS, BUILDS_FIRST_STEP_ROW = 18, 3, 10, 14
-STEPS_FOR, STEPS_STATUS, STEPS_PIECE, STEPS_LINE_R, STEPS_LOOKING_FOR, STEPS_RETUNED, STEPS_NUMBER = 1, 2, 4, 5, 6, 9, 10
-COMPARISON_PROFILE_CELL = "B1"
+BUILDS_STEP_COLUMNS = 4   # Pending step, Piece, Line to change, Looking for
 NO_PENDING_STEPS = "No pending steps"
-PENDING_STEP = {"number": 7, "piece": "Bracer P", "line": "Min Phys", "looking_for": "Max Phys"}
+ERROR_PREFIX = "#"
+
+Recalculated = tuple[Inventory, Workbook, Workbook, Path]
 
 
-def every_formula(workbook):
+def every_formula(workbook: Workbook) -> Iterator[tuple[str, str, str]]:
     for sheet in workbook.worksheets:
         for cell in (c for row in sheet.iter_rows() for c in row):
             text = getattr(cell.value, "text", cell.value)
@@ -65,11 +75,11 @@ def test_the_template_has_no_dynamic_arrays_an_openpyxl_save_would_drop():
 
 # --- The recalculation in LibreOffice ---------------------------------------------------------
 
-def imports_uno(python):
+def imports_uno(python: str) -> bool:
     return subprocess.run([python, "-c", "import uno"], capture_output=True).returncode == 0
 
 
-def find_libreoffice():
+def find_libreoffice() -> tuple[str, str] | None:
     """(soffice, a Python that imports uno), or None."""
     soffice = os.environ.get("WWM_SOFFICE") or shutil.which("soffice") or WINDOWS_PROGRAM / "soffice.exe"
     candidates = [os.environ.get("WWM_LIBREOFFICE_PYTHON"), WINDOWS_PROGRAM / "python.exe", LINUX_UNO_PYTHON]
@@ -78,7 +88,7 @@ def find_libreoffice():
 
 
 @pytest.fixture(scope="module")
-def libreoffice():
+def libreoffice() -> tuple[str, str]:
     found = find_libreoffice()
     if found is None:
         if os.environ.get("WWM_REQUIRE_LIBREOFFICE") == "1":
@@ -87,36 +97,9 @@ def libreoffice():
     return found
 
 
-def fill_template(inventory, path):
-    """What Claude does: the player's profiles, guides, pieces and one pending step, with openpyxl,
-    and the yellow cells (Comparison shows #N/A until its B1 names a profile)."""
-    workbook = load_workbook(TEMPLATE)
-    summary, pieces, guides, steps = (workbook[tab] for tab in ("Summary", "Inventory", "Guides", "Steps"))
-    guide_rows = {guides.cell(row, 1).value: row for row in range(2, guides.max_row + 1)}
-    for offset, profile in enumerate(inventory.profiles):
-        summary.cell(SUMMARY_FIRST_ROW + offset, 1).value = profile.name
-        for line, count in profile.guide.items():
-            guides.cell(guide_rows[line], 2 + offset).value = count
-    for row, piece in enumerate(inventory.pieces.values(), start=2):
-        pieces.cell(row, 1).value = piece.name
-        pieces.cell(row, 2).value = piece.slot
-        pieces.cell(row, RELAY_COLUMN).value = "Yes" if piece.relayed else "No"
-        for index, line in enumerate(piece.lines):
-            pieces.cell(row, FIRST_LINE_COLUMN + index).value = line
-        pieces.cell(row, LINE_R_COLUMN).value = piece.retuned_line
-        for offset, profile in enumerate(inventory.profiles):
-            pieces.cell(row, INVENTORY_FIRST_PROFILE_COLUMN + offset).value = piece.name in profile.equipped
-    step = {STEPS_FOR: inventory.profiles[1].name, STEPS_STATUS: "Pending", STEPS_PIECE: PENDING_STEP["piece"],
-            STEPS_LINE_R: PENDING_STEP["line"], STEPS_LOOKING_FOR: PENDING_STEP["looking_for"],
-            STEPS_RETUNED: datetime.datetime(2026, 1, 1), STEPS_NUMBER: PENDING_STEP["number"]}
-    for column, value in step.items():
-        steps.cell(2, column).value = value
-    workbook["Comparison"][COMPARISON_PROFILE_CELL] = inventory.profiles[0].name
-    workbook.save(path)
-
-
 @pytest.fixture(scope="module")
-def recalculated(libreoffice, tmp_path_factory):
+def recalculated(libreoffice, tmp_path_factory) -> Recalculated:
+    """(the inventory written, the recalculated values, the filled formulas, the recalculated file)."""
     soffice, uno_python = libreoffice
     folder = tmp_path_factory.mktemp("libreoffice")
     inventory = XlsxRepository(FIXTURE).load()
@@ -124,37 +107,53 @@ def recalculated(libreoffice, tmp_path_factory):
     fill_template(inventory, filled)
     subprocess.run([uno_python, str(RECALCULATE_SCRIPT), soffice, str(filled), str(output)],
                    check=True, timeout=RECALCULATE_SECONDS)
-    return inventory, load_workbook(output, data_only=True), load_workbook(filled)
+    return inventory, load_workbook(output, data_only=True), load_workbook(filled), output
 
 
 def test_no_formula_gives_an_error_after_the_recalculation(recalculated):
-    _, values, formulas = recalculated
+    _, values, formulas, _ = recalculated
     errors = [(tab, coordinate, values[tab][coordinate].value) for tab, coordinate, _ in every_formula(formulas)
-              if str(values[tab][coordinate].value).startswith("#")]
+              if str(values[tab][coordinate].value).startswith(ERROR_PREFIX)]
     assert errors == []
 
 
+def test_the_optimizer_reads_the_recalculated_sheet_as_it_was_written(recalculated):
+    """The flow SKILL.md follows: the profile names in the Guides and Inventory headers are
+    formulas, so the reader depends on the recalculation. Profiles and equipped pieces are
+    compared with make_fixture's own data, not with another reading of the sheet, so a reader bug
+    cannot hide on both sides."""
+    written, _, _, output = recalculated
+    read = XlsxRepository(str(output)).load()
+    assert [p.name for p in read.profiles] == ORDER
+    for read_profile, written_profile in zip(read.profiles, written.profiles):
+        assert sorted(read_profile.equipped) == sorted(MARKS[read_profile.name]), read_profile.name
+        assert dict(read_profile.guide) == dict(written_profile.guide), written_profile.name
+    assert {name: (p.slot, p.lines, p.relayed, p.retuned_line) for name, p in read.pieces.items()} == \
+        {name: (p.slot, p.lines, p.relayed, p.retuned_line) for name, p in written.pieces.items()}
+
+
 def test_the_summary_counts_the_changes_extra_and_missing_the_optimizer_counts(recalculated):
-    inventory, values, _ = recalculated
+    inventory, values, _, _ = recalculated
     summary = values["Summary"]
     for offset, profile in enumerate(inventory.profiles):
         row = SUMMARY_FIRST_ROW + offset
         lines = equipped_lines(profile.equipped, inventory.pieces)
-        expected = changes(lines, profile.guide)
-        assert summary.cell(row, SUMMARY_CHANGES_COLUMN).value == expected, profile.name
-        assert summary.cell(row, SUMMARY_CHECK_COLUMN).value == "OK", profile.name
+        difference = diff(lines, profile.guide)
+        assert summary.cell(row, SUMMARY_CHANGES_COLUMN).value == changes(lines, profile.guide), profile.name
+        assert summary.cell(row, SUMMARY_CHECK_COLUMN).value == SUMMARY_CHECK_OK, profile.name
         assert parse_counts(summary.cell(row, SUMMARY_EXTRA_COLUMN).value, "Summary") == {
-            line: count for line, count in diff(lines, profile.guide).items() if count > 0}, profile.name
+            line: count for line, count in difference.items() if count > 0}, profile.name
         assert parse_counts(summary.cell(row, SUMMARY_MISSING_COLUMN).value, "Summary") == {
-            line: -count for line, count in diff(lines, profile.guide).items() if count < 0}, profile.name
+            line: -count for line, count in difference.items() if count < 0}, profile.name
 
 
-def builds_block(values, offset):
+def builds_block(values: Workbook, offset: int) -> tuple[Worksheet, int]:
+    """The Builds tab and the first row of the block of the profile at this position."""
     return values["Builds"], 1 + offset * BUILDS_BLOCK_ROWS
 
 
 def test_each_build_lists_the_pieces_its_profile_equips(recalculated):
-    inventory, values, _ = recalculated
+    inventory, values, _, _ = recalculated
     for offset, profile in enumerate(inventory.profiles):
         builds, top = builds_block(values, offset)
         first = top + BUILDS_FIRST_PIECE_ROW - 1
@@ -164,13 +163,27 @@ def test_each_build_lists_the_pieces_its_profile_equips(recalculated):
 
 
 def test_a_pending_step_shows_only_in_the_build_it_is_for(recalculated):
-    inventory, values, _ = recalculated
+    inventory, values, _, _ = recalculated
     for offset, profile in enumerate(inventory.profiles):
         builds, top = builds_block(values, offset)
         step_row = top + BUILDS_FIRST_STEP_ROW - 1
-        shown = [builds.cell(step_row, column).value for column in (1, 2, 3, 4)]
-        if offset == 1:
+        shown = [builds.cell(step_row, column).value for column in range(1, BUILDS_STEP_COLUMNS + 1)]
+        if offset == PENDING_STEP_PROFILE:
             assert shown == [str(PENDING_STEP["number"]), PENDING_STEP["piece"], PENDING_STEP["line"],
                              PENDING_STEP["looking_for"]]
         else:
             assert shown[0] == NO_PENDING_STEPS, profile.name
+
+
+# A LibreOffice that dies while starting must fail fast and say so, not wait the whole startup
+# timeout: the script is given a Python as "soffice", which rejects LibreOffice's options and exits.
+FAST_FAILURE_SECONDS = 60
+
+
+def test_the_recalculation_stops_at_once_when_libreoffice_exits_while_starting(libreoffice, tmp_path):
+    _, uno_python = libreoffice
+    run = subprocess.run([uno_python, str(RECALCULATE_SCRIPT), uno_python, str(TEMPLATE),
+                          str(tmp_path / "never.xlsx")], capture_output=True, text=True,
+                         timeout=FAST_FAILURE_SECONDS)
+    assert run.returncode != 0
+    assert "LibreOffice exited with code" in run.stderr
