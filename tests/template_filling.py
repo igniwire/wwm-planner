@@ -4,12 +4,10 @@ the template layout test and the LibreOffice test."""
 import datetime
 from pathlib import Path
 
-from fixture_paths import HERE
+from fixture_paths import TEMPLATE
 from openpyxl import load_workbook
 
 from wwm_planner.domain.inventory import Inventory
-
-TEMPLATE = Path(HERE).parent / "plantilla" / "wwm-builds-sheet.xlsx"
 
 # Fixed places in the template (the reader finds columns by header; Claude writes by place).
 FIRST_DATA_ROW = 2

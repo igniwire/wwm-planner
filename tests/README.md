@@ -12,6 +12,10 @@ and the Test Data Builders (`steps/builders.py`) in `steps/`, and properties and
 `unit/`. Each scenario is tagged with the `SKILL.md` rule it checks (`@R-COUNT-01`, see the
 traceability matrix).
 
+Shared helpers at the top of `tests/`, importable from every folder: `fixture_paths.py` (the
+sample sheet, the blank template, real sheets), `matching_build.py` (a build whose pieces match
+a guide) and `template_filling.py` (fills the template the way Claude does).
+
 | File | What it checks |
 |---|---|
 | `features/line_counting.feature` | Line counting against the guide. |

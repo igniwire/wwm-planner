@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Iterator
 
 import pytest
-from fixture_paths import FIXTURE, HERE
+from fixture_paths import FIXTURE, HERE, TEMPLATE
 from make_fixture import MARKS, ORDER
 from openpyxl import load_workbook
 from openpyxl.workbook.workbook import Workbook
@@ -23,7 +23,6 @@ from template_filling import (
     PENDING_STEP,
     PENDING_STEP_PROFILE,
     SUMMARY_FIRST_ROW,
-    TEMPLATE,
     fill_template,
 )
 

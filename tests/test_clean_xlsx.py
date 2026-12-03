@@ -9,7 +9,7 @@ from fixture_paths import HERE
 CLEAN_SCRIPT = Path(HERE).parent / "tools" / "clean_xlsx.py"
 
 PERSONAL_NAME = "Jane Placeholder"
-CONTENT_TYPES = (
+CONTENT_TYPES_XML = (
     '<Types><Override PartName="/docProps/core.xml" ContentType="core"/>'
     '<Override PartName="/docProps/custom.xml" ContentType="custom"/>'
     '<Override PartName="/xl/persons/person.xml" ContentType="person"/></Types>'
@@ -18,12 +18,12 @@ ROOT_RELATIONSHIPS = (
     '<Relationships><Relationship Id="rId1" Target="docProps/core.xml"/>'
     '<Relationship Id="rId2" Target="docProps/thumbnail.jpeg"/></Relationships>'
 )
-CORE_PROPERTIES = (
+CORE_PROPERTIES_XML = (
     f'<cp:coreProperties><dc:creator>{PERSONAL_NAME}</dc:creator>'
     f'<cp:lastModifiedBy>{PERSONAL_NAME}</cp:lastModifiedBy>'
     '<dc:title>My builds</dc:title></cp:coreProperties>'
 )
-APP_PROPERTIES = '<Properties><Company>Placeholder Inc</Company><Manager>Boss</Manager></Properties>'
+APP_PROPERTIES_XML = '<Properties><Company>Placeholder Inc</Company><Manager>Boss</Manager></Properties>'
 
 
 def load_clean_script():
@@ -37,10 +37,10 @@ def load_clean_script():
 def dirty_xlsx(tmp_path):
     path = tmp_path / "dirty.xlsx"
     with zipfile.ZipFile(path, "w") as archive:
-        archive.writestr("[Content_Types].xml", CONTENT_TYPES)
+        archive.writestr("[Content_Types].xml", CONTENT_TYPES_XML)
         archive.writestr("_rels/.rels", ROOT_RELATIONSHIPS)
-        archive.writestr("docProps/core.xml", CORE_PROPERTIES)
-        archive.writestr("docProps/app.xml", APP_PROPERTIES)
+        archive.writestr("docProps/core.xml", CORE_PROPERTIES_XML)
+        archive.writestr("docProps/app.xml", APP_PROPERTIES_XML)
         archive.writestr("docProps/custom.xml", "<Properties/>")
         archive.writestr("docProps/thumbnail.jpeg", b"\xff\xd8")
         archive.writestr("xl/persons/person.xml", f"<person name='{PERSONAL_NAME}'/>")

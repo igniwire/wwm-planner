@@ -1,5 +1,6 @@
 """Steps for features/priority_and_shared_pieces.feature."""
-from builders import MATCHING_BUILD_LINES, a_piece, a_profile
+from builders import a_piece, a_profile
+from matching_build import DISC, MATCHING_BUILD_LINES
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from wwm_planner.domain import Inventory, Piece
@@ -9,7 +10,6 @@ from wwm_planner.verification import BuildVerifier
 
 scenarios("../features/priority_and_shared_pieces.feature")
 
-DISC = "Disc"
 DISC_LINE_FIVE = 5
 
 

@@ -5,9 +5,8 @@ import re
 from pathlib import Path
 
 import pytest
-from fixture_paths import HERE
+from fixture_paths import HERE, TEMPLATE
 from openpyxl import load_workbook
-from template_filling import TEMPLATE
 
 SKILL = Path(HERE).parent / "skill" / "wwm-planner" / "SKILL.md"
 # Header row of each tab whose columns SKILL.md names.

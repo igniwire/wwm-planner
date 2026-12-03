@@ -2,7 +2,8 @@
 from dataclasses import replace
 
 import pytest
-from builders import MATCHING_BUILD_LINES, a_matching_build, a_piece, a_profile
+from builders import a_matching_build, a_piece, a_profile
+from matching_build import MATCHING_BUILD_LINES
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from wwm_planner.domain import DataError, Inventory

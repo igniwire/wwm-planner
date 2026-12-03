@@ -1,27 +1,20 @@
 """Tie-break between selections with exactly the same score."""
+from matching_build import DISC, MATCHING_BUILD_LINES
+
 from wwm_planner.domain import Piece, Profile
 from wwm_planner.solving import MilpSolver, SelectionRequest
 
-MATCHING_BUILD_LINES = {
-    "Fan": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
-    "Umbrella": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
-    "Pendant": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
-    "Helm": ("Crit", "Max Phys", "Power", "Agility", "Momentum"),
-    "Chest": ("Crit", "Max Phys", "Power", "Agility", "Momentum"),
-    "Greaves": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
-    "Bracer": ("Max Phys", "Power", "Crit", "Agility", "Momentum"),
-}
-DISC = "Disc"
 NEEDS_A_RETUNE = ("Max Phys", "Power", "Crit", "Agility", "Min Phys")
 
 
 def matching_pieces():
+    """Seven relayed pieces that match the guide; the Disc slot is left to each test."""
     return {slot: Piece(slot, slot, lines, relayed=True)
-            for slot, lines in MATCHING_BUILD_LINES.items()}
+            for slot, lines in MATCHING_BUILD_LINES.items() if slot != DISC}
 
 
 def guide_with_momentum_on_the_disc():
-    wanted = [line for lines in MATCHING_BUILD_LINES.values() for line in lines]
+    wanted = [line for slot, lines in MATCHING_BUILD_LINES.items() if slot != DISC for line in lines]
     guide = {}
     for line in wanted + [*NEEDS_A_RETUNE[:4], "Momentum"]:
         guide[line] = guide.get(line, 0) + 1

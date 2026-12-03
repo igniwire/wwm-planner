@@ -6,20 +6,19 @@ claude.ai: the save must keep the guard and the colors."""
 from pathlib import Path
 
 import pytest
-from fixture_paths import FIXTURE, HERE
+from fixture_paths import FIXTURE, TEMPLATE
 from openpyxl import load_workbook
 from template_filling import fill_template
 
 from wwm_planner.adapters import XlsxRepository
 
-TEMPLATES = Path(HERE).parent / "plantilla"
 CALCULATED_FILL = "FFDDDDDD"
 FIRST_TO_FILL = "FFF9DCA4"
 GUARD_FORMULA = "FALSE"
 INPUT_TAB, READ_TAB, HELP_TAB = "FF93C47D", "FFB7B7B7", "FF6FA8DC"
 
 LAYOUT = {
-    "file": "wwm-builds-sheet.xlsx", "guard_title": "Calculated cell",
+    "guard_title": "Calculated cell",
     "tabs": {"Summary": READ_TAB, "Builds": READ_TAB, "Inventory": INPUT_TAB, "Steps": INPUT_TAB,
              "History": INPUT_TAB, "Comparison": READ_TAB, "Guides": INPUT_TAB,
              "How to use": HELP_TAB},
@@ -33,9 +32,9 @@ LAYOUT = {
 
 @pytest.fixture(scope="module", params=["blank", "filled by Claude"])
 def template(request, tmp_path_factory):
-    path = TEMPLATES / LAYOUT["file"]
+    path = TEMPLATE
     if request.param == "filled by Claude":
-        path = tmp_path_factory.mktemp("filled") / LAYOUT["file"]
+        path = tmp_path_factory.mktemp("filled") / Path(TEMPLATE).name
         fill_template(XlsxRepository(FIXTURE).load(), path)
     return LAYOUT, load_workbook(path)
 

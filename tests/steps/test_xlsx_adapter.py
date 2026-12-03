@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 import openpyxl
-from fixture_paths import FIXTURE, HERE
+from fixture_paths import FIXTURE, HERE, TEMPLATE
 from pytest_bdd import given, parsers, scenarios, then, when
 
 from wwm_planner.adapters import XlsxRepository
@@ -13,7 +13,6 @@ from wwm_planner.domain.lines import LINES_PER_BUILD
 
 scenarios("../features/xlsx_adapter.feature")
 
-TEMPLATE = os.path.join(HERE, os.pardir, "plantilla", "wwm-builds-sheet.xlsx")
 # A Windows console code page that cannot encode "→".
 NOT_UTF8_CONSOLE = "cp850"
 STREAMS = {"output": "stdout", "errors": "stderr"}
