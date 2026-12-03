@@ -20,8 +20,11 @@ from openpyxl import load_workbook
 from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.worksheet import Worksheet
 from template_filling import (
+    GUIDES_FIRST_PROFILE_COLUMN,
+    INVENTORY_FIRST_PROFILE_COLUMN,
     PENDING_STEP,
     PENDING_STEP_PROFILES,
+    PROFILE_SLOTS,
     SUMMARY_FIRST_ROW,
     fill_template,
 )
@@ -44,6 +47,10 @@ LINUX_UNO_PYTHON = "/usr/bin/python3"
 # What the template computes, by place.
 SUMMARY_CHANGES_COLUMN, SUMMARY_EXTRA_COLUMN, SUMMARY_MISSING_COLUMN, SUMMARY_CHECK_COLUMN = 4, 5, 6, 7
 SUMMARY_CHECK_OK = "OK"
+SUMMARY_LINE_HEADER_ROW, SUMMARY_LINE_FIRST_COLUMN = 15, 2   # the line-by-line table's profile headers
+GUIDES_TOTAL_ROW = 32
+# Fewer profiles than the template's slots, so some slots stay without a name.
+FEWER_PROFILES = 5
 BUILDS_BLOCK_ROWS, BUILDS_FIRST_PIECE_ROW, BUILDS_PIECE_ROWS, BUILDS_FIRST_STEP_ROW = 18, 3, 10, 14
 BUILDS_STEP_COLUMNS = 4   # Pending step, Piece, Line to change, Looking for
 NO_PENDING_STEPS = "No pending steps"
@@ -98,12 +105,10 @@ def libreoffice() -> tuple[str, str]:
     return found
 
 
-@pytest.fixture(scope="module")
-def recalculated(libreoffice, tmp_path_factory) -> Recalculated:
+def fill_and_recalculate(libreoffice: tuple[str, str], inventory: Inventory,
+                         folder: Path) -> Recalculated:
     """(the inventory written, the recalculated values, the filled formulas, the recalculated file)."""
     soffice, uno_python = libreoffice
-    folder = tmp_path_factory.mktemp("libreoffice")
-    inventory = XlsxRepository(FIXTURE).load()
     filled, output = folder / "filled.xlsx", folder / "recalculated.xlsx"
     fill_template(inventory, filled)
     subprocess.run([uno_python, str(RECALCULATE_SCRIPT), soffice, str(filled), str(output)],
@@ -111,8 +116,28 @@ def recalculated(libreoffice, tmp_path_factory) -> Recalculated:
     return inventory, load_workbook(output, data_only=True), load_workbook(filled), output
 
 
-def test_no_formula_gives_an_error_after_the_recalculation(recalculated):
-    _, values, filled, _ = recalculated
+@pytest.fixture(scope="module")
+def recalculated(libreoffice, tmp_path_factory) -> Recalculated:
+    return fill_and_recalculate(libreoffice, XlsxRepository(FIXTURE).load(),
+                                tmp_path_factory.mktemp("libreoffice"))
+
+
+@pytest.fixture(scope="module")
+def recalculated_with_fewer_profiles(libreoffice, tmp_path_factory) -> Recalculated:
+    """A player with fewer profiles than the template's slots: the unused slots have no name."""
+    sample = XlsxRepository(FIXTURE).load()
+    inventory = Inventory(sample.pieces, sample.profiles[:FEWER_PROFILES])
+    return fill_and_recalculate(libreoffice, inventory, tmp_path_factory.mktemp("fewer"))
+
+
+@pytest.fixture(params=["8 profiles", f"{FEWER_PROFILES} profiles"])
+def any_recalculated(request) -> Recalculated:
+    fixture = "recalculated" if request.param == "8 profiles" else "recalculated_with_fewer_profiles"
+    return request.getfixturevalue(fixture)
+
+
+def test_no_formula_gives_an_error_after_the_recalculation(any_recalculated):
+    _, values, filled, _ = any_recalculated
     formulas = list(every_formula(filled))
     assert formulas
     errors = [(tab, coordinate, values[tab][coordinate].value) for tab, coordinate, _ in formulas
@@ -148,6 +173,27 @@ def test_the_summary_counts_the_changes_extra_and_missing_the_optimizer_counts(r
             line: count for line, count in difference.items() if count > 0}, profile.name
         assert parse_counts(summary.cell(row, SUMMARY_MISSING_COLUMN).value, "Summary") == {
             line: -count for line, count in difference.items() if count < 0}, profile.name
+
+
+def test_an_unused_profile_slot_shows_blank_cells_not_zeros(recalculated_with_fewer_profiles):
+    """Every cell that names a profile (Summary rows and line-by-line headers, the Builds block
+    titles, the Guides and Inventory headers) and the Guides total of an unused slot is blank."""
+    inventory, values, _, _ = recalculated_with_fewer_profiles
+    unused = range(len(inventory.profiles), PROFILE_SLOTS)
+    summary, guides, pieces, builds = (values[tab] for tab in ("Summary", "Guides", "Inventory", "Builds"))
+    shown = [summary.cell(SUMMARY_FIRST_ROW + slot, column).value
+             for slot in unused for column in range(1, SUMMARY_CHECK_COLUMN + 1)]
+    shown += [summary.cell(SUMMARY_LINE_HEADER_ROW, SUMMARY_LINE_FIRST_COLUMN + slot).value for slot in unused]
+    shown += [guides.cell(1, GUIDES_FIRST_PROFILE_COLUMN + slot).value for slot in unused]
+    shown += [guides.cell(GUIDES_TOTAL_ROW, GUIDES_FIRST_PROFILE_COLUMN + slot).value for slot in unused]
+    shown += [pieces.cell(1, INVENTORY_FIRST_PROFILE_COLUMN + slot).value for slot in unused]
+    shown += [builds.cell(builds_block(values, slot)[1], column).value for slot in unused for column in (1, 2)]
+    assert len(shown) > 0 and set(shown) <= {None, ""}
+
+
+def test_the_optimizer_reads_only_the_profiles_named(recalculated_with_fewer_profiles):
+    _, _, _, output = recalculated_with_fewer_profiles
+    assert [p.name for p in XlsxRepository(str(output)).load().profiles] == ORDER[:FEWER_PROFILES]
 
 
 def builds_block(values: Workbook, offset: int) -> tuple[Worksheet, int]:

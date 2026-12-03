@@ -98,5 +98,8 @@ guard and the colors stay as openpyxl left them. LibreOffice's own save, which t
 rewrites the whole file (the guard keeps working but its formula becomes `0`): its output is for
 checking values, not for a player. `tests/test_template_layout.py` checks the guard and colors on
 the blank template and on a copy filled the way Claude fills it (`tests/template_filling.py`);
+The template has 8 profile slots (Summary A4:A11) with example names the player replaces; a slot
+with no name shows blank cells everywhere (no 0, no #N/A), so a player with fewer profiles
+gets a sheet without errors.
 `tests/test_sheet_in_libreoffice.py` fills the template, recalculates it, reads it back with the
 optimizer and compares it with the optimizer.

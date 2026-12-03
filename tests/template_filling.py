@@ -12,6 +12,8 @@ from wwm_planner.domain.inventory import Inventory
 # Fixed places in the template (the reader finds columns by header; Claude writes by place).
 FIRST_DATA_ROW = 2
 SUMMARY_FIRST_ROW = 4
+# Profile slots in the template: Summary A4:A11 hold example names the player replaces.
+PROFILE_SLOTS = 8
 GUIDES_FIRST_PROFILE_COLUMN = 2
 PIECE_COLUMN, SLOT_COLUMN, RELAY_COLUMN, FIRST_LINE_COLUMN, LINE_R_COLUMN = 1, 2, 4, 5, 10
 INVENTORY_FIRST_PROFILE_COLUMN = 11
@@ -29,11 +31,14 @@ PENDING_STEP_RETUNED = datetime.datetime(2026, 1, 1)
 
 
 def fill_template(inventory: Inventory, path: Path) -> None:
-    """Profiles, guides (PvP ones as numbers), pieces, one pending step and the yellow cells
-    (Comparison shows #N/A until its B1 names a profile)."""
+    """Profiles, guides, pieces, one pending step and the yellow cells (Comparison shows #N/A
+    until its B1 names a profile). Example names in slots the inventory does not use are
+    cleared, as Claude does for a player with fewer than 8 profiles."""
     workbook = load_workbook(TEMPLATE)
     summary, pieces, guides, steps = (workbook[tab] for tab in ("Summary", "Inventory", "Guides", "Steps"))
     guide_rows = {guides.cell(row, 1).value: row for row in range(FIRST_DATA_ROW, guides.max_row + 1)}
+    for offset in range(PROFILE_SLOTS):
+        summary.cell(SUMMARY_FIRST_ROW + offset, 1).value = None
     for offset, profile in enumerate(inventory.profiles):
         summary.cell(SUMMARY_FIRST_ROW + offset, 1).value = profile.name
         for line, count in profile.guide.items():
