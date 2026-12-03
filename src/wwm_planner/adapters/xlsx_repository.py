@@ -141,11 +141,13 @@ class XlsxRepository(InventoryRepository):
                             f"(export the sheet as .xlsx)") from None
 
     def _tab(self, name: str) -> Worksheet:
-        if name == SHEET_LAYOUT.summary_tab and OLD_SPANISH_SUMMARY_TAB in self._workbook.sheetnames                 and name not in self._workbook.sheetnames:
+        sheetnames = self._workbook.sheetnames
+        if (name == SHEET_LAYOUT.summary_tab and name not in sheetnames
+                and OLD_SPANISH_SUMMARY_TAB in sheetnames):
             raise DataError(f"This is the old Spanish sheet (it has a {OLD_SPANISH_SUMMARY_TAB} tab): "
                             f"the optimizer reads only the English template. Copy the data into "
                             f"plantilla/wwm-builds-sheet.xlsx first, then check it")
-        if name not in self._workbook.sheetnames:
+        if name not in sheetnames:
             raise DataError(f"The sheet has no {name} tab")
         return self._workbook[name]
 
