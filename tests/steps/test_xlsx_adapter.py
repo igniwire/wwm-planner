@@ -18,6 +18,7 @@ TEMPLATE = os.path.join(HERE, os.pardir, "plantilla", "wwm-builds-sheet.xlsx")
 NOT_UTF8_CONSOLE = "cp850"
 STREAMS = {"output": "stdout", "errors": "stderr"}
 EXCLUDED_HEADER = "Excluded in R"
+BOX_STATES = {"ticked": True, "unticked": False, "empty": None}
 
 
 def save(sheet, tmp_path):
@@ -131,6 +132,22 @@ def excluded_is_empty(sheet, tmp_path, piece):
 @given(parsers.parse('the "Excluded in R" of "{piece}" says "{text}"'))
 def excluded_says(sheet, tmp_path, piece, text):
     set_piece_cell(sheet, tmp_path, piece, EXCLUDED_HEADER, text)
+
+
+@given(parsers.parse('the Relay of "{piece}" is empty'))
+def relay_is_empty(sheet, tmp_path, piece):
+    set_piece_cell(sheet, tmp_path, piece, "Relay", None)
+
+
+@given("the sheet is the old Spanish sheet, with a Resumen tab")
+def old_spanish_sheet(sheet, tmp_path):
+    sheet["workbook"]["Summary"].title = "Resumen"
+    save(sheet, tmp_path)
+
+
+@given(parsers.parse('the {profile} box of "{piece}" is {state}'))
+def profile_box_is(sheet, tmp_path, profile, piece, state):
+    set_piece_cell(sheet, tmp_path, piece, profile, BOX_STATES[state])
 
 
 @given(parsers.parse('the Relay of "{piece}" says "{text}"'))

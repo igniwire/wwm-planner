@@ -51,6 +51,12 @@ Feature: Reading the exported sheet
       | the Line R of "Abanico K" says "?"               | Abanico K: Line R says '?' (must be a line number from 2 to 5, or empty) |
 
   @R-VER-01a
+  Scenario: The old Spanish sheet stops with what to do, instead of a missing tab
+    Given the sheet is the old Spanish sheet, with a Resumen tab
+    When the sheet is read
+    Then the reading stops with "This is the old Spanish sheet (it has a Resumen tab): the optimizer reads only the English template. Copy the data into plantilla/wwm-builds-sheet.xlsx first, then check it"
+
+  @R-VER-01a
   Scenario: A slot the game does not have stops the reading, with the valid slots
     Given the Slot of "Lanza · T" says "Lanza"
     When the sheet is read
@@ -135,18 +141,44 @@ Feature: Reading the exported sheet
       | No     | not relayed |
       | Origin | not relayed |
 
+  @R-RELAY-01 @R-VER-01a
+  Scenario Outline: A Relay the dropdown does not offer stops the reading, so a relayed piece is never read as free to retune
+    Given the Relay of "Lanza · T" <cell>
+    When the sheet is read
+    Then the reading stops with "Lanza · T: Relay says '<shown>' (must be Yes, No or Origin)"
+
+    Examples:
+      | cell                  | shown     |
+      | says "Sí"             | Sí        |
+      | says "De origen"      | De origen |
+      | says "yes"            | yes       |
+      | is empty              |           |
+
   @R-VER-01
-  Scenario Outline: A profile box counts as checked when it says yes
-    Given the Jade PvE box of "Bracer A" says "<value>"
+  Scenario Outline: A profile box is a checkbox: only a ticked box equips the piece
+    Given the Jade PvE box of "Bracer A" is <state>
     When the sheet is read
     Then Jade PvE <equips> "Bracer A"
 
     Examples:
-      | value | equips          |
-      | Yes   | equips          |
-      | TRUE  | equips          |
-      | x     | equips          |
-      | No    | does not equip  |
+      | state    | equips         |
+      | ticked   | equips         |
+      | unticked | does not equip |
+      | empty    | does not equip |
+
+  @R-VER-01a
+  Scenario Outline: Text in a profile box stops the reading, because the sheet's formulas count only ticked boxes
+    Given the Jade PvE box of "Bracer A" says "<value>"
+    When the sheet is read
+    Then the reading stops with "Bracer A: the Jade PvE box says '<value>' (must be a ticked or unticked checkbox: TRUE or FALSE)"
+
+    Examples:
+      | value     |
+      | Yes       |
+      | x         |
+      | TRUE      |
+      | Sí        |
+      | VERDADERO |
 
   @R-VER-01 @R-VER-01a
   Scenario Outline: The command line prints the report, or one error line, on any console

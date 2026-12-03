@@ -32,10 +32,10 @@ are mapped to the domain here and nowhere else. The sheet is the English templat
 | `Summary`, `Changes today`, `Extra`, `Missing` | `SummaryRow` (oracle only) |
 | `Guides`, one row per line type down to `Total`, one column per profile | `Profile.guide` |
 | `Inventory`, `Piece`, `Slot`, `Line 1`…`Line 5` | `Piece.name`, `slot` (the game's slot names; `Piece` rejects any other), `lines` |
-| `Inventory`, `Relay` = `Yes` | `Piece.relayed` |
+| `Inventory`, `Relay`: `Yes` (relayed), `No` or `Origin`; any other value, empty included, stops the reading (`SheetLayout.relay_values`), so a relayed piece is never read as free to retune | `Piece.relayed` |
 | `Inventory`, `Line R` | `Piece.retuned_line` |
 | `Inventory`, `Excluded in R` (optional, comma-separated; `?` = unknown) | `Piece.excluded_outcomes`, `retune_history_known` |
-| `Inventory`, one checkbox column per profile, checked when `TRUE`, `Yes`, `x` (`CHECKED_VALUES`) | `Profile.equipped` |
+| `Inventory`, one checkbox column per profile: ticked (`TRUE`) equips the piece; unticked or empty does not; any other value (`Yes`, `x`, text `TRUE`, `Sí`) stops the reading, because the sheet's formulas count only ticked boxes and would disagree with the optimizer (`_box_is_ticked`) | `Profile.equipped` |
 
 The profile names in the `Guides` and `Inventory` headers are formulas (`='Summary'!A4`): the
 reader needs the values a spreadsheet computed, so a sheet Claude filled is recalculated before it
@@ -46,9 +46,11 @@ is read.
 - Columns are found by header text, never by position. The summary header row is the first of
   its first 20 rows whose column A is `Profile`, alone or followed by a note in parentheses, so
   the title `Profile summary (…)` above it is not taken for it.
-- A missing required column, a missing tab, a duplicate piece, an unknown slot, a `Line R` that
-  is not a number or a file that is not an `.xlsx` raises `DataError` with a message that says
-  what to fix.
+- A missing required column, a missing tab, a duplicate piece, an unknown slot, a `Relay` the
+  dropdown does not offer, a profile box that is not a checkbox, a `Line R` that is not a number
+  or a file that is not an `.xlsx` raises `DataError` with a message that says what to fix. The
+  old Spanish sheet (a `Resumen` tab and no `Summary`) says it must be copied into the English
+  template first.
 - A piece with an R line has a known history only when the `Excluded in R` column exists and
   does not contain `?`.
 - A PvP guide with no cached values (formula columns) is taken from its PvE twin through
@@ -62,10 +64,10 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 | SKILL.md section | Where in the code | Tests |
 |---|---|---|
 | Hoja sugerida: tabs and columns | `XlsxRepository`, `SheetLayout` | `test_oracle.py`; `xlsx_adapter.feature`: slot names, the `Summary` header, "A sheet the reader cannot trust…", "A slot the game does not have…", "A file that is not the exported sheet…", the blank template, profile boxes |
-| Never hide an option silently (`CLAUDE.md`, ground rule 7): no profile is dropped by an empty row | `_stop_on_columns_without_profile` | `xlsx_adapter.feature`: "An empty row between profiles in the Summary stops the reading…", "Fewer profiles…" |
+| Never hide an option silently (`CLAUDE.md`, ground rule 7): no profile is dropped by an empty row, no box is misread | `_stop_on_columns_without_profile`, `_box_is_ticked` | `xlsx_adapter.feature`: "An empty row between profiles in the Summary stops the reading…", "Fewer profiles…", "A profile box is a checkbox…", "Text in a profile box stops the reading…" |
 | Perfiles PvE y PvP: PvP uses the same guide with Vs. Player instead of DMG vs Boss | `_derive_unsaved_pvp_guides` finds the PvE twin and records it; the rule is `domain.pvp_guide` | `xlsx_adapter.feature`: "A PvP guide with no saved value…", "The reader records which PvP guides it derived…"; `report_content.feature`: "A PvP guide the reader derived is pointed out…" |
 | Verificación completa, step 4: unknown R-line history | `_piece` (`Excluded in R`, `?`) | `xlsx_adapter.feature`: "`Excluded in R` is optional…" |
-| Relay: only `Yes` freezes a piece; Tier 100 origin pieces are not frozen | `_piece` (`SheetLayout.relayed_value`) | `xlsx_adapter.feature`: "Only Yes in the Relay column…" |
+| Relay: only `Yes` freezes a piece; Tier 100 origin pieces are not frozen | `_relay`, `_piece` (`SheetLayout.relayed_value`, `relay_values`) | `xlsx_adapter.feature`: "Only Yes in the Relay column…", "A Relay the dropdown does not offer…" |
 | Verificación completa, step 1: on a sheet error, `Error: …` and no traceback, on any console | `__main__.py` | `xlsx_adapter.feature`: "The command line prints the report, or one error line…" |
 | Oracle: the count matches the sheet's `Summary` tab (`CLAUDE.md`, Testing strategy) | `summary()` | `test_oracle.py::test_count_matches_the_summary` |
 

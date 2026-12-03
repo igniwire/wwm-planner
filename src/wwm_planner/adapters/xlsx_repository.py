@@ -50,6 +50,9 @@ class SheetLayout:
     retuned_line_header: str
     excluded_outcomes_header: str
     relayed_value: str
+    # Every value the Relay dropdown offers; any other value stops the reading, because a
+    # relayed piece read as not relayed would get retunes the game refuses.
+    relay_values: tuple[str, ...]
     slot_header: str = "Slot"
     relay_header: str = "Relay"
     guide_total_row: str = "Total"
@@ -69,11 +72,13 @@ SHEET_LAYOUT = SheetLayout(
     summary_tab="Summary", inventory_tab="Inventory", guides_tab="Guides",
     profile_header="Profile", changes_header="Changes today", extra_header="Extra",
     missing_header="Missing", piece_header="Piece", line_header_prefix="Line",
-    retuned_line_header="Line R", excluded_outcomes_header="Excluded in R", relayed_value="Yes")
+    retuned_line_header="Line R", excluded_outcomes_header="Excluded in R", relayed_value="Yes",
+    relay_values=("Yes", "No", "Origin"))
+
+# The tab that tells the old Spanish sheet, which is no longer read.
+OLD_SPANISH_SUMMARY_TAB = "Resumen"
 
 UNKNOWN_HISTORY_MARK = "?"
-# Values that count as a checked profile box in the inventory tab.
-CHECKED_VALUES = {True, "TRUE", "True", "true", 1, "1", "Yes", "x", "X"}
 
 # The summary header row is searched for in the first rows of the tab.
 HEADER_SEARCH_ROWS = 20
@@ -136,6 +141,10 @@ class XlsxRepository(InventoryRepository):
                             f"(export the sheet as .xlsx)") from None
 
     def _tab(self, name: str) -> Worksheet:
+        if name == SHEET_LAYOUT.summary_tab and OLD_SPANISH_SUMMARY_TAB in self._workbook.sheetnames                 and name not in self._workbook.sheetnames:
+            raise DataError(f"This is the old Spanish sheet (it has a {OLD_SPANISH_SUMMARY_TAB} tab): "
+                            f"the optimizer reads only the English template. Copy the data into "
+                            f"plantilla/wwm-builds-sheet.xlsx first, then check it")
         if name not in self._workbook.sheetnames:
             raise DataError(f"The sheet has no {name} tab")
         return self._workbook[name]
@@ -219,7 +228,8 @@ class XlsxRepository(InventoryRepository):
             checkbox_columns.update(header for header, column in headers.items()
                                     if values[column] is True)
             for profile_name in profile_names:
-                if profile_name in headers and values[headers[profile_name]] in CHECKED_VALUES:
+                if profile_name in headers and _box_is_ticked(name, profile_name,
+                                                              values[headers[profile_name]]):
                     equipped[profile_name].append(name)
         _stop_on_columns_without_profile(
             layout.inventory_tab, [h for h in headers if h in checkbox_columns], profile_names,
@@ -234,9 +244,30 @@ def _piece(name: str, values: tuple[Any, ...], headers: dict[str, int],
     excluded, history_known = _retune_history(values, headers, layout, retuned_line)
     slot = str(values[headers[layout.slot_header]]).strip()
     return Piece(name=name, slot=slot, lines=lines,
-                 relayed=str(values[headers[layout.relay_header]]).strip() == layout.relayed_value,
+                 relayed=_relay(name, values[headers[layout.relay_header]], layout)
+                 == layout.relayed_value,
                  retuned_line=retuned_line, excluded_outcomes=excluded,
                  retune_history_known=history_known)
+
+
+def _relay(name: str, value: Any, layout: SheetLayout) -> str:
+    text = str(value if value is not None else "").strip()
+    if text not in layout.relay_values:
+        raise DataError(f"{name}: {layout.relay_header} says '{text}' "
+                        f"(must be {', '.join(layout.relay_values[:-1])} or {layout.relay_values[-1]})")
+    return text
+
+
+def _box_is_ticked(piece: str, profile: str, value: Any) -> bool:
+    """A profile box is a checkbox: ticked (True), unticked (False) or empty. The template's
+    formulas count only True, so nothing else is accepted: a "Yes" or "x" would make the sheet
+    and the optimizer disagree on what a profile equips."""
+    if value is True:
+        return True
+    if value is False or value is None:
+        return False
+    raise DataError(f"{piece}: the {profile} box says '{value}' "
+                    f"(must be a ticked or unticked checkbox: TRUE or FALSE)")
 
 
 def _retune_history(values: tuple[Any, ...], headers: dict[str, int], layout: SheetLayout,

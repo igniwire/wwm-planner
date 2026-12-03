@@ -213,7 +213,9 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 | Missing tab, missing column, duplicate piece, file not found, not an `.xlsx` | EC |
 | PvP guide derived from PvE when the formula has no cached value | EC |
 | `Excluded in R` optional: absent, empty, listed outcomes, `?` | DT |
-| Only `Relay = Sí` freezes a piece | EC |
+| Only `Relay = Yes` freezes a piece; any value the dropdown does not offer (`Sí`, `yes`, empty) stops the reading | EC |
+| A profile box: ticked equips, unticked or empty does not; text (`Yes`, `x`, `TRUE`, `Sí`) stops the reading | EC |
+| The old Spanish sheet stops with "copy it into the English template first" | EC |
 | Command line: report on success; `Error: …` without traceback and exit 1 on bad data; exit 2 on usage | EC |
 | Command line on Windows: an error quoting a piece name with "·" reaches stderr readable | EC |
 
