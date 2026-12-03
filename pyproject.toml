@@ -31,7 +31,21 @@ testpaths = ["tests"]
 
 # Runs in CI only (.github/workflows/mutation.yml): mutmut does not run natively on Windows.
 [tool.mutmut]
-paths_to_mutate = ["src/wwm_planner/"]
-tests_dir = ["tests/"]
+source_paths = ["src/wwm_planner/"]
+# Only the game rules are mutated: the whole package with the whole suite ran past GitHub's 6-hour
+# limit (run 46935052747, 2026-12-02). Solving, reporting and the adapters keep their own tests.
+only_mutate = ["src/wwm_planner/domain/*", "src/wwm_planner/retuning/*"]
+pytest_add_cli_args_test_selection = ["tests/"]
+# Each mutant runs only the fast tests: no brute-force cross-check, no LibreOffice, no zip build and
+# no command line in a new process (it would not even run the mutant). The full suite runs in ci.yml.
+pytest_add_cli_args = [
+    "--ignore=tests/unit/test_brute_force_cross_check.py",
+    "--ignore=tests/test_sheet_in_libreoffice.py",
+    "--ignore=tests/test_build_skill.py",
+    "--ignore=tests/test_template_layout.py",
+    "--ignore=tests/test_clean_xlsx.py",
+    "--ignore=tests/test_mutation_score.py",
+    "-k", "not command_line",
+]
 # The packaging, tool and template tests read these from the repository root.
 also_copy = ["tools/", "skill/", "plantilla/", "LICENSE"]

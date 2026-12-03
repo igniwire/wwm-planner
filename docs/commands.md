@@ -30,7 +30,7 @@ mutmut does not run natively on Windows: use Linux, WSL or CI. Its settings are 
 
 | Command | What it does |
 |---|---|
-| `pip install mutmut` then `mutmut run` | Mutates `src/wwm_planner/` and runs the tests against each mutant. Slow. |
+| `pip install "mutmut==3.8.*"` then `mutmut run` | Mutates the game rules (`domain/`, `retuning/`) and runs the fast tests against each mutant (`only_mutate` and `pytest_add_cli_args` in `pyproject.toml`; the whole package with the whole suite ran past GitHub's 6-hour limit). |
 | `mutmut results` | Lists the mutants that survived. |
 | `mutmut export-cicd-stats` | Writes `mutants/mutmut-cicd-stats.json`. |
 | `python tools/mutation_score.py mutants/mutmut-cicd-stats.json` | Prints the score and the counts as Markdown (target 80%). |
@@ -63,7 +63,7 @@ The workflows are in `.github/workflows/` and run on GitHub once pushed.
 | Workflow | When | What |
 |---|---|---|
 | `ci.yml` | every push and pull request | The suite with branch coverage (fails under 90%) on Linux and Windows, Python 3.10 and 3.14; builds the skill zip. A second job installs LibreOffice 24.2 (the version in claude.ai) and runs `tests/test_sheet_in_libreoffice.py` with `WWM_REQUIRE_LIBREOFFICE=1`, so a missing LibreOffice fails instead of skipping. |
-| `mutation.yml` | weekly, or `gh workflow run mutation.yml` | mutmut and its score (information only: the job does not fail below the target). |
+| `mutation.yml` | weekly, or `gh workflow run mutation.yml` | mutmut and its score (information only: the job does not fail below the target); stops after 2 hours. |
 | `release.yml` | a pushed `v*` tag | Runs the suite and attaches `dist/wwm-planner.zip` to a GitHub release. |
 
 To publish a release (update `version` in `pyproject.toml` first):

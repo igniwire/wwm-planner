@@ -14,7 +14,7 @@ every option says what it costs.
 |---|---|---|---|
 | Requirements | implemented `SKILL.md` rules with at least one scenario (section 2) | 100% | every capability the optimizer implements has its `.feature` (2026-12-01) |
 | Code | branch coverage, `pytest --cov=wwm_planner --cov-branch` (CI fails below the target) | ≥ 90% | **97%** (801 statements, 180 branches); **97%** after phase 5 (2026-12-01: 1047 statements, 216 branches; `__main__.py` now runs in a subprocess, which coverage does not follow) |
-| Mutation | `mutmut` score | ≥ 80% | not measured yet: mutmut does not run on Windows; it runs in CI (Linux), weekly and on demand (`.github/workflows/mutation.yml`), and the score is in the job summary |
+| Mutation | `mutmut` score | ≥ 80% | not measured yet: mutmut does not run on Windows; it runs in CI (Linux), weekly and on demand (`.github/workflows/mutation.yml`), and the score is in the job summary. It mutates the game rules (`domain/`, `retuning/`) against the fast tests and stops after 2 hours: the whole package with the whole suite ran past GitHub's 6-hour limit (2026-12-02) |
 
 Uncovered branches at baseline (since covered by the data-validation and adapter features, except
 the branches that no longer exist):

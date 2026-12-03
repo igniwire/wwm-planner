@@ -33,6 +33,7 @@ traceability matrix).
 | `test_mutation_score.py` | `tools/mutation_score.py` computes the mutmut score shown in the CI summary. |
 | `test_template_layout.py` | The blank template shows what the player writes (white, yellow) and what is calculated (grey, refuses typing); tab colors. The same checks run on a copy filled the way Claude fills it (`template_filling.py`). |
 | `test_sheet_in_libreoffice.py` | The template as Claude uses it in claude.ai: filled with openpyxl, recalculated with LibreOffice 24.2 (`libreoffice_recalculate.py`), no formula error, the optimizer reads the recalculated sheet as written (checked against `make_fixture.py`'s data), Summary counts the optimizer's changes, extra and missing lines, each build lists its pieces and pending steps, and a LibreOffice that dies while starting fails at once. Skipped without LibreOffice. |
+| `test_workflows.py` | The workflows use no action that runs on Node 20; the mutation job stops well before GitHub's 6-hour limit; mutmut mutates only the game rules and leaves out slow test files that still exist. |
 | `test_clean_xlsx.py` | `tools/clean_xlsx.py` removes personal metadata, keeps cell content and reports words left in the file. |
 
 ## Testing with your own sheet

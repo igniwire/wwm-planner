@@ -122,7 +122,7 @@ Patterns and why:
   mutation, tools, release) is listed in `docs/commands.md`.
 - CI (`.github/workflows/`): `ci.yml` runs the suite with branch coverage (fails under 90%) on
   Linux and Windows, Python 3.10 and 3.14, on every push and pull request, checks the skill zip
-  builds, and recalculates the template in LibreOffice 24.2 (the version in claude.ai); `mutation.yml` runs mutmut weekly and on demand (score in the job summary, information
+  builds, and recalculates the template in LibreOffice 24.2 (the version in claude.ai); `mutation.yml` runs mutmut on the game rules (`domain/`, `retuning/`) with the fast tests, weekly and on demand, capped at 2 hours (score in the job summary, information
   only); `release.yml` attaches `dist/wwm-planner.zip` to a GitHub release when a `v*` tag is pushed.
 
 ## Current state (2026-12-02, end of day)
