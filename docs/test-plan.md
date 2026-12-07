@@ -293,7 +293,8 @@ Checklist (one row per eval, pass/fail):
 - [ ] When the sheet has no computed values, recalculates it before reading it, without asking
       the player to open and save it (R-VER-01b).
 - [ ] Fills the English template from whatever the player brings (another sheet, screenshots, a
-      list), writes only white and yellow cells with dropdown values, never derives a guide
+      list), writes the profiles over the example names (Summary A4:A11) and clears the unused
+      ones with no empty row, writes only white and yellow cells with dropdown values, never derives a guide
       (asks for a missing one), recalculates, and hands the file back with what changed.
 - [ ] Names new pieces with the slot in English (Disc · J+H+T+W, Helm D, SEARCH [piece] for
       [build]); keeps the names pieces already have.

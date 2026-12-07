@@ -127,7 +127,7 @@ Patterns and why:
 
 ## Current state (2026-12-07)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **431 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **432 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. The fixture
   generator and `tools/` are in English too (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
@@ -168,7 +168,7 @@ Patterns and why:
   - The reader is strict where a wrong reading would cost a retune: Relay must be Yes, No or
     Origin; a profile box must be a real checkbox (text, even TRUE, stops the reading).
   - Guard tests: `test_architecture.py` (layer imports, score dimensions in step),
-    `test_skill_names_the_template.py` (SKILL.md uses the template's column names),
+    `test_skill_names_the_template.py` (SKILL.md uses the template's column names and profile slots),
     `test_workflows.py` (Node 24 actions, mutation job limits, every test mutmut runs finds its
     files). mutmut mutates only `domain/` and `retuning/` against the fast tests.
   - New piece names use the English slot (Disc · J+H+T+W, Helm D, SEARCH [piece] for [build]);
