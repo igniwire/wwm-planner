@@ -55,7 +55,7 @@ You don't have to fill in the spreadsheet by hand. Bring your data as you have i
 
 To fill it in yourself, open the template in **Google Sheets**, **Excel** (2010 or later) or **LibreOffice**:
 
-1. In **Summary**, replace the profile names (yellow cells) with yours, in priority order. The rest of the sheet takes them from there.
+1. In **Summary**, write your profile names over the example ones (yellow cells, up to 8), in priority order, and clear the example names you don't use, with no empty row between profiles. The rest of the sheet takes them from there; an unused slot stays blank.
 2. In **Guides**, enter how many lines of each type each profile's guide asks for (they must add up to 40).
 3. In **Inventory**, enter your pieces.
 

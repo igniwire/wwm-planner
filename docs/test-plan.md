@@ -13,7 +13,7 @@ every option says what it costs.
 | Axis | Measure | Target | Baseline (2026-11-30) |
 |---|---|---|---|
 | Requirements | implemented `SKILL.md` rules with at least one scenario (section 2) | 100% | every capability the optimizer implements has its `.feature` (2026-12-01) |
-| Code | branch coverage, `pytest --cov=wwm_planner --cov-branch` (CI fails below the target) | ≥ 90% | **97%** (801 statements, 180 branches); **97%** after phase 5 (2026-12-01: 1047 statements, 216 branches; `__main__.py` now runs in a subprocess, which coverage does not follow) |
+| Code | branch coverage, `pytest --cov=wwm_planner --cov-branch` (CI fails below the target) | ≥ 90% | **97%** (801 statements, 180 branches); **97%** after phase 5 (2026-12-01: 1047 statements, 216 branches; `__main__.py` now runs in a subprocess, which coverage does not follow); **98%** on 2026-12-07 (1101 statements, 212 branches) |
 | Mutation | `mutmut` score | ≥ 80% | not measured yet: mutmut does not run on Windows; it runs in CI (Linux), weekly and on demand (`.github/workflows/mutation.yml`), and the score is in the job summary. It mutates the game rules (`domain/`, `retuning/`) against the fast tests and stops after 2 hours: the whole package with the whole suite ran past GitHub's 6-hour limit (2026-12-02) |
 
 Uncovered branches at baseline (since covered by the data-validation and adapter features, except
@@ -102,6 +102,9 @@ tests/
   unit/              properties, brute-force cross-check, completeness, metamorphic tests
   fixtures/          sample_sheet_rev181.xlsx (+ make_fixture.py); real/ is git-ignored
   previews/          the preview corpus (section 5)
+  test_*.py          end to end and guards: the oracle, the skill zip, the template in
+                     LibreOffice (8 and 5 profiles), the template layout, the layers, SKILL.md's
+                     column names, the workflows (tests/README.md lists each)
 ```
 
 - Scenarios test the system from the outside: inventory → verification → report. They build a
@@ -211,6 +214,9 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 | Slot names are the game's; any other slot stops the reading with the valid ones | EC |
 | `Summary` header "Profile" alone or with a note; a title like "Profiles of the sheet" does not count | EC |
 | Missing tab, missing column, duplicate piece, file not found, not an `.xlsx` | EC |
+| A sheet saved without computed values (the blank template, a filled copy never recalculated) says to recalculate it | EC |
+| An empty Slot is named as empty, not "None" | BV |
+| An empty row between profiles, or ticked boxes under a name that is not a profile, stops the reading; a profile removed everywhere is simply not read | EC |
 | A profile (PvE or PvP) with an empty guide column stops the reading | EC |
 | `Excluded in R` optional: absent, empty, listed outcomes, `?` | DT |
 | Only `Relay = Yes` freezes a piece; any value the dropdown does not offer (`Sí`, `yes`, empty) stops the reading | EC |

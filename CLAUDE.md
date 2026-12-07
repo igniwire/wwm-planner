@@ -125,9 +125,9 @@ Patterns and why:
   builds, and recalculates the template in LibreOffice 24.2 (the version in claude.ai); `mutation.yml` runs mutmut on the game rules (`domain/`, `retuning/`) with the fast tests, weekly and on demand, capped at 2 hours (score in the job summary, information
   only); `release.yml` attaches `dist/wwm-planner.zip` to a GitHub release when a `v*` tag is pushed.
 
-## Current state (2026-12-03)
+## Current state (2026-12-07)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **430 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **431 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. The fixture
   generator and `tools/` are in English too (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
@@ -162,7 +162,9 @@ Patterns and why:
     dynamic arrays. `tests/test_sheet_in_libreoffice.py` checks it; a CI job runs it. The reader
     needs computed values (profile names in Guides and Inventory headers are formulas) and says
     to recalculate a sheet that lacks them. The skill zip carries the template as
-    `assets/wwm-builds-sheet.xlsx`.
+    `assets/wwm-builds-sheet.xlsx`. Scope (owner, 2026-12-03): 8 example profiles (Summary
+    A4:A11) the player writes over; a slot whose name is cleared shows blank cells everywhere, so
+    fewer profiles give no errors (checked in LibreOffice with 5). No extra slots.
   - The reader is strict where a wrong reading would cost a retune: Relay must be Yes, No or
     Origin; a profile box must be a real checkbox (text, even TRUE, stops the reading).
   - Guard tests: `test_architecture.py` (layer imports, score dimensions in step),

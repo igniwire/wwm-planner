@@ -53,7 +53,7 @@ No hace falta completar la hoja a mano. Trae tus datos como los tengas (tu propi
 
 Para completarla tú, abre la plantilla (está en inglés) en **Google Sheets**, **Excel** (2010 o posterior) o **LibreOffice**:
 
-1. En **Summary**, cambia los nombres de los perfiles (celdas amarillas) por los tuyos, en orden de prioridad. El resto de la hoja los toma de ahí.
+1. En **Summary**, escribe los nombres de tus perfiles sobre los de ejemplo (celdas amarillas, hasta 8), en orden de prioridad, y borra los de ejemplo que no uses, sin dejar filas vacías entre perfiles. El resto de la hoja los toma de ahí; un lugar sin usar queda en blanco.
 2. En **Guides**, carga cuántas líneas de cada tipo pide la guía de cada perfil (tienen que sumar 40).
 3. En **Inventory**, carga tus piezas.
 
