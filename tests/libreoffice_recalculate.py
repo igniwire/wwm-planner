@@ -75,8 +75,9 @@ def save_recalculated(context: Any, source: str, output: str) -> None:
 
 
 def stop_process_tree(office: subprocess.Popen) -> None:
-    """soffice starts soffice.bin and exits or waits for it: killing soffice alone would leave
-    soffice.bin running, holding the temporary profile."""
+    """soffice starts soffice.bin. On Linux (CI) soffice is a launcher whose soffice.bin outlives
+    it, holding the temporary profile, so the whole process group is killed. On Windows killing
+    soffice.exe already takes soffice.bin down (checked 2026-12-07); /T is a safeguard."""
     if os.name == "nt":
         subprocess.run(["taskkill", "/F", "/T", "/PID", str(office.pid)], capture_output=True)
     else:
