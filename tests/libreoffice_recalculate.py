@@ -11,11 +11,11 @@ Usage: <python with uno> libreoffice_recalculate.py <soffice> <in.xlsx> <out.xls
 import os
 import shutil
 import signal
-import socket
 import subprocess
 import sys
 import tempfile
 import time
+import uuid
 from typing import Any
 
 import uno
@@ -25,7 +25,9 @@ STARTUP_SECONDS = 120
 SHUTDOWN_SECONDS = 30
 RETRY_SECONDS = 1
 XLSX_FILTER = "Calc MS Excel 2007 XML"
-LOCALHOST = "127.0.0.1"
+# LibreOffice listens on a named pipe, not a port: a unique name cannot be taken by another
+# program between choosing it and LibreOffice opening it, as a free port could.
+PIPE_PREFIX = "wwm-recalculate-"
 
 
 class LibreOfficeFailed(RuntimeError):
@@ -38,20 +40,14 @@ def property_value(name: str, value: Any) -> PropertyValue:
     return prop
 
 
-def free_port() -> int:
-    with socket.socket() as probe:
-        probe.bind((LOCALHOST, 0))
-        return probe.getsockname()[1]
-
-
-def connect(port: int, office: subprocess.Popen) -> Any:
+def connect(pipe: str, office: subprocess.Popen) -> Any:
     """The LibreOffice component context; stops at once if LibreOffice already exited."""
     local = uno.getComponentContext()
     resolver = local.ServiceManager.createInstanceWithContext("com.sun.star.bridge.UnoUrlResolver", local)
     deadline = time.monotonic() + STARTUP_SECONDS
     while True:
         try:
-            return resolver.resolve(f"uno:socket,host={LOCALHOST},port={port};urp;StarOffice.ComponentContext")
+            return resolver.resolve(f"uno:pipe,name={pipe};urp;StarOffice.ComponentContext")
         except Exception:
             if office.poll() is not None:
                 raise LibreOfficeFailed(f"LibreOffice exited with code {office.returncode} while starting")
@@ -86,15 +82,15 @@ def stop_process_tree(office: subprocess.Popen) -> None:
 
 
 def recalculate(soffice: str, source: str, output: str) -> None:
-    port = free_port()
+    pipe = PIPE_PREFIX + uuid.uuid4().hex
     profile = tempfile.mkdtemp()
     try:
         office = subprocess.Popen([soffice, "--headless", "--invisible", "--nologo", "--norestore",
                                    f"-env:UserInstallation={uno.systemPathToFileUrl(profile)}",
-                                   f"--accept=socket,host={LOCALHOST},port={port};urp;"],
+                                   f"--accept=pipe,name={pipe};urp;"],
                                   start_new_session=os.name != "nt")
         try:
-            save_recalculated(connect(port, office), source, output)
+            save_recalculated(connect(pipe, office), source, output)
             try:
                 office.wait(timeout=SHUTDOWN_SECONDS)
             except subprocess.TimeoutExpired:
