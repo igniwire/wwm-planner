@@ -201,8 +201,10 @@ Patterns and why:
    loaded; there is no Sword slot, no `Sword %` line, and the owner already uses the 8 profiles).
    Weapons and godstats are listed by hand in `domain/slots.py`, `domain/lines.py`, the template
    (`Dropdown options`, Guides rows, fixed formula ranges) and `SKILL.md`. Proposed, not approved:
-   a visible `Catalog` tab in the sheet (each slot weapon or armor, each weapon with its % line,
-   each line with its kind) read by the optimizer, so the code knows only kinds and game rules and
-   a new weapon needs no release. Owner decisions pending: this direction or a catalog in code;
-   whether weapon % lines add up or only the highest counts; the exact weapon list and % line
-   names; how many profile slots.
+   a visible `Catalog` tab in the sheet (each slot weapon or armor, each line with its kind) read
+   by the optimizer, so the code knows only kinds and game rules and a new weapon needs no release.
+   Decided (owner, 2026-12-08): weapon % lines are multipliers like any other godstat (All Martial,
+   DMG vs Boss…): each is its own line, and each build's guide says which it wants; one that the
+   guide does not ask for is an extra line. So a weapon needs no link to its % line. Owner
+   decisions pending: this direction or a catalog in code; the exact weapon list and % line names;
+   how many profile slots.
