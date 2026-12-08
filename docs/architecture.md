@@ -44,15 +44,16 @@ Each package may import only from the packages above it in this list:
 4. `verification` imports `domain` and `solving`.
 5. `reporting` imports `domain`, `solving` (the result types) and `verification`; it only formats:
    the odds it shows come computed in each retune (`Variant.odds`).
-6. `adapters` imports `domain`; only `xlsx_repository.py` imports openpyxl.
+6. `adapters` imports `domain`; only `xlsx_repository.py` and `xlsx_template.py` import openpyxl.
 7. `self_check` imports `domain`, `solving` and `verification`, and numpy, scipy and openpyxl only
    to report their versions; it imports them inside `run_self_check`, so a missing library is a
    `ModuleNotFoundError` that `__main__` reports.
 8. `__main__` imports everything it wires, inside the functions that use it, for the same reason.
 
 Sheet names (tabs, headers, slot values) appear only in `adapters/xlsx_repository.py`, in its
-module constants (`SUMMARY_TAB`, `PIECE_HEADER`…). The blank template,
-`template/wwm-builds-sheet.xlsx`, is in English; Claude fills it with openpyxl and recalculates it
+module constants (`SUMMARY_TAB`, `PIECE_HEADER`…), and in `adapters/xlsx_template.py`, which
+builds the blank template from code and reuses the reader's constants. The blank template,
+`template/wwm-builds-sheet.xlsx` (written by `tools/build_template.py`), is in English; Claude fills it with openpyxl and recalculates it
 with LibreOffice in claude.ai, so its formulas use no function newer than Excel 2010 (none with the
 `_xlfn.` prefix: they give #NAME? in an older Excel), only functions LibreOffice 24.2 computes and
 no Excel 365 dynamic arrays (`tests/test_sheet_in_libreoffice.py`).

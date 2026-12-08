@@ -14,7 +14,8 @@ traceability matrix).
 
 Shared helpers at the top of `tests/`, importable from every folder: `fixture_paths.py` (the
 sample sheet, the blank template, real sheets), `matching_build.py` (a build whose pieces match
-a guide) and `template_filling.py` (fills the template the way Claude does).
+a guide), `template_filling.py` (fills the template the way Claude does) and
+`template_comparison.py` (compares two workbooks cell by cell, with look and validations).
 
 | File | What it checks |
 |---|---|
@@ -35,6 +36,7 @@ a guide) and `template_filling.py` (fills the template the way Claude does).
 | `test_regressions.py` | Solver bugs that happened once and must not come back. |
 | `test_build_skill.py` | The skill zip holds `SKILL.md`, the blank template and a copy of the optimizer that runs from `scripts/`; every `assets/` or `scripts/` file `SKILL.md` names is in it; it is reproducible. |
 | `test_mutation_score.py` | `tools/mutation_score.py` computes the mutmut score shown in the CI summary. |
+| `test_template_generator.py` | The committed template is exactly what `build_workbook()` builds; the builder's lists are the default catalog's and the reader's; a formula over Excel's limit is refused. |
 | `test_template_layout.py` | The blank template shows what the player writes (white, yellow) and what is calculated (grey, refuses typing); tab colors. The same checks run on a copy filled the way Claude fills it (`template_filling.py`). |
 | `test_sheet_in_libreoffice.py` | The template as Claude uses it in claude.ai: filled with openpyxl, recalculated with LibreOffice 24.2 (`libreoffice_recalculate.py`), no formula error, the optimizer reads the recalculated sheet as written (checked against `make_fixture.py`'s data), Summary counts the optimizer's changes, extra and missing lines, each build lists its pieces and pending steps (a step for two profiles, "For" separated by comma and space, shows under both and nowhere else), a sheet with 5 profiles (3 slots without a name) has no formula error and blank unused slots, and a LibreOffice that dies while starting fails at once. Skipped without LibreOffice. |
 | `test_architecture.py` | Each layer of `docs/architecture.md` imports only what it may (the domain nothing else, the game rules only the domain, only the adapters read files); the score's dimensions are listed, named in the report and searched by the solver alike. |

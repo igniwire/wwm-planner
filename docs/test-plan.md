@@ -103,7 +103,8 @@ tests/
   fixtures/          sample_sheet_rev181.xlsx (+ make_fixture.py); real/ is git-ignored
   previews/          the preview corpus (section 5)
   test_*.py          end to end and guards: the oracle, the skill zip, the template in
-                     LibreOffice (8 and 5 profiles), the template layout, the layers, SKILL.md's
+                     LibreOffice (8 and 5 profiles), the template built from code, the template
+                     layout, the layers, SKILL.md's
                      column names, the workflows (tests/README.md lists each)
 ```
 

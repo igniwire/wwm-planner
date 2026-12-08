@@ -11,7 +11,7 @@ when several builds share one inventory. This file is the context for working on
 | Skill (game rules and working method) | `skill/wwm-planner/SKILL.md`                             | Spanish (player-facing)                                        |
 | Optimizer (full verification)         | `src/wwm_planner/` (package, `pyproject.toml`)           | English                                                        |
 | Tests                                 | `tests/`                                                 | English                                                        |
-| Blank spreadsheet template            | `template/wwm-builds-sheet.xlsx`                        | English (Claude fills it; Excel 2010 functions, LibreOffice 24.2) |
+| Blank spreadsheet template            | `template/wwm-builds-sheet.xlsx` (built from code: `tools/build_template.py`) | English (Claude fills it; Excel 2010 functions, LibreOffice 24.2) |
 | Public docs                           | `README.md` (English) · `README.es.md` (neutral Spanish) | Both                                                           |
 | Architecture docs                     | `docs/` (one per package, `test-plan.md`, `commands.md`) | English                                                        |
 | Maintenance tools                     | `tools/`                                                 | English                                                        |
@@ -74,6 +74,8 @@ src/wwm_planner/
   reporting.py    Presenter: turns results into the report text
   adapters/       repository.py       InventoryRepository interface
                   xlsx_repository.py  Repository + Adapter for the exported sheet
+                  xlsx_template.py    Builder: the blank sheet from code (any profile count and catalog)
+                  sheet_texts.py      the words the sheet shows
                   memory_repository.py  in-memory repository for tests
   self_check.py   known small inventory: python -m wwm_planner --check proves the optimizer runs
   __main__.py     command line: python -m wwm_planner <sheet.xlsx> | --check
@@ -128,7 +130,7 @@ Patterns and why:
 
 ## Current state (2026-12-07)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **440 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **444 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. The fixture
   generator and `tools/` are in English too (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
@@ -212,5 +214,13 @@ Patterns and why:
    Dart, Heng Blade, Dual Spears and Gauntlets; godstats: today's plus `Art of Sword DMG Boost`
    (the only confirmed weapon % name). Order: R1 `domain/catalog.py` (done: `DEFAULT_CATALOG` is
    today's lists; slot kind and godstat derived from the fixed armor slots and base lines),
-   R2 a template generator that reproduces today's template, then the features. Names (tab,
-   columns, command) and the `SKILL.md` text wait for the owner.
+   R2 `adapters/xlsx_template.py` (done: builds today's template cell by cell; the committed
+   template is its output), then the features. Approved names (owner, 2026-12-08): tab `Catalog`
+   replaces `Dropdown options`, columns `Slot`·`Kind` (`Armor` fixed on top, `Weapon` below) and
+   `Line`·`Kind` (`Base` fixed on top, `Godstat` below), plus Relay and Status; command
+   `python3 -m wwm_planner --resize <in.xlsx> <out.xlsx> --profiles N`; new weapons Sword, Dual
+   Blades, Rope Dart, Heng Blade, Dual Spears, Gauntlets (Drum keeps its name). The `SKILL.md`
+   text is approved too (lines on godstats, origin-only lines and slots point to Catalog; a new
+   «Catalog» bullet: add a weapon or godstat only from an in-game screenshot with the exact name
+   and the player's yes, never guess a name, then `--resize`; «Carga inicial» uses `--resize
+   --profiles N` when there are more profiles than slots). Apply it with the features.

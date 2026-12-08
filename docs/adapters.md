@@ -8,8 +8,9 @@ in code (tests). The command line (`__main__.py`) wires the sheet, the verifier 
 
 This is the only place in the package that knows the sheet: its tab names, headers and values
 are mapped to the domain here and nowhere else. The sheet is the English template
-(`template/wwm-builds-sheet.xlsx`), which Claude fills from whatever the player brings. Only
-`xlsx_repository.py` imports openpyxl.
+(`template/wwm-builds-sheet.xlsx`), which Claude fills from whatever the player brings. The
+template is built from code (`xlsx_template.py`, written by `tools/build_template.py`). Only
+`xlsx_repository.py` and `xlsx_template.py` import openpyxl.
 
 ## Public API
 
@@ -19,6 +20,9 @@ are mapped to the domain here and nowhere else. The sheet is the English templat
 | `XlsxRepository(path)` | repository | `load()` reads the summary, guides and inventory tabs; `summary()` returns what the summary tab computes, for the oracle test. |
 | `SUMMARY_TAB`, `PIECE_HEADER`, `LINE_HEADERS`, `RELAY_VALUES`… | constants | The template's tab names, headers and values, mapped to the domain only in this module. |
 | `MemoryRepository(pieces, profiles)` | repository | Returns the inventory it was built with. |
+| `build_workbook(layout)` | builder (`xlsx_template.py`) | The blank sheet for a `SheetLayout`: every tab, formula, look, dropdown and guard. Formulas follow from the layout, so more profiles or catalog lines are the same code with other numbers; a formula over Excel's 8,192 characters raises `ValueError`. |
+| `SheetLayout(profiles, weapons, godstats)` | value object (`xlsx_template.py`) | What a sheet holds: its profile slots (example names) and its catalog in sheet order; derives `slots`, `guide_rows`, `lines`. The default is the template: 8 example profiles and `DEFAULT_CATALOG` in the template's order. |
+| `sheet_texts.py` | constants | The words the sheet shows: titles, help tab, guard message. |
 | `SummaryRow` | value object | `changes`, `extra`, `missing` from one `Summary` row (`None` when the column is absent). |
 | `parse_counts(text, tab_name)` | function | `"1 Min Phys, 2 Power"` → `{'Min Phys': 1, 'Power': 2}`; `tab_name` goes in the error message. |
 | `python -m wwm_planner <sheet.xlsx>` | command line | Prints the report; exit 0, `EXIT_BAD_DATA` (1) with an `Error: …` line and no traceback, `EXIT_NOT_READY` (3) when a Python library is missing (`Error: missing Python library: scipy`), or `EXIT_USAGE` (2). stdout and stderr are UTF-8 on every console (the report uses "→", errors quote piece names the player wrote). |
@@ -80,9 +84,13 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
   (`SKILL.md`, "Relay": Tier 100 origin pieces are not frozen).
 - The sample fixture was transcribed by hand and still needs to be checked against a real export.
 - The template holds 8 profiles and the slots and lines of `Dropdown options` and the Guides
-  rows (A2:A31), with formula ranges fixed to them: a ninth profile or a new weapon needs a
-  template change (`CLAUDE.md`, first tasks, 7). The reader checks slots against
-  `DEFAULT_CATALOG`, not against the sheet.
+  rows (A2:A31). The builder takes any number of profiles and lines, but nothing resizes a
+  player's sheet yet and the reader checks slots against `DEFAULT_CATALOG`, not against the
+  sheet (`CLAUDE.md`, first tasks, 7).
+- Quirks kept from the hand-made template (the builder reproduces it cell by cell): the Builds
+  tab reads Steps rows 2–209 while Steps formats rows 2–129; Comparison's "You have" counts a
+  line by its own name, so Max Formless and Max Stonesplit do not add up in the shared row as
+  they do in Summary.
 
 ## What the blank template shows the player
 
@@ -90,7 +98,8 @@ The template marks what the player writes (white cells, green tabs), what to fil
 (yellow: the profile names in `Summary`, the profile in `Comparison` B1) and what is calculated
 (grey cells, grey tabs). Every calculated cell has a data validation that refuses typing
 ("Calculated cell"): it works in Excel and Google Sheets, unlike sheet protection, though a paste
-can still overwrite it. `Dropdown options` is hidden. `tests/test_template_layout.py` checks it;
+can still overwrite it. `Dropdown options` is hidden. `tests/test_template_generator.py` checks the
+committed template is exactly what `build_workbook()` builds; `tests/test_template_layout.py` checks it;
 the reader does not depend on colors.
 
 Claude fills the template with openpyxl and recalculates it with LibreOffice in claude.ai
