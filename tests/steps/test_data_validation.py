@@ -6,7 +6,8 @@ from builders import a_matching_build, a_piece, a_profile
 from matching_build import MATCHING_BUILD_LINES
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from wwm_planner.domain import DataError, Inventory
+from wwm_planner.domain import (DEFAULT_CATALOG, Catalog, DataError, Inventory,
+                                validate_inventory_and_profiles)
 from wwm_planner.solving import MilpSolver
 from wwm_planner.verification import BuildVerifier
 
@@ -94,10 +95,64 @@ def no_profiles(data):
     data["profiles"] = []
 
 
+def inventory_of(data):
+    return Inventory(data["pieces"], tuple(data["profiles"]), data.get("catalog", DEFAULT_CATALOG))
+
+
 @when("the builds are verified", target_fixture="error")
 def the_builds_are_verified(data):
     with pytest.raises(DataError) as error:
-        BuildVerifier(MilpSolver()).verify(Inventory(data["pieces"], tuple(data["profiles"])))
+        BuildVerifier(MilpSolver()).verify(inventory_of(data))
+    return str(error.value)
+
+
+@when("the builds are verified without errors", target_fixture="verification")
+def the_builds_are_verified_without_errors(data):
+    return BuildVerifier(MilpSolver()).verify(inventory_of(data))
+
+
+@then(parsers.parse('"{name}" has {count:d} changes today'))
+def has_changes_today(verification, name, count):
+    result = next(result for result in verification.profiles if result.profile_name == name)
+    assert result.current_changes == count
+
+
+# --- The catalog ----------------------------------------------------------------------------
+
+def catalog_with(weapons=(), godstats=()):
+    return Catalog(DEFAULT_CATALOG.weapons | set(weapons), DEFAULT_CATALOG.godstats | set(godstats))
+
+
+@given(parsers.parse('the catalog also lists the weapon "{weapon}" and the godstat "{godstat}"'))
+def catalog_lists_weapon_and_godstat(data, weapon, godstat):
+    data["catalog"] = catalog_with([weapon], [godstat])
+
+
+@given(parsers.parse('the catalog also lists the weapon "{weapon}"'))
+def catalog_lists_weapon(data, weapon):
+    data["catalog"] = catalog_with([weapon])
+
+
+@given("the catalog lists only today's weapons and godstats")
+def catalog_lists_only_todays(data):
+    data["catalog"] = DEFAULT_CATALOG
+
+
+@given(parsers.parse('"P" equips a {slot} with "{godstat}" on line 5 instead of the Fan'))
+def equips_a_new_weapon_instead_of_the_fan(data, slot, godstat):
+    fan = data["pieces"].pop("Fan")
+    lines = (*fan.lines[:-1], godstat)
+    data["pieces"][slot] = replace(fan, name=slot, slot=slot, lines=lines)
+    equips_instead(data, slot, "Fan")
+    change_guide(data, fan.lines[-1], -1)
+    change_guide(data, godstat, 1)
+
+
+@when(parsers.parse('a catalog lists the weapon "{weapon}" and the godstat "{godstat}"'),
+      target_fixture="error")
+def a_catalog_lists(weapon, godstat):
+    with pytest.raises(DataError) as error:
+        Catalog(frozenset({weapon}), frozenset({godstat}))
     return str(error.value)
 
 
@@ -109,7 +164,7 @@ def a_piece_is_entered(name, slot, count, r_line):
     if r_line != "none":
         builder.retuned_on(int(r_line))
     with pytest.raises(DataError) as error:
-        builder.build()
+        validate_inventory_and_profiles({name: builder.build()}, ())
     return str(error.value)
 
 

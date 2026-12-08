@@ -76,3 +76,35 @@ Feature: Data validation
       | Ring | 5     | none   | X: unknown slot 'Ring' (valid slots: Bracer, Chest, Disc, Drum, Fan, Greaves, Helm, Mo Blade, Pendant, Spear, Umbrella) |
       | Disc | 5     | 1      | X: invalid R line 1 (must be 2 to 5; line 1 is never retuned) |
       | Disc | 5     | 6      | X: invalid R line 6 (must be 2 to 5; line 1 is never retuned) |
+
+  # --- The catalog: which weapons and godstats exist ----------------------------------------
+
+  @R-VER-01 @R-PROF-02
+  Scenario: A weapon and a godstat the catalog lists load like any other
+    Given the catalog also lists the weapon "Sword" and the godstat "Art of Sword DMG Boost"
+    And "P" equips a Sword with "Art of Sword DMG Boost" on line 5 instead of the Fan
+    When the builds are verified without errors
+    Then "P" has 0 changes today
+
+  @R-VER-01a
+  Scenario Outline: A weapon or a godstat the catalog does not list stops the verification
+    Given "P" equips a Sword with "Art of Sword DMG Boost" on line 5 instead of the Fan
+    And the catalog <lists>
+    When the builds are verified
+    Then the verification stops with "<message>"
+
+    Examples:
+      | lists                                    | message                                                                                                                  |
+      | lists only today's weapons and godstats  | Sword: unknown slot 'Sword' (valid slots: Bracer, Chest, Disc, Drum, Fan, Greaves, Helm, Mo Blade, Pendant, Spear, Umbrella) |
+      | also lists the weapon "Sword"            | The guide for P has unknown rows: ['Art of Sword DMG Boost']                                                             |
+
+  @R-VER-01a
+  Scenario Outline: A catalog cannot list an armor slot as a weapon or a base line as a godstat
+    When a catalog lists the weapon "<weapon>" and the godstat "<godstat>"
+    Then the verification stops with "<message>"
+
+    Examples:
+      | weapon | godstat                       | message                                                                     |
+      | Helm   | Art of Sword DMG Boost        | The catalog lists armor slots as weapons: ['Helm']                          |
+      | Sword  | Crit                          | The catalog lists base lines as godstats: ['Crit']                          |
+      | Sword  | Max Formless / Max Stonesplit | The catalog lists base lines as godstats: ['Max Formless / Max Stonesplit'] |

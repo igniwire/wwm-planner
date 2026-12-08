@@ -12,7 +12,7 @@ from dataclasses import dataclass, field, fields, replace
 from types import MappingProxyType
 
 from wwm_planner.domain.counting import changes, diff, equipped_lines, lines_of
-from wwm_planner.domain.lines import CAPPED, GODSTATS
+from wwm_planner.domain.lines import CAPPED, is_godstat
 from wwm_planner.domain.slots import PIECES_PER_BUILD
 from wwm_planner.domain.variant import Variant
 from wwm_planner.solving.solver import (ProfileEffect, SelectionRequest,
@@ -123,7 +123,7 @@ def tie_break_cost(variant: Variant, effects: Sequence[ProfileEffect]) -> int:
 
 def asked_godstats(guide: Mapping[str, int]) -> frozenset[str]:
     """The godstats the guide asks for: only those can be lost."""
-    return frozenset(row for row in GODSTATS if guide.get(row, 0) > 0)
+    return frozenset(row for row, count in guide.items() if is_godstat(row) and count > 0)
 
 
 # --- Scoring and building -----------------------------------------------------------------

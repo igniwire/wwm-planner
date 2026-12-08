@@ -31,7 +31,7 @@ are mapped to the domain here and nowhere else. The sheet is the English templat
 | `Summary`, column `Profile`, alone or followed by a note in parentheses (the blank template says `Profile (in priority order)`) | profile names, in priority order (row order), up to the first empty row. Any number of profiles. A guide with counts in `Guides` or checked boxes in `Inventory` under a name that is not a profile stops the reading (`_stop_on_columns_without_profile`): an empty row between profiles would otherwise hide every profile below it |
 | `Summary`, `Changes today`, `Extra`, `Missing` | `SummaryRow` (oracle only) |
 | `Guides`, one row per line type down to `Total`, one column per profile | `Profile.guide` |
-| `Inventory`, `Piece`, `Slot`, `Line 1`…`Line 5` | `Piece.name`, `slot` (the game's slot names; `Piece` rejects any other), `lines` |
+| `Inventory`, `Piece`, `Slot`, `Line 1`…`Line 5` | `Piece.name`, `slot` (the catalog's slot names, checked while reading: any other stops it), `lines` |
 | `Inventory`, `Relay`: `Yes` (relayed), `No` or `Origin`; any other value, empty included, stops the reading (`RELAY_VALUES`), so a relayed piece is never read as free to retune | `Piece.relayed` |
 | `Inventory`, `Line R` | `Piece.retuned_line` |
 | `Inventory`, `Excluded in R` (optional, comma-separated; `?` = unknown) | `Piece.excluded_outcomes`, `retune_history_known` |
@@ -81,7 +81,8 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 - The sample fixture was transcribed by hand and still needs to be checked against a real export.
 - The template holds 8 profiles and the slots and lines of `Dropdown options` and the Guides
   rows (A2:A31), with formula ranges fixed to them: a ninth profile or a new weapon needs a
-  template change (`CLAUDE.md`, first tasks, 7).
+  template change (`CLAUDE.md`, first tasks, 7). The reader checks slots against
+  `DEFAULT_CATALOG`, not against the sheet.
 
 ## What the blank template shows the player
 

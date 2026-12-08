@@ -5,12 +5,12 @@ from dataclasses import dataclass
 
 from wwm_planner.domain.errors import DataError
 from wwm_planner.domain.lines import LINES_PER_PIECE, RETUNABLE_LINE_NUMBERS
-from wwm_planner.domain.slots import ALL_SLOTS
 
 
 @dataclass(frozen=True)
 class Piece:
-    """One piece with its 5 lines and what is known about its retune history.
+    """One piece with its 5 lines and what is known about its retune history. Its slot is
+    checked against the catalog (Catalog.check_slot) by the reader and the validation.
 
     relayed: the piece was relayed (frozen) and can no longer be retuned.
     retuned_line: the line already retuned (the "R" line), or None if never retuned; once a
@@ -28,9 +28,6 @@ class Piece:
     retune_history_known: bool = True
 
     def __post_init__(self) -> None:
-        if self.slot not in ALL_SLOTS:
-            raise DataError(f"{self.name}: unknown slot '{self.slot}' "
-                            f"(valid slots: {', '.join(sorted(ALL_SLOTS))})")
         if len(self.lines) != LINES_PER_PIECE:
             raise DataError(f"{self.name}: has {len(self.lines)} lines "
                             f"(must have {LINES_PER_PIECE})")

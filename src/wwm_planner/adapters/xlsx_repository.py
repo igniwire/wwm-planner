@@ -27,6 +27,7 @@ from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.worksheet import Worksheet
 
 from wwm_planner.adapters.repository import InventoryRepository
+from wwm_planner.domain.catalog import DEFAULT_CATALOG
 from wwm_planner.domain.errors import DataError
 from wwm_planner.domain.inventory import Inventory
 from wwm_planner.domain.lines import LINES_PER_PIECE
@@ -218,9 +219,10 @@ def _piece(name: str, values: tuple[Any, ...], headers: dict[str, int]) -> Piece
     lines = tuple(str(values[headers[header]] or "").strip() for header in LINE_HEADERS)
     retuned_line = _retuned_line(name, values[headers[RETUNED_LINE_HEADER]])
     excluded, history_known = _retune_history(values, headers, retuned_line)
+    relay = _relay(name, values[headers[RELAY_HEADER]])
     slot = str(values[headers[SLOT_HEADER]] or "").strip()
-    return Piece(name=name, slot=slot, lines=lines,
-                 relayed=_relay(name, values[headers[RELAY_HEADER]]) == RELAYED_VALUE,
+    DEFAULT_CATALOG.check_slot(name, slot)
+    return Piece(name=name, slot=slot, lines=lines, relayed=relay == RELAYED_VALUE,
                  retuned_line=retuned_line, excluded_outcomes=excluded,
                  retune_history_known=history_known)
 

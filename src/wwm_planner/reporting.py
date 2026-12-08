@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from string import ascii_uppercase
 
-from wwm_planner.domain.lines import CAPPED, GODSTATS
+from wwm_planner.domain.lines import CAPPED, is_godstat
 from wwm_planner.domain.variant import LibraryOdds, Variant
 from wwm_planner.solving.alternatives import (DIMENSIONS, MAX_SAME_SCORE_COUNTED, Alternative,
                                               AlternativeScore)
@@ -60,7 +60,7 @@ def deviation_labels(alternative: Alternative) -> list[str]:
     labels = [f"{row} short by {count}" for row, count in sorted(alternative.missing.items())
               if row in CAPPED]
     labels += [f"loses {count} {row} (godstat)"
-               for row, count in sorted(alternative.missing.items()) if row in GODSTATS]
+               for row, count in sorted(alternative.missing.items()) if is_godstat(row)]
     return labels
 
 

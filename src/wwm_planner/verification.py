@@ -58,7 +58,7 @@ class BuildVerifier:
 
     def verify(self, inventory: Inventory) -> Verification:
         pieces, profiles = inventory.pieces, inventory.profiles
-        validate_inventory_and_profiles(pieces, profiles)
+        validate_inventory_and_profiles(pieces, profiles, inventory.catalog)
         results = tuple(
             self._verify_profile(priority, SelectionRequest(
                 profile, pieces, tuple(other for other in profiles if other is not profile)))

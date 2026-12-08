@@ -7,7 +7,7 @@ from builders import a_piece
 from matching_build import DISC, MATCHING_BUILD_LINES
 from pytest_bdd import given, parsers, when
 
-from wwm_planner.domain import Inventory, Piece, Profile
+from wwm_planner.domain import Inventory, Piece, Profile, count_key
 from wwm_planner.solving import MilpSolver
 from wwm_planner.verification import BuildVerifier
 
@@ -29,7 +29,7 @@ def verify_disc_build(setup):
     wanted = [line for slot, lines in MATCHING_BUILD_LINES.items() if slot != DISC
               for line in lines] + setup["disc_guide"]
     for line in wanted:
-        guide[line] = guide.get(line, 0) + 1
+        guide[count_key(line)] = guide.get(count_key(line), 0) + 1
     profile = Profile("P", guide, tuple(setup["equipped"]))
     return BuildVerifier(MilpSolver()).verify(Inventory(setup["pieces"], (profile,)))
 

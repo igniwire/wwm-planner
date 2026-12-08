@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from wwm_planner.domain.slots import WEAPON_SLOTS
+from wwm_planner.domain.slots import is_weapon
 
 
 class Library(ABC):
@@ -27,7 +27,7 @@ class PathLibrary(Library):
     """A library whose path Max is its own on armor and Max Formless on weapons."""
 
     def options(self, slot: str) -> tuple[str, ...]:
-        path_max = "Max Formless" if slot in WEAPON_SLOTS else f"Max {self.name}"
+        path_max = "Max Formless" if is_weapon(slot) else f"Max {self.name}"
         return ("Power", "Agility", "Min Phys", "Max Phys", path_max, "Crit")
 
 

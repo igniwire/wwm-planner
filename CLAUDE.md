@@ -57,7 +57,8 @@ command updates `docs/commands.md`.
 
 ```
 src/wwm_planner/
-  domain/         lines.py (line catalog, origin-only lines, godstats, capped lines) · slots.py
+  domain/         catalog.py (weapons and godstats: the lists that grow with patches)
+                  lines.py (base lines, origin-only base lines, capped lines) · slots.py (armor)
                   piece.py · profile.py · variant.py · inventory.py   (immutable value objects)
                   counting.py      (diff against a guide, change count)
                   validation.py    (input checks) · errors.py (DataError)
@@ -127,7 +128,7 @@ Patterns and why:
 
 ## Current state (2026-12-07)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **432 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **440 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. The fixture
   generator and `tools/` are in English too (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
@@ -199,12 +200,17 @@ Patterns and why:
    optimizer bundled by `tools/build_skill.py` (2026-11-30).
 7. Generic weapons and godstats (found 2026-12-07 in claude.ai: a Sword + Spear build could not be
    loaded; there is no Sword slot, no `Sword %` line, and the owner already uses the 8 profiles).
-   Weapons and godstats are listed by hand in `domain/slots.py`, `domain/lines.py`, the template
-   (`Dropdown options`, Guides rows, fixed formula ranges) and `SKILL.md`. Proposed, not approved:
-   a visible `Catalog` tab in the sheet (each slot weapon or armor, each line with its kind) read
-   by the optimizer, so the code knows only kinds and game rules and a new weapon needs no release.
+   Weapons and godstats were listed by hand in the code, the template (`Dropdown options`, Guides
+   rows, fixed formula ranges) and `SKILL.md`; a new weapon needed a release.
    Decided (owner, 2026-12-08): weapon % lines are multipliers like any other godstat (All Martial,
    DMG vs Boss…): each is its own line, and each build's guide says which it wants; one that the
-   guide does not ask for is an extra line. So a weapon needs no link to its % line. Owner
-   decisions pending: this direction or a catalog in code; the exact weapon list and % line names;
-   how many profile slots.
+   guide does not ask for is an extra line. So a weapon needs no link to its % line.
+   Approved (owner, 2026-12-08): the modular path. Game rules stay in code and `SKILL.md`; the
+   lists that grow with patches (weapons, godstats) live in the sheet's catalog tab, read by the
+   optimizer; a bundled command resizes the sheet (more profiles, more catalog lines) with
+   formulas generated from code. Initial weapons: the 5 of today plus Sword, Dual Blades, Rope
+   Dart, Heng Blade, Dual Spears and Gauntlets; godstats: today's plus `Art of Sword DMG Boost`
+   (the only confirmed weapon % name). Order: R1 `domain/catalog.py` (done: `DEFAULT_CATALOG` is
+   today's lists; slot kind and godstat derived from the fixed armor slots and base lines),
+   R2 a template generator that reproduces today's template, then the features. Names (tab,
+   columns, command) and the `SKILL.md` text wait for the owner.

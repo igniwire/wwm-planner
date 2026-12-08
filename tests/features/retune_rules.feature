@@ -29,7 +29,7 @@ Feature: Retune rules
     Then line 3 does not offer "Agility"
 
   @R-RET-04
-  Scenario Outline: Each library rolls only its list, with Max Formless on weapons
+  Scenario Outline: Each library rolls only its list, with Max Formless on weapons (every slot that is not armor)
     Given a <slot> with lines "<lines>"
     Then line 5 with <library> offers exactly "<outcomes>"
 
@@ -40,6 +40,7 @@ Feature: Retune rules
       | Bracer | Crit, Power, Agility, Max Phys, Vs. Player | Stonesplit | Power, Agility, Min Phys, Max Phys, Max Stonesplit, Crit     |
       | Spear  | Max Phys, Power, Crit, Agility, Momentum   | Stonesplit | Power, Agility, Min Phys, Max Phys, Max Formless, Crit       |
       | Fan    | Max Phys, Power, Crit, Agility, Fan %      | Bamboocut  | Power, Agility, Min Phys, Max Phys, Max Formless, Crit       |
+      | Sword  | Max Phys, Power, Crit, Agility, Art of Sword DMG Boost | Silkbind | Power, Agility, Min Phys, Max Phys, Max Formless, Crit |
 
   @R-ORIG-01 @R-RET-05e
   Scenario: Origin-only lines and path Min never roll

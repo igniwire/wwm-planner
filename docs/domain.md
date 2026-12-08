@@ -3,7 +3,7 @@
 ## Responsibility
 
 The game's vocabulary as immutable value objects (pieces, profiles, variants, the inventory),
-the catalog of lines and slots, counting a set of lines against a guide, and the input checks
+the catalog of weapons and godstats, the base lines and the armor slots, counting a set of lines against a guide, and the input checks
 that turn bad data into a clear `DataError`.
 
 It does not know what a retune can roll (`retuning`), how pieces are chosen (`solving`) or where
@@ -13,29 +13,35 @@ the data comes from (`adapters`). It imports nothing outside the standard librar
 
 | Name | Kind | What it does |
 |---|---|---|
-| `Piece` | value object | Name, slot, 5 lines, `relayed`, `retuned_line` (the R line), `excluded_outcomes`, `retune_history_known`. Validates slot, line count and R line on creation. |
+| `Piece` | value object | Name, slot, 5 lines, `relayed`, `retuned_line` (the R line), `excluded_outcomes`, `retune_history_known`. Validates line count and R line on creation; its slot is checked against the catalog (`Catalog.check_slot`) by the reader and the validation. |
 | `Profile` | value object | Name, `guide` (guide row → count), `equipped` piece names, `on_hold`. A PvP profile is a profile like any other. |
 | `Variant` | value object | A piece as it is or after one retune: `lines`, `line_number`, `old_line`, `new_line`, `libraries`, `flags` (soft-rule `RetuneFlag`s), `odds` (`LibraryOdds`, best first); `is_retune`. |
 | `LibraryOdds` | value object | One library's odds of rolling a wanted line: `library`, `hits`, `fewest_options`, `most_options` (computed by `retuning`). |
 | `RetuneFlag`, `Confidence` | value object, enum | A soft rule's warning that an outcome may not roll: `rule`, `confidence` (`LIKELY`, `UNCERTAIN`), `reason`, `names_the_outcome`. |
-| `Inventory` | value object | `pieces` (name → `Piece`) and `profiles` (highest priority first). |
+| `Inventory` | value object | `pieces` (name → `Piece`), `profiles` (highest priority first) and `catalog` (`DEFAULT_CATALOG` unless given). |
+| `Catalog` | value object | The growing lists: `weapons` (slots) and `godstats` (lines; every weapon % is one). Refuses an armor slot listed as a weapon and a base line or row listed as a godstat. Derives `slots`, `known_lines`, `guide_keys`, `origin_only`; `check_slot(piece_name, slot)` raises `DataError` with the valid slots. |
+| `DEFAULT_CATALOG` | constant | Today's weapons (Fan, Umbrella, Drum, Spear, Mo Blade) and godstats; the sheet's catalog will replace it. |
 | `diff(lines, guide)` | function | Guide row → lines over (positive) or under (negative) the guide; equal rows omitted. |
 | `changes(lines, guide)` | function | Change count: the larger of total extra and total missing. |
 | `lines_of(variants)` | function | All lines of a selection of variants. |
 | `equipped_lines(names, pieces)` | function | All lines of the named pieces, as they are. |
 | `count_key(line)` | function | The guide row a line counts towards. |
-| `validate_inventory_and_profiles(pieces, profiles)` | function | Raises `DataError` on the first problem found. |
+| `validate_inventory_and_profiles(pieces, profiles, catalog)` | function | Raises `DataError` on the first problem found; slots first (as `Piece` did on creation before the catalog), then profiles, guides and lines. |
+| `is_weapon(slot)` | function | Every slot that is not one of the 6 armor slots (meaningful for a known slot). |
+| `is_godstat(row)` | function | Every line or guide row that is not a base one (meaningful after validation). |
 | `DataError` | exception | Bad input: a piece, guide or profile entered wrong; the message says what to fix. |
 | `LINES_PER_PIECE`, `FIRST_LINE`, `RETUNABLE_LINE_NUMBERS`, `LINES_PER_BUILD` | constants | 5, 1, (2–5), 40. |
-| `PATHS`, `PATH_MAX`, `PATH_MIN`, `ORIGIN_ONLY`, `GODSTATS`, `CAPPED`, `KNOWN_LINES`, `GUIDE_KEYS`, `COUNT_AS` | constants | Line catalog (PATH_MAX and PATH_MIN derive from PATHS, ORIGIN_ONLY from GODSTATS plus Precision). |
-| `WEAPON_SLOTS`, `ARMOR_SLOTS`, `ALL_SLOTS`, `PIECES_PER_BUILD`, `WEAPONS_PER_BUILD` | constants | Slots; a build is 8 pieces, 2 of them weapons. |
+| `PATHS`, `PATH_MAX`, `PATH_MIN`, `COMMON_LINES`, `BASE_LINES`, `BASE_GUIDE_ROWS`, `ORIGIN_ONLY_BASE_LINES`, `CAPPED`, `COUNT_AS` | constants | Base lines, the ones every catalog has (PATH_MAX and PATH_MIN derive from PATHS; BASE_LINES is common plus path lines; ORIGIN_ONLY_BASE_LINES is Precision). |
+| `ARMOR_SLOTS`, `PIECES_PER_BUILD`, `WEAPONS_PER_BUILD` | constants | The 6 armor slots; a build is 8 pieces, 2 of them weapons. |
 
 ## Invariants
 
 - Every value object is frozen; mappings are read-only (`MappingProxyType`) and sequences are tuples.
-- A `Piece` always has a known slot, exactly 5 lines, and an R line of 2–5 or none.
+- A `Piece` always has exactly 5 lines and an R line of 2–5 or none.
+- A catalog never lists an armor slot as a weapon nor a base line as a godstat, so `is_weapon` and
+  `is_godstat` agree with it on every known name.
 - `changes` is 0 exactly when `diff` is empty.
-- After `validate_inventory_and_profiles`: every guide uses known rows, has no negative values
+- After `validate_inventory_and_profiles`: every piece has a slot the catalog knows; every guide uses known rows, has no negative values
   and adds up to 40; every profile equips 8 existing pieces in 8 distinct slots, 2 of them
   weapons; every piece line and every outcome recorded as retuned out is known.
 - Line positions do not matter for counting; only totals per guide row do.
@@ -49,8 +55,10 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 | Cómo se cuenta: 5 lines per piece, 40 per build, totals per line type | `LINES_PER_PIECE`, `LINES_PER_BUILD`, `diff` | `test_oracle.py::test_count_matches_the_summary`, `test_edge_cases.py::test_piece_with_four_lines`, `test_guide_that_does_not_add_up_to_40` |
 | Cómo se cuenta: a change is one extra plus one missing line | `changes` | `test_oracle.py::test_count_matches_the_summary` |
 | Líneas de camino: Max Formless counts as the build's own path | `COUNT_AS` (one guide row "Max Formless / Max Stonesplit") | `test_oracle.py::test_count_matches_the_summary` |
-| Tuneo y líneas de origen: origin-only lines | `ORIGIN_ONLY` (used by `retuning`) | `retune_rules.feature`: "Origin-only lines and path Min never roll" |
-| Perfiles PvE y PvP: godstats; adopting them is the player's choice (only those the guide asks for can be lost, any other is an extra line) | `GODSTATS` (used by `solving`: the godstat-lines-lost dimension) | `alternatives.feature`: "An option short of a capped line or a godstat…", "Adopting godstats is the player's choice…" |
+| Tuneo y líneas de origen: origin-only lines | `Catalog.origin_only` (godstats plus `ORIGIN_ONLY_BASE_LINES`); no library lists them (`retuning`) | `retune_rules.feature`: "Origin-only lines and path Min never roll" |
+| Perfiles PvE y PvP: godstats; adopting them is the player's choice (only those the guide asks for can be lost, any other is an extra line) | `Catalog.godstats`, `is_godstat` (used by `solving`: the godstat-lines-lost dimension, and `reporting`) | `alternatives.feature`: "An option short of a capped line or a godstat…", "Only capped lines and godstats are labeled…", "Adopting godstats is the player's choice…"; `data_validation.feature`: "A weapon and a godstat the catalog lists load like any other" |
+| Retuneo: Max Formless on weapons; a build has 2 weapons | `is_weapon` (used by `retuning.libraries` and the validation) | `retune_rules.feature`: "Each library rolls only its list…" (a Sword row); `data_validation.feature`: "A profile equips 8 pieces…" |
+| Input checks on the catalog | `Catalog.__post_init__`, `Catalog.check_slot` | `data_validation.feature`: "A weapon or a godstat the catalog does not list…", "A catalog cannot list an armor slot as a weapon…" |
 | Verificación completa, step 5: Crit and Precision have a cap | `CAPPED` (used by `solving`: the Crit/Precision-short dimension) | `test_properties.py::test_crit_and_precision_short_is_what_the_alternative_lacks`, `test_edge_cases.py::test_unreachable_crit_is_listed_short_not_refused` |
 | Input checks (bad data never gives a made-up answer) | `validation.py`, `Piece.__post_init__` | `data_validation.feature` |
 
@@ -62,7 +70,8 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 - Set bonuses that add or remove Crit or Precision are not modeled: the player adjusts the
   guide in the sheet (`SKILL.md`, "Sets").
 - `on_hold` lives on `Profile`, but no sheet column sets it yet; only tests use it.
-- The weapons (`WEAPON_SLOTS`: Fan, Umbrella, Drum, Spear, Mo Blade) and the godstats (`GODSTATS`,
-  with one % line per weapon) are fixed lists. A build with another weapon (a Sword, with its
-  `Sword %` line) cannot be loaded: the reader stops on the unknown slot or line. A generic catalog
-  is proposed (`CLAUDE.md`, first tasks, 7).
+- The sheet reader still uses `DEFAULT_CATALOG`, so a build with another weapon (a Sword, with its
+  % line) cannot be loaded from a sheet yet: the reader stops on the unknown slot or line. The
+  sheet's `Catalog` tab is the next step (`CLAUDE.md`, first tasks, 7).
+- `Catalog.origin_only` is the expectation of the retune tests, not used by production code: no
+  library lists a godstat, so retuning needs no catalog.

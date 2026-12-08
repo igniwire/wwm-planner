@@ -7,7 +7,7 @@ live only in `skill/wwm-planner/SKILL.md`; these docs point to its sections and 
 
 | Package | Responsibility | Doc |
 |---|---|---|
-| `domain/` | Game concepts as immutable value objects, counting against a guide, input checks. | [domain.md](domain.md) |
+| `domain/` | Game concepts as immutable value objects, the catalog of weapons and godstats, counting against a guide, input checks. | [domain.md](domain.md) |
 | `retuning/` | What a retune can roll on one piece: hard rules (never offered) and soft rules (offered, flagged), library odds. | [retuning.md](retuning.md) |
 | `solving/` | Picks the best 8 pieces for one profile (MILP in production, brute force as test oracle). | [solving.md](solving.md) |
 | `verification.py` | Solves every profile with the whole shared inventory; reports retune effects and shared-piece conflicts. | [verification.md](verification.md) |
@@ -63,7 +63,8 @@ no Excel 365 dynamic arrays (`tests/test_sheet_in_libreoffice.py`).
 |---|---|---|
 | A retune library | a `Library` subclass in `retuning/libraries.py`, added to `LIBRARIES` | `SKILL.md` first (owner approval), tests, `retuning.md` |
 | A retune rule | a `HardRetuneRule` (the game never rolls it) or a `SoftRetuneRule` (it may not roll: flagged) in `retuning/rules.py`, added to `HARD_RETUNE_RULES` or `SOFT_RETUNE_RULES` | same; then inject the bug and confirm a test fails. A new hard rule needs the owner's approval |
-| A line type | the sets in `domain/lines.py` | the sheet's `Guides` rows |
+| A base line (common or path) | the sets in `domain/lines.py` | the sheet's `Guides` rows; `SKILL.md` first (owner approval) |
+| A weapon or a godstat | `DEFAULT_CATALOG` in `domain/catalog.py` (until the sheet's catalog is read) | the sheet's `Dropdown options` and `Guides` rows |
 | A dimension of the score | a field of `AlternativeScore` and `DIMENSIONS` in `solving/alternatives.py`, its vector in `milp_solver.py` | owner approval first; `reporting.DIMENSION_NAMES`; the completeness cross-check |
 | A tie-break preference | a named cost constant in `solving/alternatives.py` | derive it from `PIECES_PER_BUILD` like the others, so each weight stays above the most the next ones can add up over a build; the MILP weights (`_Model.score_sum_weight`, `primary_weight`) follow on their own |
 | A new data source | an `InventoryRepository` in `adapters/` | `adapters.md` |
