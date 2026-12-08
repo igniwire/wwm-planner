@@ -62,3 +62,7 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 - Set bonuses that add or remove Crit or Precision are not modeled: the player adjusts the
   guide in the sheet (`SKILL.md`, "Sets").
 - `on_hold` lives on `Profile`, but no sheet column sets it yet; only tests use it.
+- The weapons (`WEAPON_SLOTS`: Fan, Umbrella, Drum, Spear, Mo Blade) and the godstats (`GODSTATS`,
+  with one % line per weapon) are fixed lists. A build with another weapon (a Sword, with its
+  `Sword %` line) cannot be loaded: the reader stops on the unknown slot or line. A generic catalog
+  is proposed (`CLAUDE.md`, first tasks, 7).

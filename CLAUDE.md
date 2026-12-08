@@ -164,7 +164,8 @@ Patterns and why:
     to recalculate a sheet that lacks them. The skill zip carries the template as
     `assets/wwm-builds-sheet.xlsx`. Scope (owner, 2026-12-03): 8 example profiles (Summary
     A4:A11) the player writes over; a slot whose name is cleared shows blank cells everywhere, so
-    fewer profiles give no errors (checked in LibreOffice with 5). No extra slots.
+    fewer profiles give no errors (checked in LibreOffice with 5). No extra slots (being
+    reconsidered: see task 7).
   - The reader is strict where a wrong reading would cost a retune: Relay must be Yes, No or
     Origin; a profile box must be a real checkbox (text, even TRUE, stops the reading).
   - Guard tests: `test_architecture.py` (layer imports, score dimensions in step),
@@ -196,3 +197,12 @@ Patterns and why:
 6. Pending owner decisions (ask, do not assume): add the `Excluded in R` column to the sheet;
    donation links (postponed); repository topics (postponed). Decided: `SKILL.md` runs the
    optimizer bundled by `tools/build_skill.py` (2026-11-30).
+7. Generic weapons and godstats (found 2026-12-07 in claude.ai: a Sword + Spear build could not be
+   loaded; there is no Sword slot, no `Sword %` line, and the owner already uses the 8 profiles).
+   Weapons and godstats are listed by hand in `domain/slots.py`, `domain/lines.py`, the template
+   (`Dropdown options`, Guides rows, fixed formula ranges) and `SKILL.md`. Proposed, not approved:
+   a visible `Catalog` tab in the sheet (each slot weapon or armor, each weapon with its % line,
+   each line with its kind) read by the optimizer, so the code knows only kinds and game rules and
+   a new weapon needs no release. Owner decisions pending: this direction or a catalog in code;
+   whether weapon % lines add up or only the highest counts; the exact weapon list and % line
+   names; how many profile slots.

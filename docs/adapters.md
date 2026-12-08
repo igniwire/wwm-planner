@@ -79,6 +79,9 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 - A piece is frozen only when its `Relay` column is `Yes`; the reader does not look at the Tier
   (`SKILL.md`, "Relay": Tier 100 origin pieces are not frozen).
 - The sample fixture was transcribed by hand and still needs to be checked against a real export.
+- The template holds 8 profiles and the slots and lines of `Dropdown options` and the Guides
+  rows (A2:A31), with formula ranges fixed to them: a ninth profile or a new weapon needs a
+  template change (`CLAUDE.md`, first tasks, 7).
 
 ## What the blank template shows the player
 
