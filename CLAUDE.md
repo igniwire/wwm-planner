@@ -221,8 +221,9 @@ Patterns and why:
    S2 `--resize` (done: `adapters/xlsx_resize.py`; a cell with no place stops it, named),
    S3 the new weapons (done: the template and `DEFAULT_CATALOG` list the 11 weapons and
    `Art of Sword DMG Boost`; tests that add a weapon to the Catalog use a made-up Halberd),
-   S4 a Sword + Spear build end to end (done: `test_sheet_in_libreoffice.py`), then the approved
-   `SKILL.md` text. Approved names (owner, 2026-12-08): tab `Catalog`
+   S4 a Sword + Spear build end to end (done: `test_sheet_in_libreoffice.py`), and the approved
+   `SKILL.md` text (done, 2026-12-08). Task 7 is complete; the owner updates the skill zip in
+   claude.ai. Approved names (owner, 2026-12-08): tab `Catalog`
    replaces `Dropdown options`, columns `Slot`·`Kind` (`Armor` fixed on top, `Weapon` below) and
    `Line`·`Kind` (`Base` fixed on top, `Godstat` below), plus Relay and Status; command
    `python3 -m wwm_planner --resize <in.xlsx> <out.xlsx> --profiles N`; new weapons Sword, Dual

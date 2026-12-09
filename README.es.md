@@ -14,6 +14,7 @@ El trabajo que antes se hacía a mano (contar líneas contra la guía, decidir q
 - Corre un optimizador incluido que prueba todas las combinaciones del inventario y muestra hasta 5 opciones por build, lado a lado: cambios seguros y posibles, piezas que se mueven y todo lo que queda corto respecto de la guía (Crit, Precision, godstats), marcado. Nunca decide por ti.
 - Evalúa cada pieza nueva contra **todo** el inventario, material incluido, y propone dónde va.
 - Arma la lista de pasos pendientes (retuneos, búsquedas, cambios de equipo) y guarda el historial.
+- Crece contigo y con el juego: la pestaña `Catalog` de la hoja lista las armas y las godstats, y Claude rearma la hoja cuando necesitas más perfiles o sale un arma nueva, sin perder nada de lo que escribiste.
 
 ## Qué incluye
 

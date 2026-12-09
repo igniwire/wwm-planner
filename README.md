@@ -14,6 +14,7 @@ The work that used to be done by hand (counting lines against the guide, decidin
 - Runs a bundled optimizer that tries every combination of your inventory and shows up to 5 options per build, side by side: changes guaranteed and possible, pieces moved, and anything short of the guide (Crit, Precision, godstats) labeled. It never decides for you.
 - Checks every new piece against your **whole** inventory, spare material included, and suggests where it goes.
 - Keeps a list of pending steps (retunes, pieces to look for, gear swaps) and a history of what was done.
+- Grows with you and with the game: the sheet's `Catalog` tab lists the weapons and godstats, and Claude rebuilds the sheet when you need more profiles or a new weapon appears, keeping everything you wrote.
 
 ## What's included
 

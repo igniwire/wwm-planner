@@ -92,7 +92,7 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 | R-PROC-RES | Procesos, "Resultado de un retuneo" | record a retune result | not implemented | evals |
 | R-PROC-STEP | Procesos, "Pasos" | step generation | not implemented | evals |
 | R-SHEET | Hoja sugerida | tabs and columns the reader needs | implemented | `xlsx_adapter.feature`, oracle |
-| R-SHEET-01 | Hoja sugerida, «Catalog» and «Carga inicial» (approved text, not yet in `SKILL.md`) | the sheet grows: more profile slots, and the weapons and godstats added to `Catalog`, with `--resize`; nothing the player wrote is lost without a word | implemented | `sheet_resize.feature`, LibreOffice test |
+| R-SHEET-01 | Hoja sugerida, «Catalog» and «Carga inicial» | the sheet grows: more profile slots, and the weapons and godstats added to `Catalog`, with `--resize`; nothing the player wrote is lost without a word | implemented | `sheet_resize.feature`, LibreOffice test |
 
 ## 3. Suite layout
 

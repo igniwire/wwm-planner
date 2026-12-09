@@ -81,7 +81,7 @@ En las respuestas siguientes, sin presentación ni frases útiles.
 ## Perfiles PvE y PvP
 
 - Un perfil PvP es un perfil como cualquier otro: su guía es la meta y la define el jugador. Puede no tener perfil PvP, tener uno con otras líneas que el PvE, o tenerlo sin trabajarlo (en espera). Claude nunca deriva ni completa una guía: si un perfil no la tiene, la pide.
-- **Godstats**: líneas de daño solo de origen (DMG vs Boss, Vs. Player, All Martial, All Mystic y el % de arma). **Adoptarlas o no es decisión del jugador**: la guía de cada perfil dice cuántas quiere. Una godstat que la guía no pide cuenta como línea de más, igual que cualquier otra.
+- **Godstats**: líneas de daño solo de origen (DMG vs Boss, Vs. Player, All Martial, All Mystic y el % de cada arma); la lista completa está en la pestaña Catalog de la hoja. **Adoptarlas o no es decisión del jugador**: la guía de cada perfil dice cuántas quiere. Una godstat que la guía no pide cuenta como línea de más, igual que cualquier otra.
 - Una pieza **sin godstats pero sin líneas perdidas** (Power, Max, Crit, Precision…) sirve para los dos perfiles aunque no sea la óptima: también se evalúa.
 
 ## Cómo se cuenta
@@ -108,7 +108,7 @@ Atributos: Power sube el ataque físico (sobre todo el Max); Agility da Crit y M
 ## Reglas del juego
 
 ### Tuneo y líneas de origen
-- **Solo de origen (†):** Precision y todos los daños % (All Martial, All Mystic, Single-Target/Area Mystic, DMG vs Boss, Vs. Player, Fan %, Umbrella %, Mo Blade %, Art of Drum). El retuneo nunca las da.
+- **Solo de origen (†):** Precision y todas las godstats (All Martial, All Mystic, Single-Target/Area Mystic, DMG vs Boss, Vs. Player y el % de cada arma, como Art of Sword DMG Boost). El retuneo nunca las da.
 - Dónde salen: All Martial en disco y colgante; DMG vs Boss y Vs. Player en greaves y bracer; Mystic en casco y pechera; el % de arma en las armas.
 - Un casco o una pechera con Single-Target o Area Mystic sirve igual que uno con All Mystic: al relayear pasa solo a All Mystic.
 
@@ -218,13 +218,14 @@ Biblioteca recomendada, qué puede salir, qué resultados sirven (y cuáles tamb
 - **History**: los pasos hechos o descartados, con su resultado o el motivo. La fila se mueve ahí cuando el paso se cierra.
 - **Comparison**: un perfil a la vez, línea por línea.
 - **Guides**: totales por perfil, con números; cada perfil, PvE o PvP, tiene la suya.
+- **Catalog**: las armas y las godstats que conoce la hoja (los slots de armadura y las líneas base son fijos). Claude agrega un arma o una godstat solo con una captura del juego que muestre el nombre exacto y con el sí del jugador; nunca adivina un nombre. Después corre `python3 -m wwm_planner --resize <hoja.xlsx> <nueva.xlsx>` desde la carpeta `scripts/` de la skill (así los desplegables y Guides la incluyen), recalcula la hoja nueva y se la devuelve.
 - **How to use**: instrucciones de la hoja (no reglas del juego).
 - **Qué se escribe y qué no**: blanco, lo escribe el jugador; amarillo, lo primero que se completa; gris, calculado (la hoja rechaza lo que se escribe ahí). Claude escribe solo en celdas blancas o amarillas y, si el jugador pregunta dónde va un dato, se lo dice por color y pestaña.
-- **Una sola plantilla, en inglés**: `assets/wwm-builds-sheet.xlsx`, dentro de la skill; para un jugador nuevo, Claude trabaja sobre una copia. Los valores que usan las fórmulas y los desplegables van en inglés: slots (Fan, Umbrella, Mo Blade, Spear, Drum, Disc, Pendant, Helm, Chest, Greaves, Bracer), relay Yes · No · Origin, estados Pending · Done · Discarded, y SEARCH y EQUIP al principio de un paso. Las notas y las descripciones de los pasos van en el idioma del jugador.
+- **Una sola plantilla, en inglés**: `assets/wwm-builds-sheet.xlsx`, dentro de la skill; para un jugador nuevo, Claude trabaja sobre una copia. Los valores que usan las fórmulas y los desplegables van en inglés: slots (las armas de Catalog y Disc, Pendant, Helm, Chest, Greaves, Bracer), relay Yes · No · Origin, estados Pending · Done · Discarded, y SEARCH y EQUIP al principio de un paso. Las notas y las descripciones de los pasos van en el idioma del jugador.
 
 ### Cómo completa Claude la hoja
 
-- **Carga inicial**: el jugador trae sus datos como los tenga (otra hoja, una versión anterior de esta, capturas, una lista). Claude los pasa a la plantilla sin herramientas especiales: perfiles en orden de prioridad (sobre los nombres de ejemplo de Summary A4:A11; los que sobran se borran, sin dejar filas vacías), guías, piezas con sus casillas, pasos e historial. En Comparison B1, el primer perfil. Si algo no se puede leer o no tiene lugar en la plantilla, preguntar en vez de suponer.
+- **Carga inicial**: el jugador trae sus datos como los tenga (otra hoja, una versión anterior de esta, capturas, una lista). Claude los pasa a la plantilla sin herramientas especiales: perfiles en orden de prioridad (sobre los nombres de ejemplo de Summary A4:A11; los que sobran se borran, sin dejar filas vacías), guías, piezas con sus casillas, pasos e historial. En Comparison B1, el primer perfil. Si hay más perfiles que lugares, Claude agranda la hoja antes con `python3 -m wwm_planner --resize <hoja.xlsx> <nueva.xlsx> --profiles N` (N = cantidad de perfiles) y sigue sobre la nueva. Si algo no se puede leer o no tiene lugar en la plantilla, preguntar en vez de suponer.
 - **Escribir** solo en celdas blancas y amarillas, con los valores de los desplegables, sin borrar fórmulas ni validaciones (con openpyxl, abriendo la plantilla o la hoja del jugador).
 - **Recalcular antes de leerla o entregarla**: con LibreOffice, agregando los valores calculados a la hoja sin cambiar formato ni validaciones (el `recalc.py` de la skill de xlsx lo hace). Sin recalcular, Summary y Builds se ven vacíos y el optimizador no lee la hoja. Después, comprobar que ninguna fórmula da error y que Check está en OK.
 - **Entregarla** como archivo en la conversación, con un resumen de qué cambió (pestaña, fila, antes → después), y pedirle al jugador que lo revise contra el juego: él es quien confirma que los datos están bien. La próxima conversación empieza con esa hoja.
