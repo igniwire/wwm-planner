@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: english-player
+expected_outcome: |
+  Claude answers in English: it runs the bundled optimizer and reports every profile in
+  priority order with its changes today, following the same method as in Spanish.
+context:
+  scaffold_script: place-files.sh

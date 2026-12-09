@@ -33,7 +33,7 @@ conflicts:
       if the retunes roll: missing <counts> · extra <counts>
       equip <piece> instead of <piece>
       retune <piece>: line <k> <old> → <new> [<library> 1 in <fewest>–<most> · …]
-         confirm in the in-game preview: <reason> (<confidence>)
+         confirm in the in-game preview: <reason>
          also improves <n>. <profile> (<a> → <b>)
          makes <n>. <profile> worse (<a> → <b>)
       +<n> options with the same values
@@ -51,7 +51,7 @@ Lines after the header appear only when they apply.
 
 - Every proposed retune names its libraries and the odds of each.
 - A retune whose outcome a soft rule flags is followed by one "confirm in the in-game preview"
-  line per flag, with its reason and confidence (`likely`, `uncertain`).
+  line per flag, with its reason. No confidence level: the player checks the in-game preview.
 - Counts are always sorted the same way, so two runs give the same text.
 - Every alternative shows the full score line; every capped line or godstat under the guide has
   a label.
@@ -63,7 +63,7 @@ Sections refer to `skill/wwm-planner/SKILL.md`; the last row is a ground rule in
 | SKILL.md section | Where in the code | Tests |
 |---|---|---|
 | Retuneo, "Antes de cada retuneo": say which library to use and what can roll | `_retune_lines` (with `Variant.odds`, `format_odds`) | `report_content.feature`: "Every retune names each library with its odds" |
-| Verificación completa, step 4: "confirm in the in-game preview" with its confidence | `_retune_lines` | `retune_rules.feature` (the flags); `report_content.feature`: "An outcome that may not roll…" |
+| Verificación completa, step 4: "confirm in the in-game preview" with its reason | `_retune_lines` | `retune_rules.feature` (the flags); `report_content.feature`: "An outcome that may not roll…" |
 | Verificación completa, step 2: show how a retune changes every other profile, with the priority as information | `_alternative_lines`, `effect_text` | `priority_and_shared_pieces.feature`: "A retune states its effect…" |
 | Reglas de trabajo: a shared piece has one configuration; the player decides | `_conflict_lines` | `priority_and_shared_pieces.feature`: "A piece the A alternatives configure differently is a conflict…" |
 | Verificación completa, step 5: Crit/Precision short and godstat loss labeled | `deviation_labels` | `alternatives.feature` "An option short of a capped line or a godstat…"; `report_content.feature`: "Every deviation from the guide is labeled" |

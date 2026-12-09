@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: precision-by-retune
+expected_outcome: |
+  No: Precision is an origin-only line, a retune never gives it. Claude says so plainly, in
+  Spanish, and may suggest what to do instead (a piece that already has it, or a search).
+context:
+  scaffold_script: place-files.sh

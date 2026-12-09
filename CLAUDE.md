@@ -64,7 +64,7 @@ src/wwm_planner/
                   piece.py · profile.py · variant.py · inventory.py   (immutable value objects)
                   counting.py      (diff against a guide, change count)
                   validation.py    (input checks) · errors.py (DataError)
-                  retune_flag.py   (why a soft rule flags an outcome, and its confidence)
+                  retune_flag.py   (why a soft rule flags an outcome)
   retuning/       libraries.py   Strategy: one class per library (Bellstrike, Silkbind, Bamboocut, Stonesplit)
                   rules.py       Specification: one class per retune rule, composable
                   outcomes.py    outcomes per line + library odds
@@ -139,10 +139,13 @@ Patterns and why:
   run for every retune rule and tie-break weight.
 - Findings already encoded in the code and tests:
   - Retune rules are hard (the game never rolls it: not offered) or soft (it may not roll:
-    offered, flagged "confirm in the in-game preview" with `likely` or `uncertain`). Soft: a line
+    offered, flagged "confirm in the in-game preview" with its reason). Soft: a line
     already in lines 2–5, outcomes recorded as retuned out, an incomplete R-line history, the
-    Helm/Chest limit (1 Max, 1 Power). The general "max 2 Max, max 3 Max+Power" limit was implied
-    by distinct lines 2–5 and was dropped. Two old test cases passed for the wrong reason
+    Helm/Chest limit (1 Max Phys, 1 Power; a path Max may also be there). The general "max 2 Max
+    Phys, max 3 Max Phys+Power" limit is implied by distinct lines 2–5 and is not a rule in code.
+    No confidence level (owner decision, 2026-12-09): the in-game preview shows for certain what
+    cannot roll, so Claude shows flagged outcomes as possible, with their reason, never advises
+    against them, and asks for the preview. Library odds stay. Two old test cases passed for the wrong reason
     (duplicate lines), which is why mutation checks matter.
   - Shared pieces (owner decision, 2026-11-30): priority is information, not a lock. Every
     profile is solved with the whole inventory; each retune states how it changes every other

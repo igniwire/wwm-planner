@@ -9,7 +9,7 @@ from wwm_planner.domain.lines import (BASE_GUIDE_ROWS, BASE_LINES, CAPPED, COUNT
                                       RETUNABLE_LINE_NUMBERS, count_key, is_godstat)
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.profile import Profile
-from wwm_planner.domain.retune_flag import Confidence, RetuneFlag
+from wwm_planner.domain.retune_flag import RetuneFlag
 from wwm_planner.domain.slots import ARMOR_SLOTS, PIECES_PER_BUILD, WEAPONS_PER_BUILD, is_weapon
 from wwm_planner.domain.validation import validate_inventory_and_profiles
 from wwm_planner.domain.variant import LibraryOdds, Variant
@@ -18,7 +18,7 @@ __all__ = [
     "ARMOR_SLOTS", "BASE_GUIDE_ROWS", "BASE_LINES", "CAPPED", "COUNT_AS", "DEFAULT_CATALOG",
     "FIRST_LINE", "LINES_PER_BUILD", "LINES_PER_PIECE", "ORIGIN_ONLY_BASE_LINES", "PATH_MAX",
     "PATH_MIN", "PATHS", "PIECES_PER_BUILD", "RETUNABLE_LINE_NUMBERS", "WEAPONS_PER_BUILD",
-    "Catalog", "Confidence", "DataError", "Inventory", "LibraryOdds", "Piece", "Profile",
+    "Catalog", "DataError", "Inventory", "LibraryOdds", "Piece", "Profile",
     "RetuneFlag", "Variant",
     "changes", "count_key", "diff", "equipped_lines", "is_godstat", "is_weapon", "lines_of",
     "validate_inventory_and_profiles",

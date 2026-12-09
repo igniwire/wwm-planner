@@ -29,5 +29,5 @@ Feature: Game fidelity (preview corpus)
   @R-RET-05d
   Scenario: Colgante · H, if it were not relayed, would flag Power and Max Phys on line 5
     Given the sample sheet piece "Colgante · H" as if it were not relayed
-    Then line 5 offers "Power" flagged "already in lines 2–5" (likely)
-    And line 5 offers "Max Phys" flagged "already in lines 2–5" (likely)
+    Then line 5 offers "Power" flagged "already in lines 2–5"
+    And line 5 offers "Max Phys" flagged "already in lines 2–5"

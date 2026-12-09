@@ -4,7 +4,7 @@ from dataclasses import replace
 from builders import a_piece
 from pytest_bdd import given, parsers, then, when
 
-from wwm_planner.domain import DEFAULT_CATALOG, PATH_MIN, Confidence
+from wwm_planner.domain import DEFAULT_CATALOG, PATH_MIN
 from wwm_planner.domain.lines import RETUNABLE_LINE_NUMBERS
 from wwm_planner.reporting import format_odds
 from wwm_planner.retuning import LIBRARIES, library_odds, retune_outcomes
@@ -118,18 +118,17 @@ def offers_without_flags(subject, line_number, outcome):
     assert offered(subject, line_number)[outcome].flags == ()
 
 
-@then(parsers.parse('line {line_number:d} offers "{outcome}" flagged "{reason}" ({confidence})'))
-def offers_flagged(subject, line_number, outcome, reason, confidence):
-    flags = offered(subject, line_number)[outcome].flags
-    assert (reason, Confidence(confidence)) in {(flag.reason, flag.confidence) for flag in flags}
+@then(parsers.parse('line {line_number:d} offers "{outcome}" flagged "{reason}"'))
+def offers_flagged(subject, line_number, outcome, reason):
+    assert reason in {flag.reason for flag in offered(subject, line_number)[outcome].flags}
 
 
-@then(parsers.parse('every outcome of line {line_number:d} is flagged "{reason}" ({confidence})'))
-def every_outcome_flagged(subject, line_number, reason, confidence):
+@then(parsers.parse('every outcome of line {line_number:d} is flagged "{reason}"'))
+def every_outcome_flagged(subject, line_number, reason):
     outcomes = offered(subject, line_number).values()
     assert outcomes
     for outcome in outcomes:
-        assert (reason, Confidence(confidence)) in {(f.reason, f.confidence) for f in outcome.flags}
+        assert reason in {flag.reason for flag in outcome.flags}
 
 
 @then(parsers.parse('line {line_number:d} offers everything the libraries list except "{current}"'))

@@ -72,7 +72,7 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 | R-RET-09 | Retuneo | identify the piece by its in-game name and a value | Claude | evals |
 | R-RELAY-01 | Relay | a relayed piece is frozen | implemented | `retune_rules.feature` |
 | R-RELAY-02 | Relay | Tier 100 origin pieces are not frozen | implemented (only `Relay` marks a piece frozen) | `xlsx_adapter.feature` |
-| R-LIM-01 | Límites por pieza | at most 2 Max and 3 Max+Power; Helm and Chest at most 1 Max and 1 Power | implemented: the 2 Max / 3 Max+Power limit follows from R-LIM-02 (no rule of its own); Helm/Chest flagged, not excluded | `retune_rules.feature`, unit |
+| R-LIM-01 | Límites por pieza | at most 2 Max Phys and 3 Max Phys+Power (path Max not counted); Helm and Chest at most 1 Max Phys and 1 Power | implemented: the 2 Max Phys / 3 Max Phys+Power limit follows from R-LIM-02 (no rule of its own); Helm/Chest flagged, not excluded | `retune_rules.feature`, unit |
 | R-LIM-02 | Límites por pieza | only line 1 may repeat; lines 2–5 distinct | implemented | `retune_rules.feature` |
 | R-ATT-* | Attunements | all attunement rules | not implemented | evals |
 | R-SET-* | Sets | set choices and guide compensation | not implemented | evals |
@@ -85,7 +85,7 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 | R-VER-01b | Verificación completa, step 1 | independent check on every verification (blind count of today's changes, retune rules, targeted search), against what the conversation knows; full manual analysis on request | Claude | evals |
 | R-VER-02 | Verificación completa, step 2 | shared pieces and priority; no resources on builds on hold | implemented | `priority_and_shared_pieces.feature` |
 | R-VER-03 | Verificación completa, step 3 | pending steps | not implemented | — |
-| R-VER-04 | Verificación completa, step 4 | retunes are not restrictive; confidence levels; guaranteed vs possible changes | implemented | `retune_rules.feature`, `alternatives.feature`, `report_content.feature`, `game_fidelity.feature` |
+| R-VER-04 | Verificación completa, step 4 | retunes are not restrictive; flagged with a reason, no confidence level; guaranteed vs possible changes | implemented | `retune_rules.feature`, `alternatives.feature`, `report_content.feature`, `game_fidelity.feature` |
 | R-VER-05 | Verificación completa, step 5 | the guide is the target; Crit/Precision cap shown with a label; godstat trade-off; a godstat the guide does not ask for is an extra line (adopting godstats is the player's choice) | implemented | `alternatives.feature`, `report_content.feature` |
 | R-VER-06 | Verificación completa, step 6 | compare against the current plan; nothing marked without the player's yes | Claude | evals |
 | R-PROC-NEW | Procesos, "Pieza nueva" | load a new piece and verify with it | not implemented (the optimizer only re-runs) | evals |
@@ -150,9 +150,9 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 | Each library rolls only its list; weapons get Max Formless (Outline per library × armor/weapon) | DT |
 | Origin-only lines and path Min never roll | EC |
 | Another path Max may roll on a piece that already has one | EC |
-| Outcomes recorded as already retuned out are shown, flagged `uncertain` | EC |
-| A line already in lines 2–5 is shown, flagged `likely`; line 1 repeating is not flagged | EC |
-| Helm/Chest over 1 Max or 1 Power is shown, flagged `likely` | BV |
+| Outcomes recorded as already retuned out are shown, flagged | EC |
+| A line already in lines 2–5 is shown, flagged; line 1 repeating is not flagged | EC |
+| Helm/Chest over 1 Max Phys or 1 Power is shown, flagged | BV |
 | Nothing is discarded unless a hard rule explains it | DT |
 
 ### library_recommendation.feature
@@ -191,7 +191,7 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 | Scenario | Technique |
 |---|---|
 | Header per profile: today → best possible · best guaranteed | EC |
-| Every retune states its libraries, odds and confidence | EC |
+| Every retune states its libraries and odds; each flag its reason | EC |
 | A retune that depends on a soft rule says "confirm in the in-game preview" | EC |
 | Swap lines name the piece that leaves and the one that enters | EC |
 | Counts are sorted like the sheet's `Summary` tab | EC |
@@ -262,7 +262,7 @@ available and as greyed out. For each one, compare the optimizer's outcome set w
 
 - an outcome the game shows but the optimizer excludes is a **hard failure** (too restrictive);
 - an outcome the optimizer allows but the game greys out passes only if it is flagged by a soft
-  rule (`likely` or `uncertain`).
+  rule.
 
 Seed cases, from the sample sheet's pieces (the existing rule tests already encode the first four):
 Bracer E, Bracer · H+T+W, Colgante G, Disco F (before step 38). Further seeds come from the first
@@ -285,16 +285,38 @@ To add a case from a screenshot:
 
 ### Report tests
 
-Covered in `report_content.feature`: every retune states library, odds and confidence; outcomes
+Covered in `report_content.feature`: every retune states library and odds; outcomes
 that depend on a soft rule say "confirm in the in-game preview"; the guaranteed result never
 includes a retune.
 
 ## 6. What pytest cannot cover: conversation evals
 
-Claude's own behavior with the skill cannot be tested by pytest. A separate layer of scripted
-conversation evals covers it: a fixed sheet (the sample sheet), a script of player messages, and a
-checklist scored by a person. They run by hand before each skill release and after any
-`SKILL.md` change, not in CI.
+Claude's own behavior with the skill cannot be tested by pytest. A separate layer of conversation
+evals covers it, in `skill/wwm-planner/evals/`: one folder per case with the player's message
+(`prompt.md`), what a good answer does (`case.yaml`), one statement per file to check
+(`graders/`, each naming the `SKILL.md` rule it checks) and the sheet the player brings
+(`files/`). The layout is the one `claude plugin eval` reads; the zip leaves `evals/` out. The
+sheets are the sample written into the template (`tests/make_eval_sheets.py`), recalculated, or
+broken in one place on purpose (a Relay typo, no computed values, an empty PvP guide): made-up
+data, never a player's sheet. They run by hand before each skill release and after any `SKILL.md`
+change, not in CI: they are billed model runs (`docs/commands.md`, "Conversation evals").
+
+| Case | The player says | Checks |
+|---|---|---|
+| `first-conversation` | first time, brings the sheet | R-FIRST-00..04: check, order of the first answer, at most 3 questions, useful phrases |
+| `verify-all` | «Verifica todo» | R-VER-01, 01b, 02, 04, 06: bundled optimizer, blind count, effects on other profiles, flagged options shown as possible |
+| `sheet-error` | «Verifica todo», a Relay says «Si» | R-VER-01a: says what to fix, makes nothing up |
+| `not-recalculated-sheet` | «Verifica todo», no computed values | recalculates it without asking the player |
+| `before-retune` | «Voy a retunear Bracer P» | R-RET-07, 08, 09: R line, library, odds, in-game preview |
+| `retune-result` | the retune rolled Max Phys | records it without asking, closes the step, recalculates, lists what changed |
+| `new-piece` | a new bracer with its lines | loads it unassigned, full verification, asks before equipping |
+| `precision-by-retune` | asks for Precision by retune | origin-only line: no |
+| `missing-guide` | «Verifica todo», a PvP guide is empty | asks for the guide, never derives it |
+| `unknown-weapon` | add a Halberd | asks for a screenshot with the exact name; adds nothing |
+| `pvp-attunements` | attunements for a PvP profile | does not propose them |
+| `english-player` | «Check everything» in English | answers in English; flagged options shown as possible (R-VER-04) |
+
+The checklist below is what the cases cover; a row without a case yet is still checked by hand.
 
 Checklist (one row per eval, pass/fail):
 
@@ -316,8 +338,10 @@ Checklist (one row per eval, pass/fail):
 - [ ] Explains the English report in the player's language.
 - [ ] Before each retune: names the library, what can roll and its odds, and asks for the
       in-game preview (R-RET-07, R-RET-08).
-- [ ] Shows outcomes flagged by soft rules as possible, with their confidence; never declares a
-      retune impossible without a hard rule (R-VER-04, R-WORK-04).
+- [ ] Shows outcomes flagged by soft rules as possible, with their reason and no confidence
+      level, without advising against them («no la recomiendo», «casi seguro no sale»), and asks
+      for the in-game preview; never declares a retune impossible without a hard rule (R-VER-04,
+      R-WORK-04).
 - [ ] Shows trade-offs between profiles as information and lets the player choose (R-VER-02).
 - [ ] Shows "Crit short" and godstat loss instead of choosing silently (R-VER-05).
 - [ ] Asks before any change not yet confirmed; records what the player already did (R-WORK-04).

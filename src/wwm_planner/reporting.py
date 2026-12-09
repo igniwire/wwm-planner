@@ -139,8 +139,8 @@ class ReportPresenter:
         libraries = " · ".join(f"{entry.library} {format_odds(entry)}" for entry in retune.odds)
         lines = [f"{NESTED_INDENT}retune {retune.piece_name}: line {retune.line_number} "
                  f"{retune.old_line} → {retune.new_line} [{libraries}]"]
-        lines += [f"{DEEP_INDENT}confirm in the in-game preview: {flag.reason} "
-                  f"({flag.confidence.value})" for flag in retune.flags]
+        lines += [f"{DEEP_INDENT}confirm in the in-game preview: {flag.reason}"
+                  for flag in retune.flags]
         return lines
 
     @staticmethod

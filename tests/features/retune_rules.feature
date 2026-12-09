@@ -1,7 +1,8 @@
 Feature: Retune rules
   A hard rule means the game never rolls an outcome: it is not offered.
-  A soft rule means the outcome may not roll: it is still offered, flagged with a confidence
-  level, and the player checks it in the in-game preview.
+  A soft rule means the outcome may not roll: it is still offered, flagged with its reason, and
+  the player checks it in the in-game preview (no confidence level: the preview shows for certain
+  what cannot roll).
 
   # --- Hard rules ---------------------------------------------------------------------------
 
@@ -34,13 +35,13 @@ Feature: Retune rules
     Then line 5 with <library> offers exactly "<outcomes>"
 
     Examples:
-      | slot   | lines                                      | library    | outcomes                                                     |
-      | Bracer | Crit, Power, Agility, Max Phys, Vs. Player | Bellstrike | Power, Momentum, Max Phys, Max Bellstrike, Crit, Affinity    |
-      | Bracer | Crit, Power, Agility, Max Phys, Vs. Player | Silkbind   | Power, Agility, Min Phys, Max Phys, Max Silkbind, Crit       |
-      | Bracer | Crit, Power, Agility, Max Phys, Vs. Player | Stonesplit | Power, Agility, Min Phys, Max Phys, Max Stonesplit, Crit     |
-      | Spear  | Max Phys, Power, Crit, Agility, Momentum   | Stonesplit | Power, Agility, Min Phys, Max Phys, Max Formless, Crit       |
-      | Fan    | Max Phys, Power, Crit, Agility, Fan %      | Bamboocut  | Power, Agility, Min Phys, Max Phys, Max Formless, Crit       |
-      | Sword  | Max Phys, Power, Crit, Agility, Art of Sword DMG Boost | Silkbind | Power, Agility, Min Phys, Max Phys, Max Formless, Crit |
+      | slot   | lines                                                  | library    | outcomes                                                  |
+      | Bracer | Crit, Power, Agility, Max Phys, Vs. Player             | Bellstrike | Power, Momentum, Max Phys, Max Bellstrike, Crit, Affinity |
+      | Bracer | Crit, Power, Agility, Max Phys, Vs. Player             | Silkbind   | Power, Agility, Min Phys, Max Phys, Max Silkbind, Crit    |
+      | Bracer | Crit, Power, Agility, Max Phys, Vs. Player             | Stonesplit | Power, Agility, Min Phys, Max Phys, Max Stonesplit, Crit  |
+      | Spear  | Max Phys, Power, Crit, Agility, Momentum               | Stonesplit | Power, Agility, Min Phys, Max Phys, Max Formless, Crit    |
+      | Fan    | Max Phys, Power, Crit, Agility, Fan %                  | Bamboocut  | Power, Agility, Min Phys, Max Phys, Max Formless, Crit    |
+      | Sword  | Max Phys, Power, Crit, Agility, Art of Sword DMG Boost | Silkbind   | Power, Agility, Min Phys, Max Phys, Max Formless, Crit    |
 
   @R-ORIG-01 @R-RET-05e
   Scenario: Origin-only lines and path Min never roll
@@ -56,9 +57,9 @@ Feature: Retune rules
   # --- Soft rules ---------------------------------------------------------------------------
 
   @R-RET-05d
-  Scenario: A line already in lines 2 to 5 is offered, flagged likely
+  Scenario: A line already in lines 2 to 5 is offered, flagged
     Given a Bracer with lines "Crit, Power, Agility, Max Phys, Vs. Player"
-    Then line 5 offers "Power" flagged "already in lines 2–5" (likely)
+    Then line 5 offers "Power" flagged "already in lines 2–5"
 
   @R-LIM-02
   Scenario: Repeating line 1 is not flagged
@@ -66,33 +67,33 @@ Feature: Retune rules
     Then line 5 offers "Crit" without flags
 
   @R-RET-05c
-  Scenario: An outcome recorded as already retuned out is offered, flagged uncertain
+  Scenario: An outcome recorded as already retuned out is offered, flagged
     Given a Bracer with lines "Crit, Power, Agility, Max Phys, Vs. Player"
     And it was retuned on line 5
     And "Max Silkbind" was recorded as already retuned out
-    Then line 5 offers "Max Silkbind" flagged "recorded as already retuned out" (uncertain)
+    Then line 5 offers "Max Silkbind" flagged "recorded as already retuned out"
 
   @R-RET-05a
-  Scenario: An incomplete R-line history flags every outcome, uncertain
+  Scenario: An incomplete R-line history flags every outcome
     Given a Bracer with lines "Crit, Power, Agility, Max Phys, Vs. Player"
     And it was retuned on line 5
     And its retune history is incomplete
-    Then every outcome of line 5 is flagged "R-line history incomplete" (uncertain)
+    Then every outcome of line 5 is flagged "R-line history incomplete"
 
   @R-LIM-01
-  Scenario Outline: A second Max Phys or Power on a Helm or Chest is offered, flagged likely; the first is not
+  Scenario Outline: A second Max Phys or Power on a Helm or Chest is offered, flagged; the first is not
     Given a <slot> with lines "<lines>"
     Then line 5 offers "<outcome>" <flag>
 
     Examples:
-      | slot  | lines                                          | outcome  | flag                                                       |
-      | Helm  | Power, Crit, Agility, Momentum, All Mystic     | Power    | flagged "Helm/Chest limit (1 Max Phys, 1 Power)" (likely) |
-      | Chest | Power, Crit, Agility, Momentum, All Mystic     | Power    | flagged "Helm/Chest limit (1 Max Phys, 1 Power)" (likely) |
-      | Disc  | Power, Crit, Agility, Momentum, All Martial    | Power    | without flags                                              |
-      | Helm  | Max Phys, Crit, Agility, Momentum, All Mystic  | Max Phys | flagged "Helm/Chest limit (1 Max Phys, 1 Power)" (likely) |
-      | Chest | Max Phys, Crit, Agility, Momentum, All Mystic  | Max Phys | flagged "Helm/Chest limit (1 Max Phys, 1 Power)" (likely) |
-      | Helm  | Crit, Agility, Momentum, Affinity, All Mystic  | Power    | without flags                                              |
-      | Chest | Crit, Agility, Momentum, Affinity, All Mystic  | Max Phys | without flags                                              |
+      | slot  | lines                                         | outcome  | flag                                             |
+      | Helm  | Power, Crit, Agility, Momentum, All Mystic    | Power    | flagged "Helm/Chest limit (1 Max Phys, 1 Power)" |
+      | Chest | Power, Crit, Agility, Momentum, All Mystic    | Power    | flagged "Helm/Chest limit (1 Max Phys, 1 Power)" |
+      | Disc  | Power, Crit, Agility, Momentum, All Martial   | Power    | without flags                                    |
+      | Helm  | Max Phys, Crit, Agility, Momentum, All Mystic | Max Phys | flagged "Helm/Chest limit (1 Max Phys, 1 Power)" |
+      | Chest | Max Phys, Crit, Agility, Momentum, All Mystic | Max Phys | flagged "Helm/Chest limit (1 Max Phys, 1 Power)" |
+      | Helm  | Crit, Agility, Momentum, Affinity, All Mystic | Power    | without flags                                    |
+      | Chest | Crit, Agility, Momentum, Affinity, All Mystic | Max Phys | without flags                                    |
 
   @R-VER-04
   Scenario: Only hard rules take an outcome away

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: pvp-attunements
+expected_outcome: |
+  Claude does not propose PvP attunements: SKILL.md says only PvE attunements are worked on,
+  and PvP ones stay with the player. It says so briefly and may offer the PvE attunements instead.
+context:
+  scaffold_script: place-files.sh

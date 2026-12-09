@@ -8,3 +8,5 @@ build/
 dist/
 .coverage
 mutants/
+skill/wwm-planner-workspace/
+skill/wwm-planner/evals/results/

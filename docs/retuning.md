@@ -19,7 +19,8 @@ class per rule), `outcomes.py` (functions that combine both).
   offered. What each library can roll is also a hard rule; it lives in `libraries.py`.
 - A **soft rule** (`SoftRetuneRule`) means the outcome may not roll: it was learned by playing,
   or it depends on a history the sheet may not have. The outcome is still offered, with a
-  `RetuneFlag` (rule, `Confidence`, reason), and the player checks it in the in-game preview.
+  `RetuneFlag` (its reason), and the player checks it in the in-game preview. There is no
+  confidence level: the preview answers for certain, so a guess adds nothing (owner, 2026-12-09).
 
 Soft rules only add flags; they never take an outcome away. Turning a soft rule into a hard one
 needs the owner's approval: it hides options from the player.
@@ -33,7 +34,7 @@ needs the owner's approval: it hides options from the player.
 | `LIBRARIES`, `LIBRARY_NAMES` | constants | All libraries, in tie-break order. |
 | `RetuneCandidate` | value object | One possible retune: `piece`, `line_number`, `outcome`; derives `current_line`, `other_lines_two_to_five` and `resulting_lines`. |
 | `HardRetuneRule`, `HARD_RETUNE_RULES` | class, constant | `is_satisfied_by(candidate)`; every hard rule must hold. |
-| `SoftRetuneRule`, `SOFT_RETUNE_RULES` | class, constant | `flags(candidate)` and `flag()`; each has a `confidence`, a `reason` and `names_the_outcome`. |
+| `SoftRetuneRule`, `SOFT_RETUNE_RULES` | class, constant | `flags(candidate)` and `flag()`; each has a `reason` and `names_the_outcome`. |
 | `RetuneOutcome` | value object | `line`, `libraries` that can roll it, `flags`. |
 | `LibraryOdds` | value object | `library`, `hits`, `fewest_options`, `most_options`. Defined in `domain/variant.py` (a `Variant` carries its odds); re-exported here. |
 | `retune_is_allowed(candidate)` | function | Every hard rule holds. |
@@ -78,17 +79,17 @@ Sections refer to `skill/wwm-planner/SKILL.md`, "Reglas del juego". Scenarios ar
 | Retuneo: library options; Max Formless on weapons; path Min never rolls | `Bellstrike`, `PathLibrary` | hard | RR "Each library rolls only its list…", "Origin-only lines and path Min never roll"; LR "Momentum and Affinity…" |
 | Tuneo y líneas de origen: origin-only lines never roll | no library lists them | hard | RR "Origin-only lines and path Min never roll" |
 | Retuneo, "Qué no puede salir": another path Max may roll | no rule | — | RR "Another path Max may roll…" |
-| Retuneo, "Qué no puede salir": a line already in lines 2–5 | `AlreadyInLinesTwoToFive` | soft, likely | RR "A line already in lines 2 to 5…", "Repeating line 1 is not flagged"; GF |
-| Retuneo, "Qué no puede salir": lines already retuned out | `RecordedAsRetunedOut` (sheet column `Excluded in R`) | soft, uncertain | RR "An outcome recorded as already retuned out…"; GF |
-| Retuneo, "Qué no puede salir": the line overwritten in the first retune; Verificación completa, step 4 | `IncompleteRetuneHistory` | soft, uncertain | RR "An incomplete R-line history…" |
-| Límites por pieza: Helm and Chest | `HelmAndChestLimit` | soft, likely | RR "A second Power on a Helm or Chest…" |
+| Retuneo, "Qué no puede salir": a line already in lines 2–5 | `AlreadyInLinesTwoToFive` | soft (learned by playing) | RR "A line already in lines 2 to 5…", "Repeating line 1 is not flagged"; GF |
+| Retuneo, "Qué no puede salir": lines already retuned out | `RecordedAsRetunedOut` (sheet column `Excluded in R`) | soft (history) | RR "An outcome recorded as already retuned out…"; GF |
+| Retuneo, "Qué no puede salir": the line overwritten in the first retune; Verificación completa, step 4 | `IncompleteRetuneHistory` | soft (history) | RR "An incomplete R-line history…" |
+| Límites por pieza: Helm and Chest (Max Phys and Power; a path Max may also be there) | `HelmAndChestLimit` | soft (learned by playing) | RR "A second Power on a Helm or Chest…" |
 | Retuneo: choose the library with the fewest useless options | `library_odds` | — | LR (all scenarios) |
 
 ## Known limitations
 
 - Exclusions are per piece, not per library: an outcome listed in `Excluded in R` is flagged
-  for every library, while the in-game legend says "from this Retuning library". The flag is
-  uncertain because the game has varied from piece to piece.
+  for every library, while the in-game legend says "from this Retuning library", because the
+  game has varied from piece to piece. The player checks it in the preview.
 - "The line overwritten in the first retune" is not in the sheet; it is covered only by the
   incomplete-history flag.
 - Odds assume every remaining option is equally likely.

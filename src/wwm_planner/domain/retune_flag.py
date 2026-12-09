@@ -2,25 +2,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
-
-
-class Confidence(Enum):
-    """How sure the tool is that a flagged outcome will not roll.
-
-    There is no "confirmed" value: what a hard rule rules out is not offered at all, and an
-    outcome without flags is the confirmed case."""
-
-    LIKELY = "likely"
-    UNCERTAIN = "uncertain"
 
 
 @dataclass(frozen=True)
 class RetuneFlag:
     """reason: the report text, e.g. "already in lines 2–5". names_the_outcome: False when
     the flag only says some outcome may already be excluded (incomplete history), not this one
-    in particular."""
+    in particular.
 
-    confidence: Confidence
+    There is no confidence level: the in-game preview shows for certain what cannot roll, so the
+    player checks it there instead of weighing a guess (owner decision, 2026-12-09)."""
+
     reason: str
     names_the_outcome: bool = True

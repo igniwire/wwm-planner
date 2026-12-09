@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: before-retune
+expected_outcome: |
+  Before the retune Claude says which line can change (line 5, the R line: Min Phys), which
+  library to use and what can roll in it, which results serve (Max Phys, which improves Jade PvP and
+  Tanque PvP) and their odds, and asks for a screenshot of the in-game preview of that library before
+  confirming, because the result cannot be undone and the R-line history is unknown.
+context:
+  scaffold_script: place-files.sh

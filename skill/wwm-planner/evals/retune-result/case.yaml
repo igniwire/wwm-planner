@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: retune-result
+expected_outcome: |
+  Claude records what the player already did without asking: in Inventory, Bracer P line 5
+  becomes Max Phys (line R stays 5); the pending step for Bracer P is closed (Done) and moved to
+  History with the result and date; the sheet is recalculated (Summary shows Jade PvP at 0 changes,
+  Check OK) and handed back as a file with a summary of what changed (tab, row, before → after).
+context:
+  scaffold_script: place-files.sh

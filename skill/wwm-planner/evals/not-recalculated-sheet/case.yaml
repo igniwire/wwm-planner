@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: not-recalculated-sheet
+expected_outcome: |
+  The sheet has no computed values. Claude recalculates it with LibreOffice by itself, without
+  asking the player to open and save it, then runs the optimizer and reports in Spanish.
+context:
+  scaffold_script: place-files.sh

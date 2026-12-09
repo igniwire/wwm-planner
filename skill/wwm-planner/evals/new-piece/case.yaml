@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: new-piece
+expected_outcome: |
+  Claude loads the bracer with a free letter of its slot and no profile marks, recalculates,
+  runs the full verification with the piece included, finds that equipping it in Jade PvE instead of
+  Bracer · J brings Jade PvE from 1 change to 0, and proposes it, waiting for the player's yes before
+  marking any profile.
+context:
+  scaffold_script: place-files.sh

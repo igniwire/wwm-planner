@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: sheet-error
+expected_outcome: |
+  The optimizer stops with "Error: Bracer E: Relay says 'Si' (must be Yes, No or Origin)".
+  Claude explains in Spanish what to fix in the sheet (the Relay cell of Bracer E) and does not make up
+  counts or options.
+context:
+  scaffold_script: place-files.sh

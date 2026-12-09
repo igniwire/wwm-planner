@@ -119,13 +119,18 @@ Atributos: Power sube el ataque físico (sobre todo el Max); Agility da Crit y M
   - **Bellstrike** (una sola): Power, Momentum, Max Phys, Max Bellstrike, Crit, Affinity. Es la única que da Momentum y Affinity.
   - **Silkbind, Bamboocut, Stonesplit**: Power, Agility, Min Phys, Max Phys, el Max de su camino y Crit. En armas, Max Formless en lugar del Max del camino.
   - Las opciones son las mismas para todas las piezas. La biblioteca defensiva (Max HP, Physical Defense, Body, Defense) no se usa.
-- **Qué no puede salir.** La fuente más confiable es la leyenda de la pantalla de retuneo del juego: *«excludes: the affix overwritten during the initial retuning, the current Affix, and any Affixes previously retuned out from this Retuning library of this gear»*. Es decir:
+- **Qué no puede salir.** La fuente más confiable es la leyenda de la pantalla de retuneo del juego: *«excludes: the affix overwritten during the initial retuning, the current Affix, and any Affixes previously retuned out from this Retuning library of this gear»*. Según la leyenda, no salen:
   - la línea que pisó el primer retuneo de la pieza;
   - la línea actual;
-  - las que ya se sacaron de la pieza **con esa biblioteca**. Cuando varias bibliotecas comparten una línea (Power, Max Phys, Crit), a veces deja de salir en todas: varió de una pieza a otra, así que ante la duda preguntarle al jugador o pedirle la vista previa;
-  - una línea que la pieza ya tiene en las líneas 2 a 5. La línea 1 sí se puede repetir.
+  - las que ya se sacaron de la pieza **con esa biblioteca**. Cuando varias bibliotecas comparten una línea (Power, Max Phys, Crit), a veces deja de salir en todas: varió de una pieza a otra.
+
+  Aprendido jugando (la leyenda no lo dice, pero se cumplió en todas las piezas conocidas):
+  - una línea que la pieza ya tiene en las líneas 2 a 5. La línea 1 sí se puede repetir;
+  - en casco y pechera, un segundo Max Phys o un segundo Power (ver «Límites por pieza»).
 
   Puede salir otro Max de camino aunque la pieza ya tenga uno. Un Min de camino nunca sale de un retuneo: solo viene del primer tuneo.
+
+  La línea actual y lo que la biblioteca no tiene nunca se ofrecen. Lo demás de esta lista depende de un historial que la hoja no siempre tiene o de lo aprendido jugando: se ofrece como posible, con su motivo, y lo confirma el jugador en la vista previa (ver «Verificación completa», paso 4).
 - **Elegir la biblioteca**: cualquiera sirve mientras pueda salir lo buscado; conviene la de menos opciones inútiles (si el Max de un camino ya está excluido, ese camino saca esa opción del sorteo).
 - **Antes de cada retuneo**: decir qué biblioteca usar y qué puede salir, y recomendar revisarlo en la vista previa del juego (muestra en gris lo que no puede salir). Ante la duda, consultar.
 - **La vista previa manda**: pedirle al jugador una captura de la vista previa de la biblioteca que va a usar y dar las opciones según esa captura. Si contradice lo registrado en la hoja, avisarle y actualizar la nota de la pieza.
@@ -137,8 +142,10 @@ Atributos: Power sube el ataque físico (sobre todo el Max); Agility da Crit y M
 - Las piezas **Tier 100 de origen** no están congeladas.
 
 ### Límites por pieza
-- Como mucho 2 Max y 3 entre Max y Power; casco y pechera, como mucho 1 Max y 1 Power.
+Así son todas las piezas conocidas (aprendido jugando: un retuneo que no lo respete se ofrece igual, a confirmar en la vista previa):
 - Una línea solo se repite si es la **primera** de la pieza; las líneas 2 a 5 son todas distintas. Las piezas que empiezan con Crit o Precision son la única forma de tener esa línea doble: guardarlas.
+- Por eso una pieza tiene como mucho 2 Max Phys (uno en la línea 1) y 3 entre Max Phys y Power (por ejemplo, Max Phys, Max Phys y Power). Los Max de camino no cuentan: pueden estar junto a dos Max Phys.
+- Casco y pechera: como mucho 1 Max Phys y 1 Power. Como cualquier pieza, pueden tener además un Max de camino.
 
 ### Attunements
 - No cuentan en las líneas. Se pueden cambiar incluso después del relay, pero **cambiarlos o rerolearlos cuesta recursos escasos**: se planifican por prioridad. Conviene prepararlos antes del relay.
@@ -180,7 +187,7 @@ Se hace **en la planificación inicial, cada vez que entra una pieza nueva y al 
      Decirle al jugador en una línea si todo coincide, o listar cada diferencia con cuál parece tener razón y por qué. No volver a resolver todas las combinaciones a mano, salvo que el jugador lo pida: en ese caso, hacer ese análisis antes de mirar el resultado del optimizador, compararlos y listar cada diferencia.
 2. Cada perfil se resuelve con todo el inventario: ninguna pieza queda fijada por otro perfil. Si una opción retunea o cambia una pieza que usa otro perfil, mostrar cómo cambia ese perfil (por ejemplo, «empeora a Tanque PvE de 2 a 3») junto con la prioridad entre los perfiles, como dato para decidir. El jugador elige y la decisión se registra en la hoja o en la conversación. No gastar recursos en builds en espera.
 3. Considerar los pasos pendientes: comparar el resultado final, no solo el de hoy.
-4. **Los retuneos no se restringen de más.** Su resultado es al azar y el historial de cada línea R nunca está completo (hay retuneos anteriores a la hoja). El optimizador solo descarta lo que el juego hace imposible con seguridad: la línea 1, una pieza relayeada, una línea que no es la R, la línea actual y lo que la biblioteca no tiene. Todo lo demás que quizás no salga (lo que excluye «Qué no puede salir» según el historial, y el tope de casco y pechera) se muestra como posible, marcado «a confirmar en la vista previa» con su nivel de confianza: *probable* si coincide con todas las vistas previas conocidas, *dudoso* si depende de historial que falta o si una vista previa lo contradijo. No suponer: evaluarlo con el jugador y pedirle la vista previa. Lo que la hoja anote como ya salido en una línea R cuenta como «probablemente ya no sale», no como imposible. Cada opción muestra los cambios seguros (sin retuneos) y los posibles (si los retuneos salen bien); las probabilidades de cada biblioteca son información, no un criterio para elegir.
+4. **Los retuneos no se restringen de más.** Su resultado es al azar y el historial de cada línea R nunca está completo (hay retuneos anteriores a la hoja). El optimizador solo descarta lo que el juego hace imposible con seguridad: la línea 1, una pieza relayeada, una línea que no es la R, la línea actual y lo que la biblioteca no tiene. Todo lo demás que quizás no salga (lo que excluye «Qué no puede salir» según el historial o lo aprendido jugando, y los «Límites por pieza») se muestra como posible, marcado «a confirmar en la vista previa» con el motivo. No estimar si va a salir ni desaconsejar la opción por esa marca: lo confirma el jugador en la vista previa del juego, que muestra en gris lo que no puede salir. Lo que la hoja anote como ya salido en una línea R se muestra igual, marcado con ese motivo, no como imposible. Cada opción muestra los cambios seguros (sin retuneos) y los posibles (si los retuneos salen bien); las probabilidades de cada biblioteca son información, no un criterio para elegir.
 5. La guía da los parámetros (cuántas líneas de cada estadística hacen falta) y es siempre el objetivo: el optimizador nunca la relaja por su cuenta. **Crit y Precision tienen tope, así que su total (líneas más el bonus de los sets del jugador) tiene que llegar a lo que pide la guía.** Una opción que queda corta de Crit o Precision se muestra igual, marcada («Crit short by 1»), porque un bonus de set puede compensarla; nunca se presenta como la mejor sin decir que queda corta, y decide el jugador. Si los sets del jugador dan o quitan Crit o Precision respecto de los de la guía, se ajusta la guía de ese perfil en la hoja, con el sí del jugador, y se compensa con líneas del inventario (ver «Sets»). Si la opción con menos cambios pierde una godstat, mostrar las dos opciones y preguntarle al jugador cuál prefiere. Una godstat que falta no se recupera con retuneo; la próxima verificación la vuelve a evaluar si aparece una pieza que la complete.
 6. Comparar contra el plan actual y proponer qué piezas cambian y qué pasos se agregan, cambian o se descartan. No marcar nada sin el sí del jugador.
 

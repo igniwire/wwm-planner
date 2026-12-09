@@ -28,9 +28,9 @@ Feature: Report content
     Then the report has the line "confirm in the in-game preview: <reason>"
 
     Examples:
-      | disc                                                                                                                   | guide lines                                   | reason                              |
-      | the equipped Disc "Disc A" with lines "Max Phys, Power, Crit, Agility, Min Phys" that can still retune line 5, with an incomplete history | Max Phys, Power, Crit, Agility, Momentum | R-line history incomplete (uncertain) |
-      | the equipped Disc "Disc A" with lines "Max Phys, Power, Crit, Momentum, Min Phys" that can still retune line 5           | Max Phys, Power, Crit, Momentum, Momentum     | already in lines 2–5 (likely)       |
+      | disc                                                                                                                                      | guide lines                               | reason                    |
+      | the equipped Disc "Disc A" with lines "Max Phys, Power, Crit, Agility, Min Phys" that can still retune line 5, with an incomplete history | Max Phys, Power, Crit, Agility, Momentum  | R-line history incomplete |
+      | the equipped Disc "Disc A" with lines "Max Phys, Power, Crit, Momentum, Min Phys" that can still retune line 5                            | Max Phys, Power, Crit, Momentum, Momentum | already in lines 2–5      |
 
   @R-VER-01
   Scenario: A swap names the piece that enters and the one that leaves
@@ -55,6 +55,6 @@ Feature: Report content
     Then the report has the line "<label>"
 
     Examples:
-      | equipped lines                               | guide lines                                    | label                         |
-      | Max Phys, Power, Agility, Momentum, Min Phys | Max Phys, Power, Crit, Agility, Momentum       | Crit short by 1               |
-      | Max Phys, Crit, Power, Min Phys, Agility     | Max Phys, Crit, Power, Agility, DMG vs Boss    | loses 1 DMG vs Boss (godstat) |
+      | equipped lines                               | guide lines                                 | label                         |
+      | Max Phys, Power, Agility, Momentum, Min Phys | Max Phys, Power, Crit, Agility, Momentum    | Crit short by 1               |
+      | Max Phys, Crit, Power, Min Phys, Agility     | Max Phys, Crit, Power, Agility, DMG vs Boss | loses 1 DMG vs Boss (godstat) |

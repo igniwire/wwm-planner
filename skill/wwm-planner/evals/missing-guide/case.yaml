@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: missing-guide
+expected_outcome: |
+  The guide column of Jade PvP is empty, so the optimizer stops. Claude explains it and asks
+  the player for the Jade PvP guide; it never fills it in from the Jade PvE guide or invents one.
+context:
+  scaffold_script: place-files.sh

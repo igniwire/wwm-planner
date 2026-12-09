@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: unknown-weapon
+expected_outcome: |
+  Halberd is not in the sheet's Catalog. Claude asks for an in-game screenshot that shows the
+  weapon's exact name (and its % line, if the guide asks for it) before adding anything, and does not
+  add a guessed name or run --resize yet.
+context:
+  scaffold_script: place-files.sh

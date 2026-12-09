@@ -19,6 +19,7 @@ pip install -e ".[test]"                # the package plus pytest, pytest-bdd an
 | `python -m pytest -q --cov=wwm_planner --cov-branch --cov-report=term-missing --cov-fail-under=90` | The suite with branch coverage, as CI runs it: fails under 90% (`docs/test-plan.md`, section 1). |
 | `python -m pytest -q tests/steps/test_retune_rules.py` | One capability: each `features/<name>.feature` runs through `steps/test_<name>.py` (pytest does not collect a `.feature` path). |
 | `python -m pytest -q -k "Helm"` | Only the scenarios and tests whose name contains the word. |
+| `python tests/make_eval_sheets.py` | Rebuilds the sheets of the conversation evals (`skill/wwm-planner/evals/<case>/files/`) from the sample: fills the template, breaks it where a case needs it, recalculates with LibreOffice and cleans the metadata. |
 | `python tests/make_fixture.py` | Regenerates `tests/fixtures/sample_sheet_rev181.xlsx`. Its cells must not change: if they do, the oracle values change too. When only its internal dates changed, `git checkout -- tests/fixtures/sample_sheet_rev181.xlsx`. |
 
 The oracle also runs on every `.xlsx` in `tests/fixtures/real/` (git-ignored).
@@ -57,6 +58,20 @@ check values, not to hand a sheet to a player; in claude.ai the xlsx skill's `re
 only the values into the original. To run the LibreOffice test locally, install LibreOffice (on Windows its own `python.exe` imports
 `uno`; on Linux install `python3-uno`). `WWM_SOFFICE` and `WWM_LIBREOFFICE_PYTHON` point the test to
 other locations.
+
+## Conversation evals
+
+The cases in `skill/wwm-planner/evals/` check Claude's behavior with the skill (`docs/test-plan.md`,
+section 6). They are billed model runs: run them by hand before a skill release or after a
+`SKILL.md` change, never in CI.
+
+| Command | What it does |
+|---|---|
+| `claude plugin eval skill/wwm-planner --scaffold --allow-tools Write,Edit,Bash` | Claude Code (2.1.269 or later) runs every case with and without the skill and writes its report under `skill/wwm-planner/evals/results/` (git-ignored). |
+
+With Claude Code, the skill-creator method also works: one run per case with the skill installed
+from `dist/wwm-planner.zip`, outputs and grading under `skill/wwm-planner-workspace/`
+(git-ignored), and its viewer to review each answer.
 
 ## CI and releases
 
