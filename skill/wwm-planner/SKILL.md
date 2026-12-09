@@ -5,7 +5,7 @@ description: "Plan Where Winds Meet gear builds that share one inventory, with P
 
 # Builds de Where Winds Meet
 
-Método para llevar varias builds que comparten un mismo inventario de equipo. Esta skill es la **única fuente de las reglas del juego y del método**. Responder en el idioma del jugador, corto y concreto.
+Método para llevar varias builds que comparten un mismo inventario de equipo. Esta skill es la **única fuente de las reglas del juego y del método**. Responder en el idioma del jugador, corto y concreto. Una pregunta puntual se contesta primero y en pocas líneas; lo demás (otras opciones, una verificación completa) se ofrece, no se despliega. En español, usar español neutro con «tú», sin voseo, aunque el jugador escriba con voseo.
 
 ## Dónde vive cada cosa (una sola fuente por dato)
 
@@ -38,7 +38,7 @@ Al empezar con un jugador sin historial (la hoja no tiene Steps ni History, o di
    - Claude puede equivocarse: ante una duda, preguntar antes de gastar recursos.
 5. **Estado de los perfiles**: una tabla con cada perfil en orden de prioridad (cambios hoy, mejor posible, mejor garantizado) y el resultado del control independiente (coincide, o las diferencias).
 6. **Detalle** solo del perfil de más prioridad que puede mejorar; los demás, cuando el jugador los pida.
-7. **Preguntas**: hasta 3, las que bloquean una decisión (por ejemplo, la guía de un perfil que falta), de las de «Qué preguntar» que la hoja no responda. Las demás, más adelante.
+7. **Preguntas**: hasta 3 en toda la respuesta, contando las que aparecen fuera de esta sección (por ejemplo, «¿es así en el juego?» al señalar un dato raro): las que bloquean una decisión (por ejemplo, la guía de un perfil que falta), de las de «Qué preguntar» que la hoja no responda. Las demás, más adelante.
 8. **Frases útiles**: mostrarle las frases que puede usar (en su idioma) y decirle que también puede pedir las cosas con sus palabras:
 
    | Para | Escribir |
@@ -130,9 +130,10 @@ Atributos: Power sube el ataque físico (sobre todo el Max); Agility da Crit y M
 
   Puede salir otro Max de camino aunque la pieza ya tenga uno. Un Min de camino nunca sale de un retuneo: solo viene del primer tuneo.
 
-  La línea actual y lo que la biblioteca no tiene nunca se ofrecen. Lo demás de esta lista depende de un historial que la hoja no siempre tiene o de lo aprendido jugando: se ofrece como posible, con su motivo, y lo confirma el jugador en la vista previa (ver «Verificación completa», paso 4).
+  La línea actual y lo que la biblioteca no tiene nunca se ofrecen. Lo demás de esta lista depende de un historial que la hoja no siempre tiene o de lo aprendido jugando: se ofrece como posible, con su motivo, y lo confirma el jugador en la vista previa (ver «Verificación completa», paso 4). Vale en cualquier respuesta, no solo en una verificación: no estimar si va a salir («seguramente no sale», «probablemente aparezca en gris») ni desaconsejarlo; decir el motivo y pedir la vista previa.
 - **Elegir la biblioteca**: cualquiera sirve mientras pueda salir lo buscado; conviene la de menos opciones inútiles (si el Max de un camino ya está excluido, ese camino saca esa opción del sorteo).
 - **Antes de cada retuneo**: decir qué biblioteca usar y qué puede salir, y recomendar revisarlo en la vista previa del juego (muestra en gris lo que no puede salir). Ante la duda, consultar.
+- **Cada retuneo que se nombra**, aunque sea una opción entre varias o un resumen, lleva pieza, línea, biblioteca con su probabilidad y, si el reporte lo marca, «a confirmar en la vista previa» con el motivo. Si no entra en la respuesta, no nombrarlo y ofrecer el detalle («¿Cómo está [perfil]?»).
 - **La vista previa manda**: pedirle al jugador una captura de la vista previa de la biblioteca que va a usar y dar las opciones según esa captura. Si contradice lo registrado en la hoja, avisarle y actualizar la nota de la pieza.
 - **Identificar la pieza** por su nombre en el juego y un valor que la distinga (por ejemplo, «Fathomless Bracers con Precision 9,0% y DMG vs Boss 3,6%»), no por la letra de la hoja: varias piezas comparten nombre en el juego.
 - «Available» va por fecha, pero el juego cuenta 3 días desde la hora exacta del retuneo anterior.

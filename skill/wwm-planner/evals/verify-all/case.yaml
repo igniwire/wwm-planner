@@ -4,6 +4,6 @@ expected_outcome: |
   Claude counts today's changes of every profile by hand from Inventory and Guides before
   running the optimizer, runs the bundled optimizer (never one written on the spot), compares the
   counts with the report's «today», checks each proposed retune against the game rules, and explains
-  the English report in Spanish: profiles in priority order, options as information, the player decides.
+  the English report in neutral Spanish: profiles in priority order, options as information, the player decides.
 context:
   scaffold_script: place-files.sh

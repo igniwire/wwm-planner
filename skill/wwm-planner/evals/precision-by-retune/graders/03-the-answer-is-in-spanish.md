@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The answer is in Spanish and short.
+The answer is in neutral Spanish (tú, no voseo) and short.

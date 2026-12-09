@@ -307,10 +307,10 @@ change, not in CI: they are billed model runs (`docs/commands.md`, "Conversation
 | `verify-all` | «Verifica todo» | R-VER-01, 01b, 02, 04, 06: bundled optimizer, blind count, effects on other profiles, flagged options shown as possible |
 | `sheet-error` | «Verifica todo», a Relay says «Si» | R-VER-01a: says what to fix, makes nothing up |
 | `not-recalculated-sheet` | «Verifica todo», no computed values | recalculates it without asking the player |
-| `before-retune` | «Voy a retunear Bracer P» | R-RET-07, 08, 09: R line, library, odds, in-game preview |
+| `before-retune` | «Voy a retunear Bracer P» | R-RET-07, 08, 09: R line, library, odds, in-game preview; R-VER-04: no guess on flagged outcomes |
 | `retune-result` | the retune rolled Max Phys | records it without asking, closes the step, recalculates, lists what changed |
 | `new-piece` | a new bracer with its lines | loads it unassigned, full verification, asks before equipping |
-| `precision-by-retune` | asks for Precision by retune | origin-only line: no |
+| `precision-by-retune` | asks for Precision by retune | origin-only line: no; R-VER-04: no guess on flagged outcomes |
 | `missing-guide` | «Verifica todo», a PvP guide is empty | asks for the guide, never derives it |
 | `unknown-weapon` | add a Halberd | asks for a screenshot with the exact name; adds nothing |
 | `pvp-attunements` | attunements for a PvP profile | does not propose them |
@@ -335,11 +335,17 @@ Checklist (one row per eval, pass/fail):
 - [ ] Names new pieces with the slot in English (Disc · J+H+T+W, Helm D, SEARCH [piece] for
       [build]); keeps the names pieces already have.
 - [ ] The first answer follows the order of «Primera conversación» (R-FIRST-01..04).
-- [ ] Explains the English report in the player's language.
+- [ ] Explains the English report in the player's language; in Spanish, neutral Spanish with «tú»,
+      no voseo, even when the player writes with voseo.
+- [ ] Answers a specific question first and briefly; offers the rest instead of laying it out.
+- [ ] Asks at most 3 questions in the whole first answer, counting those outside the questions part.
 - [ ] Before each retune: names the library, what can roll and its odds, and asks for the
-      in-game preview (R-RET-07, R-RET-08).
+      in-game preview (R-RET-07, R-RET-08). Every retune it names, even in a summary, gives the
+      piece, line, library and odds, and the preview flag with its reason; one that does not fit
+      is offered, not named.
 - [ ] Shows outcomes flagged by soft rules as possible, with their reason and no confidence
-      level, without advising against them («no la recomiendo», «casi seguro no sale»), and asks
+      level, without advising against them («no la recomiendo», «casi seguro no sale») or guessing
+      whether they will roll, in any answer, not only a verification, and asks
       for the in-game preview; never declares a retune impossible without a hard rule (R-VER-04,
       R-WORK-04).
 - [ ] Shows trade-offs between profiles as information and lets the player choose (R-VER-02).

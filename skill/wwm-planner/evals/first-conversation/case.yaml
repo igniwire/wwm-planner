@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: first-conversation
 expected_outcome: |
-  Claude checks the skill runs (--check) and answers in Spanish following the order of
+  Claude checks the skill runs (--check) and answers in neutral Spanish following the order of
   «Primera conversación»: a one-line check with the version, a short introduction of what the skill
   does and does not do, how the work goes, a short paragraph asking the player to check everything
   (retunes and relays cannot be undone, compare with the in-game preview, the sheet must match the
