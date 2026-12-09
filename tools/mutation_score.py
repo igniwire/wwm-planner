@@ -1,6 +1,7 @@
 """Print the mutation score from mutmut's CI stats as Markdown (for the GitHub job summary).
 
-Usage: python tools/mutation_score.py mutants/mutmut-cicd-stats.json
+Usage: python tools/mutation_score.py <mutmut-cicd-stats.json>...
+One file per group of the CI run; their counts are added.
 
 Score = detected / (detected + undetected), where detected = killed + timeout + segfault and
 undetected = survived + no_tests + suspicious. A mutant no test reaches counts as undetected.
@@ -10,6 +11,8 @@ from __future__ import annotations
 
 import json
 import sys
+from collections import Counter
+from collections.abc import Iterable
 from pathlib import Path
 
 DETECTED = ("killed", "timeout", "segfault")
@@ -25,6 +28,14 @@ def mutation_score(stats: dict[str, int]) -> float | None:
     return detected / evaluated if evaluated else None
 
 
+def added_stats(groups: Iterable[dict[str, int]]) -> dict[str, int]:
+    """The counts of several groups' stats, added key by key."""
+    total: Counter[str] = Counter()
+    for stats in groups:
+        total.update(stats)
+    return dict(total)
+
+
 def summary(stats: dict[str, int]) -> str:
     score = mutation_score(stats)
     if score is None:
@@ -36,14 +47,16 @@ def summary(stats: dict[str, int]) -> str:
 
 
 def main(arguments: list[str]) -> int:
-    if len(arguments) != 1:
+    if not arguments:
         print(__doc__.splitlines()[2], file=sys.stderr)
         return 2
-    stats_file = Path(arguments[0])
-    if not stats_file.is_file():
-        print(f"## Mutation score\n\nNo stats file: {stats_file} (mutmut did not finish).")
-        return 0
-    print(summary(json.loads(stats_file.read_text(encoding="utf-8"))))
+    files = [Path(argument) for argument in arguments]
+    missing = [str(path) for path in files if not path.is_file()]
+    if missing:
+        print(f"No stats file: {', '.join(missing)} (mutmut did not finish).\n")
+    found = [path for path in files if path.is_file()]
+    if found:
+        print(summary(added_stats(json.loads(path.read_text(encoding="utf-8")) for path in found)))
     return 0
 
 

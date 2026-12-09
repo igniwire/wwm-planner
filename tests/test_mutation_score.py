@@ -43,6 +43,32 @@ def test_main_prints_the_summary_from_the_stats_file(tmp_path, capsys):
     assert "| survived | 1 |" in output
 
 
+def test_main_adds_the_stats_of_every_group(tmp_path, capsys):
+    """The CI run is split in groups that run side by side: the score is of all of them."""
+    paths = []
+    for name, stats in {"domain": {"killed": 5, "survived": 1}, "rules": {"killed": 2, "timeout": 2}}.items():
+        paths.append(tmp_path / f"{name}.json")
+        paths[-1].write_text(json.dumps(stats), encoding="utf-8")
+    assert load_score_script().main([str(path) for path in paths]) == 0
+    output = capsys.readouterr().out
+    assert "Mutation score: 90%" in output
+    assert "| killed | 7 |" in output
+
+
 def test_a_missing_stats_file_is_reported_without_failing(tmp_path, capsys):
     assert load_score_script().main([str(tmp_path / "missing.json")]) == 0
-    assert "mutmut did not finish" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "mutmut did not finish" in output and "Mutation score" not in output
+
+
+def test_a_group_that_did_not_finish_is_named_and_the_others_are_scored(tmp_path, capsys):
+    found = tmp_path / "domain.json"
+    found.write_text(json.dumps({"killed": 4, "survived": 1}), encoding="utf-8")
+    assert load_score_script().main([str(found), str(tmp_path / "rules.json")]) == 0
+    output = capsys.readouterr().out
+    assert "rules.json (mutmut did not finish)" in output and "Mutation score: 80%" in output
+
+
+def test_no_argument_prints_the_usage(capsys):
+    assert load_score_script().main([]) == 2
+    assert capsys.readouterr().err.startswith("Usage: python tools/mutation_score.py")

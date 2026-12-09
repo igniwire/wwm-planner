@@ -37,8 +37,9 @@ source_paths = ["src/wwm_planner/"]
 only_mutate = ["src/wwm_planner/domain/*", "src/wwm_planner/retuning/*"]
 pytest_add_cli_args_test_selection = ["tests/"]
 # Each mutant runs only the fast tests: no brute-force cross-check, no LibreOffice, no zip build and
-# no command line in a new process (it would not even run the mutant), and nothing that reads
-# .github/ (mutmut does not copy it). The full suite runs in ci.yml.
+# no command line in a new process (it would not even run the mutant), no sheet rebuilt by --resize
+# (it tests the adapter, and reads the sample only to have data: 38 s per mutant), and nothing that
+# reads .github/ (mutmut does not copy it). The full suite runs in ci.yml.
 pytest_add_cli_args = [
     "--ignore=tests/unit/test_brute_force_cross_check.py",
     "--ignore=tests/test_sheet_in_libreoffice.py",
@@ -47,7 +48,13 @@ pytest_add_cli_args = [
     "--ignore=tests/test_clean_xlsx.py",
     "--ignore=tests/test_mutation_score.py",
     "--ignore=tests/test_workflows.py",
+    "--ignore=tests/steps/test_sheet_resize.py",
     "-k", "not command_line",
 ]
+# A mutant is a timeout after 4 times its tests' usual time plus 10 s to start pytest. mutmut's
+# default, 15 times plus 1 s, let 112 timeouts (each one detected) use up the 2-hour job
+# (2026-12-08): a mutant 4 times slower than the rules it changed has already changed behavior.
+timeout_multiplier = 4.0
+timeout_constant = 10.0
 # The packaging, tool and template tests read these from the repository root.
 also_copy = ["tools/", "skill/", "template/", "LICENSE"]

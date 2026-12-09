@@ -10,7 +10,8 @@ from fixture_paths import HERE
 REPOSITORY = Path(HERE).parent
 WORKFLOWS = sorted((REPOSITORY / ".github" / "workflows").glob("*.yml"))
 # The first major version of each action that runs on Node 24.
-FIRST_NODE_24_MAJOR = {"actions/checkout": 5, "actions/setup-python": 6, "actions/upload-artifact": 5}
+FIRST_NODE_24_MAJOR = {"actions/checkout": 5, "actions/setup-python": 6, "actions/upload-artifact": 5,
+                       "actions/download-artifact": 7}
 GITHUB_JOB_LIMIT_MINUTES = 360
 MUTATED_PATHS = ["src/wwm_planner/domain/*", "src/wwm_planner/retuning/*"]
 # What mutmut copies into mutants/ besides also_copy: a test reading anything else fails there.
@@ -34,10 +35,26 @@ def test_no_action_runs_on_node_20(workflow):
     assert used and too_old == []
 
 
-def test_the_mutation_job_stops_well_before_github_limit():
-    text = (REPOSITORY / ".github" / "workflows" / "mutation.yml").read_text(encoding="utf-8")
-    [minutes] = re.findall(r"timeout-minutes:\s*(\d+)", text)
-    assert int(minutes) < GITHUB_JOB_LIMIT_MINUTES
+MUTATION_WORKFLOW = REPOSITORY / ".github" / "workflows" / "mutation.yml"
+
+
+def test_the_mutation_jobs_stop_well_before_github_limit():
+    minutes = re.findall(r"timeout-minutes:\s*(\d+)", MUTATION_WORKFLOW.read_text(encoding="utf-8"))
+    assert minutes and all(int(limit) < GITHUB_JOB_LIMIT_MINUTES for limit in minutes)
+
+
+def test_every_mutated_module_is_in_one_group_of_the_mutation_run():
+    """The run is split in groups (mutmut run "wwm_planner.<group>.*"): a module in no group,
+    such as a new file in retuning/, would never be mutated, and one in two would run twice."""
+    [groups] = re.findall(r"group:\s*\[([^\]]+)\]", MUTATION_WORKFLOW.read_text(encoding="utf-8"))
+    groups = [group.strip() for group in groups.split(",")]
+    package = REPOSITORY / "src" / "wwm_planner"
+    modules = [path.relative_to(package).with_suffix("").as_posix().replace("/", ".")
+               for folder in ("domain", "retuning") for path in (package / folder).glob("*.py")
+               if path.name != "__init__.py"]
+    in_groups = {module: [group for group in groups if f"{module}.".startswith(f"{group}.")]
+                 for module in modules}
+    assert modules and {module: found for module, found in in_groups.items() if len(found) != 1} == {}
 
 
 @pytest.fixture(scope="module")

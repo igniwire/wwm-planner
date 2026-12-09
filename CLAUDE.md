@@ -126,12 +126,12 @@ Patterns and why:
   mutation, tools, release) is listed in `docs/commands.md`.
 - CI (`.github/workflows/`): `ci.yml` runs the suite with branch coverage (fails under 90%) on
   Linux and Windows, Python 3.10 and 3.14, on every push and pull request, checks the skill zip
-  builds, and recalculates the template in LibreOffice 24.2 (the version in claude.ai); `mutation.yml` runs mutmut on the game rules (`domain/`, `retuning/`) with the fast tests, weekly and on demand, capped at 2 hours (score in the job summary, information
+  builds, and recalculates the template in LibreOffice 24.2 (the version in claude.ai); `mutation.yml` runs mutmut on the game rules (`domain/`, `retuning/`) with the fast tests, weekly and on demand, in 4 groups side by side capped at 2 hours each (score of all groups in the `score` job summary, information
   only); `release.yml` attaches `dist/wwm-planner.zip` to a GitHub release when a `v*` tag is pushed.
 
 ## Current state (2026-12-07)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **487 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **491 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. The fixture
   generator and `tools/` are in English too (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
