@@ -75,10 +75,13 @@ def example_profiles(count: int) -> tuple[str, ...]:
 EXAMPLE_PROFILES = example_profiles(TEMPLATE_PROFILE_SLOTS)
 
 # The template's catalog, in the order of its dropdowns and Guides rows.
-TEMPLATE_WEAPONS = ("Fan", "Umbrella", "Mo Blade", "Spear", "Drum")
+TEMPLATE_WEAPONS = ("Fan", "Umbrella", "Mo Blade", "Spear", "Drum", "Sword", "Dual Blades",
+                    "Rope Dart", "Heng Blade", "Dual Spears", "Gauntlets")
+# A weapon's % line is added only with its exact in-game name: Art of Sword DMG Boost is the
+# only one confirmed beyond the sheet's first ones.
 TEMPLATE_GODSTATS = ("All Martial", "All Mystic", "Single-Target Mystic", "Area Mystic",
                      "DMG vs Boss", "Vs. Player", "Fan %", "Umbrella %", "Mo Blade %",
-                     "Art of Drum")
+                     "Art of Drum", "Art of Sword DMG Boost")
 # Base lines around the godstats, as the Guides rows show them (path Max of Formless and
 # Stonesplit share one row; the dropdown lists them apart).
 GUIDE_ROWS_BEFORE_GODSTATS = (

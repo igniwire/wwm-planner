@@ -20,7 +20,7 @@ the data comes from (`adapters`). It imports nothing outside the standard librar
 | `RetuneFlag`, `Confidence` | value object, enum | A soft rule's warning that an outcome may not roll: `rule`, `confidence` (`LIKELY`, `UNCERTAIN`), `reason`, `names_the_outcome`. |
 | `Inventory` | value object | `pieces` (name → `Piece`), `profiles` (highest priority first) and `catalog` (`DEFAULT_CATALOG` unless given). |
 | `Catalog` | value object | The growing lists: `weapons` (slots) and `godstats` (lines; every weapon % is one). Refuses an armor slot listed as a weapon and a base line or row listed as a godstat. Derives `slots`, `known_lines`, `guide_keys`, `origin_only`; `check_slot(piece_name, slot)` raises `DataError` with the valid slots. |
-| `DEFAULT_CATALOG` | constant | The template's weapons (Fan, Umbrella, Drum, Spear, Mo Blade) and godstats: the catalog of a sheet without a `Catalog` tab and of inventories built in code. |
+| `DEFAULT_CATALOG` | constant | The template's weapons (Fan, Umbrella, Mo Blade, Spear, Drum, Sword, Dual Blades, Rope Dart, Heng Blade, Dual Spears, Gauntlets) and godstats (today's plus `Art of Sword DMG Boost`, the only weapon % name confirmed beyond the first ones): the catalog of a sheet without a `Catalog` tab and of inventories built in code. |
 | `diff(lines, guide)` | function | Guide row → lines over (positive) or under (negative) the guide; equal rows omitted. |
 | `changes(lines, guide)` | function | Change count: the larger of total extra and total missing. |
 | `lines_of(variants)` | function | All lines of a selection of variants. |

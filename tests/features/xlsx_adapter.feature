@@ -216,25 +216,25 @@ Feature: Reading the exported sheet
   @R-VER-01
   Scenario: A sheet made before the Catalog tab is read with the template's weapons and godstats
     When the sheet is read
-    Then the sheet's catalog has the weapons "Drum, Fan, Mo Blade, Spear, Umbrella"
+    Then the sheet's catalog has the weapons "Drum, Dual Blades, Dual Spears, Fan, Gauntlets, Heng Blade, Mo Blade, Rope Dart, Spear, Sword, Umbrella"
 
   @R-VER-01 @R-PROF-02
   Scenario: A weapon and a godstat added to the Catalog tab are read like any other
     Given the sheet has the template's Catalog tab
-    And the Catalog tab also lists the Slot "Sword" as "Weapon"
-    And the Catalog tab also lists the Line "Art of Sword DMG Boost" as "Godstat"
-    And the Slot of "Lanza · T" says "Sword"
+    And the Catalog tab also lists the Slot "Halberd" as "Weapon"
+    And the Catalog tab also lists the Line "Art of Halberd DMG Boost" as "Godstat"
+    And the Slot of "Lanza · T" says "Halberd"
     When the sheet is read
-    Then the piece "Lanza · T" is in the slot Sword
-    And the sheet's catalog has the godstat "Art of Sword DMG Boost"
+    Then the piece "Lanza · T" is in the slot Halberd
+    And the sheet's catalog has the godstat "Art of Halberd DMG Boost"
 
   @R-VER-01a
   Scenario: A slot the Catalog tab does not list stops the reading, with the slots it lists
     Given the sheet has the template's Catalog tab
-    And the Catalog tab also lists the Slot "Sword" as "Weapon"
-    And the Slot of "Lanza · T" says "Dual Blades"
+    And the Catalog tab also lists the Slot "Halberd" as "Weapon"
+    And the Slot of "Lanza · T" says "Glaive"
     When the sheet is read
-    Then the reading stops with "Lanza · T: unknown slot 'Dual Blades' (valid slots: Bracer, Chest, Disc, Drum, Fan, Greaves, Helm, Mo Blade, Pendant, Spear, Sword, Umbrella)"
+    Then the reading stops with "Lanza · T: unknown slot 'Glaive' (valid slots: Bracer, Chest, Disc, Drum, Dual Blades, Dual Spears, Fan, Gauntlets, Greaves, Halberd, Helm, Heng Blade, Mo Blade, Pendant, Rope Dart, Spear, Sword, Umbrella)"
 
   @R-VER-01a
   Scenario Outline: A Catalog tab the reader cannot trust stops with what to fix
@@ -245,8 +245,8 @@ Feature: Reading the exported sheet
 
     Examples:
       | change                                                          | message                                                                                                   |
-      | the Catalog tab also lists the Slot "Sword" as "Wepon"          | The Catalog tab says Sword is 'Wepon' (must be Armor or Weapon)                                           |
-      | the Catalog tab also lists the Line "Art of Sword DMG Boost" as "" | The Catalog tab says Art of Sword DMG Boost is '' (must be Base or Godstat)                           |
+      | the Catalog tab also lists the Slot "Halberd" as "Wepon"        | The Catalog tab says Halberd is 'Wepon' (must be Armor or Weapon)                                         |
+      | the Catalog tab also lists the Line "Art of Halberd DMG Boost" as "" | The Catalog tab says Art of Halberd DMG Boost is '' (must be Base or Godstat)                       |
       | the Catalog tab also lists the Slot "Fan" as "Weapon"           | The Catalog tab lists Fan twice                                                                           |
       | the Catalog tab lists the Slot "Helm" as "Head"                 | The Catalog tab must list exactly the game's Armor names: missing ['Helm'], not the game's ['Head']       |
       | the Catalog tab lists the Line "Crit" as "Crit Rate"            | The Catalog tab must list exactly the game's Base names: missing ['Crit'], not the game's ['Crit Rate']   |

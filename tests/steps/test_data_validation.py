@@ -133,8 +133,8 @@ def catalog_lists_weapon(data, weapon):
     data["catalog"] = catalog_with([weapon])
 
 
-@given("the catalog lists only today's weapons and godstats")
-def catalog_lists_only_todays(data):
+@given("the catalog lists only the template's weapons and godstats")
+def catalog_lists_only_the_templates(data):
     data["catalog"] = DEFAULT_CATALOG
 
 

@@ -16,7 +16,8 @@ from wwm_planner.adapters.xlsx_template import (CATALOG_LINE_COLUMN, CATALOG_SLO
                                                 GUIDES_FIRST_PROFILE_COLUMN,
                                                 INVENTORY_FIRST_PROFILE_COLUMN,
                                                 ORIGIN_ONLY_HEADER, SUMMARY_FIRST_PROFILE_ROW,
-                                                TEMPLATE_GODSTATS, TEMPLATE_WEAPONS)
+                                                TEMPLATE_GODSTATS, SheetLayout,
+                                                build_workbook)
 from wwm_planner.domain import DataError, Inventory
 
 scenarios("../features/sheet_resize.feature")
@@ -131,15 +132,29 @@ def extra_inventory_column(sheet, header, value):
     edit(sheet, change)
 
 
+# The lists of the template made before the Catalog tab (2026-12-02).
+FIRST_TEMPLATE_WEAPONS = ("Fan", "Umbrella", "Mo Blade", "Spear", "Drum")
+FIRST_TEMPLATE_GODSTATS = ("All Martial", "All Mystic", "Single-Target Mystic", "Area Mystic",
+                           "DMG vs Boss", "Vs. Player", "Fan %", "Umbrella %", "Mo Blade %",
+                           "Art of Drum")
+
+
 @given("the sheet has the hidden Dropdown options tab instead of the Catalog tab")
 def old_sheet(sheet):
+    """The sample filled into a sheet with the first template's lists, its Catalog tab
+    replaced by the hidden tab the first template had."""
+    blank = sheet["path"].with_name("first-template.xlsx")
+    build_workbook(SheetLayout(weapons=FIRST_TEMPLATE_WEAPONS,
+                               godstats=FIRST_TEMPLATE_GODSTATS)).save(blank)
+    fill_template(XlsxRepository(FIXTURE).load(), sheet["path"], blank)
     def change(workbook):
         del workbook["Catalog"]
         options = workbook.create_sheet(OLD_DROPDOWN_TAB)
-        for row, value in enumerate(TEMPLATE_WEAPONS, start=1):
+        for row, value in enumerate(FIRST_TEMPLATE_WEAPONS, start=1):
             options.cell(row, 1).value = value
         options.sheet_state = "hidden"
     edit(sheet, change)
+    sheet["before"] = player_data(sheet["path"])
 
 
 @given(parsers.re(r'the (?P<tab>How to use|Builds|Guides) cell (?P<cell>[A-Z]+\d+) says '
@@ -252,7 +267,7 @@ def catalog_weapons(sheet, names):
                if catalog.cell(row, CATALOG_SLOT_COLUMN + 1).value == "Weapon"]
     assert weapons == [name.strip() for name in names.split(",")]
     assert OLD_DROPDOWN_TAB not in resized_workbook(sheet).sheetnames
-    assert len(TEMPLATE_GODSTATS) == len(sheet["result"].godstats)
+    assert sheet["result"].godstats == TEMPLATE_GODSTATS
 
 
 @then(parsers.parse('the resize lists "{place}" as template text replaced'))

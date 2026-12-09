@@ -30,11 +30,12 @@ PENDING_STEP = {"number": 7, "piece": "Bracer P", "line": "Min Phys", "looking_f
 PENDING_STEP_RETUNED = datetime.datetime(2026, 1, 1)
 
 
-def fill_template(inventory: Inventory, path: Path) -> None:
+def fill_template(inventory: Inventory, path: Path, template: Path = TEMPLATE) -> None:
     """Profiles, guides, pieces, one pending step and the yellow cells (Comparison shows #N/A
     until its B1 names a profile). Example names in slots the inventory does not use are
-    cleared, as Claude does for a player with fewer than 8 profiles."""
-    workbook = load_workbook(TEMPLATE)
+    cleared, as Claude does for a player with fewer than 8 profiles. template: the committed
+    one, or another blank sheet with 8 profile slots (an older template, say)."""
+    workbook = load_workbook(template)
     summary, pieces, guides, steps = (workbook[tab] for tab in ("Summary", "Inventory", "Guides", "Steps"))
     guide_rows = {guides.cell(row, 1).value: row for row in range(FIRST_DATA_ROW, guides.max_row + 1)}
     for offset in range(PROFILE_SLOTS):

@@ -27,17 +27,17 @@ Feature: Resizing the sheet
 
   @R-SHEET-01
   Scenario: A godstat added to the Catalog gets its Guides row and its place in the dropdown
-    Given the Catalog tab also lists the Line "Art of Sword DMG Boost" as "Godstat"
+    Given the Catalog tab also lists the Line "Art of Halberd DMG Boost" as "Godstat"
     When the sheet is resized to 8 profile slots
-    Then the Guides rows of the resized sheet have "Art of Sword DMG Boost" just before "Body"
-    And the line dropdown of the resized sheet offers "Art of Sword DMG Boost"
+    Then the Guides rows of the resized sheet have "Art of Halberd DMG Boost" just before "Body"
+    And the line dropdown of the resized sheet offers "Art of Halberd DMG Boost"
     And the resized sheet holds the same player data
 
   @R-SHEET-01
   Scenario: A weapon added to the Catalog gets its place in the slot dropdown
-    Given the Catalog tab also lists the Slot "Sword" as "Weapon"
+    Given the Catalog tab also lists the Slot "Halberd" as "Weapon"
     When the sheet is resized to 8 profile slots
-    Then the slot dropdown of the resized sheet offers "Sword"
+    Then the slot dropdown of the resized sheet offers "Halberd"
 
   @R-SHEET-01
   Scenario: A column the player added after the profile boxes moves with them
@@ -49,7 +49,8 @@ Feature: Resizing the sheet
   Scenario: A sheet made before the Catalog tab gets one, with the template's lists
     Given the sheet has the hidden Dropdown options tab instead of the Catalog tab
     When the sheet is resized to 8 profile slots
-    Then the resized sheet has a Catalog tab with the weapons "Fan, Umbrella, Mo Blade, Spear, Drum"
+    Then the resized sheet has a Catalog tab with the weapons "Fan, Umbrella, Mo Blade, Spear, Drum, Sword, Dual Blades, Rope Dart, Heng Blade, Dual Spears, Gauntlets"
+    And the Guides rows of the resized sheet have "Art of Sword DMG Boost" just before "Body"
     And the resized sheet holds the same player data
 
   @R-SHEET-01

@@ -73,30 +73,36 @@ Feature: Data validation
       | slot | count | r line | message                                                    |
       | Disc | 4     | none   | X: has 4 lines (must have 5)                               |
       | Disc | 6     | none   | X: has 6 lines (must have 5)                               |
-      | Ring | 5     | none   | X: unknown slot 'Ring' (valid slots: Bracer, Chest, Disc, Drum, Fan, Greaves, Helm, Mo Blade, Pendant, Spear, Umbrella) |
+      | Ring | 5     | none   | X: unknown slot 'Ring' (valid slots: Bracer, Chest, Disc, Drum, Dual Blades, Dual Spears, Fan, Gauntlets, Greaves, Helm, Heng Blade, Mo Blade, Pendant, Rope Dart, Spear, Sword, Umbrella) |
       | Disc | 5     | 1      | X: invalid R line 1 (must be 2 to 5; line 1 is never retuned) |
       | Disc | 5     | 6      | X: invalid R line 6 (must be 2 to 5; line 1 is never retuned) |
 
   # --- The catalog: which weapons and godstats exist ----------------------------------------
 
   @R-VER-01 @R-PROF-02
-  Scenario: A weapon and a godstat the catalog lists load like any other
-    Given the catalog also lists the weapon "Sword" and the godstat "Art of Sword DMG Boost"
-    And "P" equips a Sword with "Art of Sword DMG Boost" on line 5 instead of the Fan
+  Scenario: The template's weapons and godstats load like any other: a Sword with Art of Sword DMG Boost
+    Given "P" equips a Sword with "Art of Sword DMG Boost" on line 5 instead of the Fan
+    When the builds are verified without errors
+    Then "P" has 0 changes today
+
+  @R-VER-01 @R-PROF-02
+  Scenario: A weapon and a godstat added to the catalog load like any other
+    Given the catalog also lists the weapon "Halberd" and the godstat "Art of Halberd DMG Boost"
+    And "P" equips a Halberd with "Art of Halberd DMG Boost" on line 5 instead of the Fan
     When the builds are verified without errors
     Then "P" has 0 changes today
 
   @R-VER-01a
   Scenario Outline: A weapon or a godstat the catalog does not list stops the verification
-    Given "P" equips a Sword with "Art of Sword DMG Boost" on line 5 instead of the Fan
+    Given "P" equips a Halberd with "Art of Halberd DMG Boost" on line 5 instead of the Fan
     And the catalog <lists>
     When the builds are verified
     Then the verification stops with "<message>"
 
     Examples:
       | lists                                    | message                                                                                                                  |
-      | lists only today's weapons and godstats  | Sword: unknown slot 'Sword' (valid slots: Bracer, Chest, Disc, Drum, Fan, Greaves, Helm, Mo Blade, Pendant, Spear, Umbrella) |
-      | also lists the weapon "Sword"            | The guide for P has unknown rows: ['Art of Sword DMG Boost']                                                             |
+      | lists only the template's weapons and godstats | Halberd: unknown slot 'Halberd' (valid slots: Bracer, Chest, Disc, Drum, Dual Blades, Dual Spears, Fan, Gauntlets, Greaves, Helm, Heng Blade, Mo Blade, Pendant, Rope Dart, Spear, Sword, Umbrella) |
+      | also lists the weapon "Halberd"          | The guide for P has unknown rows: ['Art of Halberd DMG Boost']                                                           |
 
   @R-VER-01a
   Scenario Outline: A catalog cannot list an armor slot as a weapon or a base line as a godstat

@@ -32,7 +32,7 @@ from wwm_planner.adapters.xlsx_template import (COMPARISON_TAB, HISTORY_TAB, STE
                                                 INVENTORY_FIRST_PROFILE_COLUMN,
                                                 INVENTORY_HEADERS_AFTER_PROFILES,
                                                 ORIGIN_ONLY_HEADER, SUMMARY_FIRST_PROFILE_ROW,
-                                                TAB_ORDER, TEMPLATE_WEAPONS, SheetLayout,
+                                                TAB_ORDER, TEMPLATE_GODSTATS, TEMPLATE_WEAPONS, SheetLayout,
                                                 build_workbook, example_profiles)
 from wwm_planner.domain.errors import DataError
 
@@ -157,7 +157,11 @@ def resize_sheet(source: str, destination: str, profile_slots: int | None = None
     weapons, godstats = (read_catalog_lists(workbook[CATALOG_TAB]) if has_catalog
                          else (TEMPLATE_WEAPONS, None))
     old = _old_layout(workbook, weapons)
-    godstats = old.godstats if godstats is None else godstats
+    if godstats is None:
+        # A sheet made before the Catalog tab gets the template's godstats, and keeps any
+        # Guides row the player added by hand.
+        godstats = TEMPLATE_GODSTATS + tuple(name for name in old.godstats
+                                             if name not in TEMPLATE_GODSTATS)
     slots = old.profile_count if profile_slots is None else profile_slots
     if slots < 1:
         raise DataError(f"A sheet needs at least 1 profile slot (asked for {slots})")

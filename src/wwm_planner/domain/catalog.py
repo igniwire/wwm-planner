@@ -59,7 +59,8 @@ class Catalog:
 
 # Today's lists; the sheet's catalog will replace them.
 DEFAULT_CATALOG = Catalog(
-    weapons=frozenset({"Fan", "Umbrella", "Drum", "Spear", "Mo Blade"}),
+    weapons=frozenset({"Fan", "Umbrella", "Drum", "Spear", "Mo Blade", "Sword", "Dual Blades",
+                       "Rope Dart", "Heng Blade", "Dual Spears", "Gauntlets"}),
     godstats=frozenset({"All Martial", "All Mystic", "Single-Target Mystic", "Area Mystic",
                         "DMG vs Boss", "Vs. Player", "Fan %", "Umbrella %", "Mo Blade %",
-                        "Art of Drum"}))
+                        "Art of Drum", "Art of Sword DMG Boost"}))
