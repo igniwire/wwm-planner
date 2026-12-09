@@ -92,4 +92,4 @@ Esta skill y la plantilla se ofrecen **tal como están, sin garantías de ningú
 
 ## Licencia
 
-[MIT](LICENSE) © 2026 intelliwire. El texto legal de la licencia está en inglés.
+[MIT](LICENSE) © 2026 igniwire. El texto legal de la licencia está en inglés.

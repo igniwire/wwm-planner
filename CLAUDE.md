@@ -34,11 +34,13 @@ command updates `docs/commands.md`.
    implement them and tests must name the rule they check. If code and `SKILL.md` disagree, stop and
    ask the owner.
 4. **Never change the skill's behavior without the owner's explicit approval.** Ask first, always.
-5. **Anonymity**: this project is published under the alias **intelliwire**.
+5. **Anonymity**: this project is published under the alias **igniwire** (since 2026-12-09:
+   another company is named intelliwire). The GitHub display name is igniwire; the login, and so
+   the repository URL and the noreply address, are still intelliwire until the owner renames it.
    - Never write a real name, real-life handle, location or personal account anywhere: code,
      fixtures, commits, docs, screenshots, issue text.
    - Commits use the alias and the GitHub noreply address. Set them per repository (not `--global`):
-     `git config user.name "intelliwire"` and `git config user.email "<id>+intelliwire@users.noreply.github.com"`.
+     `git config user.name "igniwire"` and `git config user.email "<id>+<login>@users.noreply.github.com"` (the GitHub login).
    - Clean metadata of every `.xlsx` before committing it: `python3 -I tools/clean_xlsx.py in.xlsx out.xlsx <words to check>`
      (exit code 1 when a word is still in the file).
    - Before every push, grep the tree for personal data.

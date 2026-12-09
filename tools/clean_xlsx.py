@@ -13,7 +13,7 @@ import re
 import sys
 import zipfile
 
-ALIAS = "intelliwire"
+ALIAS = "igniwire"
 REMOVED_PARTS = {"docProps/custom.xml", "docProps/thumbnail.jpeg", "docProps/thumbnail.png"}
 REMOVED_PART_PREFIXES = ("xl/persons/",)
 

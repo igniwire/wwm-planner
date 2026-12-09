@@ -94,4 +94,4 @@ This skill and the spreadsheet are provided **as is, without warranty of any kin
 
 ## License
 
-[MIT](LICENSE) © 2026 intelliwire.
+[MIT](LICENSE) © 2026 igniwire.

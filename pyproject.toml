@@ -9,7 +9,7 @@ description = "Gear build planner for Where Winds Meet when several builds share
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "intelliwire" }]
+authors = [{ name = "igniwire" }]
 requires-python = ">=3.10"
 dependencies = [
     "numpy",

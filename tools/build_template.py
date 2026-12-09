@@ -13,7 +13,7 @@ from wwm_planner.adapters.xlsx_template import build_workbook
 
 DEFAULT_OUTPUT = Path(__file__).resolve().parent.parent / "template" / "wwm-builds-sheet.xlsx"
 # The project's published alias (CLAUDE.md, ground rule 5): never a real name.
-AUTHOR = "intelliwire"
+AUTHOR = "igniwire"
 
 
 def main(arguments: list[str]) -> int:

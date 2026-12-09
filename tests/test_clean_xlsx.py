@@ -66,8 +66,8 @@ def test_metadata_is_replaced_by_the_alias_or_emptied(dirty_xlsx, tmp_path):
     load_clean_script().clean_xlsx(str(dirty_xlsx), str(cleaned), [])
     parts = read_parts(cleaned)
     assert parts["docProps/core.xml"] == (
-        "<cp:coreProperties><dc:creator>intelliwire</dc:creator>"
-        "<cp:lastModifiedBy>intelliwire</cp:lastModifiedBy>"
+        "<cp:coreProperties><dc:creator>igniwire</dc:creator>"
+        "<cp:lastModifiedBy>igniwire</cp:lastModifiedBy>"
         "<dc:title></dc:title></cp:coreProperties>")
     assert parts["docProps/app.xml"] == "<Properties><Company></Company><Manager></Manager></Properties>"
 
