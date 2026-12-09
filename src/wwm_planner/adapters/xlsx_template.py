@@ -19,9 +19,10 @@ from openpyxl.worksheet.worksheet import Worksheet
 
 from wwm_planner.adapters import sheet_texts as texts
 from wwm_planner.adapters.xlsx_repository import (
-    CHANGES_HEADER, EXTRA_HEADER, GUIDE_TOTAL_ROW, GUIDES_TAB, INVENTORY_TAB, LINE_HEADERS,
-    MISSING_HEADER, PIECE_HEADER, RELAY_HEADER, RETUNED_LINE_HEADER, SLOT_HEADER,
-    SUMMARY_TAB)
+    ARMOR_KIND, BASE_KIND, CATALOG_LINE_HEADER, CATALOG_TAB, CHANGES_HEADER, EXTRA_HEADER,
+    GODSTAT_KIND, GUIDE_TOTAL_ROW, GUIDES_TAB, INVENTORY_TAB, KIND_HEADER, LINE_HEADERS,
+    MISSING_HEADER, PIECE_HEADER, RELAY_HEADER, RETUNED_LINE_HEADER, SLOT_HEADER, SUMMARY_TAB,
+    WEAPON_KIND)
 from wwm_planner.domain.lines import (COUNT_AS, LINES_PER_BUILD, MAX_FORMLESS_OR_STONESPLIT,
                                       ORIGIN_ONLY_BASE_LINES)
 from wwm_planner.domain.slots import ARMOR_SLOTS, PIECES_PER_BUILD
@@ -29,14 +30,15 @@ from wwm_planner.domain.slots import ARMOR_SLOTS, PIECES_PER_BUILD
 # --- Tabs, headers and values the template shows ----------------------------------------------
 
 BUILDS_TAB, STEPS_TAB, HISTORY_TAB = "Builds", "Steps", "History"
-COMPARISON_TAB, HELP_TAB, OPTIONS_TAB = "Comparison", "How to use", "Dropdown options"
+COMPARISON_TAB, HELP_TAB = "Comparison", "How to use"
 TAB_ORDER = (SUMMARY_TAB, BUILDS_TAB, INVENTORY_TAB, STEPS_TAB, HISTORY_TAB, COMPARISON_TAB,
-             GUIDES_TAB, HELP_TAB, OPTIONS_TAB)
+             GUIDES_TAB, CATALOG_TAB, HELP_TAB)
 
 PROFILE_COLUMN_HEADER = "Profile (in priority order)"
 SUMMARY_HEADERS = (PROFILE_COLUMN_HEADER, "Pieces", "Lines", CHANGES_HEADER, EXTRA_HEADER,
                    MISSING_HEADER, "Check")
 IN_GAME_NAME_HEADER, NOTES_HEADER = "In-game name", "Notes"
+STATUS_HEADER = "Status"
 INVENTORY_HEADERS_BEFORE_PROFILES = (PIECE_HEADER, SLOT_HEADER, "Tier", RELAY_HEADER,
                                      *LINE_HEADERS, RETUNED_LINE_HEADER)
 INVENTORY_HEADERS_AFTER_PROFILES = (IN_GAME_NAME_HEADER, NOTES_HEADER, "Values (game order)")
@@ -44,7 +46,7 @@ BUILD_PIECE_HEADERS = (PIECE_HEADER, SLOT_HEADER, *LINE_HEADERS, RETUNED_LINE_HE
                        IN_GAME_NAME_HEADER, NOTES_HEADER)
 BUILD_STEP_HEADERS = ("Pending step", "Piece", "Line to change", "Looking for",
                       "Also works / effect", "Available")
-STEP_HEADERS = ("For", "Status", "Available", "Piece", "Line R today", "Looking for", "Also works",
+STEP_HEADERS = ("For", STATUS_HEADER, "Available", "Piece", "Line R today", "Looking for", "Also works",
                 "Result", "Last retune", "Step")
 HISTORY_HEADERS = tuple(header for header in STEP_HEADERS if header != "Available")
 COMPARISON_LABELS = ("Profile", "Pieces marked", "Changes", "Lines counted")
@@ -74,6 +76,12 @@ GUIDE_ROWS_BEFORE_GODSTATS = (
     MAX_FORMLESS_OR_STONESPLIT, "Max Silkbind", "Min Silkbind", "Max Bellstrike", "Min Bellstrike",
     "Max Bamboocut", "Min Stonesplit", "Min Bamboocut", "Min Formless")
 GUIDE_ROWS_AFTER_GODSTATS = ("Body", "Physical Defense", "Max HP")
+
+# The Catalog tab: (header, column) of each list. A blank column keeps the two Kind columns apart.
+CATALOG_SLOT_COLUMN, CATALOG_LINE_COLUMN = 1, 4
+CATALOG_RELAY_COLUMN, CATALOG_STATUS_COLUMN = 7, 8
+# Rows below the fixed ones where the player adds weapons and godstats (dropdown on Kind).
+CATALOG_LAST_ROW = 100
 
 # --- Sizes ----------------------------------------------------------------------------------
 
@@ -105,7 +113,8 @@ FONT_NAME, FONT_SIZE = "Arial", 10
 TAB_COLORS = {SUMMARY_TAB: READ_TAB_COLOR, BUILDS_TAB: READ_TAB_COLOR,
               INVENTORY_TAB: INPUT_TAB_COLOR, STEPS_TAB: INPUT_TAB_COLOR,
               HISTORY_TAB: INPUT_TAB_COLOR, COMPARISON_TAB: READ_TAB_COLOR,
-              GUIDES_TAB: INPUT_TAB_COLOR, HELP_TAB: HELP_TAB_COLOR}
+              GUIDES_TAB: INPUT_TAB_COLOR, CATALOG_TAB: INPUT_TAB_COLOR,
+              HELP_TAB: HELP_TAB_COLOR}
 # Column widths in characters (Excel's unit), by tab.
 COLUMN_WIDTHS: dict[str, dict[str, float]] = {
     SUMMARY_TAB: {"A": 32.85714285714285},
@@ -116,6 +125,8 @@ COLUMN_WIDTHS: dict[str, dict[str, float]] = {
                   "D": 30.0, "F": 54.28571428571428, "G": 40.0, "H": 14.28571428571429,
                   "I": 7.142857142857143},
     GUIDES_TAB: {"A": 31.42857142857143},
+    CATALOG_TAB: {"A": 16.0, "B": 10.0, "C": 3.0, "D": 31.42857142857143, "E": 10.0, "F": 3.0,
+                  "G": 10.0, "H": 10.0},
     HELP_TAB: {"A": 20.0, "B": 100.0},
 }
 
@@ -152,7 +163,8 @@ class SheetLayout:
 
     @property
     def slots(self) -> tuple[str, ...]:
-        return (*self.weapons, *ARMOR_SLOTS)
+        """The armor slots (fixed by the game), then the weapons."""
+        return (*ARMOR_SLOTS, *self.weapons)
 
     @property
     def guide_rows(self) -> tuple[str, ...]:
@@ -160,12 +172,19 @@ class SheetLayout:
 
     @property
     def lines(self) -> tuple[str, ...]:
-        """Every line a piece can have: the guide rows with the shared row split again."""
-        shared = tuple(line for line, row in COUNT_AS.items() if row == MAX_FORMLESS_OR_STONESPLIT)
-        split = GUIDE_ROWS_BEFORE_GODSTATS.index(MAX_FORMLESS_OR_STONESPLIT)
-        before = (*GUIDE_ROWS_BEFORE_GODSTATS[:split], *shared,
-                  *GUIDE_ROWS_BEFORE_GODSTATS[split + 1:])
-        return (*before, *self.godstats, *GUIDE_ROWS_AFTER_GODSTATS)
+        """Every line a piece can have: the base lines (fixed by the game), then the godstats."""
+        return (*BASE_LINE_ORDER, *self.godstats)
+
+
+def _base_line_order() -> tuple[str, ...]:
+    """The base lines in the order of the Guides rows, with the shared row split again."""
+    shared = tuple(line for line, row in COUNT_AS.items() if row == MAX_FORMLESS_OR_STONESPLIT)
+    split = GUIDE_ROWS_BEFORE_GODSTATS.index(MAX_FORMLESS_OR_STONESPLIT)
+    return (*GUIDE_ROWS_BEFORE_GODSTATS[:split], *shared,
+            *GUIDE_ROWS_BEFORE_GODSTATS[split + 1:], *GUIDE_ROWS_AFTER_GODSTATS)
+
+
+BASE_LINE_ORDER = _base_line_order()
 
 
 # --- References -----------------------------------------------------------------------------
@@ -312,10 +331,11 @@ def apply_style(cell, style: Style) -> None:
     cell.number_format = style.number_format
 
 
-def dropdown(sheet: Worksheet, column_letter: str, count: int, area: str) -> None:
+def dropdown(sheet: Worksheet, catalog_column: int, count: int, area: str) -> None:
+    """A dropdown with the values of one Catalog list (header in row 1)."""
     validation = DataValidation(type="list",
-                                formula1=f"'{OPTIONS_TAB}'!${column_letter}$1:"
-                                         f"${column_letter}${count}",
+                                formula1=absolute(CATALOG_TAB, catalog_column, 2, catalog_column,
+                                                  1 + count),
                                 allow_blank=True)
     validation.sqref = area
     sheet.add_data_validation(validation)
@@ -330,8 +350,7 @@ def build_workbook(layout: SheetLayout = SheetLayout()) -> Workbook:
     references = References(layout)
     for tab in TAB_ORDER:
         sheet = workbook.create_sheet(tab)
-        if tab in TAB_COLORS:
-            sheet.sheet_properties.tabColor = TAB_COLORS[tab]
+        sheet.sheet_properties.tabColor = TAB_COLORS[tab]
         for letter, width in COLUMN_WIDTHS.get(tab, {}).items():
             sheet.column_dimensions[letter].width = width
     _summary(workbook[SUMMARY_TAB], references)
@@ -342,7 +361,7 @@ def build_workbook(layout: SheetLayout = SheetLayout()) -> Workbook:
     _comparison(workbook[COMPARISON_TAB], references)
     _guides(workbook[GUIDES_TAB], references)
     _help(workbook[HELP_TAB], references)
-    _options(workbook[OPTIONS_TAB], layout)
+    write_catalog(workbook[CATALOG_TAB], layout)
     workbook.active = 0
     return workbook
 
@@ -505,12 +524,12 @@ def _inventory(sheet: Worksheet, references: References) -> None:
             tab.write(row, column_number, False, PLAIN)
     sheet.freeze_panes = "B2"
     last = references.inventory_last_row
-    dropdown(sheet, "A", len(layout.slots), f"B2:B{last}")
+    dropdown(sheet, CATALOG_SLOT_COLUMN, len(layout.slots), f"B2:B{last}")
     first_line = column(INVENTORY_HEADERS_BEFORE_PROFILES.index(LINE_HEADERS[0]) + 1)
     last_line = column(INVENTORY_HEADERS_BEFORE_PROFILES.index(LINE_HEADERS[-1]) + 1)
-    dropdown(sheet, "B", len(layout.lines), f"{first_line}2:{last_line}{last}")
+    dropdown(sheet, CATALOG_LINE_COLUMN, len(layout.lines), f"{first_line}2:{last_line}{last}")
     relay = column(INVENTORY_HEADERS_BEFORE_PROFILES.index(RELAY_HEADER) + 1)
-    dropdown(sheet, "C", len(RELAY_DROPDOWN), f"{relay}2:{relay}{last}")
+    dropdown(sheet, CATALOG_RELAY_COLUMN, len(RELAY_DROPDOWN), f"{relay}2:{relay}{last}")
     tab.guard()
 
 
@@ -525,7 +544,7 @@ def _steps(sheet: Worksheet) -> None:
                          f'&"-"&TEXT(MONTH(I{row}+3),"00")&"-"&TEXT(DAY(I{row}+3),"00"))))))')
     tab.style_area(2, last, 4, 8, WRAPPED)
     tab.style_area(2, last, 9, 9, DATE)
-    dropdown(sheet, "D", len(STATUS_VALUES), f"B2:B{last}")
+    dropdown(sheet, CATALOG_STATUS_COLUMN, len(STATUS_VALUES), f"B2:B{last}")
     tab.guard([f"C2:C{last}"])
 
 
@@ -606,9 +625,30 @@ def _help(sheet: Worksheet, references: References) -> None:
                   WRAPPED)
 
 
-def _options(sheet: Worksheet, layout: SheetLayout) -> None:
+def write_catalog(sheet: Worksheet, layout: SheetLayout) -> None:
+    """The lists the dropdowns offer. The game's own (armor slots, base lines, Relay, Status)
+    are grey and refuse typing; the weapons and godstats below them are the player's."""
     tab = TabWriter(sheet)
-    for offset, values in enumerate((layout.slots, layout.lines, RELAY_DROPDOWN, STATUS_VALUES)):
-        for row, value in enumerate(values, start=1):
-            tab.write(row, 1 + offset, value, PLAIN)
-    sheet.sheet_state = "hidden"
+    lists = ((CATALOG_SLOT_COLUMN, SLOT_HEADER, ARMOR_KIND, ARMOR_SLOTS, WEAPON_KIND,
+              layout.weapons),
+             (CATALOG_LINE_COLUMN, CATALOG_LINE_HEADER, BASE_KIND, BASE_LINE_ORDER, GODSTAT_KIND,
+              layout.godstats))
+    for first_column, header, fixed_kind, fixed, added_kind, added in lists:
+        tab.row_of(1, first_column, (header, KIND_HEADER), HEADER)
+        for row, name in enumerate(fixed, start=2):
+            tab.calc(row, first_column, name)
+            tab.calc(row, first_column + 1, fixed_kind)
+        first_added = 2 + len(fixed)
+        for row, name in enumerate(added, start=first_added):
+            tab.write(row, first_column, name, PLAIN)
+            tab.write(row, first_column + 1, added_kind, PLAIN)
+        kind = column(first_column + 1)
+        validation = DataValidation(type="list", formula1=f'"{added_kind}"', allow_blank=True)
+        validation.sqref = f"{kind}{first_added}:{kind}{CATALOG_LAST_ROW}"
+        sheet.add_data_validation(validation)
+    for first_column, header, values in ((CATALOG_RELAY_COLUMN, RELAY_HEADER, RELAY_DROPDOWN),
+                                         (CATALOG_STATUS_COLUMN, STATUS_HEADER, STATUS_VALUES)):
+        tab.write(1, first_column, header, HEADER)
+        for row, value in enumerate(values, start=2):
+            tab.calc(row, first_column, value)
+    tab.guard()

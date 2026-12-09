@@ -210,3 +210,46 @@ Feature: Reading the exported sheet
       | the sheet has no Guides tab                 | 1    | errors | Error: The sheet has no Guides tab                    |
       | the Relay of "Abanico K" says "Yes → No"    | 1    | errors | Error: Abanico K: Relay says 'Yes → No' (must be Yes, No or Origin) |
       | no file argument                            | 2    | errors | Usage: python -m wwm_planner <sheet.xlsx>, or --check to test the optimizer |
+
+  # --- The Catalog tab: the weapons and godstats the sheet knows -----------------------------
+
+  @R-VER-01
+  Scenario: A sheet made before the Catalog tab is read with the template's weapons and godstats
+    When the sheet is read
+    Then the sheet's catalog has the weapons "Drum, Fan, Mo Blade, Spear, Umbrella"
+
+  @R-VER-01 @R-PROF-02
+  Scenario: A weapon and a godstat added to the Catalog tab are read like any other
+    Given the sheet has the template's Catalog tab
+    And the Catalog tab also lists the Slot "Sword" as "Weapon"
+    And the Catalog tab also lists the Line "Art of Sword DMG Boost" as "Godstat"
+    And the Slot of "Lanza · T" says "Sword"
+    When the sheet is read
+    Then the piece "Lanza · T" is in the slot Sword
+    And the sheet's catalog has the godstat "Art of Sword DMG Boost"
+
+  @R-VER-01a
+  Scenario: A slot the Catalog tab does not list stops the reading, with the slots it lists
+    Given the sheet has the template's Catalog tab
+    And the Catalog tab also lists the Slot "Sword" as "Weapon"
+    And the Slot of "Lanza · T" says "Dual Blades"
+    When the sheet is read
+    Then the reading stops with "Lanza · T: unknown slot 'Dual Blades' (valid slots: Bracer, Chest, Disc, Drum, Fan, Greaves, Helm, Mo Blade, Pendant, Spear, Sword, Umbrella)"
+
+  @R-VER-01a
+  Scenario Outline: A Catalog tab the reader cannot trust stops with what to fix
+    Given the sheet has the template's Catalog tab
+    And <change>
+    When the sheet is read
+    Then the reading stops with "<message>"
+
+    Examples:
+      | change                                                          | message                                                                                                   |
+      | the Catalog tab also lists the Slot "Sword" as "Wepon"          | The Catalog tab says Sword is 'Wepon' (must be Armor or Weapon)                                           |
+      | the Catalog tab also lists the Line "Art of Sword DMG Boost" as "" | The Catalog tab says Art of Sword DMG Boost is '' (must be Base or Godstat)                           |
+      | the Catalog tab also lists the Slot "Fan" as "Weapon"           | The Catalog tab lists Fan twice                                                                           |
+      | the Catalog tab lists the Slot "Helm" as "Head"                 | The Catalog tab must list exactly the game's Armor names: missing ['Helm'], not the game's ['Head']       |
+      | the Catalog tab lists the Line "Crit" as "Crit Rate"            | The Catalog tab must list exactly the game's Base names: missing ['Crit'], not the game's ['Crit Rate']   |
+      | the Catalog tab also lists the Slot "Ring" as "Armor"           | The Catalog tab must list exactly the game's Armor names: missing [], not the game's ['Ring']             |
+      | the Kind column after the Catalog Slot is headed "Type"        | The Catalog tab needs a Kind column right after Slot                                                      |
+      | the Catalog Line column is headed "Lines"                       | The Catalog tab has no Line column                                                                        |

@@ -9,6 +9,8 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from template_filling import fill_template
 
 from wwm_planner.adapters import XlsxRepository
+from wwm_planner.adapters.xlsx_template import (CATALOG_LINE_COLUMN, CATALOG_SLOT_COLUMN,
+                                                SheetLayout, write_catalog)
 from wwm_planner.domain import DataError
 from wwm_planner.domain.lines import LINES_PER_BUILD
 
@@ -205,6 +207,63 @@ def no_file_argument(sheet):
 
 
 # --- When ---------------------------------------------------------------------------------
+
+# --- The Catalog tab ----------------------------------------------------------------------
+
+CATALOG_LISTS = {"Slot": CATALOG_SLOT_COLUMN, "Line": CATALOG_LINE_COLUMN}
+
+
+def catalog_tab(sheet):
+    return sheet["workbook"]["Catalog"]
+
+
+@given("the sheet has the template's Catalog tab")
+def has_the_catalog_tab(sheet, tmp_path):
+    write_catalog(sheet["workbook"].create_sheet("Catalog"), SheetLayout())
+    save(sheet, tmp_path)
+
+
+@given(parsers.re(r'the Catalog tab also lists the (?P<name_list>Slot|Line) "(?P<name>[^"]+)" '
+                  r'as "(?P<kind>[^"]*)"$'))
+def catalog_also_lists(sheet, tmp_path, name_list, name, kind):
+    tab, column = catalog_tab(sheet), CATALOG_LISTS[name_list]
+    row = 2
+    while tab.cell(row, column).value:
+        row += 1
+    tab.cell(row, column).value = name
+    tab.cell(row, column + 1).value = kind or None
+    save(sheet, tmp_path)
+
+
+@given(parsers.parse('the Catalog tab lists the {name_list} "{old}" as "{new}"'))
+def catalog_renames(sheet, tmp_path, name_list, old, new):
+    tab, column = catalog_tab(sheet), CATALOG_LISTS[name_list]
+    row = next(row for row in range(2, tab.max_row + 1) if tab.cell(row, column).value == old)
+    tab.cell(row, column).value = new
+    save(sheet, tmp_path)
+
+
+@given(parsers.parse('the Kind column after the Catalog {name_list} is headed "{text}"'))
+def catalog_kind_header(sheet, tmp_path, name_list, text):
+    catalog_tab(sheet).cell(1, CATALOG_LISTS[name_list] + 1).value = text
+    save(sheet, tmp_path)
+
+
+@given(parsers.parse('the Catalog {name_list} column is headed "{text}"'))
+def catalog_name_header(sheet, tmp_path, name_list, text):
+    catalog_tab(sheet).cell(1, CATALOG_LISTS[name_list]).value = text
+    save(sheet, tmp_path)
+
+
+@then(parsers.parse("the sheet's catalog has the weapons \"{names}\""))
+def catalog_weapons(read, names):
+    assert sorted(read["inventory"].catalog.weapons) == [name.strip() for name in names.split(",")]
+
+
+@then(parsers.parse("the sheet's catalog has the godstat \"{name}\""))
+def catalog_godstat(read, name):
+    assert name in read["inventory"].catalog.godstats
+
 
 @when("the sheet is read", target_fixture="read")
 def the_sheet_is_read(sheet):

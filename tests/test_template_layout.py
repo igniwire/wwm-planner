@@ -1,5 +1,5 @@
 """The blank template shows what the player writes and what is calculated: white input cells,
-yellow cells to fill in first, grey calculated cells that refuse typing (a data validation that
+yellow cells to fill in first, grey calculated or fixed cells that refuse typing (a data validation that
 works in Excel and Google Sheets), green input tabs, grey read-only tabs, a blue help tab.
 Every check also runs on the template after Claude fills it with openpyxl, the way it does in
 claude.ai: the save must keep the guard and the colors."""
@@ -21,12 +21,15 @@ LAYOUT = {
     "guard_title": "Calculated cell",
     "tabs": {"Summary": READ_TAB, "Builds": READ_TAB, "Inventory": INPUT_TAB, "Steps": INPUT_TAB,
              "History": INPUT_TAB, "Comparison": READ_TAB, "Guides": INPUT_TAB,
-             "How to use": HELP_TAB},
+             "Catalog": INPUT_TAB, "How to use": HELP_TAB},
     "inputs": {"Inventory": "A2:U303", "Guides": "B2:I31", "History": "A2:I200",
-               "Steps": ("A2:B129", "D2:J129")},
+               "Steps": ("A2:B129", "D2:J129"),
+               # Below the game's own rows: where the player adds weapons and godstats.
+               "Catalog": ("A8:B100", "D23:E100")},
+    # The game's own values: armor slots, base lines, Relay and Status.
+    "fixed": {"Catalog": ("A2:B7", "D2:E22", "G2:G4", "H2:H4")},
     "first_to_fill": {"Summary": "A4:A11", "Comparison": "B1"},
     "whole_tab_calculated": {"Builds": "A1:J143"},
-    "hidden": "Dropdown options",
 }
 
 
@@ -104,4 +107,13 @@ def test_tabs_are_colored_by_what_the_player_does_there(template):
     colors = {sheet.title: sheet.sheet_properties.tabColor.rgb
               for sheet in workbook.worksheets if sheet.sheet_state == "visible"}
     assert colors == layout["tabs"]
-    assert workbook[layout["hidden"]].sheet_state == "hidden"
+    assert [sheet.title for sheet in workbook.worksheets if sheet.sheet_state != "visible"] == []
+
+
+def test_the_games_own_catalog_values_are_grey_and_refuse_typing(template):
+    layout, workbook = template
+    for tab, areas in layout["fixed"].items():
+        for cell in cells(workbook[tab], areas):
+            assert cell.value is not None, f"{tab}!{cell.coordinate}"
+            assert cell.fill.fgColor.rgb == CALCULATED_FILL, f"{tab}!{cell.coordinate}"
+            assert guarded(workbook[tab], cell.coordinate), f"{tab}!{cell.coordinate}"

@@ -10,12 +10,15 @@ Tabs used:
   checkbox column per profile and, optionally, "Excluded in R" (what already rolled on the R
   line, comma-separated; "?" when the history is incomplete).
 - Guides: one row per line type and one column per profile, down to the "Total" row.
+- Catalog (optional): Slot and Kind (Armor or Weapon), Line and Kind (Base or Godstat). The
+  armor slots and the base lines must be exactly the game's; the weapons and godstats are the
+  sheet's. A sheet without it has the template's lists (DEFAULT_CATALOG).
 """
 from __future__ import annotations
 
 import re
 import zipfile
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from functools import cached_property
 from types import MappingProxyType
@@ -27,12 +30,13 @@ from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.worksheet import Worksheet
 
 from wwm_planner.adapters.repository import InventoryRepository
-from wwm_planner.domain.catalog import DEFAULT_CATALOG
+from wwm_planner.domain.catalog import DEFAULT_CATALOG, Catalog
 from wwm_planner.domain.errors import DataError
 from wwm_planner.domain.inventory import Inventory
-from wwm_planner.domain.lines import LINES_PER_PIECE
+from wwm_planner.domain.lines import BASE_LINES, LINES_PER_PIECE
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.profile import Profile
+from wwm_planner.domain.slots import ARMOR_SLOTS
 
 
 # The template's tab names, headers and values (mapped to the domain only in this module).
@@ -50,6 +54,13 @@ RELAYED_VALUE = "Yes"
 # Every value the Relay dropdown offers; any other value stops the reading, because a relayed
 # piece read as not relayed would get retunes the game refuses.
 RELAY_VALUES: tuple[str, ...] = ("Yes", "No", "Origin")
+
+# The Catalog tab: the slots and the lines the sheet knows, each with its kind. The armor slots
+# and the base lines are fixed by the game; the weapons and the godstats grow with patches.
+CATALOG_TAB = "Catalog"
+CATALOG_LINE_HEADER, KIND_HEADER = "Line", "Kind"
+ARMOR_KIND, WEAPON_KIND = "Armor", "Weapon"
+BASE_KIND, GODSTAT_KIND = "Base", "Godstat"
 
 # The tab that tells the old Spanish sheet, which is no longer read.
 OLD_SPANISH_SUMMARY_TAB = "Resumen"
@@ -95,7 +106,7 @@ class XlsxRepository(InventoryRepository):
         guides = self._guides(names)
         pieces, equipped = self._inventory(names)
         return Inventory(pieces, tuple(Profile(name, guides[name], equipped[name])
-                                       for name in names))
+                                       for name in names), self._catalog)
 
     def summary(self) -> Mapping[str, SummaryRow]:
         """Profile name -> what the summary tab computes; used by the oracle test."""
@@ -121,6 +132,24 @@ class XlsxRepository(InventoryRepository):
         if name not in sheetnames:
             raise DataError(f"The sheet has no {name} tab")
         return self._workbook[name]
+
+    # --- Catalog --------------------------------------------------------------------------
+
+    @cached_property
+    def _catalog(self) -> Catalog:
+        """The weapons and godstats the sheet lists. A sheet made before the Catalog tab has the
+        lists of the template it was made with."""
+        if CATALOG_TAB not in self._workbook.sheetnames:
+            return DEFAULT_CATALOG
+        tab = self._tab(CATALOG_TAB)
+        slots = _catalog_kinds(tab, SLOT_HEADER, (ARMOR_KIND, WEAPON_KIND))
+        lines = _catalog_kinds(tab, CATALOG_LINE_HEADER, (BASE_KIND, GODSTAT_KIND))
+        _stop_unless_exactly(slots, ARMOR_KIND, ARMOR_SLOTS)
+        _stop_unless_exactly(lines, BASE_KIND, BASE_LINES)
+        return Catalog(weapons=frozenset(name for name, kind in slots.items()
+                                         if kind == WEAPON_KIND),
+                       godstats=frozenset(name for name, kind in lines.items()
+                                          if kind == GODSTAT_KIND))
 
     # --- Summary --------------------------------------------------------------------------
 
@@ -193,7 +222,7 @@ class XlsxRepository(InventoryRepository):
             name = str(name).strip()
             if name in pieces:
                 raise DataError(f"Duplicate piece in the {INVENTORY_TAB} tab: {name}")
-            pieces[name] = _piece(name, values, headers)
+            pieces[name] = _piece(name, values, headers, self._catalog)
             checkbox_columns.update(header for header, column in headers.items()
                                     if values[column] is True)
             for profile_name in profile_names:
@@ -203,6 +232,38 @@ class XlsxRepository(InventoryRepository):
         _stop_on_columns_without_profile(
             INVENTORY_TAB, [h for h in headers if h in checkbox_columns], profile_names)
         return pieces, equipped
+
+
+def _catalog_kinds(tab: Worksheet, name_header: str, kinds: tuple[str, ...]) -> dict[str, str]:
+    """Name -> kind, from a name column and the Kind column right after it."""
+    headers = _headers(tab, HEADER_ROW)
+    if name_header not in headers:
+        raise DataError(f"The {CATALOG_TAB} tab has no {name_header} column")
+    name_column = headers[name_header]
+    if tab.cell(HEADER_ROW, name_column + 2).value != KIND_HEADER:
+        raise DataError(f"The {CATALOG_TAB} tab needs a {KIND_HEADER} column right after "
+                        f"{name_header}")
+    found: dict[str, str] = {}
+    row = FIRST_DATA_ROW
+    while (name := str(tab.cell(row, name_column + 1).value or "").strip()):
+        kind = str(tab.cell(row, name_column + 2).value or "").strip()
+        if name in found:
+            raise DataError(f"The {CATALOG_TAB} tab lists {name} twice")
+        if kind not in kinds:
+            raise DataError(f"The {CATALOG_TAB} tab says {name} is '{kind}' "
+                            f"(must be {' or '.join(kinds)})")
+        found[name] = kind
+        row += 1
+    return found
+
+
+def _stop_unless_exactly(found: Mapping[str, str], kind: str, fixed: Iterable[str]) -> None:
+    """The game fixes these names: the sheet may not rename, drop or add any."""
+    listed = {name for name, its_kind in found.items() if its_kind == kind}
+    missing, extra = sorted(set(fixed) - listed), sorted(listed - set(fixed))
+    if missing or extra:
+        raise DataError(f"The {CATALOG_TAB} tab must list exactly the game's {kind} names: "
+                        f"missing {missing}, not the game's {extra}")
 
 
 def _stop_if_not_recalculated(tab_name: str, headers: Mapping[str, int],
@@ -215,13 +276,14 @@ def _stop_if_not_recalculated(tab_name: str, headers: Mapping[str, int],
                         f"or open and save it in Excel) before reading it")
 
 
-def _piece(name: str, values: tuple[Any, ...], headers: dict[str, int]) -> Piece:
+def _piece(name: str, values: tuple[Any, ...], headers: dict[str, int],
+           catalog: Catalog) -> Piece:
     lines = tuple(str(values[headers[header]] or "").strip() for header in LINE_HEADERS)
     retuned_line = _retuned_line(name, values[headers[RETUNED_LINE_HEADER]])
     excluded, history_known = _retune_history(values, headers, retuned_line)
     relay = _relay(name, values[headers[RELAY_HEADER]])
     slot = str(values[headers[SLOT_HEADER]] or "").strip()
-    DEFAULT_CATALOG.check_slot(name, slot)
+    catalog.check_slot(name, slot)
     return Piece(name=name, slot=slot, lines=lines, relayed=relay == RELAYED_VALUE,
                  retuned_line=retuned_line, excluded_outcomes=excluded,
                  retune_history_known=history_known)

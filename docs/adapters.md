@@ -35,6 +35,7 @@ template is built from code (`xlsx_template.py`, written by `tools/build_templat
 | `Summary`, column `Profile`, alone or followed by a note in parentheses (the blank template says `Profile (in priority order)`) | profile names, in priority order (row order), up to the first empty row. Any number of profiles. A guide with counts in `Guides` or checked boxes in `Inventory` under a name that is not a profile stops the reading (`_stop_on_columns_without_profile`): an empty row between profiles would otherwise hide every profile below it |
 | `Summary`, `Changes today`, `Extra`, `Missing` | `SummaryRow` (oracle only) |
 | `Guides`, one row per line type down to `Total`, one column per profile | `Profile.guide` |
+| `Catalog` (optional), `Slot`·`Kind` and `Line`·`Kind` (each `Kind` right after its name column), down to the first empty name | `Inventory.catalog`: `Weapon` slots and `Godstat` lines. The `Armor` slots and `Base` lines must be exactly the game's (`ARMOR_SLOTS`, `BASE_LINES`); another kind, a name listed twice or a missing `Kind` column stops the reading (`_catalog_kinds`, `_stop_unless_exactly`). A sheet without the tab (made before it) has the template's lists, `DEFAULT_CATALOG` |
 | `Inventory`, `Piece`, `Slot`, `Line 1`…`Line 5` | `Piece.name`, `slot` (the catalog's slot names, checked while reading: any other stops it), `lines` |
 | `Inventory`, `Relay`: `Yes` (relayed), `No` or `Origin`; any other value, empty included, stops the reading (`RELAY_VALUES`), so a relayed piece is never read as free to retune | `Piece.relayed` |
 | `Inventory`, `Line R` | `Piece.retuned_line` |
@@ -83,10 +84,10 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 - A piece is frozen only when its `Relay` column is `Yes`; the reader does not look at the Tier
   (`SKILL.md`, "Relay": Tier 100 origin pieces are not frozen).
 - The sample fixture was transcribed by hand and still needs to be checked against a real export.
-- The template holds 8 profiles and the slots and lines of `Dropdown options` and the Guides
-  rows (A2:A31). The builder takes any number of profiles and lines, but nothing resizes a
-  player's sheet yet and the reader checks slots against `DEFAULT_CATALOG`, not against the
-  sheet (`CLAUDE.md`, first tasks, 7).
+- The template holds 8 profiles and the Guides rows A2:A31; the dropdowns read fixed ranges of
+  the `Catalog` tab. A weapon or godstat the player adds to `Catalog` is read by the optimizer,
+  but the dropdowns and the Guides rows include it only after the sheet is rebuilt, and nothing
+  rebuilds a player's sheet yet (`CLAUDE.md`, first tasks, 7).
 - Quirks kept from the hand-made template (the builder reproduces it cell by cell): the Builds
   tab reads Steps rows 2–209 while Steps formats rows 2–129; Comparison's "You have" counts a
   line by its own name, so Max Formless and Max Stonesplit do not add up in the shared row as
@@ -98,7 +99,9 @@ The template marks what the player writes (white cells, green tabs), what to fil
 (yellow: the profile names in `Summary`, the profile in `Comparison` B1) and what is calculated
 (grey cells, grey tabs). Every calculated cell has a data validation that refuses typing
 ("Calculated cell"): it works in Excel and Google Sheets, unlike sheet protection, though a paste
-can still overwrite it. `Dropdown options` is hidden. `tests/test_template_generator.py` checks the
+can still overwrite it. The `Catalog` tab (green) lists what the dropdowns offer: the game's own
+values (armor slots, base lines, Relay, Status) are grey and refuse typing; the player adds
+weapons and godstats below them, with a `Kind` dropdown. `tests/test_template_generator.py` checks the
 committed template is exactly what `build_workbook()` builds; `tests/test_template_layout.py` checks it;
 the reader does not depend on colors.
 

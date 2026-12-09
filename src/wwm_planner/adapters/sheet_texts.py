@@ -50,6 +50,11 @@ HELP_ROWS: tuple[tuple[str, str], ...] = (("What you write and what you don't",
  ('Guides',
   'Line totals of each guide, one column per profile. Every profile, PvE or PvP, has its own '
   'guide.'),
+ ('Catalog',
+  'The slots and lines the dropdowns offer. The grey ones are fixed by the game. Add a new weapon '
+  'or godstat below the last one, with its exact in-game name and its Kind, only after seeing it '
+  'in the game; then ask Claude to update the sheet, so the dropdowns and the Guides rows include '
+  'it.'),
  ('New piece',
   'Enter it in Inventory with the next free letter of its slot, without marking any profile, and '
   'ask Claude for the full verification with the whole inventory.'),

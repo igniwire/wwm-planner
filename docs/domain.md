@@ -20,7 +20,7 @@ the data comes from (`adapters`). It imports nothing outside the standard librar
 | `RetuneFlag`, `Confidence` | value object, enum | A soft rule's warning that an outcome may not roll: `rule`, `confidence` (`LIKELY`, `UNCERTAIN`), `reason`, `names_the_outcome`. |
 | `Inventory` | value object | `pieces` (name → `Piece`), `profiles` (highest priority first) and `catalog` (`DEFAULT_CATALOG` unless given). |
 | `Catalog` | value object | The growing lists: `weapons` (slots) and `godstats` (lines; every weapon % is one). Refuses an armor slot listed as a weapon and a base line or row listed as a godstat. Derives `slots`, `known_lines`, `guide_keys`, `origin_only`; `check_slot(piece_name, slot)` raises `DataError` with the valid slots. |
-| `DEFAULT_CATALOG` | constant | Today's weapons (Fan, Umbrella, Drum, Spear, Mo Blade) and godstats; the sheet's catalog will replace it. |
+| `DEFAULT_CATALOG` | constant | The template's weapons (Fan, Umbrella, Drum, Spear, Mo Blade) and godstats: the catalog of a sheet without a `Catalog` tab and of inventories built in code. |
 | `diff(lines, guide)` | function | Guide row → lines over (positive) or under (negative) the guide; equal rows omitted. |
 | `changes(lines, guide)` | function | Change count: the larger of total extra and total missing. |
 | `lines_of(variants)` | function | All lines of a selection of variants. |
@@ -70,8 +70,7 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 - Set bonuses that add or remove Crit or Precision are not modeled: the player adjusts the
   guide in the sheet (`SKILL.md`, "Sets").
 - `on_hold` lives on `Profile`, but no sheet column sets it yet; only tests use it.
-- The sheet reader still uses `DEFAULT_CATALOG`, so a build with another weapon (a Sword, with its
-  % line) cannot be loaded from a sheet yet: the reader stops on the unknown slot or line. The
-  sheet's `Catalog` tab is the next step (`CLAUDE.md`, first tasks, 7).
+- The sheet's `Catalog` tab gives the catalog (`adapters.md`); a sheet without it, and every
+  inventory built in code, uses `DEFAULT_CATALOG`.
 - `Catalog.origin_only` is the expectation of the retune tests, not used by production code: no
   library lists a godstat, so retuning needs no catalog.
