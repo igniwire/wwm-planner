@@ -38,6 +38,16 @@ def test_no_action_runs_on_node_20(workflow):
 MUTATION_WORKFLOW = REPOSITORY / ".github" / "workflows" / "mutation.yml"
 
 
+def test_the_current_version_has_its_release_notes():
+    """release.yml publishes docs/releases/<tag>.md as the release's notes: without the file, the
+    release job fails after the tag is pushed."""
+    from wwm_planner import __version__
+    notes = REPOSITORY / "docs" / "releases" / f"v{__version__}.md"
+    assert notes.is_file() and "wwm-planner.zip" in notes.read_text(encoding="utf-8")
+    assert '--notes-file "docs/releases/$GITHUB_REF_NAME.md"' in (
+        REPOSITORY / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+
+
 def test_the_mutation_jobs_stop_well_before_github_limit():
     minutes = re.findall(r"timeout-minutes:\s*(\d+)", MUTATION_WORKFLOW.read_text(encoding="utf-8"))
     assert minutes and all(int(limit) < GITHUB_JOB_LIMIT_MINUTES for limit in minutes)
