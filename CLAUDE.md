@@ -199,9 +199,11 @@ Patterns and why:
    says which values to write in the English sheet.~~ Done (2026-12-02). Superseded the same day
    (owner decision): one English template that Claude fills and recalculates with LibreOffice in
    claude.ai; the Spanish template, the translator and the Spanish reading are gone.
-6. Pending owner decisions (ask, do not assume): add the `Excluded in R` column to the sheet;
-   donation links (postponed); repository topics (postponed). Decided: `SKILL.md` runs the
-   optimizer bundled by `tools/build_skill.py` (2026-11-30).
+6. Pending owner decisions (ask, do not assume): add the `Excluded in R` column to the sheet
+   (later, owner 2026-12-09). Decided: `SKILL.md` runs the optimizer bundled by
+   `tools/build_skill.py` (2026-11-30); repository topics added by the owner (2026-12-09);
+   donations through GitHub Sponsors (`.github/FUNDING.yml`) and probably Cafecito, being set up
+   (2026-12-09); a project page on GitHub Pages, designed from the owner's brief (2026-12-09).
 7. Generic weapons and godstats (found 2026-12-07 in claude.ai: a Sword + Spear build could not be
    loaded; there is no Sword slot, no `Sword %` line, and the owner already uses the 8 profiles).
    Weapons and godstats were listed by hand in the code, the template (`Dropdown options`, Guides
