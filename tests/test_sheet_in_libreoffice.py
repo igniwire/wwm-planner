@@ -8,6 +8,7 @@ The recalculation tests need LibreOffice and a Python that imports uno; they are
 them, unless WWM_REQUIRE_LIBREOFFICE=1 (the CI job that installs LibreOffice sets it)."""
 import os
 import shutil
+from collections import Counter
 import subprocess
 import zipfile
 from pathlib import Path
@@ -31,8 +32,13 @@ from template_filling import (
 
 from wwm_planner.adapters import XlsxRepository, parse_counts
 from wwm_planner.adapters.xlsx_resize import resize_sheet
+from wwm_planner.domain import Piece, Profile
 from wwm_planner.domain.counting import changes, diff, equipped_lines
+from wwm_planner.domain.lines import count_key
 from wwm_planner.domain.inventory import Inventory
+from wwm_planner.reporting import ReportPresenter
+from wwm_planner.solving.milp_solver import MilpSolver
+from wwm_planner.verification import BuildVerifier
 
 RECALCULATE_SCRIPT = Path(HERE) / "libreoffice_recalculate.py"
 RECALCULATE_SECONDS = 300
@@ -131,10 +137,46 @@ def recalculated_with_fewer_profiles(libreoffice, tmp_path_factory) -> Recalcula
     return fill_and_recalculate(libreoffice, inventory, tmp_path_factory.mktemp("fewer"))
 
 
-@pytest.fixture(params=["8 profiles", f"{FEWER_PROFILES} profiles"])
+SWORD_PROFILE, SWORD_PIECE, SPEAR_PIECE, MO_BLADE_PIECE =     "Sword PvE", "Sword · S", "Lanza · T", "Mo Blade · T"
+ARMOR_OF = "Tanque PvE"
+SWORD_LINES = ("Max Phys", "Power", "Crit", "Max Phys", "Art of Sword DMG Boost")
+
+
+def sword_and_spear_inventory() -> Inventory:
+    """The sample with a Sword + Spear build in its last slot: the Tanque PvE armor and Spear, a
+    new Sword with Art of Sword DMG Boost (a template godstat since the generic catalog), and a
+    guide that asks for one more Crit and one less Power than it has, so there is a change."""
+    sample = XlsxRepository(FIXTURE).load()
+    armor = next(p for p in sample.profiles if p.name == ARMOR_OF).equipped
+    sword = Piece(name=SWORD_PIECE, slot="Sword", lines=SWORD_LINES, relayed=False, retuned_line=3)
+    equipped = (*(name for name in armor if name != MO_BLADE_PIECE), SWORD_PIECE)
+    pieces = {**sample.pieces, SWORD_PIECE: sword}
+    guide = Counter(count_key(line) for line in equipped_lines(equipped, pieces))
+    guide.update({"Crit": 1, "Power": -1})
+    profile = Profile(name=SWORD_PROFILE, guide=dict(guide), equipped=equipped)
+    return Inventory(pieces, (*sample.profiles[:PROFILE_SLOTS - 1], profile))
+
+
+@pytest.fixture(scope="module")
+def recalculated_with_a_sword(libreoffice, tmp_path_factory) -> Recalculated:
+    return fill_and_recalculate(libreoffice, sword_and_spear_inventory(),
+                                tmp_path_factory.mktemp("sword"))
+
+
+RECALCULATED = {"8 profiles": "recalculated",
+                f"{FEWER_PROFILES} profiles": "recalculated_with_fewer_profiles",
+                "Sword + Spear": "recalculated_with_a_sword"}
+
+
+@pytest.fixture(params=list(RECALCULATED))
 def any_recalculated(request) -> Recalculated:
-    fixture = "recalculated" if request.param == "8 profiles" else "recalculated_with_fewer_profiles"
-    return request.getfixturevalue(fixture)
+    return request.getfixturevalue(RECALCULATED[request.param])
+
+
+@pytest.fixture(params=["8 profiles", "Sword + Spear"])
+def full_recalculated(request) -> Recalculated:
+    """The sheets that use every profile slot."""
+    return request.getfixturevalue(RECALCULATED[request.param])
 
 
 def test_no_formula_gives_an_error_after_the_recalculation(any_recalculated):
@@ -161,8 +203,8 @@ def test_the_optimizer_reads_the_recalculated_sheet_as_it_was_written(recalculat
         {name: (p.slot, p.lines, p.relayed, p.retuned_line) for name, p in written.pieces.items()}
 
 
-def test_the_summary_counts_the_changes_extra_and_missing_the_optimizer_counts(recalculated):
-    inventory, values, _, _ = recalculated
+def test_the_summary_counts_the_changes_extra_and_missing_the_optimizer_counts(full_recalculated):
+    inventory, values, _, _ = full_recalculated
     summary = values["Summary"]
     for offset, profile in enumerate(inventory.profiles):
         row = SUMMARY_FIRST_ROW + offset
@@ -259,3 +301,17 @@ def test_a_resized_sheet_reads_and_counts_like_the_sheet_it_came_from(libreoffic
     before, after = XlsxRepository(str(original)), XlsxRepository(str(output))
     assert after.load() == before.load()
     assert dict(after.summary()) == dict(before.summary())
+
+
+def test_a_sword_and_spear_build_is_read_and_verified_end_to_end(recalculated_with_a_sword):
+    """The case found in claude.ai (CLAUDE.md, first tasks, 7): a Sword build could not be
+    loaded. Now it reads from the recalculated sheet, and the verification proposes its change."""
+    written, _, _, output = recalculated_with_a_sword
+    read = XlsxRepository(str(output)).load()
+    profile = next(p for p in read.profiles if p.name == SWORD_PROFILE)
+    assert read.pieces[SWORD_PIECE].slot == "Sword"
+    assert sorted(profile.equipped) == sorted(written.profiles[-1].equipped)
+    assert dict(profile.guide) == dict(written.profiles[-1].guide)
+    report = ReportPresenter().render(BuildVerifier(MilpSolver()).verify(read))
+    section = report.split(f"## {PROFILE_SLOTS}. {SWORD_PROFILE}: today 1 ")[1]
+    assert "retune " in section.split("\n## ")[0]

@@ -119,7 +119,9 @@ rewrites the whole file (the guard keeps working but its formula becomes `0`): i
 checking values, not for a player. `tests/test_template_layout.py` checks the guard and colors on
 the blank template and on a copy filled the way Claude fills it (`tests/template_filling.py`).
 `tests/test_sheet_in_libreoffice.py` fills the template, recalculates it, reads it back with the
-optimizer and compares the sheet's counts with the optimizer's.
+optimizer and compares the sheet's counts with the optimizer's: the sample, the sample with a
+Sword + Spear build in its last slot (read and verified end to end), and the sample resized to 12
+profile slots.
 
 The template has 8 profile slots (Summary A4:A11) with example names the player writes over,
 in priority order and with no empty row between them. A slot whose name is cleared shows blank
