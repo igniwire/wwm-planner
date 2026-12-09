@@ -18,16 +18,23 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# Upload and deploy are separate jobs: in one job deploy-pages sometimes finds no artifact yet
+# ("No artifacts named github-pages", actions/deploy-pages#451; run 48315014271).
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
