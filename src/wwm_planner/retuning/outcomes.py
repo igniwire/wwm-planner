@@ -78,6 +78,6 @@ def piece_variants(piece: Piece) -> list[Variant]:
             candidate = RetuneCandidate(piece, line_number, outcome.line)
             variants.append(Variant(
                 piece.name, candidate.resulting_lines, line_number, candidate.current_line,
-                outcome.line, outcome.libraries, outcome.flags,
+                outcome.line, outcome.flags,
                 tuple(_odds_of(outcomes, outcome.line))))
     return variants

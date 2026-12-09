@@ -15,9 +15,9 @@ the data comes from (`adapters`). It imports nothing outside the standard librar
 |---|---|---|
 | `Piece` | value object | Name, slot, 5 lines, `relayed`, `retuned_line` (the R line), `excluded_outcomes`, `retune_history_known`. Validates line count and R line on creation; its slot is checked against the catalog (`Catalog.check_slot`) by the reader and the validation. |
 | `Profile` | value object | Name, `guide` (guide row → count), `equipped` piece names, `on_hold`. A PvP profile is a profile like any other. |
-| `Variant` | value object | A piece as it is or after one retune: `lines`, `line_number`, `old_line`, `new_line`, `libraries`, `flags` (soft-rule `RetuneFlag`s), `odds` (`LibraryOdds`, best first); `is_retune`. |
+| `Variant` | value object | A piece as it is or after one retune: `lines`, `line_number`, `old_line`, `new_line`, `flags` (soft-rule `RetuneFlag`s), `odds` (`LibraryOdds`, best first); `is_retune`. |
 | `LibraryOdds` | value object | One library's odds of rolling a wanted line: `library`, `hits`, `fewest_options`, `most_options` (computed by `retuning`). |
-| `RetuneFlag`, `Confidence` | value object, enum | A soft rule's warning that an outcome may not roll: `rule`, `confidence` (`LIKELY`, `UNCERTAIN`), `reason`, `names_the_outcome`. |
+| `RetuneFlag`, `Confidence` | value object, enum | A soft rule's warning that an outcome may not roll: `confidence` (`LIKELY`, `UNCERTAIN`), `reason`, `names_the_outcome`. |
 | `Inventory` | value object | `pieces` (name → `Piece`), `profiles` (highest priority first) and `catalog` (`DEFAULT_CATALOG` unless given). |
 | `Catalog` | value object | The growing lists: `weapons` (slots) and `godstats` (lines; every weapon % is one). Refuses an armor slot listed as a weapon and a base line or row listed as a godstat. Derives `slots`, `known_lines`, `guide_keys`, `origin_only`; `check_slot(piece_name, slot)` raises `DataError` with the valid slots. |
 | `DEFAULT_CATALOG` | constant | The template's weapons (Fan, Umbrella, Mo Blade, Spear, Drum, Sword, Dual Blades, Rope Dart, Heng Blade, Dual Spears, Gauntlets) and godstats (today's plus `Art of Sword DMG Boost`, the only weapon % name confirmed beyond the first ones): the catalog of a sheet without a `Catalog` tab and of inventories built in code. |

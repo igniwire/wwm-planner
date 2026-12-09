@@ -80,15 +80,19 @@ Feature: Retune rules
     Then every outcome of line 5 is flagged "R-line history incomplete" (uncertain)
 
   @R-LIM-01
-  Scenario Outline: A second Power on a Helm or Chest is offered, flagged likely
-    Given a <slot> with lines "Power, Crit, Agility, Momentum, <origin line>"
-    Then line 5 offers "Power" <flag>
+  Scenario Outline: A second Max Phys or Power on a Helm or Chest is offered, flagged likely; the first is not
+    Given a <slot> with lines "<lines>"
+    Then line 5 offers "<outcome>" <flag>
 
     Examples:
-      | slot  | origin line | flag                                                       |
-      | Helm  | All Mystic  | flagged "Helm/Chest limit (1 Max Phys, 1 Power)" (likely) |
-      | Chest | All Mystic  | flagged "Helm/Chest limit (1 Max Phys, 1 Power)" (likely) |
-      | Disc  | All Martial | without flags                                              |
+      | slot  | lines                                          | outcome  | flag                                                       |
+      | Helm  | Power, Crit, Agility, Momentum, All Mystic     | Power    | flagged "Helm/Chest limit (1 Max Phys, 1 Power)" (likely) |
+      | Chest | Power, Crit, Agility, Momentum, All Mystic     | Power    | flagged "Helm/Chest limit (1 Max Phys, 1 Power)" (likely) |
+      | Disc  | Power, Crit, Agility, Momentum, All Martial    | Power    | without flags                                              |
+      | Helm  | Max Phys, Crit, Agility, Momentum, All Mystic  | Max Phys | flagged "Helm/Chest limit (1 Max Phys, 1 Power)" (likely) |
+      | Chest | Max Phys, Crit, Agility, Momentum, All Mystic  | Max Phys | flagged "Helm/Chest limit (1 Max Phys, 1 Power)" (likely) |
+      | Helm  | Crit, Agility, Momentum, Affinity, All Mystic  | Power    | without flags                                              |
+      | Chest | Crit, Agility, Momentum, Affinity, All Mystic  | Max Phys | without flags                                              |
 
   @R-VER-04
   Scenario: Only hard rules take an outcome away

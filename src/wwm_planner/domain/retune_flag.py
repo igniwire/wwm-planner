@@ -17,11 +17,10 @@ class Confidence(Enum):
 
 @dataclass(frozen=True)
 class RetuneFlag:
-    """rule: the soft rule's name. reason: the report text, e.g. "already in lines 2–5".
-    names_the_outcome: False when the flag only says some outcome may already be excluded
-    (incomplete history), not this one in particular."""
+    """reason: the report text, e.g. "already in lines 2–5". names_the_outcome: False when
+    the flag only says some outcome may already be excluded (incomplete history), not this one
+    in particular."""
 
-    rule: str
     confidence: Confidence
     reason: str
     names_the_outcome: bool = True

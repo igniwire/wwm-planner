@@ -27,6 +27,12 @@ Feature: Data validation
       | Powr       | 1     | The guide for P has unknown rows: ['Powr']     |
       | Vs. Player | -1    | The guide for P has negative values            |
 
+  @R-VER-01
+  Scenario: A guide may ask for 0 of a line
+    Given the guide of "P" asks for 0 "Art of Drum" instead of 0 Power
+    When the builds are verified without errors
+    Then "P" has 0 changes today
+
   @R-VER-01a
   Scenario: A misspelled line on a piece is named
     Given the piece "Fan" has line 2 written "Powr"

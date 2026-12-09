@@ -25,7 +25,6 @@ class Variant:
     """One option for a piece.
 
     line_number: the retuned line (2 to 5), or None when the piece stays as it is.
-    libraries: the libraries that can roll new_line on that line.
     flags: soft rules that warn new_line may not roll; the retune is still offered.
     odds: each library's odds of rolling new_line, best first.
     """
@@ -35,7 +34,6 @@ class Variant:
     line_number: int | None = None
     old_line: str | None = None
     new_line: str | None = None
-    libraries: tuple[str, ...] = ()
     flags: tuple[RetuneFlag, ...] = ()
     odds: tuple[LibraryOdds, ...] = ()
 

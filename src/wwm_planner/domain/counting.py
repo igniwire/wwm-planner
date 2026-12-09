@@ -12,9 +12,8 @@ from wwm_planner.domain.variant import Variant
 def diff(lines: Iterable[str], guide: Mapping[str, int]) -> dict[str, int]:
     """Guide row -> lines over the guide (positive) or under it (negative); equal rows omitted."""
     counts = Counter(count_key(line) for line in lines)
-    rows = set(counts) | set(guide)
-    return {row: counts.get(row, 0) - guide.get(row, 0)
-            for row in rows if counts.get(row, 0) != guide.get(row, 0)}
+    difference = {row: counts[row] - guide.get(row, 0) for row in set(counts) | set(guide)}
+    return {row: value for row, value in difference.items() if value}
 
 
 def changes(lines: Iterable[str], guide: Mapping[str, int]) -> int:
@@ -22,9 +21,9 @@ def changes(lines: Iterable[str], guide: Mapping[str, int]) -> int:
 
     Each change replaces one extra line with one missing line, so it is the larger of the two
     totals."""
-    difference = diff(lines, guide)
-    extra = sum(count for count in difference.values() if count > 0)
-    missing = -sum(count for count in difference.values() if count < 0)
+    difference = diff(lines, guide).values()
+    extra = sum(max(value, 0) for value in difference)
+    missing = sum(max(-value, 0) for value in difference)
     return max(extra, missing)
 
 

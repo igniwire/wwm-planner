@@ -32,6 +32,7 @@ a guide), `template_filling.py` (fills the template the way Claude does) and
 | `test_oracle.py` | The tool's count matches the sheet's `Summary` tab (changes, extra and missing). |
 | `unit/test_properties.py` | What every result must satisfy: 8 pieces and 40 lines, never worse than today, guaranteed changes count no retune, the priority order changes nothing. |
 | `unit/test_brute_force_cross_check.py` | On small random inventories, the solver finds every non-dominated alternative that brute force finds. |
+| `unit/test_value_objects.py`, `unit/test_counting.py` | Catalog, Profile and Inventory keep their own immutable copies; `diff` and `changes` on their own, unbalanced totals included. |
 | `unit/test_ranking.py`, `unit/test_tie_break.py`, `unit/test_metamorphic.py` | Ranking of alternatives, tie-break between equal scores, metamorphic retune checks. |
 | `test_edge_cases.py` | Edge cases of the sample sheet that are not bad data. |
 | `test_regressions.py` | Solver bugs that happened once and must not come back. |

@@ -98,7 +98,7 @@ class SoftRetuneRule(ABC):
         """True when this rule warns that the outcome may not roll."""
 
     def flag(self) -> RetuneFlag:
-        return RetuneFlag(type(self).__name__, self.confidence, self.reason,
+        return RetuneFlag(self.confidence, self.reason,
                           self.names_the_outcome)
 
 

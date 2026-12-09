@@ -40,7 +40,7 @@ needs the owner's approval: it hides options from the player.
 | `retune_flags(candidate)` | function | The flags of the soft rules that apply. |
 | `retune_outcomes(piece, line_number)` | function | `{outcome: RetuneOutcome}` for that line. |
 | `library_odds(piece, line_number, wanted)` | function | `[LibraryOdds]` for the libraries that can roll `wanted` on that line, best first. |
-| `piece_variants(piece)` | function | The piece as it is plus every one-retune variant, each with its libraries, flags and odds (`library_odds` for its outcome). |
+| `piece_variants(piece)` | function | The piece as it is plus every one-retune variant, each with its flags and odds (`library_odds` for its outcome). |
 
 ## Odds
 

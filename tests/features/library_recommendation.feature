@@ -9,6 +9,11 @@ Feature: Library recommendation
     Then line 5 offers "Momentum" only from Bellstrike
     And line 5 offers "Affinity" only from Bellstrike
 
+  @R-RET-04 @R-RET-06
+  Scenario: A line Bellstrike cannot roll still has the odds of every library that can
+    Given a Bracer with lines "Crit, Precision, DMG vs Boss, Vs. Player, Momentum"
+    Then the odds for "Agility" on line 5 are "Silkbind 1 in 6 · Bamboocut 1 in 6 · Stonesplit 1 in 6"
+
   @R-RET-06
   Scenario: Without flags the odds are a single number
     Given a Bracer with lines "Crit, Precision, DMG vs Boss, Vs. Player, Momentum"
