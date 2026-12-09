@@ -1,6 +1,6 @@
 # wwm-planner
 
-**English** · [Español](README.es.md)
+**English** · [Español](README.es.md) · [Project page](https://igniwire.github.io/wwm-planner/)
 
 A Claude skill and a spreadsheet to build and maintain gear builds in **Where Winds Meet** when several builds share the same inventory.
 

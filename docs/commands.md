@@ -66,6 +66,7 @@ The workflows are in `.github/workflows/` and run on GitHub once pushed.
 |---|---|---|
 | `ci.yml` | every push and pull request | The suite with branch coverage (fails under 90%) on Linux and Windows, Python 3.10 and 3.14; builds the skill zip. A second job installs LibreOffice 24.2 (the version in claude.ai) and runs `tests/test_sheet_in_libreoffice.py` with `WWM_REQUIRE_LIBREOFFICE=1`, so a missing LibreOffice fails instead of skipping. |
 | `mutation.yml` | weekly, or `gh workflow run mutation.yml` | mutmut in 4 groups side by side, each stopping after 2 hours, then the `score` job adds their counts (information only: nothing fails below the target). |
+| `pages.yml` | a push to `main` that changes `site/`, or `gh workflow run pages.yml` | Publishes `site/` on GitHub Pages (<https://igniwire.github.io/wwm-planner/>). Settings > Pages > Source must be "GitHub Actions". |
 | `release.yml` | a pushed `v*` tag | Runs the suite and attaches `dist/wwm-planner.zip` to a GitHub release, with `docs/releases/<tag>.md` as its notes. |
 
 To publish a release: set `__version__` in `src/wwm_planner/__init__.py` (`pyproject.toml` reads it), write its notes in `docs/releases/v<version>.md` (English, then Spanish, for players), push, wait for CI, then tag:

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wwm-planner · Plan your Where Winds Meet builds with Claude</title>
+<meta name="description" content="Stop counting lines. Plan every Where Winds Meet build from one inventory with Claude. Free and open source.">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="alternate" hreflang="en" href="https://igniwire.github.io/wwm-planner/">
+<link rel="alternate" hreflang="es" href="https://igniwire.github.io/wwm-planner/es/">
+<link rel="alternate" hreflang="x-default" href="https://igniwire.github.io/wwm-planner/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="wwm-planner · Plan your Where Winds Meet builds with Claude">
+<meta property="og:description" content="Stop counting lines. Plan every Where Winds Meet build from one inventory with Claude. Free and open source.">
+<meta property="og:url" content="https://igniwire.github.io/wwm-planner/">
+<meta property="og:image" content="https://igniwire.github.io/wwm-planner/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#23262B">
+<style>
+@font-face{font-family:'Oxanium';font-style:normal;font-weight:600;font-display:swap;src:url(assets/fonts/oxanium-600-latin.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400 500;font-display:swap;src:url(assets/fonts/ibm-plex-sans-latin.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/jetbrains-mono-400-latin.woff2) format('woff2')}
+body{margin:0;background:#23262B}
+a{color:#EEF1F4}a:hover{color:#C6FF00}
+.col{max-width:720px;margin:0 auto;padding:0 32px;box-sizing:border-box}
+.lbl{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.04em;color:#A3AAB4;margin:0}
+.h2{font-family:'Oxanium',sans-serif;font-weight:600;font-size:28px;line-height:34px;color:#EEF1F4;margin:10px 0 0}
+.sec{border-top:1px solid #5A606A;padding:72px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:4px;font-family:'IBM Plex Sans',sans-serif;font-weight:500;font-size:16px;text-decoration:none;box-sizing:border-box}
+.mono{font-family:'JetBrains Mono',monospace}
+@media (max-width:600px){.col{padding:0 20px}.h1{font-size:34px !important;line-height:40px !important}.sec{padding:56px 0}}
+</style>
+</head>
+<body>
+<div style="background:#23262B;color:#EEF1F4;font-family:'IBM Plex Sans',sans-serif;font-size:16px;line-height:26px;min-width:320px">
+
+<header class="col" style="display:flex;align-items:center;justify-content:space-between;min-height:80px">
+<a href="#" aria-label="igniwire" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+<svg viewBox="6 18 136 104" width="36" height="28" aria-hidden="true"><rect x="12" y="24" width="36" height="92" rx="4" fill="none" stroke="#EEF1F4" stroke-width="6"/><path d="M20 34H40V42H34V98H40V106H20V98H26V42H20Z" fill="#D3D8DF"/><circle cx="63.5" cy="70" r="7" fill="#C6FF00"/><path d="M80 36V104L88 112H116L124 104V66L132 58V50M102 62V112" fill="none" stroke="#7C838E" stroke-width="7"/><circle cx="80" cy="30" r="6" fill="none" stroke="#D3D8DF" stroke-width="4"/><circle cx="102" cy="56" r="6" fill="none" stroke="#D3D8DF" stroke-width="4"/><circle cx="132" cy="44" r="6" fill="none" stroke="#D3D8DF" stroke-width="4"/></svg>
+<span style="font-family:'Oxanium',sans-serif;font-weight:600;font-size:20px;color:#EEF1F4">igniwire</span>
+</a>
+<nav aria-label="Language" style="display:flex;gap:4px"><a href="./" aria-current="page" class="mono" style="min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:#EEF1F4;font-size:13px;text-underline-offset:6px">EN</a><a href="es/" hreflang="es" lang="es" class="mono" style="min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:#A3AAB4;font-size:13px;text-decoration:none">ES</a></nav>
+</header>
+
+<main>
+<section class="col" style="padding-top:64px;padding-bottom:80px">
+<p class="lbl">J1 · WWM PLANNER</p>
+<h1 class="h1" style="font-family:'Oxanium',sans-serif;font-weight:600;font-size:46px;line-height:52px;margin:16px 0 20px">Stop counting lines. Plan every build from one inventory.</h1>
+<p style="font-size:18px;line-height:30px;color:#A3AAB4;margin:0 0 36px">What to retune, which library to use and which piece to farm. Claude does the math; you make the call.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<a href="https://github.com/igniwire/wwm-planner/releases/latest/download/wwm-planner.zip" class="btn" style="background:#C6FF00;color:#16181C">Download wwm-planner.zip</a>
+<a href="https://github.com/igniwire/wwm-planner" class="btn" style="color:#EEF1F4;border:1.5px solid #5A606A">View on GitHub</a>
+</div>
+</section>
+
+<section id="what-it-does" class="col"><div class="sec">
+<p class="lbl">J2 · WHAT IT DOES</p>
+<h2 class="h2">The math, handled.</h2>
+<p style="color:#A3AAB4;margin:12px 0 32px">Claude follows a fixed method and the sheet keeps the record. The call is always yours.</p>
+<dl style="margin:0;display:flex;flex-direction:column;gap:20px">
+
+<div><dt style="font-weight:500;color:#EEF1F4">Snap it with your phone</dt><dd style="margin:2px 0 0;color:#A3AAB4">Send a screenshot, or just take a photo of your screen from your phone, even if you play on a PC or tablet. Claude reads the piece’s lines, checks them against your whole inventory and tells you where it goes.</dd></div>
+
+<div><dt style="font-weight:500;color:#EEF1F4">Counts your lines</dt><dd style="margin:2px 0 0;color:#A3AAB4">Compares each build’s 40 lines against its guide and tells you how many changes away it is.</dd></div>
+
+<div><dt style="font-weight:500;color:#EEF1F4">Builds that share pieces</dt><dd style="margin:2px 0 0;color:#A3AAB4">For every retune, shows which other builds get better or worse, based on your priorities.</dd></div>
+
+<div><dt style="font-weight:500;color:#EEF1F4">Plans retunes</dt><dd style="margin:2px 0 0;color:#A3AAB4">Which line to change, which library to use, what can roll and the odds.</dd></div>
+
+<div><dt style="font-weight:500;color:#EEF1F4">Built-in optimizer</dt><dd style="margin:2px 0 0;color:#A3AAB4">Tries every combination in your inventory and shows up to 5 options per build.</dd></div>
+
+</dl>
+<p style="margin:28px 0 0;color:#A3AAB4">It also tracks your pending steps and history, and adapts the sheet when new weapons come out.</p>
+</div></section>
+
+<section id="how-it-works" class="col"><div class="sec">
+<p class="lbl">J3 · HOW IT WORKS</p>
+<h2 class="h2">Talk to Claude. The sheet updates itself.</h2>
+<p style="margin:28px 0 0;padding-left:16px;border-left:2px solid #EEF1F4;color:#EEF1F4">Retunes and relays can’t be undone. <span style="color:#A3AAB4">The tool explains your options; the in-game preview always has the final word.</span></p>
+<ol style="list-style:none;margin:32px 0 48px;padding:0;display:flex;flex-direction:column;gap:20px">
+
+<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#7C838E">01</span><div><p style="margin:0;font-weight:500">Bring your data</p><p style="margin:2px 0 0;color:#A3AAB4">Your own sheet, a list, or screenshots and phone photos of each piece.</p></div></li>
+
+<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#7C838E">02</span><div><p style="margin:0;font-weight:500">Check the sheet against the game</p><p style="margin:2px 0 0;color:#A3AAB4">Confirm that every piece, build and guide is right.</p></div></li>
+
+<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#7C838E">03</span><div><p style="margin:0;font-weight:500">Ask for what you need</p><p style="margin:2px 0 0;color:#A3AAB4">In your own words: “Check everything” or “What’s next?”</p></div></li>
+
+<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#7C838E">04</span><div><p style="margin:0;font-weight:500">Follow the steps</p><p style="margin:2px 0 0;color:#A3AAB4">Tell Claude how each retune went and it updates the sheet.</p></div></li>
+
+</ol>
+<p class="lbl" style="margin-bottom:4px">THINGS YOU CAN SAY</p>
+<p style="margin:0 0 8px;font-size:14px;color:#A3AAB4">Any wording works. These are just examples.</p>
+<div>
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
+<span style="color:#A3AAB4">See how all your profiles stand</span><span class="mono" style="font-size:14px;color:#EEF1F4">“Check everything”</span>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
+<span style="color:#A3AAB4">Know what to do next</span><span class="mono" style="font-size:14px;color:#EEF1F4">“What’s next?”</span>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
+<span style="color:#A3AAB4">Before a retune</span><span class="mono" style="font-size:14px;color:#EEF1F4">“I’m about to retune [piece]”</span>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
+<span style="color:#A3AAB4">After a retune</span><span class="mono" style="font-size:14px;color:#EEF1F4">“Retuned [piece]: got [line]”</span>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
+<span style="color:#A3AAB4">Add a piece</span><span class="mono" style="font-size:14px;color:#EEF1F4">“New piece” + photo</span>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
+<span style="color:#A3AAB4">Before a relay</span><span class="mono" style="font-size:14px;color:#EEF1F4">“I’m about to relay [piece]”</span>
+</div>
+
+</div>
+<p style="margin:16px 0 0;font-size:14px;color:#A3AAB4">Works with Google Sheets, Excel (2010 or later) and LibreOffice.</p>
+</div></section>
+
+<section id="install" class="col"><div class="sec">
+<p class="lbl">J4 · INSTALL</p>
+<h2 class="h2">Ready in a couple of minutes.</h2>
+<p style="color:#A3AAB4;margin:12px 0 28px">Install it in Claude (web or desktop) by uploading a .zip file. No coding required.</p>
+<p style="color:#A3AAB4;margin:-16px 0 28px;font-size:15px">You’ll need: a Claude account with code execution turned on. <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">Check which plans support skills →</a></p>
+<a href="https://github.com/igniwire/wwm-planner/releases/latest/download/wwm-planner.zip" class="btn" style="background:#C6FF00;color:#16181C">Download wwm-planner.zip</a>
+<ol style="list-style:none;margin:36px 0 0;padding:0;display:flex;flex-direction:column;gap:18px">
+
+<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#7C838E">1</span><div style="min-width:0"><p style="margin:0;font-weight:500">Download wwm-planner.zip</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">From GitHub Releases.</p></div></li>
+
+<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#7C838E">2</span><div style="min-width:0"><p style="margin:0;font-weight:500">Turn on code execution</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">Settings > Capabilities > “Code execution and file creation” (“Create and edit files” in the new settings)</p></div></li>
+
+<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#7C838E">3</span><div style="min-width:0"><p style="margin:0;font-weight:500">Upload the skill</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">Customize > Skills > “+” > “+ Create skill” > “Upload a skill”. Upload the zip as is, without unzipping it.</p></div></li>
+
+<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#7C838E">4</span><div style="min-width:0"><p style="margin:0;font-weight:500">Check that it’s on</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">wwm-planner shows up in the list with its toggle on.</p></div></li>
+
+<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#7C838E">5</span><div style="min-width:0"><p style="margin:0;font-weight:500">Start</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">Open a new chat and type “Check everything”.</p></div></li>
+
+</ol>
+<p style="margin:32px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">On Team and Enterprise plans, an admin needs to enable skills and code execution. Claude’s menu names may change.</p>
+</div></section>
+
+<section id="support" class="col" hidden><div class="sec">
+<p class="lbl">J5 · SUPPORT</p>
+<p style="margin:12px 0 24px;color:#A3AAB4">wwm-planner is free and open source. If it saved you hours of math, you can sponsor it on GitHub.</p>
+<a href="https://github.com/sponsors/igniwire" class="btn" style="color:#EEF1F4;border:1.5px solid #EEF1F4">Sponsor on GitHub</a>
+</div></section>
+
+</main>
+<footer class="col"><div style="border-top:1px solid #5A606A;padding:32px 0 48px;font-size:13px;line-height:21px;color:#A3AAB4">
+<p style="margin:0">MIT © 2026 igniwire · <a href="https://github.com/igniwire/wwm-planner">github.com/igniwire/wwm-planner</a></p>
+<p style="margin:12px 0 0">Fan-made project, not affiliated with the developers or publishers of Where Winds Meet. Game names and assets belong to their respective owners.</p>
+<p style="margin:8px 0 0">Provided as is, without warranty. Each player decides what to do with their own account.</p>
+</div></footer>
+</div>
+</body>
+</html>

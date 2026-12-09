@@ -83,6 +83,17 @@ A pushed `v*` tag attaches it to a GitHub release (`.github/workflows/release.ym
 
 Every command (tests, coverage, mutation, tools, CI, releases) is in [commands.md](commands.md).
 
+## Project page
+
+`site/` is the public page, <https://igniwire.github.io/wwm-planner/>: static HTML and CSS with no
+build step, `index.html` in English and `es/index.html` in Spanish, sharing `site/assets/` (icons,
+the share images `og-en.png` / `og-es.png`, and the fonts as `woff2` with their OFL licenses, so
+the page loads nothing from other sites). Its design, colors and texts come from the designer: a
+change to them is the owner's call. Both download buttons point to
+`releases/latest/download/wwm-planner.zip`, so every release must attach a file with exactly that
+name (`release.yml` does). The Support section is `hidden` until GitHub Sponsors approves the
+profile. The content between the header and the footer is in `<main>` (Lighthouse accessibility needs the landmark). `.github/workflows/pages.yml` publishes only `site/` on every push to `main` that changes it.
+
 ## Keeping the docs in sync
 
 A code change updates its package doc in the same commit. A rule change starts in `SKILL.md`

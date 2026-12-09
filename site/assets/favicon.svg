@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img">
+  <title>igniwire</title>
+  <rect width="32" height="32" rx="6" fill="#23262B"/>
+  <g transform="translate(16.0 16.0) scale(0.205) translate(-74 -70)">
+    <rect x="12" y="24" width="36" height="92" rx="4" fill="none" stroke="#EEF1F4" stroke-width="8"/>
+    <path d="M20 34H40V42H34V98H40V106H20V98H26V42H20Z" fill="#D3D8DF"/>
+    <path d="M80 36V104L88 112H116L124 104V66L132 58V50M102 62V112" fill="none" stroke="#7C838E" stroke-width="9" stroke-linejoin="miter"/>
+    <circle cx="80" cy="30" r="7" fill="#D3D8DF"/>
+    <circle cx="102" cy="56" r="7" fill="#D3D8DF"/>
+    <circle cx="132" cy="44" r="7" fill="#D3D8DF"/>
+    <circle cx="63.5" cy="70" r="8.5" fill="#C6FF00"/>
+  </g>
+</svg>

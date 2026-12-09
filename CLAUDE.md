@@ -15,6 +15,7 @@ when several builds share one inventory. This file is the context for working on
 | Public docs                           | `README.md` (English) · `README.es.md` (neutral Spanish) | Both                                                           |
 | Architecture docs                     | `docs/` (one per package, `test-plan.md`, `commands.md`) | English                                                        |
 | Maintenance tools                     | `tools/`                                                 | English                                                        |
+| Project page (GitHub Pages)           | `site/` (`index.html`, `es/index.html`, `assets/`; published by `pages.yml`) | Both (design and texts from the designer: do not change them) |
 
 **Before touching code, read `docs/architecture.md` and the doc of the package you will change**
 (`docs/domain.md`, `retuning.md`, `solving.md`, `verification.md`, `reporting.md`, `adapters.md`),
@@ -202,8 +203,9 @@ Patterns and why:
 6. Pending owner decisions (ask, do not assume): add the `Excluded in R` column to the sheet
    (later, owner 2026-12-09). Decided: `SKILL.md` runs the optimizer bundled by
    `tools/build_skill.py` (2026-11-30); repository topics added by the owner (2026-12-09);
-   donations through GitHub Sponsors (`.github/FUNDING.yml`) and probably Cafecito, being set up
-   (2026-12-09); a project page on GitHub Pages, designed from the owner's brief (2026-12-09).
+   donations through GitHub Sponsors and probably Cafecito, being set up (2026-12-09): until Sponsors
+   approves the profile there is no `.github/FUNDING.yml` and the page's Support section is
+   `hidden`; the project page is in `site/`, from the designer's package (2026-12-09).
 7. Generic weapons and godstats (found 2026-12-07 in claude.ai: a Sword + Spear build could not be
    loaded; there is no Sword slot, no `Sword %` line, and the owner already uses the 8 profiles).
    Weapons and godstats were listed by hand in the code, the template (`Dropdown options`, Guides

@@ -11,7 +11,8 @@ REPOSITORY = Path(HERE).parent
 WORKFLOWS = sorted((REPOSITORY / ".github" / "workflows").glob("*.yml"))
 # The first major version of each action that runs on Node 24.
 FIRST_NODE_24_MAJOR = {"actions/checkout": 5, "actions/setup-python": 6, "actions/upload-artifact": 5,
-                       "actions/download-artifact": 7}
+                       "actions/download-artifact": 7, "actions/upload-pages-artifact": 5,
+                       "actions/deploy-pages": 5}
 GITHUB_JOB_LIMIT_MINUTES = 360
 MUTATED_PATHS = ["src/wwm_planner/domain/*", "src/wwm_planner/retuning/*"]
 # What mutmut copies into mutants/ besides also_copy: a test reading anything else fails there.
