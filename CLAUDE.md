@@ -76,9 +76,10 @@ src/wwm_planner/
                   xlsx_repository.py  Repository + Adapter for the exported sheet
                   xlsx_template.py    Builder: the blank sheet from code (any profile count and catalog)
                   sheet_texts.py      the words the sheet shows
+                  xlsx_resize.py      --resize: rebuild a player's sheet, copy every cell they wrote
                   memory_repository.py  in-memory repository for tests
   self_check.py   known small inventory: python -m wwm_planner --check proves the optimizer runs
-  __main__.py     command line: python -m wwm_planner <sheet.xlsx> | --check
+  __main__.py     command line: python -m wwm_planner <sheet.xlsx> | --check | --resize
 tests/
   features/       *.feature (pytest-bdd)
   steps/          step definitions, Test Data Builders (a_piece().in_slot("Bracer")...)
@@ -130,7 +131,7 @@ Patterns and why:
 
 ## Current state (2026-12-07)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **457 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **483 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. The fixture
   generator and `tools/` are in English too (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
@@ -217,7 +218,8 @@ Patterns and why:
    R2 `adapters/xlsx_template.py` (done: builds today's template cell by cell; the committed
    template is its output), S1 the `Catalog` tab (done: the builder writes it instead of the hidden
    `Dropdown options`; the reader reads it, or uses `DEFAULT_CATALOG` for a sheet without it),
-   then `--resize`, the new weapons and a Sword + Spear build end to end. Approved names (owner, 2026-12-08): tab `Catalog`
+   S2 `--resize` (done: `adapters/xlsx_resize.py`; a cell with no place stops it, named), then
+   the new weapons and a Sword + Spear build end to end, and the approved `SKILL.md` text. Approved names (owner, 2026-12-08): tab `Catalog`
    replaces `Dropdown options`, columns `Slot`·`Kind` (`Armor` fixed on top, `Weapon` below) and
    `Line`·`Kind` (`Base` fixed on top, `Godstat` below), plus Relay and Status; command
    `python3 -m wwm_planner --resize <in.xlsx> <out.xlsx> --profiles N`; new weapons Sword, Dual

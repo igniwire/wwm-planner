@@ -61,8 +61,18 @@ PENDING_STATUS = STATUS_VALUES[0]
 SEARCH_PREFIX = "SEARCH"
 NO_PENDING_STEPS = "No pending steps"
 
-EXAMPLE_PROFILES = ("Build 1 PvE", "Build 1 PvP", "Build 2 PvE", "Build 2 PvP", "Build 3 PvE",
-                    "Build 3 PvP", "Build 4 PvE", "Build 4 PvP")
+TEMPLATE_PROFILE_SLOTS = 8
+PROFILE_KINDS = ("PvE", "PvP")
+
+
+def example_profiles(count: int) -> tuple[str, ...]:
+    """Example names the player writes over: Build 1 PvE, Build 1 PvP, Build 2 PvE…"""
+    kinds = len(PROFILE_KINDS)
+    return tuple(f"Build {index // kinds + 1} {PROFILE_KINDS[index % kinds]}"
+                 for index in range(count))
+
+
+EXAMPLE_PROFILES = example_profiles(TEMPLATE_PROFILE_SLOTS)
 
 # The template's catalog, in the order of its dropdowns and Guides rows.
 TEMPLATE_WEAPONS = ("Fan", "Umbrella", "Mo Blade", "Spear", "Drum")

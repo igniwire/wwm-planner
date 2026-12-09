@@ -1,0 +1,286 @@
+"""Steps for features/sheet_resize.feature: each scenario resizes a copy of the sample sheet
+filled into the template. The resized sheet is compared by place, without a recalculation (the
+LibreOffice test reads a recalculated one)."""
+import shlex
+
+import openpyxl
+import pytest
+from fixture_paths import FIXTURE
+from pytest_bdd import given, parsers, scenarios, then, when
+from template_filling import fill_template
+
+from wwm_planner.__main__ import main
+from wwm_planner.adapters import XlsxRepository
+from wwm_planner.adapters.xlsx_resize import OLD_DROPDOWN_TAB, resize_sheet
+from wwm_planner.adapters.xlsx_template import (CATALOG_LINE_COLUMN, CATALOG_SLOT_COLUMN,
+                                                GUIDES_FIRST_PROFILE_COLUMN,
+                                                INVENTORY_FIRST_PROFILE_COLUMN,
+                                                ORIGIN_ONLY_HEADER, SUMMARY_FIRST_PROFILE_ROW,
+                                                TEMPLATE_GODSTATS, TEMPLATE_WEAPONS)
+from wwm_planner.domain import DataError, Inventory
+
+scenarios("../features/sheet_resize.feature")
+
+CATALOG_LISTS = {"Slot": CATALOG_SLOT_COLUMN, "Line": CATALOG_LINE_COLUMN}
+FIRST_PIECE_ROW = 2
+
+
+@pytest.fixture
+def sheet(tmp_path):
+    path = tmp_path / "filled.xlsx"
+    fill_template(XlsxRepository(FIXTURE).load(), path)
+    return {"path": path, "output": tmp_path / "resized.xlsx", "workbook": None}
+
+
+def edit(sheet, change):
+    workbook = openpyxl.load_workbook(sheet["path"])
+    change(workbook)
+    workbook.save(sheet["path"])
+
+
+# --- What the player wrote, by place ------------------------------------------------------
+
+def profile_slots(workbook):
+    header = [cell.value for cell in workbook["Guides"][1]]
+    return header.index(ORIGIN_ONLY_HEADER) + 1 - GUIDES_FIRST_PROFILE_COLUMN
+
+
+def player_data(path):
+    """Profiles, guides by (profile, line), pieces with their boxes by profile, steps, history
+    and the compared profile: what a resize must keep, whatever the slot count."""
+    workbook = openpyxl.load_workbook(path)
+    slots = profile_slots(workbook)
+    summary, guides, inventory = workbook["Summary"], workbook["Guides"], workbook["Inventory"]
+    names = [summary.cell(SUMMARY_FIRST_PROFILE_ROW + index, 1).value for index in range(slots)]
+    profiles = [name for name in names if name]
+    guide = {}
+    for row in range(2, guides.max_row + 1):
+        line = guides.cell(row, 1).value
+        if line == "Total":
+            break
+        for index, name in enumerate(names):
+            count = guides.cell(row, GUIDES_FIRST_PROFILE_COLUMN + index).value
+            if name and count is not None:
+                guide[(name, line)] = count
+    pieces = {}
+    for row in range(FIRST_PIECE_ROW, inventory.max_row + 1):
+        piece = inventory.cell(row, 1).value
+        if not piece:
+            continue
+        own = [inventory.cell(row, column).value
+               for column in range(1, inventory.max_column + 1)
+               if not INVENTORY_FIRST_PROFILE_COLUMN <= column < INVENTORY_FIRST_PROFILE_COLUMN + slots]
+        boxes = {name for index, name in enumerate(names)
+                 if inventory.cell(row, INVENTORY_FIRST_PROFILE_COLUMN + index).value is True}
+        pieces[piece] = (tuple(own), frozenset(boxes))
+    def rows(tab, skip=()):
+        return [tuple(cell.value for cell in row if cell.column not in skip)
+                for row in workbook[tab].iter_rows(min_row=2) if any(c.value for c in row)]
+    return {"profiles": profiles, "guides": guide, "pieces": pieces,
+            "steps": rows("Steps", skip={3}), "history": rows("History"),
+            "compared": workbook["Comparison"]["B1"].value}
+
+
+# --- Given --------------------------------------------------------------------------------
+
+@given("the sample sheet filled into the template")
+def filled(sheet):
+    sheet["before"] = player_data(sheet["path"])
+
+
+@given(parsers.parse("the sheet uses only its first {count:d} profiles"))
+def fewer_profiles(sheet, count):
+    sample = XlsxRepository(FIXTURE).load()
+    fill_template(Inventory(sample.pieces, sample.profiles[:count]), sheet["path"])
+    sheet["before"] = player_data(sheet["path"])
+
+
+@given("nothing changes")
+def nothing_changes():
+    pass
+
+
+@given(parsers.re(r'the Catalog tab also lists the (?P<name_list>Slot|Line) "(?P<name>[^"]+)" '
+                  r'as "(?P<kind>[^"]+)"$'))
+def catalog_also_lists(sheet, name_list, name, kind):
+    def change(workbook):
+        tab, column = workbook["Catalog"], CATALOG_LISTS[name_list]
+        row = 2
+        while tab.cell(row, column).value:
+            row += 1
+        tab.cell(row, column).value, tab.cell(row, column + 1).value = name, kind
+    edit(sheet, change)
+
+
+@given(parsers.parse('the Catalog tab no longer lists the Line "{name}"'))
+def catalog_drops(sheet, name):
+    def change(workbook):
+        tab, column = workbook["Catalog"], CATALOG_LINE_COLUMN
+        row = next(row for row in range(2, tab.max_row + 1) if tab.cell(row, column).value == name)
+        tab.delete_rows(row)
+    edit(sheet, change)
+
+
+@given(parsers.parse('the Inventory has a column "{header}" after its last one, with "{value}" '
+                     'for the first piece'))
+def extra_inventory_column(sheet, header, value):
+    def change(workbook):
+        tab = workbook["Inventory"]
+        column = tab.max_column + 1
+        tab.cell(1, column).value, tab.cell(FIRST_PIECE_ROW, column).value = header, value
+    edit(sheet, change)
+
+
+@given("the sheet has the hidden Dropdown options tab instead of the Catalog tab")
+def old_sheet(sheet):
+    def change(workbook):
+        del workbook["Catalog"]
+        options = workbook.create_sheet(OLD_DROPDOWN_TAB)
+        for row, value in enumerate(TEMPLATE_WEAPONS, start=1):
+            options.cell(row, 1).value = value
+        options.sheet_state = "hidden"
+    edit(sheet, change)
+
+
+@given(parsers.re(r'the (?P<tab>How to use|Builds|Guides) cell (?P<cell>[A-Z]+\d+) says '
+                  r'"(?P<text>[^"]+)"$'))
+def cell_says(sheet, tab, cell, text):
+    edit(sheet, lambda workbook: workbook[tab].__setitem__(cell, text))
+
+
+@given(parsers.parse("the sheet has no {tab} tab"))
+def missing_tab(sheet, tab):
+    edit(sheet, lambda workbook: workbook.remove(workbook[tab]))
+
+
+@given(parsers.parse("the Catalog tab lists {count:d} more godstats"))
+def many_godstats(sheet, count):
+    for number in range(count):
+        catalog_also_lists(sheet, "Line", f"Godstat {number}", "Godstat")
+
+
+@given(parsers.parse('the sheet has a tab "{tab}"'))
+def extra_tab(sheet, tab):
+    edit(sheet, lambda workbook: workbook.create_sheet(tab))
+
+
+# --- When ---------------------------------------------------------------------------------
+
+@when(parsers.parse("the sheet is resized to {slots:d} profile slots"))
+def resized(sheet, slots):
+    try:
+        sheet["result"] = resize_sheet(str(sheet["path"]), str(sheet["output"]), slots)
+    except DataError as error:
+        sheet["error"] = str(error)
+
+
+@when("the sheet is resized over itself")
+def resized_over_itself(sheet):
+    with pytest.raises(DataError) as error:
+        resize_sheet(str(sheet["path"]), str(sheet["path"]))
+    sheet["error"] = str(error.value)
+
+
+@when(parsers.parse('the command line runs with "{arguments}"'))
+def command_line(sheet, capsys, arguments):
+    notes = sheet["path"].with_name("notes.txt")
+    notes.write_text("not a sheet", encoding="utf-8")
+    places = {"SHEET": str(sheet["path"]), "NEW": str(sheet["output"]),
+              "MISSING.xlsx": "MISSING.xlsx", "notes.txt": str(notes)}
+    words = [places.get(word, word) for word in shlex.split(arguments)]
+    sheet["exit"] = main(words)
+    captured = capsys.readouterr()
+    sheet["printed"] = (captured.out + captured.err).replace(str(sheet["output"]), "NEW").replace(
+        places["notes.txt"], "notes.txt")
+
+
+# --- Then ---------------------------------------------------------------------------------
+
+def resized_workbook(sheet):
+    return openpyxl.load_workbook(sheet["output"])
+
+
+@then(parsers.parse("the resized sheet has {slots:d} profile slots"))
+def has_slots(sheet, slots):
+    assert profile_slots(resized_workbook(sheet)) == slots
+
+
+@then("the resized sheet holds the same player data")
+def same_data(sheet):
+    assert player_data(sheet["output"]) == sheet["before"]
+
+
+@then(parsers.parse('the Guides rows of the resized sheet have "{line}" just before "{next_line}"'))
+def guide_row_order(sheet, line, next_line):
+    guides = resized_workbook(sheet)["Guides"]
+    names = [guides.cell(row, 1).value for row in range(2, guides.max_row + 1)]
+    assert names.index(next_line) == names.index(line) + 1
+
+
+def dropdown_values(sheet, catalog_column, inventory_column):
+    workbook = resized_workbook(sheet)
+    validation = next(rule for rule in workbook["Inventory"].data_validations.dataValidation
+                      if f"{inventory_column}2" in rule.sqref)
+    last_row = int(validation.formula1.rsplit("$", 1)[1])
+    return [workbook["Catalog"].cell(row, catalog_column).value for row in range(2, last_row + 1)]
+
+
+@then(parsers.parse('the line dropdown of the resized sheet offers "{line}"'))
+def line_dropdown(sheet, line):
+    assert line in dropdown_values(sheet, CATALOG_LINE_COLUMN, "E")
+
+
+@then(parsers.parse('the slot dropdown of the resized sheet offers "{slot}"'))
+def slot_dropdown(sheet, slot):
+    assert slot in dropdown_values(sheet, CATALOG_SLOT_COLUMN, "B")
+
+
+@then(parsers.parse('the resized Inventory has the column "{header}" after "{previous}", with '
+                    '"{value}" for the first piece'))
+def moved_column(sheet, header, previous, value):
+    inventory = resized_workbook(sheet)["Inventory"]
+    headers = [cell.value for cell in inventory[1]]
+    column = headers.index(header) + 1
+    assert headers[column - 2] == previous
+    assert inventory.cell(FIRST_PIECE_ROW, column).value == value
+
+
+@then(parsers.parse('the resized sheet has a Catalog tab with the weapons "{names}"'))
+def catalog_weapons(sheet, names):
+    catalog = resized_workbook(sheet)["Catalog"]
+    weapons = [catalog.cell(row, CATALOG_SLOT_COLUMN).value for row in range(2, catalog.max_row + 1)
+               if catalog.cell(row, CATALOG_SLOT_COLUMN + 1).value == "Weapon"]
+    assert weapons == [name.strip() for name in names.split(",")]
+    assert OLD_DROPDOWN_TAB not in resized_workbook(sheet).sheetnames
+    assert len(TEMPLATE_GODSTATS) == len(sheet["result"].godstats)
+
+
+@then(parsers.parse('the resize lists "{place}" as template text replaced'))
+def replaced(sheet, place):
+    assert sheet["result"].replaced_texts == (place,)
+
+
+@then(parsers.parse('the resize says "{line}"'))
+def says(sheet, line):
+    assert line in sheet["result"].summary(str(sheet["output"])).splitlines()
+
+
+@then(parsers.parse('the resize stops with a message that starts with "{start}"'))
+def stops_with_start(sheet, start):
+    assert sheet.get("error", "").startswith(start)
+
+
+@then(parsers.parse('the resize stops with "{message}"'))
+def stops_with(sheet, message):
+    assert sheet.get("error") == message
+
+
+@then("no resized sheet is written")
+def nothing_written(sheet):
+    assert not sheet["output"].exists()
+
+
+@then(parsers.parse('it exits with {code:d} and prints a line that starts with "{start}"'))
+def exits_with(sheet, code, start):
+    assert sheet["exit"] == code
+    assert any(line.startswith(start) for line in sheet["printed"].splitlines()), sheet["printed"]

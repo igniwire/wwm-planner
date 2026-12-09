@@ -1,0 +1,104 @@
+Feature: Resizing the sheet
+  The sheet grows with the player: more profile slots, and the weapons and godstats added to its
+  Catalog tab in the dropdowns and the Guides rows. Resizing rebuilds the sheet and copies every
+  cell the player wrote; a cell with no place in the new sheet stops it, named, and nothing is
+  written. The new sheet needs a recalculation before it is read.
+
+  Background:
+    Given the sample sheet filled into the template
+
+  @R-SHEET-01
+  Scenario Outline: Resizing keeps every profile, guide, piece, box, step and history entry
+    When the sheet is resized to <slots> profile slots
+    Then the resized sheet has <slots> profile slots
+    And the resized sheet holds the same player data
+
+    Examples:
+      | slots |
+      | 8     |
+      | 12    |
+
+  @R-SHEET-01
+  Scenario: A sheet shrinks to the profiles it uses: the unticked boxes of the slots that go are not data
+    Given the sheet uses only its first 5 profiles
+    When the sheet is resized to 5 profile slots
+    Then the resized sheet has 5 profile slots
+    And the resized sheet holds the same player data
+
+  @R-SHEET-01
+  Scenario: A godstat added to the Catalog gets its Guides row and its place in the dropdown
+    Given the Catalog tab also lists the Line "Art of Sword DMG Boost" as "Godstat"
+    When the sheet is resized to 8 profile slots
+    Then the Guides rows of the resized sheet have "Art of Sword DMG Boost" just before "Body"
+    And the line dropdown of the resized sheet offers "Art of Sword DMG Boost"
+    And the resized sheet holds the same player data
+
+  @R-SHEET-01
+  Scenario: A weapon added to the Catalog gets its place in the slot dropdown
+    Given the Catalog tab also lists the Slot "Sword" as "Weapon"
+    When the sheet is resized to 8 profile slots
+    Then the slot dropdown of the resized sheet offers "Sword"
+
+  @R-SHEET-01
+  Scenario: A column the player added after the profile boxes moves with them
+    Given the Inventory has a column "Excluded in R" after its last one, with "Power" for the first piece
+    When the sheet is resized to 12 profile slots
+    Then the resized Inventory has the column "Excluded in R" after "Values (game order)", with "Power" for the first piece
+
+  @R-SHEET-01
+  Scenario: A sheet made before the Catalog tab gets one, with the template's lists
+    Given the sheet has the hidden Dropdown options tab instead of the Catalog tab
+    When the sheet is resized to 8 profile slots
+    Then the resized sheet has a Catalog tab with the weapons "Fan, Umbrella, Mo Blade, Spear, Drum"
+    And the resized sheet holds the same player data
+
+  @R-SHEET-01
+  Scenario: Template text the player's copy has different is replaced and listed
+    Given the How to use cell B3 says "An older help text"
+    When the sheet is resized to 8 profile slots
+    Then the resize lists "How to use!B3" as template text replaced
+    And the resize says "Template text replaced with the current template's: How to use!B3"
+
+  @R-SHEET-01 @R-VER-01a
+  Scenario Outline: A resize that would lose something stops, names it, and writes nothing
+    Given <change>
+    When the sheet is resized to <slots> profile slots
+    Then the resize stops with "<message>"
+    And no resized sheet is written
+
+    Examples:
+      | change                                              | slots | message                                                                                                                                                                                     |
+      | nothing changes                                     | 6     | 6 profile slots cannot hold the 8 profiles of the sheet (Jade PvE, Jade PvP, Healer PvP, Healer PvE, Tanque PvE, Wings PvE, Tanque PvP, Wings PvP): ask for at least 8                     |
+      | the Builds cell K5 says "my note"                   | 8     | These cells have no place in the resized sheet and would be lost: Builds!K5. Move what they hold (to Notes, or to a profile slot the new sheet has), or ask for more profile slots, then resize |
+      | the Catalog tab no longer lists the Line "Vs. Player" | 8   | These cells have no place in the resized sheet and would be lost: Guides!C24, Guides!D24, Guides!H24, Guides!I24. Move what they hold (to Notes, or to a profile slot the new sheet has), or ask for more profile slots, then resize |
+      | the sheet has a tab "Notes"                         | 8     | The template has no Notes tab: move what it holds to Notes, or keep a copy of the sheet, then remove the tab and resize                                                                     |
+      | the Builds cell A3 says "Jade PvE"                  | 8     | These cells have no place in the resized sheet and would be lost: Builds!A3. Move what they hold (to Notes, or to a profile slot the new sheet has), or ask for more profile slots, then resize |
+      | the sheet has no Steps tab                          | 8     | The sheet has no Steps tab: it is not the template                                                                                                                                          |
+      | the Guides cell J1 says "Origin"                    | 8     | The Guides tab has no 'Origin only (†)' header: the sheet is not the template, or was changed by hand                                                                                      |
+      | the Guides cell A3 says "Powr"                      | 8     | The Guides rows are not the template's (changed by hand?): they must start with Max Phys and end with Max HP, with the godstats between them                                               |
+
+  @R-SHEET-01
+  Scenario: A catalog too long for Excel's formulas stops the resize
+    Given the Catalog tab lists 60 more godstats
+    When the sheet is resized to 8 profile slots
+    Then the resize stops with a message that starts with "The sheet cannot be rebuilt: A formula is"
+
+  @R-SHEET-01
+  Scenario: The resized sheet goes to a new file, never over the one being read
+    When the sheet is resized over itself
+    Then the resize stops with "Write the resized sheet to a new file, not over the sheet being read"
+
+  @R-SHEET-01
+  Scenario Outline: The command line resizes the sheet and says what it wrote
+    When the command line runs with "<arguments>"
+    Then it exits with <code> and prints a line that starts with "<start>"
+
+    Examples:
+      | arguments                                       | code | start                                   |
+      | --resize SHEET NEW --profiles 10                | 0    | Wrote NEW: 10 profile slots, 8 profiles |
+      | --resize SHEET NEW                              | 0    | Wrote NEW: 8 profile slots, 8 profiles  |
+      | --resize SHEET NEW --profiles 0                 | 1    | Error: A sheet needs at least 1 profile slot |
+      | --resize SHEET NEW --profiles ten               | 2    | Usage: python -m wwm_planner            |
+      | --resize SHEET                                  | 2    | Usage: python -m wwm_planner            |
+      | --resize MISSING.xlsx NEW                       | 1    | Error: File not found: MISSING.xlsx     |
+      | --resize notes.txt NEW                          | 1    | Error: Cannot open notes.txt as a spreadsheet |

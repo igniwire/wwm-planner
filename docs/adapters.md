@@ -10,7 +10,7 @@ This is the only place in the package that knows the sheet: its tab names, heade
 are mapped to the domain here and nowhere else. The sheet is the English template
 (`template/wwm-builds-sheet.xlsx`), which Claude fills from whatever the player brings. The
 template is built from code (`xlsx_template.py`, written by `tools/build_template.py`). Only
-`xlsx_repository.py` and `xlsx_template.py` import openpyxl.
+`xlsx_repository.py`, `xlsx_template.py` and `xlsx_resize.py` import openpyxl.
 
 ## Public API
 
@@ -26,6 +26,8 @@ template is built from code (`xlsx_template.py`, written by `tools/build_templat
 | `SummaryRow` | value object | `changes`, `extra`, `missing` from one `Summary` row (`None` when the column is absent). |
 | `parse_counts(text, tab_name)` | function | `"1 Min Phys, 2 Power"` → `{'Min Phys': 1, 'Power': 2}`; `tab_name` goes in the error message. |
 | `python -m wwm_planner <sheet.xlsx>` | command line | Prints the report; exit 0, `EXIT_BAD_DATA` (1) with an `Error: …` line and no traceback, `EXIT_NOT_READY` (3) when a Python library is missing (`Error: missing Python library: scipy`), or `EXIT_USAGE` (2). stdout and stderr are UTF-8 on every console (the report uses "→", errors quote piece names the player wrote). |
+| `python -m wwm_planner --resize <sheet.xlsx> <new.xlsx> [--profiles N]` | command line | `resize_sheet` (`xlsx_resize.py`): prints what it wrote and that the new sheet needs a recalculation, exit 0; `Error: …` and `EXIT_BAD_DATA` when it would lose a cell; `EXIT_USAGE` on bad arguments. |
+| `resize_sheet(source, destination, profile_slots)` | function (`xlsx_resize.py`) | Rebuilds the sheet with `build_workbook` (the slots asked for, default as many as it has, and its `Catalog`'s weapons and godstats) and copies every cell the player wrote: Summary names, Comparison B1, Inventory rows (profile boxes by slot, columns after them shifted), Guides counts by line name, notes below the Guides and to their right, Steps and History rows. Template text the copy has different is replaced and listed (`ResizeResult.replaced_texts`); a cell with no place (a profile beyond the slots, a guide count for a line the `Catalog` dropped, a value over a formula or outside those areas), an unknown or missing tab, or Guides rows changed by hand stops it before anything is written. A sheet without `Catalog` (made before it) gets one with the template's lists. |
 | `python -m wwm_planner --check` | command line | Runs `self_check.run_self_check()`: prints `Optimizer ready: …` and exits 0, or exits `EXIT_NOT_READY` (3) with an `Error: …` line when a library is missing or the known answer is not found (`SelfCheckFailed`). |
 
 ## Sheet mapping
@@ -85,9 +87,11 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
   (`SKILL.md`, "Relay": Tier 100 origin pieces are not frozen).
 - The sample fixture was transcribed by hand and still needs to be checked against a real export.
 - The template holds 8 profiles and the Guides rows A2:A31; the dropdowns read fixed ranges of
-  the `Catalog` tab. A weapon or godstat the player adds to `Catalog` is read by the optimizer,
-  but the dropdowns and the Guides rows include it only after the sheet is rebuilt, and nothing
-  rebuilds a player's sheet yet (`CLAUDE.md`, first tasks, 7).
+  the `Catalog` tab. A weapon or godstat the player adds to `Catalog` is read by the optimizer
+  at once, but the dropdowns and the Guides rows include it only after `--resize`.
+- `--resize` keeps values, not looks: a color or width the player set by hand goes back to the
+  template's, and a formula the player wrote is not copied (it would be lost: a value over one of
+  the template's formulas stops the resize, but a formula of the player's own is skipped).
 - Quirks kept from the hand-made template (the builder reproduces it cell by cell): the Builds
   tab reads Steps rows 2–209 while Steps formats rows 2–129; Comparison's "You have" counts a
   line by its own name, so Max Formless and Max Stonesplit do not add up in the shared row as

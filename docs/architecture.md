@@ -31,7 +31,8 @@ sheet.xlsx ──► XlsxRepository.load() ──► Inventory (pieces + profile
                   Verification (profiles, conflicts) ──► ReportPresenter.render() ──► report text
 ```
 
-`python -m wwm_planner <sheet.xlsx>` (`__main__.py`) wires these steps together. It and
+`python -m wwm_planner <sheet.xlsx>` (`__main__.py`) wires these steps together;
+`--resize` rebuilds a sheet (`adapters/xlsx_resize.py`) and touches none of them. It and
 `self_check.py` are the only places that pick the production solver (`BuildVerifier(MilpSolver())`).
 
 ## Dependency rules
@@ -44,7 +45,8 @@ Each package may import only from the packages above it in this list:
 4. `verification` imports `domain` and `solving`.
 5. `reporting` imports `domain`, `solving` (the result types) and `verification`; it only formats:
    the odds it shows come computed in each retune (`Variant.odds`).
-6. `adapters` imports `domain`; only `xlsx_repository.py` and `xlsx_template.py` import openpyxl.
+6. `adapters` imports `domain`; only `xlsx_repository.py`, `xlsx_template.py` and `xlsx_resize.py`
+   import openpyxl.
 7. `self_check` imports `domain`, `solving` and `verification`, and numpy, scipy and openpyxl only
    to report their versions; it imports them inside `run_self_check`, so a missing library is a
    `ModuleNotFoundError` that `__main__` reports.

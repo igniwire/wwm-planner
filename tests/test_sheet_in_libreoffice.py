@@ -30,6 +30,7 @@ from template_filling import (
 )
 
 from wwm_planner.adapters import XlsxRepository, parse_counts
+from wwm_planner.adapters.xlsx_resize import resize_sheet
 from wwm_planner.domain.counting import changes, diff, equipped_lines
 from wwm_planner.domain.inventory import Inventory
 
@@ -236,3 +237,25 @@ def test_the_recalculation_stops_at_once_when_libreoffice_exits_while_starting(l
                          timeout=FAST_FAILURE_SECONDS)
     assert run.returncode != 0
     assert "LibreOffice exited with code" in run.stderr
+
+
+RESIZED_SLOTS = 12
+
+
+def test_a_resized_sheet_reads_and_counts_like_the_sheet_it_came_from(libreoffice, recalculated,
+                                                                     tmp_path):
+    """--resize rebuilds every formula: after a recalculation the bigger sheet gives no error,
+    the optimizer reads the same inventory and the Summary counts the same changes."""
+    soffice, uno_python = libreoffice
+    _, _, _, original = recalculated
+    resized, output = tmp_path / "resized.xlsx", tmp_path / "resized-recalculated.xlsx"
+    resize_sheet(str(original.parent / "filled.xlsx"), str(resized), RESIZED_SLOTS)
+    subprocess.run([uno_python, str(RECALCULATE_SCRIPT), soffice, str(resized), str(output)],
+                   check=True, timeout=RECALCULATE_SECONDS)
+    values, formulas = load_workbook(output, data_only=True), load_workbook(resized)
+    errors = [(tab, coordinate) for tab, coordinate, _ in every_formula(formulas)
+              if str(values[tab][coordinate].value).startswith(ERROR_PREFIX)]
+    assert errors == []
+    before, after = XlsxRepository(str(original)), XlsxRepository(str(output))
+    assert after.load() == before.load()
+    assert dict(after.summary()) == dict(before.summary())

@@ -27,7 +27,8 @@ a guide), `template_filling.py` (fills the template the way Claude does) and
 | `features/priority_and_shared_pieces.feature` | Priority as information; effects on other profiles; shared-piece conflicts. |
 | `features/report_content.feature` | The report's lines: header, odds, flags, swaps, counts, labels. |
 | `features/data_validation.feature` | Bad data stops with a message that says what to fix. |
-| `features/xlsx_adapter.feature` | Reading the sheet, its errors, and the command line. |
+| `features/xlsx_adapter.feature` | Reading the sheet (its `Catalog` tab too), its errors, and the command line. |
+| `features/sheet_resize.feature` | `--resize`: the sheet rebuilt with more profile slots and its `Catalog`'s lists, every player cell copied or named. |
 | `test_oracle.py` | The tool's count matches the sheet's `Summary` tab (changes, extra and missing). |
 | `unit/test_properties.py` | What every result must satisfy: 8 pieces and 40 lines, never worse than today, guaranteed changes count no retune, the priority order changes nothing. |
 | `unit/test_brute_force_cross_check.py` | On small random inventories, the solver finds every non-dominated alternative that brute force finds. |

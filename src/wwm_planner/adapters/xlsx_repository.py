@@ -141,15 +141,8 @@ class XlsxRepository(InventoryRepository):
         lists of the template it was made with."""
         if CATALOG_TAB not in self._workbook.sheetnames:
             return DEFAULT_CATALOG
-        tab = self._tab(CATALOG_TAB)
-        slots = _catalog_kinds(tab, SLOT_HEADER, (ARMOR_KIND, WEAPON_KIND))
-        lines = _catalog_kinds(tab, CATALOG_LINE_HEADER, (BASE_KIND, GODSTAT_KIND))
-        _stop_unless_exactly(slots, ARMOR_KIND, ARMOR_SLOTS)
-        _stop_unless_exactly(lines, BASE_KIND, BASE_LINES)
-        return Catalog(weapons=frozenset(name for name, kind in slots.items()
-                                         if kind == WEAPON_KIND),
-                       godstats=frozenset(name for name, kind in lines.items()
-                                          if kind == GODSTAT_KIND))
+        weapons, godstats = read_catalog_lists(self._tab(CATALOG_TAB))
+        return Catalog(frozenset(weapons), frozenset(godstats))
 
     # --- Summary --------------------------------------------------------------------------
 
@@ -232,6 +225,17 @@ class XlsxRepository(InventoryRepository):
         _stop_on_columns_without_profile(
             INVENTORY_TAB, [h for h in headers if h in checkbox_columns], profile_names)
         return pieces, equipped
+
+
+def read_catalog_lists(tab: Worksheet) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """The weapons and the godstats of a Catalog tab, in sheet order, after checking that its
+    armor slots and base lines are exactly the game's."""
+    slots = _catalog_kinds(tab, SLOT_HEADER, (ARMOR_KIND, WEAPON_KIND))
+    lines = _catalog_kinds(tab, CATALOG_LINE_HEADER, (BASE_KIND, GODSTAT_KIND))
+    _stop_unless_exactly(slots, ARMOR_KIND, ARMOR_SLOTS)
+    _stop_unless_exactly(lines, BASE_KIND, BASE_LINES)
+    return (tuple(name for name, kind in slots.items() if kind == WEAPON_KIND),
+            tuple(name for name, kind in lines.items() if kind == GODSTAT_KIND))
 
 
 def _catalog_kinds(tab: Worksheet, name_header: str, kinds: tuple[str, ...]) -> dict[str, str]:

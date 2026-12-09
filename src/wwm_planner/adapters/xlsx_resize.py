@@ -1,0 +1,283 @@
+"""Resizes a player's sheet (python -m wwm_planner --resize): builds the sheet again from code
+with the profile slots asked for and the weapons and godstats of its Catalog tab, then copies
+the player's data into it.
+
+Nothing is lost without a word. A cell the player wrote goes to its place in the new sheet, or
+the resize stops and names it: a profile that does not fit, a guide count for a line the
+Catalog no longer lists, a value outside the cells the sheet keeps. Text the template owns
+(headers, help) comes from the current template; where the player's copy said something else,
+the result lists it. Formulas are never copied: the new sheet has its own, which need a
+recalculation before the sheet can be read.
+"""
+from __future__ import annotations
+
+import zipfile
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import openpyxl
+from openpyxl.utils.exceptions import InvalidFileException
+from openpyxl.workbook.workbook import Workbook
+from openpyxl.worksheet.formula import ArrayFormula
+from openpyxl.worksheet.worksheet import Worksheet
+
+from wwm_planner.adapters.xlsx_repository import (CATALOG_TAB, GUIDE_TOTAL_ROW, GUIDES_TAB,
+                                                  INVENTORY_TAB, SUMMARY_TAB,
+                                                  read_catalog_lists)
+from wwm_planner.adapters.xlsx_template import (COMPARISON_TAB, HISTORY_TAB, STEPS_TAB, GUIDE_ROWS_AFTER_GODSTATS,
+                                                GUIDE_ROWS_BEFORE_GODSTATS,
+                                                GUIDES_FIRST_PROFILE_COLUMN,
+                                                INVENTORY_FIRST_PROFILE_COLUMN,
+                                                INVENTORY_HEADERS_AFTER_PROFILES,
+                                                ORIGIN_ONLY_HEADER, SUMMARY_FIRST_PROFILE_ROW,
+                                                TAB_ORDER, TEMPLATE_WEAPONS, SheetLayout,
+                                                build_workbook, example_profiles)
+from wwm_planner.domain.errors import DataError
+
+# The hidden tab of sheets made before the Catalog tab: its lists are the template's.
+OLD_DROPDOWN_TAB = "Dropdown options"
+COMPARISON_PROFILE = (1, 2)    # Comparison B1: the profile the player compares
+# How many cells a "would be lost" message names before "and N more".
+CELLS_NAMED = 10
+
+Position = tuple[int, int]     # (row, column), 1-based
+
+
+@dataclass(frozen=True)
+class ResizeResult:
+    """profile_slots: the new sheet's slots. profiles: the names kept, in priority order.
+    replaced_texts: cells of template text the player's copy had different (sheet!cell)."""
+
+    profile_slots: int
+    profiles: tuple[str, ...]
+    weapons: tuple[str, ...]
+    godstats: tuple[str, ...]
+    replaced_texts: tuple[str, ...]
+
+    def summary(self, destination: str) -> str:
+        lines = [f"Wrote {destination}: {self.profile_slots} profile slots, "
+                 f"{len(self.profiles)} profiles ({', '.join(self.profiles)}), "
+                 f"{len(self.weapons)} weapons, {len(self.godstats)} godstats.",
+                 "Recalculate it (LibreOffice, or open and save it in Excel) before reading it."]
+        if self.replaced_texts:
+            lines.append("Template text replaced with the current template's: "
+                         + ", ".join(self.replaced_texts))
+        return "\n".join(lines)
+
+
+class _Mapping:
+    """Where each cell the player can write in the old sheet goes in the new one."""
+
+    def __init__(self, old: SheetLayout, new: SheetLayout) -> None:
+        self.old, self.new = old, new
+        self.extra_profiles = new.profile_count - old.profile_count
+        self.extra_guide_rows = len(new.guide_rows) - len(old.guide_rows)
+        self.new_guide_row = {line: 2 + index for index, line in enumerate(new.guide_rows)}
+        self.by_tab: dict[str, Callable[[int, int], Position | None]] = {
+            SUMMARY_TAB: self._summary, COMPARISON_TAB: self._comparison,
+            INVENTORY_TAB: self._inventory, GUIDES_TAB: self._guides}
+
+    def target(self, tab: str, row: int, column: int) -> Position | None:
+        """The new place of a player's cell, or None when the cell is not the player's."""
+        if tab in self.by_tab:
+            return self.by_tab[tab](row, column)
+        if tab in (STEPS_TAB, HISTORY_TAB):
+            return (row, column) if row > 1 else None   # every row below the headers
+        return None                                     # Builds, help: nothing of the player's
+
+    def always_copied(self, tab: str, row: int, column: int) -> bool:
+        """Cells the template fills with a value the player replaces: example profile names,
+        the compared profile, the profile boxes."""
+        if tab == SUMMARY_TAB:
+            return column == 1 and self._old_profile(row - SUMMARY_FIRST_PROFILE_ROW)
+        if tab == COMPARISON_TAB:
+            return (row, column) == COMPARISON_PROFILE
+        return tab == INVENTORY_TAB and row > 1 and self._old_profile(
+            column - INVENTORY_FIRST_PROFILE_COLUMN)
+
+    def _old_profile(self, index: int) -> bool:
+        return 0 <= index < self.old.profile_count
+
+    def _profile_index(self, index: int) -> int | None:
+        """A profile slot of the old sheet that the new one has."""
+        return index if self._old_profile(index) and index < self.new.profile_count else None
+
+    def _summary(self, row: int, column: int) -> Position | None:
+        index = self._profile_index(row - SUMMARY_FIRST_PROFILE_ROW)
+        return (row, column) if column == 1 and index is not None else None
+
+    def _comparison(self, row: int, column: int) -> Position | None:
+        return COMPARISON_PROFILE if (row, column) == COMPARISON_PROFILE else None
+
+    def _inventory(self, row: int, column: int) -> Position | None:
+        first, old_last = (INVENTORY_FIRST_PROFILE_COLUMN,
+                           INVENTORY_FIRST_PROFILE_COLUMN + self.old.profile_count - 1)
+        if row == 1:
+            template_headers_end = old_last + len(INVENTORY_HEADERS_AFTER_PROFILES)
+            return (row, column + self.extra_profiles) if column > template_headers_end else None
+        if column < first:
+            return row, column
+        if column > old_last:
+            return row, column + self.extra_profiles
+        index = self._profile_index(column - first)
+        return (row, first + index) if index is not None else None
+
+    def _guides(self, row: int, column: int) -> Position | None:
+        """A guide count follows its line's row; a note follows its row, or the rows below the
+        Total row; every column after the profiles moves with them."""
+        total_row = 2 + len(self.old.guide_rows)
+        if row == 1 or row == total_row:
+            return None
+        new_column = self._guides_column(column)
+        if row > total_row:
+            return (row + self.extra_guide_rows, new_column) if new_column else None
+        new_row = self.new_guide_row.get(self.old.guide_rows[row - 2])
+        return (new_row, new_column) if new_row and new_column and column != 1 else None
+
+    def _guides_column(self, column: int) -> int | None:
+        first = GUIDES_FIRST_PROFILE_COLUMN
+        if column < first:
+            return column
+        if column >= first + self.old.profile_count:
+            return column + self.extra_profiles
+        index = self._profile_index(column - first)
+        return first + index if index is not None else None
+
+
+def resize_sheet(source: str, destination: str, profile_slots: int | None = None) -> ResizeResult:
+    """Write to destination the source sheet rebuilt with profile_slots slots (default: as
+    many as it has) and the weapons and godstats of its Catalog tab."""
+    if Path(source).resolve() == Path(destination).resolve():
+        raise DataError("Write the resized sheet to a new file, not over the sheet being read")
+    workbook = _open(source)
+    _stop_on_unknown_tabs(workbook)
+    has_catalog = CATALOG_TAB in workbook.sheetnames
+    weapons, godstats = (read_catalog_lists(workbook[CATALOG_TAB]) if has_catalog
+                         else (TEMPLATE_WEAPONS, None))
+    old = _old_layout(workbook, weapons)
+    godstats = old.godstats if godstats is None else godstats
+    slots = old.profile_count if profile_slots is None else profile_slots
+    if slots < 1:
+        raise DataError(f"A sheet needs at least 1 profile slot (asked for {slots})")
+    names = _profile_names(workbook[SUMMARY_TAB], old)
+    if len(names) > slots:
+        raise DataError(f"{slots} profile slots cannot hold the {len(names)} profiles of the "
+                        f"sheet ({', '.join(names)}): ask for at least {len(names)}")
+    new = SheetLayout(example_profiles(slots), weapons, godstats)
+    try:
+        old_blank, rebuilt = build_workbook(old), build_workbook(new)
+    except ValueError as error:
+        raise DataError(f"The sheet cannot be rebuilt: {error}") from None
+    replaced = _copy_player_cells(workbook, old_blank, rebuilt, _Mapping(old, new))
+    rebuilt.properties = workbook.properties
+    rebuilt.save(destination)
+    return ResizeResult(slots, tuple(names), weapons, godstats, tuple(replaced))
+
+
+def _open(source: str) -> Workbook:
+    try:
+        return openpyxl.load_workbook(source)
+    except FileNotFoundError:
+        raise DataError(f"File not found: {source}") from None
+    except (InvalidFileException, zipfile.BadZipFile):
+        raise DataError(f"Cannot open {source} as a spreadsheet (export the sheet as .xlsx)") \
+            from None
+
+
+def _stop_on_unknown_tabs(workbook: Workbook) -> None:
+    known = set(TAB_ORDER) | ({OLD_DROPDOWN_TAB} if CATALOG_TAB not in workbook.sheetnames
+                              else set())
+    missing = [tab for tab in TAB_ORDER if tab != CATALOG_TAB and tab not in workbook.sheetnames]
+    if missing:
+        raise DataError(f"The sheet has no {', '.join(missing)} tab: it is not the template")
+    unknown = [tab for tab in workbook.sheetnames if tab not in known]
+    if unknown:
+        raise DataError(f"The template has no {', '.join(unknown)} tab: move what it holds to "
+                        f"Notes, or keep a copy of the sheet, then remove the tab and resize")
+
+
+def _old_layout(workbook: Workbook, weapons: tuple[str, ...]) -> SheetLayout:
+    """The layout the sheet was built with: its profile slots (from the Guides header) and its
+    Guides rows (a godstat added to the Catalog has no row until the sheet is resized)."""
+    guides = workbook[GUIDES_TAB]
+    header = [cell.value for cell in guides[1]]
+    if ORIGIN_ONLY_HEADER not in header:
+        raise DataError(f"The {GUIDES_TAB} tab has no '{ORIGIN_ONLY_HEADER}' header: the sheet "
+                        f"is not the template, or was changed by hand")
+    slots = header.index(ORIGIN_ONLY_HEADER) + 1 - GUIDES_FIRST_PROFILE_COLUMN
+    rows = []
+    for row in range(2, guides.max_row + 1):
+        name = guides.cell(row, 1).value
+        if name == GUIDE_TOTAL_ROW:
+            break
+        rows.append(name)
+    before, after = len(GUIDE_ROWS_BEFORE_GODSTATS), len(GUIDE_ROWS_AFTER_GODSTATS)
+    if (tuple(rows[:before]) != GUIDE_ROWS_BEFORE_GODSTATS
+            or tuple(rows[len(rows) - after:]) != GUIDE_ROWS_AFTER_GODSTATS):
+        raise DataError(f"The {GUIDES_TAB} rows are not the template's (changed by hand?): "
+                        f"they must start with {GUIDE_ROWS_BEFORE_GODSTATS[0]} and end with "
+                        f"{GUIDE_ROWS_AFTER_GODSTATS[-1]}, with the godstats between them")
+    return SheetLayout(example_profiles(slots), weapons, tuple(rows[before:len(rows) - after]))
+
+
+def _profile_names(summary: Worksheet, old: SheetLayout) -> list[str]:
+    values = [summary.cell(SUMMARY_FIRST_PROFILE_ROW + index, 1).value
+              for index in range(old.profile_count)]
+    return [str(value).strip() for value in values if value is not None and str(value).strip()]
+
+
+def _is_formula(value: Any) -> bool:
+    return isinstance(value, ArrayFormula) or (isinstance(value, str) and value.startswith("="))
+
+
+def _copy_player_cells(workbook: Workbook, old_blank: Workbook, rebuilt: Workbook,
+                       mapping: _Mapping) -> list[str]:
+    """Copy every cell the player wrote; return the template texts replaced. Stops, before
+    anything is written, when a cell would be lost."""
+    writes: list[tuple[str, Position, Any]] = []
+    replaced: list[str] = []
+    lost: list[str] = []
+    for tab in workbook.sheetnames:
+        if tab == OLD_DROPDOWN_TAB:
+            continue
+        # The Catalog tab is rebuilt from its own lists: compare it with the rebuilt one.
+        blank = (rebuilt if tab == CATALOG_TAB else old_blank)[tab]
+        for row in workbook[tab].iter_rows():
+            for cell in row:
+                value = cell.value
+                # An unticked box is the same as an empty one.
+                if value is None or value is False or _is_formula(value):
+                    continue
+                target = None if tab == CATALOG_TAB else mapping.target(tab, cell.row,
+                                                                         cell.column)
+                template_value = blank.cell(cell.row, cell.column).value
+                place = f"{tab}!{cell.coordinate}"
+                if template_value is not None and not mapping.always_copied(
+                        tab, cell.row, cell.column):
+                    if value != template_value and not _is_formula(template_value):
+                        replaced.append(place)
+                    elif value != template_value:
+                        lost.append(place)
+                elif target is not None:
+                    writes.append((tab, target, value))
+                else:
+                    lost.append(place)
+    if lost:
+        more = f" and {len(lost) - CELLS_NAMED} more" if len(lost) > CELLS_NAMED else ""
+        raise DataError(f"These cells have no place in the resized sheet and would be lost: "
+                        f"{', '.join(lost[:CELLS_NAMED])}{more}. Move what they hold (to Notes, "
+                        f"or to a profile slot the new sheet has), or ask for more profile "
+                        f"slots, then resize")
+    _clear_filled_in_names(rebuilt, mapping.new)
+    for tab, (row, column), value in writes:
+        rebuilt[tab].cell(row, column).value = value
+    return replaced
+
+
+def _clear_filled_in_names(rebuilt: Workbook, layout: SheetLayout) -> None:
+    """The example names go: the player's names (or blanks) take their place."""
+    for index in range(layout.profile_count):
+        rebuilt[SUMMARY_TAB].cell(SUMMARY_FIRST_PROFILE_ROW + index, 1).value = None
+    rebuilt[COMPARISON_TAB].cell(*COMPARISON_PROFILE).value = None

@@ -209,7 +209,7 @@ Feature: Reading the exported sheet
       | the Inventory row 3 has the piece of row 2  | 1    | errors | Error: Duplicate piece in the Inventory tab: Abanico K  |
       | the sheet has no Guides tab                 | 1    | errors | Error: The sheet has no Guides tab                    |
       | the Relay of "Abanico K" says "Yes → No"    | 1    | errors | Error: Abanico K: Relay says 'Yes → No' (must be Yes, No or Origin) |
-      | no file argument                            | 2    | errors | Usage: python -m wwm_planner <sheet.xlsx>, or --check to test the optimizer |
+      | no file argument                            | 2    | errors | Usage: python -m wwm_planner <sheet.xlsx>, or --check to test the optimizer, or --resize <sheet.xlsx> <new.xlsx> [--profiles N] to rebuild the sheet |
 
   # --- The Catalog tab: the weapons and godstats the sheet knows -----------------------------
 

@@ -1,12 +1,17 @@
 """Command line: python -m wwm_planner <sheet.xlsx> prints the full verification report;
-python -m wwm_planner --check proves the optimizer runs here (self_check.py)."""
+python -m wwm_planner --check proves the optimizer runs here (self_check.py);
+python -m wwm_planner --resize <sheet.xlsx> <new.xlsx> [--profiles N] rebuilds the sheet with N
+profile slots and its Catalog's weapons and godstats (adapters/xlsx_resize.py)."""
 from __future__ import annotations
 
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
-USAGE = "Usage: python -m wwm_planner <sheet.xlsx>, or --check to test the optimizer"
+USAGE = ("Usage: python -m wwm_planner <sheet.xlsx>, or --check to test the optimizer, or "
+         "--resize <sheet.xlsx> <new.xlsx> [--profiles N] to rebuild the sheet")
 CHECK_OPTION = "--check"
+RESIZE_OPTION, PROFILES_OPTION = "--resize", "--profiles"
+OPTION_PREFIX = "--"
 EXIT_BAD_DATA = 1
 EXIT_USAGE = 2
 EXIT_NOT_READY = 3
@@ -29,19 +34,42 @@ def self_check() -> str:
     return run_self_check()
 
 
+def resize(arguments: Sequence[str]) -> str:
+    """arguments: <sheet.xlsx> <new.xlsx> [--profiles N] (already checked by command)."""
+    from wwm_planner.adapters.xlsx_resize import resize_sheet
+    source, destination, *rest = arguments
+    slots = int(rest[1]) if rest else None
+    return resize_sheet(source, destination, slots).summary(destination)
+
+
+def command(arguments: Sequence[str]) -> Callable[[], str] | None:
+    """What to run, or None when the arguments are not a valid use."""
+    if len(arguments) == 1 and arguments[0] == CHECK_OPTION:
+        return self_check
+    if len(arguments) == 1 and not arguments[0].startswith(OPTION_PREFIX):
+        return lambda: report(arguments[0])
+    if arguments and arguments[0] == RESIZE_OPTION:
+        rest = list(arguments[1:])
+        if len(rest) == 2 or (len(rest) == 4 and rest[2] == PROFILES_OPTION
+                              and rest[3].isdigit()):
+            return lambda: resize(rest)
+    return None
+
+
 def main(arguments: Sequence[str]) -> int:
     # The report and the error messages use characters such as "→" and "í" (sheet tab names)
     # that the Windows console code page cannot encode.
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    if len(arguments) != 1:
+    run = command(arguments)
+    if run is None:
         print(USAGE, file=sys.stderr)
         return EXIT_USAGE
     from wwm_planner.domain.errors import DataError
     from wwm_planner.self_check import SelfCheckFailed
 
     try:
-        print(self_check() if arguments[0] == CHECK_OPTION else report(arguments[0]))
+        print(run())
     except ModuleNotFoundError as error:
         print(f"Error: missing Python library: {error.name}", file=sys.stderr)
         return EXIT_NOT_READY

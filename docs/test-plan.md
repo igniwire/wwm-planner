@@ -92,6 +92,7 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 | R-PROC-RES | Procesos, "Resultado de un retuneo" | record a retune result | not implemented | evals |
 | R-PROC-STEP | Procesos, "Pasos" | step generation | not implemented | evals |
 | R-SHEET | Hoja sugerida | tabs and columns the reader needs | implemented | `xlsx_adapter.feature`, oracle |
+| R-SHEET-01 | Hoja sugerida, «Catalog» and «Carga inicial» (approved text, not yet in `SKILL.md`) | the sheet grows: more profile slots, and the weapons and godstats added to `Catalog`, with `--resize`; nothing the player wrote is lost without a word | implemented | `sheet_resize.feature`, LibreOffice test |
 
 ## 3. Suite layout
 
@@ -225,6 +226,18 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 | The old Spanish sheet stops with "copy it into the English template first" | EC |
 | Command line: report on success; `Error: …` without traceback and exit 1 on bad data; exit 2 on usage | EC |
 | Command line on Windows: an error quoting a piece name with "·" reaches stderr readable | EC |
+| `Catalog` tab: weapons and godstats added are read; a slot it does not list stops; armor slots and base lines must be the game's; unknown kind, a name twice, a missing `Kind` column stop; a sheet without the tab has the template's lists | EC |
+
+### sheet_resize.feature
+
+| Scenario | Technique |
+|---|---|
+| Resizing to the same and to more slots, and shrinking to the profiles used, keeps every profile, guide, piece, box, step and history entry | BV |
+| A godstat or weapon added to `Catalog` gets its Guides row and its place in the dropdowns | EC |
+| A column the player added after the profile boxes moves with them | EC |
+| A sheet made before the `Catalog` tab gets one; template text the player's copy has different is replaced and listed | EC |
+| Fewer slots than profiles, a cell with no place (outside the kept cells, over a formula, a guide count for a line the `Catalog` dropped), a tab or a missing tab, Guides rows changed by hand, a catalog too long for Excel's formulas: stops, names it, writes nothing | EC |
+| Command line: `--resize` with and without `--profiles`, bad usage, missing file, not a spreadsheet | EC |
 
 ### game_fidelity.feature
 

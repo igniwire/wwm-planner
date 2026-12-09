@@ -44,6 +44,7 @@ confirm a test fails.
 | Command | What it does |
 |---|---|
 | `python -m wwm_planner <sheet.xlsx>` | Runs the optimizer on an exported sheet and prints the report. |
+| `python -m wwm_planner --resize <sheet.xlsx> <new.xlsx> [--profiles N]` | Rebuilds the sheet with N profile slots (default: as many as it has) and the weapons and godstats of its `Catalog` tab, copying the player's data; stops and names any cell it would lose. Recalculate the new sheet before reading it. |
 | `python -m wwm_planner --check` | Self-check: solves a small inventory whose answer is known and prints `Optimizer ready: wwm-planner <version> (Python, numpy, scipy, openpyxl versions)`. Exit 3 with an `Error: …` line on a missing library or a wrong answer. Claude runs it at the start of every conversation. |
 | `python tools/build_skill.py [output.zip]` | Builds the skill zip (default `dist/wwm-planner.zip`): `SKILL.md`, `LICENSE`, the blank template (`assets/wwm-builds-sheet.xlsx`) and a copy of the optimizer. Stops if the `SKILL.md` name or description is longer than claude.ai accepts (64 and 200 characters). |
 | `python tools/build_template.py [output.xlsx]` | Writes the blank template from code (`adapters/xlsx_template.py`; default `template/wwm-builds-sheet.xlsx`). Clean it with `clean_xlsx.py` before committing; `tests/test_template_generator.py` fails until the committed template matches the code. |
