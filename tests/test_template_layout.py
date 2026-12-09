@@ -1,6 +1,7 @@
-"""The blank template shows what the player writes and what is calculated: white input cells,
-yellow cells to fill in first, grey calculated or fixed cells that refuse typing (a data validation that
-works in Excel and Google Sheets), green input tabs, grey read-only tabs, a blue help tab.
+"""The blank template shows what the player writes and what is calculated, in igniwire's palette:
+white input cells, lime cells to fill in first, light grey calculated or fixed cells that refuse
+typing (a data validation that works in Excel and Google Sheets), gunmetal input tabs, grey
+read-only tabs, a lime help tab; each fill with its own text colour.
 Every check also runs on the template after Claude fills it with openpyxl, the way it does in
 claude.ai: the save must keep the guard and the colors."""
 from pathlib import Path
@@ -12,10 +13,13 @@ from template_filling import fill_template
 
 from wwm_planner.adapters import XlsxRepository
 
-CALCULATED_FILL = "FFDDDDDD"
-FIRST_TO_FILL = "FFF9DCA4"
+CALCULATED_FILL = "FFDDE1E5"
+FIRST_TO_FILL = "FFC6FF00"
+HEADER_FILL = "FF23262B"
 GUARD_FORMULA = "FALSE"
-INPUT_TAB, READ_TAB, HELP_TAB = "FF93C47D", "FFB7B7B7", "FF6FA8DC"
+INPUT_TAB, READ_TAB, HELP_TAB = "FF23262B", "FF959CA6", "FFC6FF00"
+# The text on each fill, for contrast.
+TEXT_ON = {CALCULATED_FILL: "FF555C66", FIRST_TO_FILL: "FF16181C", HEADER_FILL: "FFEEF1F4"}
 
 LAYOUT = {
     "guard_title": "Calculated cell",
@@ -64,7 +68,7 @@ def cells(sheet, areas):
         yield from (cell for row in sheet[area] for cell in row)
 
 
-def test_every_formula_is_grey_and_refuses_typing(template):
+def test_every_formula_is_light_grey_and_refuses_typing(template):
     layout, workbook = template
     for sheet in workbook.worksheets:
         for cell in (c for row in sheet.iter_rows() for c in row if is_formula(c)):
@@ -72,7 +76,7 @@ def test_every_formula_is_grey_and_refuses_typing(template):
             assert guarded(sheet, cell.coordinate), f"{sheet.title}!{cell.coordinate}"
 
 
-def test_a_whole_calculated_tab_is_grey_and_refuses_typing(template):
+def test_a_whole_calculated_tab_is_light_grey_and_refuses_typing(template):
     layout, workbook = template
     tab, area = next(iter(layout["whole_tab_calculated"].items()))
     for cell in cells(workbook[tab], area):
@@ -94,12 +98,25 @@ def test_input_cells_are_white_and_accept_typing(template):
             assert not guarded(workbook[tab], cell.coordinate), f"{tab}!{cell.coordinate}"
 
 
-def test_cells_to_fill_first_are_yellow_and_accept_typing(template):
+def test_cells_to_fill_first_are_lime_and_accept_typing(template):
     layout, workbook = template
     for tab, area in layout["first_to_fill"].items():
         for cell in cells(workbook[tab], area):
             assert cell.fill.fgColor.rgb == FIRST_TO_FILL, f"{tab}!{cell.coordinate}"
             assert not guarded(workbook[tab], cell.coordinate), f"{tab}!{cell.coordinate}"
+
+
+def test_every_coloured_cell_has_the_text_colour_of_its_fill(template):
+    """Dark gunmetal headers need light text; the default black would be unreadable."""
+    _, workbook = template
+    coloured = [(sheet.title, cell) for sheet in workbook.worksheets
+                for row in sheet.iter_rows() for cell in row
+                if cell.fill.fill_type and cell.fill.fgColor.rgb in TEXT_ON]
+    wrong = [f"{tab}!{cell.coordinate}" for tab, cell in coloured
+             if cell.font.color is None or cell.font.color.rgb != TEXT_ON[cell.fill.fgColor.rgb]]
+    assert coloured and wrong == []
+    assert any(cell.fill.fgColor.rgb == HEADER_FILL for row in workbook["Summary"].iter_rows()
+               for cell in row)
 
 
 def test_tabs_are_colored_by_what_the_player_does_there(template):
@@ -110,7 +127,7 @@ def test_tabs_are_colored_by_what_the_player_does_there(template):
     assert [sheet.title for sheet in workbook.worksheets if sheet.sheet_state != "visible"] == []
 
 
-def test_the_games_own_catalog_values_are_grey_and_refuse_typing(template):
+def test_the_games_own_catalog_values_are_light_grey_and_refuse_typing(template):
     layout, workbook = template
     for tab, areas in layout["fixed"].items():
         for cell in cells(workbook[tab], areas):

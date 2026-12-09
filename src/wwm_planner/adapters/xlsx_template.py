@@ -119,8 +119,13 @@ COMPARISON_FIRST_LINE_ROW = 8
 
 # --- Look -----------------------------------------------------------------------------------
 
-CALCULATED_FILL, HEADER_FILL, FIRST_TO_FILL_FILL = "FFDDDDDD", "FFF3F3F3", "FFF9DCA4"
-INPUT_TAB_COLOR, READ_TAB_COLOR, HELP_TAB_COLOR = "FF93C47D", "FFB7B7B7", "FF6FA8DC"
+# igniwire's palette, each colour with one meaning: light grey (ice) calculated, gunmetal header,
+# lime (acid) what to fill in first; white (no fill) what the player writes. The text on each
+# fill is chosen for contrast: 5.1:1, 13.4:1 and 15:1.
+CALCULATED_FILL, HEADER_FILL, FIRST_TO_FILL_FILL = "FFDDE1E5", "FF23262B", "FFC6FF00"
+TEXT_ON_FILL = {CALCULATED_FILL: "FF555C66", HEADER_FILL: "FFEEF1F4", FIRST_TO_FILL_FILL: "FF16181C"}
+# Tabs: gunmetal where the player writes, grey where they only read, lime for the help (start here).
+INPUT_TAB_COLOR, READ_TAB_COLOR, HELP_TAB_COLOR = "FF23262B", "FF959CA6", "FFC6FF00"
 DATE_FORMAT = "yyyy-mm-dd"
 FONT_NAME, FONT_SIZE = "Arial", 10
 TAB_COLORS = {SUMMARY_TAB: READ_TAB_COLOR, BUILDS_TAB: READ_TAB_COLOR,
@@ -337,7 +342,8 @@ class TabWriter:
 
 
 def apply_style(cell, style: Style) -> None:
-    cell.font = Font(name=FONT_NAME, size=FONT_SIZE, bold=style.bold or None)
+    cell.font = Font(name=FONT_NAME, size=FONT_SIZE, bold=style.bold or None,
+                     color=TEXT_ON_FILL.get(style.fill))
     if style.fill:
         cell.fill = PatternFill("solid", fgColor=style.fill)
     cell.alignment = Alignment(vertical="top", wrap_text=style.wrap or None)

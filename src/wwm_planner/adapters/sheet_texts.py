@@ -13,8 +13,8 @@ GUIDES_HELP: tuple[str, ...] = ('How to fill in the guides', "One column per pro
 
 # (topic, text) rows of the help tab; {first_profile_row} and {last_profile_row} are filled in.
 HELP_ROWS: tuple[tuple[str, str], ...] = (("What you write and what you don't",
-  'White: you write it. Yellow: what you fill in first (your profiles in Summary). Grey: it is '
-  'calculated; if you type there, the sheet warns you. The green tabs are filled in; the grey ones '
+  'White: you write it. Lime green: what you fill in first (your profiles in Summary). Light grey: '
+  'it is calculated; if you type there, the sheet warns you. The dark tabs are filled in; the grey ones '
   'are only read. If you leave an empty row between profiles in Summary, Claude warns you before '
   'checking.'),
  ('What it is for',
@@ -51,7 +51,7 @@ HELP_ROWS: tuple[tuple[str, str], ...] = (("What you write and what you don't",
   'Line totals of each guide, one column per profile. Every profile, PvE or PvP, has its own '
   'guide.'),
  ('Catalog',
-  'The slots and lines the dropdowns offer. The grey ones are fixed by the game. Add a new weapon '
+  'The slots and lines the dropdowns offer. The light grey ones are fixed by the game. Add a new weapon '
   'or godstat below the last one, with its exact in-game name and its Kind, only after seeing it '
   'in the game; then ask Claude to update the sheet, so the dropdowns and the Guides rows include '
   'it.'),

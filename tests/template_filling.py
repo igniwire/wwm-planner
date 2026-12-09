@@ -1,5 +1,5 @@
 """Fills the English template the way Claude does in claude.ai: openpyxl writes the player's data
-into the white and yellow cells and leaves every formula and data validation in place. Shared by
+into the white and lime cells and leaves every formula and data validation in place. Shared by
 the template layout test and the LibreOffice test."""
 import datetime
 from pathlib import Path
@@ -31,7 +31,7 @@ PENDING_STEP_RETUNED = datetime.datetime(2026, 1, 1)
 
 
 def fill_template(inventory: Inventory, path: Path, template: Path = TEMPLATE) -> None:
-    """Profiles, guides, pieces, one pending step and the yellow cells (Comparison shows #N/A
+    """Profiles, guides, pieces, one pending step and the lime cells (Comparison shows #N/A
     until its B1 names a profile). Example names in slots the inventory does not use are
     cleared, as Claude does for a player with fewer than 8 profiles. template: the committed
     one, or another blank sheet with 8 profile slots (an older template, say)."""

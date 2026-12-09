@@ -99,12 +99,12 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 
 ## What the blank template shows the player
 
-The template marks what the player writes (white cells, green tabs), what to fill in first
-(yellow: the profile names in `Summary`, the profile in `Comparison` B1) and what is calculated
-(grey cells, grey tabs). Every calculated cell has a data validation that refuses typing
+The template marks what the player writes (white cells, gunmetal tabs), what to fill in first
+(lime: the profile names in `Summary`, the profile in `Comparison` B1) and what is calculated
+(light grey cells, grey tabs). Every calculated cell has a data validation that refuses typing
 ("Calculated cell"): it works in Excel and Google Sheets, unlike sheet protection, though a paste
 can still overwrite it. The `Catalog` tab (green) lists what the dropdowns offer: the game's own
-values (armor slots, base lines, Relay, Status) are grey and refuse typing; the player adds
+values (armor slots, base lines, Relay, Status) are light grey and refuse typing; the player adds
 weapons and godstats below them, with a `Kind` dropdown. `tests/test_template_generator.py` checks the
 committed template is exactly what `build_workbook()` builds; `tests/test_template_layout.py` checks it;
 the reader does not depend on colors.
