@@ -30,7 +30,7 @@ mutmut does not run natively on Windows: use Linux, WSL or CI. Its settings are 
 
 | Command | What it does |
 |---|---|
-| `pip install "mutmut==3.8.*"` then `mutmut run ["wwm_planner.<group>.*"]` | Mutates the game rules (`domain/`, `retuning/`) and runs the fast tests against each mutant (`only_mutate` and `pytest_add_cli_args` in `pyproject.toml`; the whole package with the whole suite ran past GitHub's 6-hour limit). A pattern runs one group, as each CI job does: `domain`, `retuning.rules`, `retuning.libraries` or `retuning.outcomes`. A mutant 4 times slower than its tests plus 10 s is a timeout (`timeout_multiplier`, `timeout_constant`). |
+| `pip install "mutmut==3.8.*"` then `mutmut run ["wwm_planner.<group>.*"]` | Mutates the game rules (`domain/`, `retuning/`) and runs the fast tests against each mutant (`only_mutate` and `pytest_add_cli_args` in `pyproject.toml`; the whole package with the whole suite ran past GitHub's 6-hour limit). A pattern runs one group, as each CI job does: `domain`, `retuning.rules`, `retuning.libraries` or `retuning.outcomes`. A mutant 4 times slower than its tests plus 10 s is a timeout (`timeout_multiplier`, `timeout_constant`), and each is forked from a server that never ran the solver (`process_isolation = "forkserver"`: forked from the process that ran the suite, a mutant that solves again hangs). |
 | `mutmut results` | Lists the mutants that survived. |
 | `mutmut export-cicd-stats` | Writes `mutants/mutmut-cicd-stats.json`. |
 | `python tools/mutation_score.py <mutmut-cicd-stats.json>...` | Prints the score and the counts as Markdown (target 80%); with one file per group, their counts are added and a missing one is named. |

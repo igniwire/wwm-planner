@@ -67,6 +67,12 @@ def test_mutmut_mutates_only_the_game_rules(mutmut_settings):
     assert mutmut_settings["only_mutate"] == MUTATED_PATHS
 
 
+def test_mutmut_forks_each_mutant_from_a_server_that_never_ran_the_solver(mutmut_settings):
+    """Forked from the process that ran the suite, a mutant that solves again hangs on the MILP
+    solver's threads and is counted as a timeout, not as killed by the test that fails."""
+    assert mutmut_settings["process_isolation"] == "forkserver"
+
+
 def test_mutmut_leaves_out_the_slow_tests_and_they_still_exist(mutmut_settings):
     """A renamed test file would silently undo its exclusion and slow the run down again."""
     ignored = [argument.removeprefix("--ignore=") for argument in mutmut_settings["pytest_add_cli_args"]

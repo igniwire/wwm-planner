@@ -56,5 +56,10 @@ pytest_add_cli_args = [
 # (2026-12-08): a mutant 4 times slower than the rules it changed has already changed behavior.
 timeout_multiplier = 4.0
 timeout_constant = 10.0
+# Each mutant is forked from a server that only imports, not from mutmut's main process: that
+# one ran the suite, so the MILP solver's threads were started there, and a forked mutant that
+# solves again hangs. With "fork" (the default), 72 of 73 mutants of retuning.rules and
+# retuning.libraries hung until the timeout (2026-12-09) although a test kills them in 2 s.
+process_isolation = "forkserver"
 # The packaging, tool and template tests read these from the repository root.
 also_copy = ["tools/", "skill/", "template/", "LICENSE"]
