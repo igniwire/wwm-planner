@@ -35,8 +35,7 @@ command updates `docs/commands.md`.
    ask the owner.
 4. **Never change the skill's behavior without the owner's explicit approval.** Ask first, always.
 5. **Anonymity**: this project is published under the alias **igniwire** (since 2026-12-09:
-   another company is named intelliwire). The GitHub display name is igniwire; the login, and so
-   the repository URL and the noreply address, are still intelliwire until the owner renames it.
+   another company is named intelliwire; earlier commits keep that name, by the owner's choice).
    - Never write a real name, real-life handle, location or personal account anywhere: code,
      fixtures, commits, docs, screenshots, issue text.
    - Commits use the alias and the GitHub noreply address. Set them per repository (not `--global`):
