@@ -2,7 +2,7 @@
 rest of the template). Layout and formulas are in xlsx_template.py."""
 from __future__ import annotations
 
-SUMMARY_TITLE = 'Profile summary (all computed: do not type here, except the names in column A)'
+SUMMARY_TITLE = 'Profile summary (all computed: do not type here, except the names in column A and On hold)'
 DUPLICATE_PIECES_LABEL = 'Duplicate piece names'
 DIFFERENCE_TABLE_LABEL = 'Line (+ extra, − missing)'
 CALCULATED_CELL_TITLE = 'Calculated cell'
@@ -29,7 +29,8 @@ HELP_ROWS: tuple[tuple[str, str], ...] = (("What you write and what you don't",
   'Before uploading the sheet to Claude, open it and save it: that computes the Summary.'),
  ('Summary',
   "One profile per row, in priority order: pieces, lines, today's changes, what is extra and what "
-  'is missing. Everything is a formula except the names. "Check" must say OK (8 pieces and 40 '
+  'is missing. Everything is a formula except the names and On hold ("Yes" if the build is on '
+  'hold; empty or "No" if not). "Check" must say OK (8 pieces and 40 '
   'lines); below it, the duplicate-name check and the detail per line.'),
  ('Builds',
   'Each profile with its status (from Summary), its 8 pieces and its pending steps below. '

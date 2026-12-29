@@ -130,3 +130,18 @@ def proposes_no_retune(verified, name, count):
     assert result.alternatives
     assert all(a.retunes == [] for a in result.alternatives)
     assert result.best_values["possible_changes"] == count
+
+
+def report_header(verified, name):
+    return next(line for line in verified["report"].splitlines()
+                if line.startswith("## ") and f" {name}: today" in line)
+
+
+@then(parsers.parse('the report header of "{name}" ends with "{text}"'))
+def header_ends_with(verified, name, text):
+    assert report_header(verified, name).endswith(f" · {text}")
+
+
+@then(parsers.parse('the report header of "{name}" does not mention a hold'))
+def header_mentions_no_hold(verified, name):
+    assert "on hold" not in report_header(verified, name)

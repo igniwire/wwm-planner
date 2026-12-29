@@ -21,6 +21,7 @@ scenarios("../features/xlsx_adapter.feature")
 NOT_UTF8_CONSOLE = "cp850"
 STREAMS = {"output": "stdout", "errors": "stderr"}
 EXCLUDED_HEADER = "Excluded in R"
+ON_HOLD_HEADER = "On hold"
 BOX_STATES = {"ticked": True, "unticked": False, "empty": None}
 
 
@@ -98,6 +99,32 @@ def summary_counts_say(sheet, tmp_path, header, profile, text):
     header_row = row_named(tab, "Profile", first_row=1)
     tab.cell(row_named(tab, profile, header_row), header_column(tab, header, header_row)).value = text
     save(sheet, tmp_path)
+
+
+def set_on_hold(sheet, tmp_path, profile, value):
+    """The sample sheet was made before the column: add it after the last one, as a player would."""
+    tab = sheet["workbook"]["Summary"]
+    header_row = row_named(tab, "Profile", first_row=1)
+    column = max(cell.column for cell in tab[header_row] if cell.value) + 1
+    tab.cell(header_row, column).value = ON_HOLD_HEADER
+    tab.cell(row_named(tab, profile, header_row), column).value = value
+    save(sheet, tmp_path)
+
+
+@given(parsers.parse('the On hold of "{profile}" says "{text}"'))
+def on_hold_says(sheet, tmp_path, profile, text):
+    set_on_hold(sheet, tmp_path, profile, text)
+
+
+@given(parsers.parse('the On hold of "{profile}" is empty'))
+def on_hold_is_empty(sheet, tmp_path, profile):
+    set_on_hold(sheet, tmp_path, profile, None)
+
+
+@given(parsers.parse('the On hold of "{profile}" is a column the sheet lacks'))
+def no_on_hold_column(sheet, profile):
+    tab = sheet["workbook"]["Summary"]
+    assert ON_HOLD_HEADER not in [cell.value for row in tab.iter_rows() for cell in row]
 
 
 @given(parsers.parse('the {tab_name} header "{header}" says "{text}"'))
@@ -356,6 +383,12 @@ def every_guide_adds_up(read):
     profiles = inventory(read).profiles
     assert profiles
     assert all(sum(p.guide.values()) == LINES_PER_BUILD for p in profiles)
+
+
+@then(parsers.parse('the builds on hold are "{builds}"'))
+def builds_on_hold(read, builds):
+    on_hold = [profile.name for profile in inventory(read).profiles if profile.on_hold]
+    assert on_hold == ([] if builds == "none" else builds.split(", "))
 
 
 @then(parsers.parse('"{piece}" has "{recorded}" recorded as retuned out and its history is '

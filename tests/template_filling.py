@@ -12,6 +12,7 @@ from wwm_planner.domain.inventory import Inventory
 # Fixed places in the template (the reader finds columns by header; Claude writes by place).
 FIRST_DATA_ROW = 2
 SUMMARY_FIRST_ROW = 4
+SUMMARY_ON_HOLD_COLUMN = 8
 # Profile slots in the template: Summary A4:A11 hold example names the player replaces.
 PROFILE_SLOTS = 8
 GUIDES_FIRST_PROFILE_COLUMN = 2
@@ -42,6 +43,8 @@ def fill_template(inventory: Inventory, path: Path, template: Path = TEMPLATE) -
         summary.cell(SUMMARY_FIRST_ROW + offset, 1).value = None
     for offset, profile in enumerate(inventory.profiles):
         summary.cell(SUMMARY_FIRST_ROW + offset, 1).value = profile.name
+        if profile.on_hold:
+            summary.cell(SUMMARY_FIRST_ROW + offset, SUMMARY_ON_HOLD_COLUMN).value = "Yes"
         for line, count in profile.guide.items():
             guides.cell(guide_rows[line], GUIDES_FIRST_PROFILE_COLUMN + offset).value = count
     for row, piece in enumerate(inventory.pieces.values(), start=FIRST_DATA_ROW):

@@ -4,8 +4,9 @@ The sheet is the English template (template/wwm-builds-sheet.xlsx), which Claude
 whatever the player brings; its tab names, headers and values are mapped to the domain only here.
 
 Tabs used:
-- Summary: the profiles in priority order (column "Profile") and, for the oracle test, the
-  changes, extra and missing lines the sheet computes.
+- Summary: the profiles in priority order (column "Profile"), optionally which ones are on hold
+  (column "On hold") and, for the oracle test, the changes, extra and missing lines the sheet
+  computes.
 - Inventory: one row per piece. Columns by header: Piece, Slot, Relay, Line 1..5, Line R, one
   checkbox column per profile and, optionally, "Excluded in R" (what already rolled on the R
   line, comma-separated; "none" when nothing else did; empty or "?" when the history is
@@ -44,6 +45,7 @@ from wwm_planner.domain.slots import ARMOR_SLOTS
 SUMMARY_TAB, INVENTORY_TAB, GUIDES_TAB = "Summary", "Inventory", "Guides"
 PROFILE_HEADER = "Profile"
 CHANGES_HEADER, EXTRA_HEADER, MISSING_HEADER = "Changes today", "Extra", "Missing"
+ON_HOLD_HEADER = "On hold"
 PIECE_HEADER, SLOT_HEADER, RELAY_HEADER = "Piece", "Slot", "Relay"
 LINE_HEADERS: tuple[str, ...] = tuple(f"Line {number}" for number in range(1, LINES_PER_PIECE + 1))
 RETUNED_LINE_HEADER = "Line R"
@@ -55,6 +57,9 @@ RELAYED_VALUE = "Yes"
 # Every value the Relay dropdown offers; any other value stops the reading, because a relayed
 # piece read as not relayed would get retunes the game refuses.
 RELAY_VALUES: tuple[str, ...] = ("Yes", "No", "Origin")
+ON_HOLD_VALUE = "Yes"
+# Every value the On hold dropdown offers; empty is "No", and any other value stops the reading.
+ON_HOLD_VALUES: tuple[str, ...] = (ON_HOLD_VALUE, "No")
 
 # The Catalog tab: the slots and the lines the sheet knows, each with its kind. The armor slots
 # and the base lines are fixed by the game; the weapons and the godstats grow with patches.
@@ -83,11 +88,13 @@ FIRST_DATA_ROW = 2
 
 @dataclass(frozen=True)
 class SummaryRow:
-    """What the sheet's summary tab computes for one profile (None when the column is absent)."""
+    """What the sheet's summary tab computes for one profile (None when the column is absent),
+    and whether the player put the build on hold there."""
 
     changes: int | None
     extra: Mapping[str, int] | None
     missing: Mapping[str, int] | None
+    on_hold: bool = False
 
 
 def parse_counts(text: Any, tab_name: str) -> dict[str, int]:
@@ -109,14 +116,16 @@ class XlsxRepository(InventoryRepository):
         self._path = path
 
     def load(self) -> Inventory:
-        names = list(self._summary_rows)
+        rows = self._summary_rows
+        names = list(rows)
         guides = self._guides(names)
         pieces, equipped = self._inventory(names)
-        return Inventory(pieces, tuple(Profile(name, guides[name], tuple(equipped[name]))
+        return Inventory(pieces, tuple(Profile(name, guides[name], tuple(equipped[name]),
+                                               rows[name].on_hold)
                                        for name in names), self._catalog)
 
     def summary(self) -> Mapping[str, SummaryRow]:
-        """Profile name -> what the summary tab computes; used by the oracle test."""
+        """Profile name -> its row of the summary tab; used by the oracle test."""
         return MappingProxyType(self._summary_rows)
 
     @cached_property
@@ -155,7 +164,8 @@ class XlsxRepository(InventoryRepository):
 
     @cached_property
     def _summary_rows(self) -> dict[str, SummaryRow]:
-        """Read once: load() takes the profile names, summary() the computed values."""
+        """Read once: load() takes the profile names and which are on hold, summary() the
+        computed values."""
         tab = self._tab(SUMMARY_TAB)
         header_row = _find_header_row(tab, PROFILE_HEADER)
         headers = _headers(tab, header_row)
@@ -168,7 +178,8 @@ class XlsxRepository(InventoryRepository):
             rows[name] = SummaryRow(
                 changes=_cell(tab, row, headers, CHANGES_HEADER),
                 extra=_counts_or_none(tab, row, headers, EXTRA_HEADER),
-                missing=_counts_or_none(tab, row, headers, MISSING_HEADER))
+                missing=_counts_or_none(tab, row, headers, MISSING_HEADER),
+                on_hold=_on_hold(name, _cell(tab, row, headers, ON_HOLD_HEADER)))
             row += 1
         if not rows:
             raise DataError(f"The {SUMMARY_TAB} tab has no profiles")
@@ -308,6 +319,16 @@ def _relay(name: str, value: Any) -> str:
         raise DataError(f"{name}: {RELAY_HEADER} says '{text}' "
                         f"(must be {', '.join(RELAY_VALUES[:-1])} or {RELAY_VALUES[-1]})")
     return text
+
+
+def _on_hold(profile: str, value: Any) -> bool:
+    """Whether the player put the build on hold. Without the column, or with the cell empty, the
+    build is active."""
+    text = str(value if value is not None else "").strip()
+    if text and text not in ON_HOLD_VALUES:
+        raise DataError(f"{profile}: {ON_HOLD_HEADER} says '{text}' "
+                        f"(must be {' or '.join(ON_HOLD_VALUES)}, or empty)")
+    return text == ON_HOLD_VALUE
 
 
 def _box_is_ticked(piece: str, profile: str, value: Any) -> bool:

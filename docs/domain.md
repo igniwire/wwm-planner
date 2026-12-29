@@ -70,7 +70,6 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
   path Max.
 - Set bonuses that add or remove Crit or Precision are not modeled: the player adjusts the
   guide in the sheet (`SKILL.md`, "Sets").
-- `on_hold` lives on `Profile`, but no sheet column sets it yet; only tests use it.
 - The sheet's `Catalog` tab gives the catalog (`adapters.md`); a sheet without it, and every
   inventory built in code, uses `DEFAULT_CATALOG`.
 - `Catalog.origin_only` is the expectation of the retune tests, not used by production code: no

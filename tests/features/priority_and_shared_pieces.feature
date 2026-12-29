@@ -48,3 +48,5 @@ Feature: Priority and shared pieces
     And the priority is "Damage, Support"
     When the builds are verified
     Then no alternative of "Damage" retunes and the best needs 1 possible change
+    And the report header of "Damage" ends with "on hold: no retunes proposed"
+    And the report header of "Support" does not mention a hold

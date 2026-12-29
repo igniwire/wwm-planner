@@ -101,9 +101,10 @@ class ReportPresenter:
 
     def _profile_lines(self, result: ProfileResult, numbers: Mapping[str, int]) -> list[str]:
         best = result.best_values
+        hold = " · on hold: no retunes proposed" if result.on_hold else ""
         lines = [f"## {result.priority}. {result.profile_name}: today {result.current_changes} "
                  f"→ possible {best['possible_changes']} · "
-                 f"guaranteed {best['guaranteed_changes']}"]
+                 f"guaranteed {best['guaranteed_changes']}{hold}"]
         for letter, alternative in zip(ascii_uppercase, result.alternatives, strict=False):
             lines += self._alternative_lines(letter, alternative, numbers)
         lines += [f"{INDENT}best on {DIMENSION_NAMES[dimension]}: see alternative not shown"

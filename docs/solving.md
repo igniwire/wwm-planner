@@ -76,7 +76,8 @@ On the rev 181 sample sheet the eight profiles take about 4 seconds.
 - `possible_changes <= guaranteed_changes` for every non-dominated alternative.
 - "No more options" means the solver proved it (infeasible). Any other end without a solution (a
   limit, numerical difficulties) raises `SolverError`: no option is hidden without a word.
-- A profile `on_hold` gets only the pieces as they are.
+- A profile `on_hold` gets only the pieces as they are (swaps included); its pieces stay available
+  to the others, whose retunes still show their effect on it.
 - Tie-break between equal scores, in order: no retune that makes another profile worse
   (`HARMFUL_RETUNE_EXTRA_COST`), no flagged outcome (`FLAGGED_OUTCOME_EXTRA_COST`), no retune
   (`RETUNE_COST`), retunes that also improve another profile (`NO_IMPROVEMENT_TO_OTHERS_COST`).

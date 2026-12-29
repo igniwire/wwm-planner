@@ -18,6 +18,25 @@ Feature: Resizing the sheet
       | 8     |
       | 12    |
 
+  @R-SHEET-01 @R-VER-02
+  Scenario Outline: Resizing keeps the builds on hold
+    Given the sheet marks "Healer PvP" and "Wings PvP" on hold
+    When the sheet is resized to <slots> profile slots
+    Then the resized sheet holds the same player data
+    And the resized sheet has "Healer PvP" and "Wings PvP" on hold
+
+    Examples:
+      | slots |
+      | 8     |
+      | 12    |
+
+  @R-SHEET-01 @R-VER-02
+  Scenario: A sheet made before the On hold column gets it, with every build active
+    Given the sheet has no On hold column
+    When the sheet is resized to 8 profile slots
+    Then the resized sheet has the On hold column, with no build on hold
+    And the resized sheet holds the same player data
+
   @R-SHEET-01
   Scenario: A sheet shrinks to the profiles it uses: the unticked boxes of the slots that go are not data
     Given the sheet uses only its first 5 profiles

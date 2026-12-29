@@ -26,7 +26,7 @@ LAYOUT = {
     "tabs": {"Summary": READ_TAB, "Builds": READ_TAB, "Inventory": INPUT_TAB, "Steps": INPUT_TAB,
              "History": INPUT_TAB, "Comparison": READ_TAB, "Guides": INPUT_TAB,
              "Catalog": INPUT_TAB, "How to use": HELP_TAB},
-    "inputs": {"Inventory": "A2:U303", "Guides": "B2:I31", "History": "A2:I200",
+    "inputs": {"Summary": "H4:H11", "Inventory": "A2:U303", "Guides": "B2:I31", "History": "A2:I200",
                "Steps": ("A2:B129", "D2:J129"),
                # Below the game's own rows: where the player adds weapons and godstats.
                "Catalog": ("A8:B100", "D23:E100")},
@@ -134,3 +134,11 @@ def test_the_games_own_catalog_values_are_light_grey_and_refuse_typing(template)
             assert cell.value is not None, f"{tab}!{cell.coordinate}"
             assert cell.fill.fgColor.rgb == CALCULATED_FILL, f"{tab}!{cell.coordinate}"
             assert guarded(workbook[tab], cell.coordinate), f"{tab}!{cell.coordinate}"
+
+
+def test_on_hold_offers_yes_and_no_for_every_profile_slot(template):
+    _, workbook = template
+    offered = {str(area): validation.formula1
+               for validation in workbook["Summary"].data_validations.dataValidation
+               if validation.type == "list" for area in validation.sqref.ranges}
+    assert offered == {"H4:H11": '"Yes,No"'}

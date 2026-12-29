@@ -184,7 +184,8 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 | Every profile is solved against the whole inventory; no piece is locked | EC |
 | An alternative that changes a shared piece states every other profile's change (a → b) | DT |
 | Priority appears in the report as information and never removes an alternative | EC |
-| A build on hold gets no retunes of its own | EC |
+| A build on hold gets no retunes of its own, and its report header says so | EC |
+| `On hold` in the Summary: `Yes`, `No`, empty, no column; any other value stops the reading; a resize keeps it | DT |
 
 ### report_content.feature
 

@@ -31,6 +31,7 @@ Feature: Reading the exported sheet
       | row | text                                                                           |
       | 3   | Profile (in priority order)                                                    |
       | 1   | Profile summary (all computed: do not type here, except the names in column A) |
+      | 1   | Profile summary (all computed: do not type here, except the names in column A and On hold) |
       | 1   | Profiles of the sheet                                                          |
 
   @R-VER-01a
@@ -99,6 +100,30 @@ Feature: Reading the exported sheet
     Given the profile "Wings PvP" is removed from the Summary, the Guides and the Inventory
     When the sheet is read
     Then the profiles are "Jade PvE, Jade PvP, Healer PvP, Healer PvE, Tanque PvE, Wings PvE, Tanque PvP"
+
+  @R-VER-02
+  Scenario Outline: Only "Yes" in the Summary column "On hold" puts a build on hold
+    Given the On hold of "Wings PvP" <cell>
+    When the sheet is read
+    Then the builds on hold are "<builds>"
+
+    Examples:
+      | cell                        | builds    |
+      | says "Yes"                  | Wings PvP |
+      | says "No"                   | none      |
+      | is empty                    | none      |
+      | is a column the sheet lacks | none      |
+
+  @R-VER-02 @R-VER-01a
+  Scenario Outline: An On hold the dropdown does not offer stops the reading
+    Given the On hold of "Wings PvP" says "<value>"
+    When the sheet is read
+    Then the reading stops with "Wings PvP: On hold says '<value>' (must be Yes or No, or empty)"
+
+    Examples:
+      | value |
+      | yes   |
+      | x     |
 
   @R-VER-01a
   Scenario Outline: A file that is not the exported sheet stops with what to fix

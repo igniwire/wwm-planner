@@ -30,6 +30,7 @@ from wwm_planner.adapters.xlsx_template import (COMPARISON_TAB, HISTORY_TAB, STE
                                                 INVENTORY_FIRST_PROFILE_COLUMN,
                                                 INVENTORY_HEADERS_AFTER_PROFILES,
                                                 ORIGIN_ONLY_HEADER, SUMMARY_FIRST_PROFILE_ROW,
+                                                SUMMARY_ON_HOLD_COLUMN,
                                                 TAB_ORDER, TEMPLATE_GODSTATS, TEMPLATE_WEAPONS, SheetLayout,
                                                 build_workbook, example_profiles)
 from wwm_planner.domain.errors import DataError
@@ -104,7 +105,8 @@ class _Mapping:
 
     def _summary(self, row: int, column: int) -> Position | None:
         index = self._profile_index(row - SUMMARY_FIRST_PROFILE_ROW)
-        return (row, column) if column == 1 and index is not None else None
+        players = column in (1, SUMMARY_ON_HOLD_COLUMN)    # the name and On hold
+        return (row, column) if players and index is not None else None
 
     def _comparison(self, row: int, column: int) -> Position | None:
         return COMPARISON_PROFILE if (row, column) == COMPARISON_PROFILE else None

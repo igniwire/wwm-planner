@@ -26,7 +26,7 @@ wherever another profile is named); inside, the alternatives lettered A, B, C…
 conflicts:
 
 ```
-## <n>. <profile>: today <n> → possible <best possible> · guaranteed <best guaranteed>
+## <n>. <profile>: today <n> → possible <best possible> · guaranteed <best guaranteed>[ · on hold: no retunes proposed]
    A. possible <n> · guaranteed <n> · moved <n> · godstats lost <n> · Crit/Precision short <n> · added to others <n> · flagged retunes <n>
       best on: <dimensions | every dimension>
       Crit short by <n> · loses <n> <line> (godstat)
@@ -45,7 +45,8 @@ conflicts:
 The score line always shows every dimension. "if the retunes roll:" appears only when the
 alternative has retunes.
 
-Lines after the header appear only when they apply.
+Lines after the header appear only when they apply. A build on hold says so in its header, so a
+report with no retunes for it is not read as "there are none".
 
 ## Invariants
 

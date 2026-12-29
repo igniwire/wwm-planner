@@ -3,6 +3,7 @@ filled into the template. The resized sheet is compared by place, without a reca
 LibreOffice test reads a recalculated one)."""
 import shlex
 import zipfile
+from dataclasses import replace
 
 import openpyxl
 import pytest
@@ -25,6 +26,7 @@ scenarios("../features/sheet_resize.feature")
 
 CATALOG_LISTS = {"Slot": CATALOG_SLOT_COLUMN, "Line": CATALOG_LINE_COLUMN}
 FIRST_PIECE_ROW = 2
+SUMMARY_HEADER_ROW, ON_HOLD_COLUMN = 3, 8
 
 
 @pytest.fixture
@@ -78,7 +80,9 @@ def player_data(path):
     def rows(tab, skip=()):
         return [tuple(cell.value for cell in row if cell.column not in skip)
                 for row in workbook[tab].iter_rows(min_row=2) if any(c.value for c in row)]
-    return {"profiles": profiles, "guides": guide, "pieces": pieces,
+    on_hold = {name: summary.cell(SUMMARY_FIRST_PROFILE_ROW + index, ON_HOLD_COLUMN).value
+               for index, name in enumerate(names) if name}
+    return {"profiles": profiles, "on_hold": on_hold, "guides": guide, "pieces": pieces,
             "steps": rows("Steps", skip={3}), "history": rows("History"),
             "compared": workbook["Comparison"]["B1"].value}
 
@@ -95,6 +99,22 @@ def fewer_profiles(sheet, count):
     sample = XlsxRepository(FIXTURE).load()
     fill_template(Inventory(sample.pieces, sample.profiles[:count]), sheet["path"])
     sheet["before"] = player_data(sheet["path"])
+
+
+@given(parsers.parse('the sheet marks "{first}" and "{second}" on hold'))
+def marks_on_hold(sheet, first, second):
+    sample = XlsxRepository(FIXTURE).load()
+    fill_template(Inventory(sample.pieces, tuple(replace(profile, on_hold=profile.name in (first, second))
+                                                 for profile in sample.profiles)), sheet["path"])
+    sheet["before"] = player_data(sheet["path"])
+
+
+@given("the sheet has no On hold column")
+def no_on_hold_column(sheet):
+    def change(workbook):
+        for row in range(SUMMARY_HEADER_ROW, SUMMARY_FIRST_PROFILE_ROW + 8):
+            workbook["Summary"].cell(row, ON_HOLD_COLUMN).value = None
+    edit(sheet, change)
 
 
 @given("nothing changes")
@@ -304,3 +324,16 @@ def nothing_written(sheet):
 def exits_with(sheet, code, start):
     assert sheet["exit"] == code
     assert any(line.startswith(start) for line in sheet["printed"].splitlines()), sheet["printed"]
+
+
+@then(parsers.parse('the resized sheet has "{first}" and "{second}" on hold'))
+def resized_keeps_on_hold(sheet, first, second):
+    marks = player_data(sheet["output"])["on_hold"]
+    assert {name for name, value in marks.items() if value == "Yes"} == {first, second}
+
+
+@then("the resized sheet has the On hold column, with no build on hold")
+def resized_has_the_column(sheet):
+    summary = openpyxl.load_workbook(sheet["output"])["Summary"]
+    assert summary.cell(SUMMARY_HEADER_ROW, ON_HOLD_COLUMN).value == "On hold"
+    assert not any(player_data(sheet["output"])["on_hold"].values())

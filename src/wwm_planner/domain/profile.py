@@ -12,7 +12,7 @@ class Profile:
 
     guide: how many of each line the build wants (guide row -> count).
     equipped: names of the pieces marked for this build today.
-    on_hold: the build is waiting; no retunes are proposed for it.
+    on_hold: the build is waiting (Summary column "On hold"); no retunes are proposed for it.
 
     A PvP profile is a profile like any other: its guide is the player's (SKILL.md, "Perfiles PvE
     y PvP"); nothing is derived from another profile.

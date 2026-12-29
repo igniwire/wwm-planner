@@ -21,8 +21,8 @@ from wwm_planner.adapters import sheet_texts as texts
 from wwm_planner.adapters.xlsx_repository import (
     ARMOR_KIND, BASE_KIND, CATALOG_LINE_HEADER, CATALOG_TAB, CHANGES_HEADER, EXTRA_HEADER,
     GODSTAT_KIND, GUIDE_TOTAL_ROW, GUIDES_TAB, INVENTORY_TAB, KIND_HEADER, LINE_HEADERS,
-    MISSING_HEADER, PIECE_HEADER, RELAY_HEADER, RETUNED_LINE_HEADER, SLOT_HEADER, SUMMARY_TAB,
-    WEAPON_KIND)
+    MISSING_HEADER, ON_HOLD_HEADER, ON_HOLD_VALUES, PIECE_HEADER, RELAY_HEADER,
+    RETUNED_LINE_HEADER, SLOT_HEADER, SUMMARY_TAB, WEAPON_KIND)
 from wwm_planner.domain.lines import (COUNT_AS, LINES_PER_BUILD, MAX_FORMLESS_OR_STONESPLIT,
                                       ORIGIN_ONLY_BASE_LINES)
 from wwm_planner.domain.slots import ARMOR_SLOTS, PIECES_PER_BUILD
@@ -36,7 +36,7 @@ TAB_ORDER = (SUMMARY_TAB, BUILDS_TAB, INVENTORY_TAB, STEPS_TAB, HISTORY_TAB, COM
 
 PROFILE_COLUMN_HEADER = "Profile (in priority order)"
 SUMMARY_HEADERS = (PROFILE_COLUMN_HEADER, "Pieces", "Lines", CHANGES_HEADER, EXTRA_HEADER,
-                   MISSING_HEADER, "Check")
+                   MISSING_HEADER, "Check", ON_HOLD_HEADER)
 IN_GAME_NAME_HEADER, NOTES_HEADER = "In-game name", "Notes"
 STATUS_HEADER = "Status"
 INVENTORY_HEADERS_BEFORE_PROFILES = (PIECE_HEADER, SLOT_HEADER, "Tier", RELAY_HEADER,
@@ -113,6 +113,7 @@ EXCEL_FORMULA_LIMIT = 8192
 # --- Positions ------------------------------------------------------------------------------
 
 SUMMARY_FIRST_PROFILE_ROW = 4
+SUMMARY_ON_HOLD_COLUMN = SUMMARY_HEADERS.index(ON_HOLD_HEADER) + 1
 INVENTORY_FIRST_PROFILE_COLUMN = len(INVENTORY_HEADERS_BEFORE_PROFILES) + 1
 GUIDES_FIRST_PROFILE_COLUMN = 2
 COMPARISON_FIRST_LINE_ROW = 8
@@ -411,6 +412,13 @@ def _summary(sheet: Worksheet, references: References) -> None:
         tab.calc(row, 7, f'=IF({profile}="","",IF(AND(B{row}={PIECES_PER_BUILD},'
                          f'C{row}={LINES_PER_BUILD}),"OK","Check: "&B{row}&" pieces and "&C{row}'
                          f'&" lines (must be {PIECES_PER_BUILD} and {LINES_PER_BUILD})"))')
+        tab.write(row, SUMMARY_ON_HOLD_COLUMN, None, PLAIN)
+    on_hold = column(SUMMARY_ON_HOLD_COLUMN)
+    validation = DataValidation(type="list", formula1=f'"{",".join(ON_HOLD_VALUES)}"',
+                                allow_blank=True)
+    validation.sqref = (f"{on_hold}{SUMMARY_FIRST_PROFILE_ROW}:"
+                        f"{on_hold}{references.last_profile_row}")
+    sheet.add_data_validation(validation)
     duplicate_row = references.summary_duplicate_row
     names = references.inventory_column(1)
     tab.write(duplicate_row, 1, texts.DUPLICATE_PIECES_LABEL, PLAIN)
