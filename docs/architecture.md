@@ -88,9 +88,10 @@ Every command (tests, coverage, mutation, tools, CI, releases) is in [commands.m
 `site/` is the public page, <https://igniwire.github.io/wwm-planner/>: static HTML and CSS with no
 build step, `index.html` in English and `es/index.html` in Spanish, sharing `site/assets/` (icons,
 the share images `og-en.png` / `og-es.png`, and the fonts as `woff2` with their OFL licenses, so
-the page loads nothing from other sites). The only script file is `site/assets/wwm-install.js`, the
-animated install steps (`<wwm-install>`, both languages, no dependencies): it stops off screen, has a
-pause button, waits for Play under `prefers-reduced-motion`, and without JavaScript the page hides it.
+the page loads nothing from other sites). The only script files are two animations in
+`site/assets/` (both languages, no dependencies): `wwm-install.js` (`<wwm-install>`, the install steps)
+and `wwm-inventory.js` (`<wwm-inventory>`, loading the inventory from a video). They stop off screen,
+have a pause button, wait for Play under `prefers-reduced-motion`, and without JavaScript the page hides them.
 Two short inline scripts choose the language: the main address opens `es/` when the browser's first
 language is Spanish, and the language picked with EN/ES (kept in `localStorage`) wins. `es/` never
 redirects, so a link to it opens in Spanish for everyone. Its design, colors and texts come from the designer: a

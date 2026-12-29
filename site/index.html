@@ -99,7 +99,7 @@ html:not(.js) .anim{display:none}
 <p style="margin:28px 0 0;padding-left:16px;border-left:2px solid #EEF1F4;color:#EEF1F4">Retunes and relays can’t be undone. <span style="color:#A3AAB4">The tool explains your options; the in-game preview always has the final word.</span></p>
 <ol style="list-style:none;margin:32px 0 48px;padding:0;display:flex;flex-direction:column;gap:20px">
 
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">01</span><div><p style="margin:0;font-weight:500">Bring your data</p><p style="margin:2px 0 0;color:#A3AAB4">Your own sheet, a list, or screenshots and phone photos of each piece.</p></div></li>
+<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">01</span><div><p style="margin:0;font-weight:500">Bring your data</p><p style="margin:2px 0 0;color:#A3AAB4">Your own sheet, a list, a video of your inventory, or screenshots and phone photos of each piece.</p></div></li>
 
 <li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">02</span><div><p style="margin:0;font-weight:500">Check the sheet against the game</p><p style="margin:2px 0 0;color:#A3AAB4">Confirm that every piece, build and guide is right.</p></div></li>
 
@@ -108,6 +108,8 @@ html:not(.js) .anim{display:none}
 <li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">04</span><div><p style="margin:0;font-weight:500">Follow the steps</p><p style="margin:2px 0 0;color:#A3AAB4">Tell Claude how each retune went and it updates the sheet.</p></div></li>
 
 </ol>
+<div class="anim" style="margin:0 0 48px"><p style="margin:0 0 16px;font-weight:500">Lots of pieces? Record a video</p>
+<wwm-inventory></wwm-inventory></div>
 <p class="lbl" style="margin-bottom:4px">THINGS YOU CAN SAY</p>
 <p style="margin:0 0 8px;font-size:14px;color:#A3AAB4">Any wording works. These are just examples.</p>
 <div>
@@ -130,6 +132,10 @@ html:not(.js) .anim{display:none}
 
 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
 <span style="color:#A3AAB4">Add a piece</span><span class="mono" style="font-size:14px;color:#EEF1F4">“New piece” + photo</span>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
+<span style="color:#A3AAB4">Add many pieces</span><span class="mono" style="font-size:14px;color:#EEF1F4">“Load the pieces in this video” + video</span>
 </div>
 
 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
@@ -180,6 +186,7 @@ html:not(.js) .anim{display:none}
 </div></footer>
 </div>
 <script src="assets/wwm-install.js" defer></script>
+<script src="assets/wwm-inventory.js" defer></script>
 <script>
 /* The language picked here wins over the browser's on the next visit. */
 for (const link of document.querySelectorAll('nav a')) for (const event of ['click', 'auxclick'])

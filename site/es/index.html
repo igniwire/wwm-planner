@@ -86,7 +86,7 @@ html:not(.js) .anim{display:none}
 <p style="margin:28px 0 0;padding-left:16px;border-left:2px solid #EEF1F4;color:#EEF1F4">Los retuneos y relays no se pueden deshacer. <span style="color:#A3AAB4">La herramienta explica las opciones; la vista previa del juego siempre manda.</span></p>
 <ol style="list-style:none;margin:32px 0 48px;padding:0;display:flex;flex-direction:column;gap:20px">
 
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">01</span><div><p style="margin:0;font-weight:500">Trae tus datos</p><p style="margin:2px 0 0;color:#A3AAB4">Tu hoja, una lista, o capturas y fotos de cada pieza.</p></div></li>
+<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">01</span><div><p style="margin:0;font-weight:500">Trae tus datos</p><p style="margin:2px 0 0;color:#A3AAB4">Tu hoja, una lista, un video de tu inventario, o capturas y fotos de cada pieza.</p></div></li>
 
 <li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">02</span><div><p style="margin:0;font-weight:500">Revisa la hoja contra el juego</p><p style="margin:2px 0 0;color:#A3AAB4">Confirma que cada pieza, build y guía está bien.</p></div></li>
 
@@ -95,6 +95,8 @@ html:not(.js) .anim{display:none}
 <li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">04</span><div><p style="margin:0;font-weight:500">Sigue los pasos</p><p style="margin:2px 0 0;color:#A3AAB4">Cuéntale a Claude cómo salió cada retuneo y él actualiza la hoja.</p></div></li>
 
 </ol>
+<div class="anim" style="margin:0 0 48px"><p style="margin:0 0 16px;font-weight:500">¿Muchas piezas? Graba un video</p>
+<wwm-inventory></wwm-inventory></div>
 <p class="lbl" style="margin-bottom:4px">COSAS QUE PUEDES DECIR</p>
 <p style="margin:0 0 8px;font-size:14px;color:#A3AAB4">Cualquier forma de decirlo funciona. Son solo ejemplos.</p>
 <div>
@@ -117,6 +119,10 @@ html:not(.js) .anim{display:none}
 
 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
 <span style="color:#A3AAB4">Cargar una pieza</span><span class="mono" style="font-size:14px;color:#EEF1F4">«Pieza nueva» + foto</span>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
+<span style="color:#A3AAB4">Cargar muchas piezas</span><span class="mono" style="font-size:14px;color:#EEF1F4">«Carga las piezas de este video» + video</span>
 </div>
 
 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
@@ -167,6 +173,7 @@ html:not(.js) .anim{display:none}
 </div></footer>
 </div>
 <script src="../assets/wwm-install.js" defer></script>
+<script src="../assets/wwm-inventory.js" defer></script>
 <script>
 /* The language picked here wins over the browser's on the next visit. */
 for (const link of document.querySelectorAll('nav a')) for (const event of ['click', 'auxclick'])
