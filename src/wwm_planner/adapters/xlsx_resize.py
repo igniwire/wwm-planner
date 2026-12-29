@@ -7,7 +7,8 @@ the resize stops and names it: a profile that does not fit, a guide count for a 
 Catalog no longer lists, a value outside the cells the sheet keeps. Text the template owns
 (headers, help) comes from the current template; where the player's copy said something else,
 the result lists it. Formulas are never copied: the new sheet has its own, which need a
-recalculation before the sheet can be read.
+recalculation before the sheet can be read. A formula the player wrote stops the resize too,
+except the =TRUE() and =FALSE() LibreOffice saves the boxes as.
 """
 from __future__ import annotations
 
@@ -39,6 +40,7 @@ from wwm_planner.domain.errors import DataError
 # The hidden tab of sheets made before the Catalog tab: its lists are the template's.
 OLD_DROPDOWN_TAB = "Dropdown options"
 COMPARISON_PROFILE = (1, 2)    # Comparison B1: the profile the player compares
+BOX_FORMULAS = {"=TRUE()": True, "=FALSE()": False}
 # How many cells a "would be lost" message names before "and N more".
 CELLS_NAMED = 10
 
@@ -237,6 +239,11 @@ def _is_formula(value: Any) -> bool:
     return isinstance(value, ArrayFormula) or (isinstance(value, str) and value.startswith("="))
 
 
+def _written_value(value: Any) -> Any:
+    """What the player wrote. LibreOffice saves a ticked box as the formula =TRUE()."""
+    return BOX_FORMULAS.get(value, value) if isinstance(value, str) else value
+
+
 def _copy_player_cells(workbook: Workbook, old_blank: Workbook, rebuilt: Workbook,
                        mapping: _Mapping) -> list[str]:
     """Copy every cell the player wrote; return the template texts replaced. Stops, before
@@ -251,9 +258,9 @@ def _copy_player_cells(workbook: Workbook, old_blank: Workbook, rebuilt: Workboo
         blank = (rebuilt if tab == CATALOG_TAB else old_blank)[tab]
         for row in workbook[tab].iter_rows():
             for cell in row:
-                value = cell.value
+                value = _written_value(cell.value)
                 # An unticked box is the same as an empty one.
-                if value is None or value is False or _is_formula(value):
+                if value is None or value is False:
                     continue
                 if (tab, (cell.row, cell.column)) == (SUMMARY_TAB, SHEET_VERSION_CELL) \
                         and read_version(value):
@@ -262,6 +269,11 @@ def _copy_player_cells(workbook: Workbook, old_blank: Workbook, rebuilt: Workboo
                                                                          cell.column)
                 template_value = blank.cell(cell.row, cell.column).value
                 place = f"{tab}!{cell.coordinate}"
+                if _is_formula(value):
+                    # The template's formulas are rebuilt; one the player wrote has no copy.
+                    if tab != CATALOG_TAB and not _is_formula(template_value):
+                        lost.append(place)
+                    continue
                 if template_value is not None and not mapping.always_copied(
                         tab, cell.row, cell.column):
                     if value != template_value and not _is_formula(template_value):

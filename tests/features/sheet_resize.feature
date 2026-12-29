@@ -38,6 +38,17 @@ Feature: Resizing the sheet
     And the resized sheet holds the same player data
 
   @R-SHEET-01
+  Scenario Outline: Boxes saved by LibreOffice, which writes them as formulas, are kept
+    Given the boxes are saved as the formulas "=TRUE()" and "=FALSE()"
+    When the sheet is resized to <slots> profile slots
+    Then the resized sheet holds the same player data
+
+    Examples:
+      | slots |
+      | 8     |
+      | 12    |
+
+  @R-SHEET-01
   Scenario: A sheet shrinks to the profiles it uses: the unticked boxes of the slots that go are not data
     Given the sheet uses only its first 5 profiles
     When the sheet is resized to 5 profile slots
@@ -103,6 +114,7 @@ Feature: Resizing the sheet
       | nothing changes                                     | 6     | 6 profile slots cannot hold the 8 profiles of the sheet (Jade PvE, Jade PvP, Healer PvP, Healer PvE, Tanque PvE, Wings PvE, Tanque PvP, Wings PvP): ask for at least 8                     |
       | the Builds cell K5 says "my note"                   | 8     | These cells have no place in the resized sheet and would be lost: Builds!K5. Move what they hold (to Notes, or to a profile slot the new sheet has), or ask for more profile slots, then resize |
       | the Catalog tab no longer lists the Line "Vs. Player" | 8   | These cells have no place in the resized sheet and would be lost: Guides!C24, Guides!D24, Guides!H24, Guides!I24. Move what they hold (to Notes, or to a profile slot the new sheet has), or ask for more profile slots, then resize |
+      | the Inventory cell B2 says "=B3"                    | 8     | These cells have no place in the resized sheet and would be lost: Inventory!B2. Move what they hold (to Notes, or to a profile slot the new sheet has), or ask for more profile slots, then resize |
       | the sheet has a tab "Notes"                         | 8     | The template has no Notes tab: move what it holds to Notes, or keep a copy of the sheet, then remove the tab and resize                                                                     |
       | the Builds cell A3 says "Jade PvE"                  | 8     | These cells have no place in the resized sheet and would be lost: Builds!A3. Move what they hold (to Notes, or to a profile slot the new sheet has), or ask for more profile slots, then resize |
       | the sheet has no Steps tab                          | 8     | The sheet has no Steps tab: it is not the template                                                                                                                                          |

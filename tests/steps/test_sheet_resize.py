@@ -110,6 +110,17 @@ def marks_on_hold(sheet, first, second):
     sheet["before"] = player_data(sheet["path"])
 
 
+@given('the boxes are saved as the formulas "=TRUE()" and "=FALSE()"')
+def boxes_as_formulas(sheet):
+    def change(workbook):
+        inventory = workbook["Inventory"]
+        for row in inventory.iter_rows(min_row=FIRST_PIECE_ROW, min_col=INVENTORY_FIRST_PROFILE_COLUMN,
+                                       max_col=INVENTORY_FIRST_PROFILE_COLUMN + profile_slots(workbook) - 1):
+            for cell in row:
+                cell.value = "=TRUE()" if cell.value is True else "=FALSE()"
+    edit(sheet, change)
+
+
 @given("the sheet has no On hold column")
 def no_on_hold_column(sheet):
     def change(workbook):
@@ -179,7 +190,7 @@ def old_sheet(sheet):
     sheet["before"] = player_data(sheet["path"])
 
 
-@given(parsers.re(r'the (?P<tab>How to use|Builds|Guides|Summary) cell (?P<cell>[A-Z]+\d+) says '
+@given(parsers.re(r'the (?P<tab>How to use|Builds|Guides|Summary|Inventory) cell (?P<cell>[A-Z]+\d+) says '
                   r'"(?P<text>[^"]+)"$'))
 def cell_says(sheet, tab, cell, text):
     edit(sheet, lambda workbook: workbook[tab].__setitem__(cell, text))

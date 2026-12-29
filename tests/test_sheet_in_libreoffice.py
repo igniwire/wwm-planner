@@ -291,7 +291,8 @@ def test_a_resized_sheet_reads_and_counts_like_the_sheet_it_came_from(libreoffic
     soffice, uno_python = libreoffice
     _, _, _, original = recalculated
     resized, output = tmp_path / "resized.xlsx", tmp_path / "resized-recalculated.xlsx"
-    resize_sheet(str(original.parent / "filled.xlsx"), str(resized), RESIZED_SLOTS)
+    # The recalculated sheet, as Claude has it: LibreOffice saved its boxes as =TRUE() formulas.
+    resize_sheet(str(original), str(resized), RESIZED_SLOTS)
     subprocess.run([uno_python, str(RECALCULATE_SCRIPT), soffice, str(resized), str(output)],
                    check=True, timeout=RECALCULATE_SECONDS)
     values, formulas = load_workbook(output, data_only=True), load_workbook(resized)
