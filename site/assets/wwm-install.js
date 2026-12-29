@@ -35,10 +35,10 @@ display:block;container-type:inline-size;color:var(--ink);font:500 15px/1.4 "IBM
 *{box-sizing:border-box;margin:0;padding:0}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 .wrap{display:grid;gap:22px}
-.stage{position:relative;overflow:hidden;border:1px solid var(--trace);border-radius:4px;background:var(--deep);cursor:default;user-select:none;-webkit-user-select:none}
+.stage{position:relative;overflow:hidden;border:1px solid var(--trace);border-radius:4px;background:var(--deep);cursor:pointer;user-select:none;-webkit-user-select:none}
 .fit,.cam,.a{position:absolute}.fit,.cam{left:0;top:0;transform-origin:0 0}.cam{width:${CW}px;height:${CH}px;will-change:transform}
 .toggle{all:unset;box-sizing:border-box;display:block;width:max-content;min-height:44px;padding:11px 0;margin:4px 0 0 auto;cursor:pointer;color:var(--soft);text-decoration:underline;text-underline-offset:5px}
-.toggle:hover{color:var(--ink)}.toggle:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}.toggle[hidden]{display:none}
+.toggle:hover{color:var(--ink)}.toggle:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}.big{left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;z-index:9;border-radius:50%;background:var(--ink);color:var(--deep);display:grid;place-items:center;box-shadow:0 6px 24px #000a}.big[hidden]{display:none}.big svg{width:28px;height:28px;fill:currentColor;margin-left:4px}
 ol{list-style:none;display:grid;align-content:start}
 li button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;min-height:44px;padding:7px 0;cursor:pointer;color:var(--soft);font-size:16px;line-height:1.35;transition:color .25s}
 li b{font-weight:600}
@@ -120,12 +120,13 @@ class WwmInstall extends HTMLElement {
     this.motion = matchMedia('(prefers-reduced-motion: reduce)');
     this.build();
     this.size = new ResizeObserver(() => this.measure()); this.size.observe(this);
-    this.sight = new IntersectionObserver(e => { this.visible = e[e.length - 1].isIntersecting; this.run(); }, {threshold: .25}); this.sight.observe(this);
+    this.sight = new IntersectionObserver(e => { this.visible = e[e.length - 1].isIntersecting; this.run(); }, {threshold: .1}); this.sight.observe(this);
     this.pageLang = new MutationObserver(() => this.build()); this.pageLang.observe(document.documentElement, {attributeFilter: ['lang']});
-    this.onMotion = () => { if (this.motion.matches) this.go(this.step()); this.run(); };
+    this.onMotion = () => { this.paused = this.motion.matches; if (this.paused) this.go(this.step()); this.run(); };
     this.motion.addEventListener('change', this.onMotion);
     this.onFonts = () => this.measure(); document.fonts.addEventListener('loadingdone', this.onFonts);
-    if (this.motion.matches) this.go(0);
+    /* Con movimiento reducido no arranca sola: espera a que la persona pulse Reproducir. */
+    if (this.motion.matches) { this.paused = true; this.go(0); this.run(); }
   }
   disconnectedCallback() {
     cancelAnimationFrame(this.raf); this.raf = 0;
@@ -138,21 +139,21 @@ class WwmInstall extends HTMLElement {
     const lang = (this.getAttribute('lang') || document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
     if (lang === this.built) return; this.built = lang;
     const T = TEXT[lang] || TEXT.en, root = this.shadowRoot;
-    root.innerHTML = `<style>${CSS}</style><div class="wrap"><div><div class="stage" aria-hidden="true"><div class="fit"><div class="cam">${screens(T)}</div></div></div><button type="button" class="toggle"></button></div>
+    root.innerHTML = `<style>${CSS}</style><div class="wrap"><div><div class="stage" aria-hidden="true"><div class="fit"><div class="cam">${screens(T)}</div></div><div class="a big" hidden><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></div></div><button type="button" class="toggle"></button></div>
       <ol aria-label="${T.label}">${T.steps.map((s, i) => `<li><button type="button"><i>${i < 7 ? i + 1 : icon('check')}</i><span>${s}</span></button></li>`).join('')}</ol></div>`;
     this.el = {}; root.querySelectorAll('[id]').forEach(e => this.el[e.id] = e);
-    for (const c of ['stage', 'fit', 'cam', 'ring', 'chip', 'cur']) this.el[c] = root.querySelector('.' + c);
+    for (const c of ['stage', 'fit', 'cam', 'ring', 'chip', 'cur', 'big']) this.el[c] = root.querySelector('.' + c);
     this.items = [...root.querySelectorAll('li')];
-    this.items.forEach((li, i) => li.firstChild.addEventListener('click', () => { this.paused = false; this.go(i); this.run(); }));
+    this.items.forEach((li, i) => li.firstChild.addEventListener('click', () => { if (!this.motion.matches) this.paused = false; this.go(i); this.run(); }));
     this.toggle = root.querySelector('.toggle'); this.words = T;
-    for (const e of [this.el.stage, this.toggle]) e.addEventListener('click', () => { this.paused = !this.paused; this.run(); });
+    for (const e of [this.el.stage, this.toggle]) e.addEventListener('click', () => { this.paused = !this.paused; if (!this.paused && this.motion.matches) this.t = STEP[this.step()]; this.run(); });
     this.label();
     this.measure();
   }
-  /* Pausa accesible con teclado; sobra con movimiento reducido, donde nada se mueve solo. */
-  label() { this.toggle.textContent = this.paused ? this.words.play : this.words.pause; this.toggle.hidden = this.motion.matches; }
+  /* Pausa y reproducción accesibles con teclado. */
+  label() { this.toggle.textContent = this.paused ? this.words.play : this.words.pause; this.el.big.hidden = !this.paused; }
   step() { let i = STEP.length - 1; while (STEP[i] > this.t) i--; return i; }
-  go(i) { this.t = this.motion.matches ? STILL[i] : STEP[i]; this.draw(this.t); }
+  go(i) { this.t = this.paused ? STILL[i] : STEP[i]; this.draw(this.t); }
 
   /* Las posiciones se miden del propio DOM: el cursor acierta con cualquier idioma, ancho o fuente. */
   measure() {
@@ -213,7 +214,7 @@ class WwmInstall extends HTMLElement {
 
   run() {
     this.label();
-    const play = this.visible && !this.paused && !this.motion.matches;
+    const play = this.visible && !this.paused;
     if (!play) { cancelAnimationFrame(this.raf); this.raf = 0; return; }
     if (this.raf) return;
     let last = performance.now();

@@ -90,7 +90,7 @@ build step, `index.html` in English and `es/index.html` in Spanish, sharing `sit
 the share images `og-en.png` / `og-es.png`, and the fonts as `woff2` with their OFL licenses, so
 the page loads nothing from other sites). The only script file is `site/assets/wwm-install.js`, the
 animated install steps (`<wwm-install>`, both languages, no dependencies): it stops off screen, has a
-pause button, stays still under `prefers-reduced-motion`, and without JavaScript the page hides it.
+pause button, waits for Play under `prefers-reduced-motion`, and without JavaScript the page hides it.
 Two short inline scripts choose the language: the main address opens `es/` when the browser's first
 language is Spanish, and the language picked with EN/ES (kept in `localStorage`) wins. `es/` never
 redirects, so a link to it opens in Spanish for everyone. Its design, colors and texts come from the designer: a
