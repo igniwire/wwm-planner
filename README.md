@@ -39,6 +39,8 @@ Download [`wwm-planner.zip`](https://github.com/igniwire/wwm-planner/releases/la
   3. Check that "Wwm planner" shows up under Your plugins.
   4. In a new chat, write "Use wwm-planner: check everything". Claude first checks that the skill works and tells you its version.
 
+  **Already have it installed?** Claude doesn't replace the old version: you end up with both. Remove the old one from Your plugins before uploading the new one. Your sheet is not affected.
+
   On Team and Enterprise plans, an admin has to allow skills and code execution. Claude's menu names may change.
 - **Claude Code:** skills uploaded in claude.ai sync when you use the same account (Claude Code 2.1.273 or later; `/skills` lists them). You can also unzip `wwm-planner.zip` into `~/.claude/skills/`.
 
