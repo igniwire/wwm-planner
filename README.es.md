@@ -29,24 +29,20 @@ El trabajo que antes se hacía a mano (contar líneas contra la guía, decidir q
 
 ### 1. Instalar la skill
 
-La skill incluye el optimizador, así que hay que armar su zip en lugar de comprimir la carpeta a mano. Con Python 3.10 o posterior, desde la carpeta del repositorio:
-
-```
-python tools/build_skill.py
-```
-
-Eso genera `dist/wwm-planner.zip`.
+Descarga [`wwm-planner.zip`](https://github.com/igniwire/wwm-planner/releases/latest/download/wwm-planner.zip) de la última versión. No lo descomprimas.
 
 - **Claude (web o escritorio):**
-  1. En Settings > Capabilities, activa «Code execution and file creation» («Create and edit files» en la configuración nueva): el optimizador es Python.
-  2. En Customize > Skills, toca «+», elige «+ Create skill» y luego «Upload a skill», y sube `dist/wwm-planner.zip` tal cual (sin descomprimir).
-  3. Comprueba que wwm-planner aparezca en la lista con el interruptor activado.
-  4. Abre una conversación nueva y escribe «Verifica todo»: Claude comprueba primero que la skill funcione y te dice su versión.
+  1. En Configuración > Capacidades, activa «Ejecución de código y creación de archivos» (o «Crear y editar archivos»): el optimizador es Python.
+  2. En Explorar > Plugins, toca Agregar, elige «Subir plugin» y sube `wwm-planner.zip` tal cual.
+  3. Comprueba que «Wwm planner» aparezca en Tus plugins.
+  4. En una conversación nueva, escribe «Usa wwm-planner: verifica todo». Claude comprueba primero que la skill funcione y te dice su versión.
 
-  En Team y Enterprise, un administrador tiene que habilitar las skills y la ejecución de código.
-- **Claude Code:** las skills que subiste en Customize se sincronizan si usas la misma cuenta (Claude Code 2.1.273 o posterior; `/skills` las muestra). También puedes descomprimir `dist/wwm-planner.zip` en `~/.claude/skills/`.
+  En Team y Enterprise, un administrador tiene que habilitar las skills y la ejecución de código. Los nombres de los menús de Claude pueden cambiar.
+- **Claude Code:** las skills que subes en claude.ai se sincronizan si usas la misma cuenta (Claude Code 2.1.273 o posterior; `/skills` las muestra). También puedes descomprimir `wwm-planner.zip` en `~/.claude/skills/`.
 
 El optimizador necesita `numpy`, `scipy` y `openpyxl` donde lo corre Claude; si faltan, Claude te avisa y te pregunta antes de verificar a mano.
+
+Para armar el zip desde el código, con Python 3.10 o posterior, corre `python tools/build_skill.py` desde la carpeta del repositorio: genera `dist/wwm-planner.zip`. No comprimas la carpeta a mano: la skill incluye el optimizador.
 
 ### 2. Traer tus datos
 
