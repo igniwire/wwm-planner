@@ -1,0 +1,5 @@
+# The same bytes on every system: the skill zip built on Windows equals the one CI builds.
+* text=auto eol=lf
+*.xlsx binary
+*.png binary
+*.woff2 binary
