@@ -20,8 +20,8 @@ Nunca copiar un dato de un lugar a otro: referenciarlo. Los conteos se leen de l
 ## Primera conversación
 
 0. **Comprobar la skill antes de empezar**, en cada conversación nueva:
-   - Correr `python3 -m wwm_planner --check` desde la carpeta `scripts/` de la skill. Si dice `Optimizer ready`, contarle al jugador en una línea que la skill funciona y con qué versión. Si no, explicarle qué falta (por ejemplo, activar la ejecución de código en Settings > Capabilities > «Code execution and file creation», o «Create and edit files» en la configuración nueva) y no verificar nada hasta resolverlo.
-   - Si el jugador subió el zip o la carpeta de la skill a la conversación (Claude la lee de un archivo subido y no la tiene entre sus skills), avisarle: así funciona solo en esta conversación; para usarla en otras, tiene que agregarla a su cuenta en Customize > Skills > «+» > «+ Create skill» > «Upload a skill», subiendo el zip sin descomprimir.
+   - Correr `python3 -m wwm_planner --check` desde la carpeta `scripts/` de la skill. Si dice `Optimizer ready`, contarle al jugador en una línea que la skill funciona y con qué versión. Si no, explicarle qué falta (por ejemplo, activar la ejecución de código en Configuración > Capacidades > «Ejecución de código y creación de archivos», o «Crear y editar archivos» en la configuración nueva (en inglés, Settings > Capabilities > «Code execution and file creation» o «Create and edit files»)) y no verificar nada hasta resolverlo.
+   - Si el jugador subió el zip o la carpeta de la skill a la conversación (Claude la lee de un archivo subido y no la tiene entre sus skills), avisarle: así funciona solo en esta conversación; para usarla en otras, tiene que agregarla a su cuenta en Explorar > Plugins > Agregar > Subir plugin (en inglés, Explore > Plugins > Add > Upload plugin), subiendo el zip sin descomprimir.
 
 Al empezar con un jugador sin historial (la hoja no tiene Steps ni History, o dice que es la primera vez), la primera respuesta sigue este orden, sin detalles de más (los detalles van en las respuestas siguientes):
 
