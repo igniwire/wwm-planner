@@ -2,6 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* The main address opens in the reader's language: the one they picked with EN/ES, or the
+   browser's first one (by default, the system's). Without storage a pick could not be kept, so
+   nothing is redirected. */
+(() => {
+  let picked;
+  try { picked = localStorage.getItem('wwm-planner-lang'); } catch { return; }
+  const language = picked || (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+  if (!/^es\b/i.test(language)) return;
+  const sections = {'#what-it-does': '#que-hace', '#how-it-works': '#como-se-usa', '#install': '#instalar', '#support': '#apoyar'};
+  location.replace('es/' + location.search + (sections[location.hash] || ''));
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>wwm-planner · Plan your Where Winds Meet builds with Claude</title>
 <meta name="description" content="Stop counting lines. Plan every Where Winds Meet build from one inventory with Claude. Free and open source.">
@@ -167,5 +180,10 @@ html:not(.js) .anim{display:none}
 </div></footer>
 </div>
 <script src="assets/wwm-install.js" defer></script>
+<script>
+/* The language picked here wins over the browser's on the next visit. */
+for (const link of document.querySelectorAll('nav a')) for (const event of ['click', 'auxclick'])
+  link.addEventListener(event, () => { try { localStorage.setItem('wwm-planner-lang', link.textContent.trim().toLowerCase()); } catch {} });
+</script>
 </body>
 </html>

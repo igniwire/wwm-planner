@@ -167,5 +167,10 @@ html:not(.js) .anim{display:none}
 </div></footer>
 </div>
 <script src="../assets/wwm-install.js" defer></script>
+<script>
+/* The language picked here wins over the browser's on the next visit. */
+for (const link of document.querySelectorAll('nav a')) for (const event of ['click', 'auxclick'])
+  link.addEventListener(event, () => { try { localStorage.setItem('wwm-planner-lang', link.textContent.trim().toLowerCase()); } catch {} });
+</script>
 </body>
 </html>

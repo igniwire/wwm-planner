@@ -88,9 +88,12 @@ Every command (tests, coverage, mutation, tools, CI, releases) is in [commands.m
 `site/` is the public page, <https://igniwire.github.io/wwm-planner/>: static HTML and CSS with no
 build step, `index.html` in English and `es/index.html` in Spanish, sharing `site/assets/` (icons,
 the share images `og-en.png` / `og-es.png`, and the fonts as `woff2` with their OFL licenses, so
-the page loads nothing from other sites). The only script is `site/assets/wwm-install.js`, the
+the page loads nothing from other sites). The only script file is `site/assets/wwm-install.js`, the
 animated install steps (`<wwm-install>`, both languages, no dependencies): it stops off screen, has a
-pause button, stays still under `prefers-reduced-motion`, and without JavaScript the page hides it. Its design, colors and texts come from the designer: a
+pause button, stays still under `prefers-reduced-motion`, and without JavaScript the page hides it.
+Two short inline scripts choose the language: the main address opens `es/` when the browser's first
+language is Spanish, and the language picked with EN/ES (kept in `localStorage`) wins. `es/` never
+redirects, so a link to it opens in Spanish for everyone. Its design, colors and texts come from the designer: a
 change to them is the owner's call. Both download buttons point to
 `releases/latest/download/wwm-planner.zip`, so every release must attach a file with exactly that
 name (`release.yml` does). The Support section is `hidden` until GitHub Sponsors approves the
