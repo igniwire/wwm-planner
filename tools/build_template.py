@@ -1,6 +1,6 @@
 """Write the blank template from code (wwm_planner.adapters.xlsx_template).
 
-Usage: python tools/build_template.py [output.xlsx]   (default template/wwm-builds-sheet.xlsx)
+Usage: python tools/build_template.py [output.xlsx]   (default template/wwm-planner-sheet.xlsx)
 
 Clean the result before committing it: python3 -I tools/clean_xlsx.py in.xlsx out.xlsx <words>.
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 
 from wwm_planner.adapters.xlsx_template import build_workbook
 
-DEFAULT_OUTPUT = Path(__file__).resolve().parent.parent / "template" / "wwm-builds-sheet.xlsx"
+DEFAULT_OUTPUT = Path(__file__).resolve().parent.parent / "template" / "wwm-planner-sheet.xlsx"
 # The project's published alias (CLAUDE.md, ground rule 5): never a real name.
 AUTHOR = "igniwire"
 

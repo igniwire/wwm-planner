@@ -48,7 +48,7 @@ Para armar el zip desde el código, con Python 3.10 o posterior, corre `python t
 
 ### 2. Traer tus datos
 
-No hace falta completar la hoja a mano. Trae tus datos como los tengas (tu propia hoja, capturas de cada pieza, una lista) y Claude completa la plantilla `template/wwm-builds-sheet.xlsx` y te la devuelve en la conversación. **Revísala contra el juego**: cada pieza, cada casilla de perfil y cada guía. Claude puede equivocarse al copiar datos, y eres tú quien confirma que están bien. Después, Claude actualiza la hoja con cada cambio y te dice qué cambió.
+No hace falta completar la hoja a mano. Trae tus datos como los tengas (tu propia hoja, un video de tu inventario, capturas de cada pieza, una lista) y Claude completa la plantilla `template/wwm-planner-sheet.xlsx` y te la devuelve en la conversación. **Revísala contra el juego**: cada pieza, cada casilla de perfil y cada guía. Claude puede equivocarse al copiar datos, y eres tú quien confirma que están bien. Después, Claude actualiza la hoja con cada cambio y te dice qué cambió.
 
 Para completarla tú, abre la plantilla (está en inglés) en **Google Sheets**, **Excel** (2010 o posterior) o **LibreOffice**:
 
@@ -71,6 +71,7 @@ Frases útiles (también puedes pedir las cosas con tus palabras):
 | Antes de retunear | «Voy a retunear [pieza]» |
 | Después de retunear | «Retuneé [pieza]: salió [línea]» (mejor con captura) |
 | Cargar una pieza | «Pieza nueva» + captura |
+| Cargar muchas piezas | «Carga las piezas de este video» + un video de tu inventario |
 | Antes de un relay | «Voy a relayear [pieza]» |
 | Ver un perfil | «¿Cómo está [perfil]?» |
 | Cambiar una guía o la prioridad | «Cambió la guía de [build]» / «Cambia la prioridad: …» |

@@ -11,7 +11,7 @@ when several builds share one inventory. This file is the context for working on
 | Skill (game rules and working method) | `skill/wwm-planner/SKILL.md`                             | Spanish (player-facing)                                        |
 | Optimizer (full verification)         | `src/wwm_planner/` (package, `pyproject.toml`)           | English                                                        |
 | Tests                                 | `tests/`                                                 | English                                                        |
-| Blank spreadsheet template            | `template/wwm-builds-sheet.xlsx` (built from code: `tools/build_template.py`) | English (Claude fills it; Excel 2010 functions, LibreOffice 24.2) |
+| Blank spreadsheet template            | `template/wwm-planner-sheet.xlsx` (built from code: `tools/build_template.py`) | English (Claude fills it; Excel 2010 functions, LibreOffice 24.2) |
 | Public docs                           | `README.md` (English) · `README.es.md` (neutral Spanish) | Both                                                           |
 | Architecture docs                     | `docs/` (one per package, `test-plan.md`, `commands.md`) | English                                                        |
 | Maintenance tools                     | `tools/`                                                 | English                                                        |
@@ -166,7 +166,7 @@ Patterns and why:
     retune (no library lists it).
   - Library odds are a range when outcomes are flagged: e.g. Bracer P line 5 → Max Phys is
     1 in 4–5 with Silkbind vs 1 in 5–6 with Bellstrike.
-  - The sheet (owner decision, 2026-12-02): one English template, `template/wwm-builds-sheet.xlsx`.
+  - The sheet (owner decision, 2026-12-02): one English template, `template/wwm-planner-sheet.xlsx`.
     The player brings data in any form; Claude fills the template with openpyxl, recalculates it
     with LibreOffice (the xlsx skill's `recalc.py` in claude.ai, which keeps the guard) and hands
     it back; the player checks it. Formulas: nothing newer than Excel 2010 (no `_xlfn.`: TEXTJOIN
@@ -174,7 +174,7 @@ Patterns and why:
     dynamic arrays. `tests/test_sheet_in_libreoffice.py` checks it; a CI job runs it. The reader
     needs computed values (profile names in Guides and Inventory headers are formulas) and says
     to recalculate a sheet that lacks them. The skill zip carries the template as
-    `assets/wwm-builds-sheet.xlsx`. Scope (owner, 2026-12-03): 8 example profiles (Summary
+    `assets/wwm-planner-sheet.xlsx`. Scope (owner, 2026-12-03): 8 example profiles (Summary
     A4:A11) the player writes over; a slot whose name is cleared shows blank cells everywhere, so
     fewer profiles give no errors (checked in LibreOffice with 5). No extra slots (being
     reconsidered: see task 7).

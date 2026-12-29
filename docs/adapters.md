@@ -8,7 +8,7 @@ in code (tests). The command line (`__main__.py`) wires the sheet, the verifier 
 
 This is the only place in the package that knows the sheet: its tab names, headers and values
 are mapped to the domain here and nowhere else. The sheet is the English template
-(`template/wwm-builds-sheet.xlsx`), which Claude fills from whatever the player brings. The
+(`template/wwm-planner-sheet.xlsx`), which Claude fills from whatever the player brings. The
 template is built from code (`xlsx_template.py`, written by `tools/build_template.py`). Only
 `xlsx_repository.py`, `xlsx_template.py` and `xlsx_resize.py` import openpyxl.
 

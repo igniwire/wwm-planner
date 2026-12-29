@@ -250,7 +250,7 @@ Si el video no llega o no se puede procesar, pedir capturas.
 - **Catalog**: las armas y las godstats que conoce la hoja (los slots de armadura y las líneas base son fijos). Claude agrega un arma o una godstat solo con una captura del juego que muestre el nombre exacto y con el sí del jugador; nunca adivina un nombre. Después corre `python3 -m wwm_planner --resize <hoja.xlsx> <nueva.xlsx>` desde la carpeta `scripts/` de la skill (así los desplegables y Guides la incluyen), recalcula la hoja nueva y se la devuelve.
 - **How to use**: instrucciones de la hoja (no reglas del juego).
 - **Qué se escribe y qué no**: blanco, lo escribe el jugador; verde lima, lo primero que se completa; gris claro, calculado (la hoja rechaza lo que se escribe ahí). Claude escribe solo en celdas blancas o verde lima y, si el jugador pregunta dónde va un dato, se lo dice por color y pestaña.
-- **Una sola plantilla, en inglés**: `assets/wwm-builds-sheet.xlsx`, dentro de la skill; para un jugador nuevo, Claude trabaja sobre una copia. Los valores que usan las fórmulas y los desplegables van en inglés: slots (las armas de Catalog y Disc, Pendant, Helm, Chest, Greaves, Bracer), relay Yes · No · Origin, estados Pending · Done · Discarded, y SEARCH y EQUIP al principio de un paso. Las notas y las descripciones de los pasos van en el idioma del jugador.
+- **Una sola plantilla, en inglés**: `assets/wwm-planner-sheet.xlsx`, dentro de la skill; para un jugador nuevo, Claude trabaja sobre una copia. Los valores que usan las fórmulas y los desplegables van en inglés: slots (las armas de Catalog y Disc, Pendant, Helm, Chest, Greaves, Bracer), relay Yes · No · Origin, estados Pending · Done · Discarded, y SEARCH y EQUIP al principio de un paso. Las notas y las descripciones de los pasos van en el idioma del jugador.
 
 ### Cómo completa Claude la hoja
 
@@ -263,5 +263,5 @@ Si el video no llega o no se puede procesar, pedir capturas.
   3. Comprobar que piezas, casillas, guías, pasos, historial y conteos sean iguales a los de la original. Si algo no coincide, no entregarla como lista: decir qué falta y seguir con la original.
   4. Entregar las dos, con la lista de lo que cambió, y pedirle que guarde la copia hasta revisar la nueva.
 
-  Entregar siempre la hoja con su versión en el nombre: `wwm-builds-v<versión>.xlsx`, con la versión que dice Summary A2. Si no tiene versión, dejarle el nombre que trae.
+  Entregar siempre la hoja con su versión en el nombre: `wwm-planner-sheet-v<versión>.xlsx`, con la versión que dice Summary A2. Si no tiene versión, dejarle el nombre que trae. Si el jugador la usa en línea (Google Sheets), decirle que le ponga ese mismo nombre, sin `.xlsx`.
 - **Entregarla** como archivo en la conversación, con un resumen de qué cambió (pestaña, fila, antes → después), y pedirle al jugador que lo revise contra el juego: él es quien confirma que los datos están bien. La próxima conversación empieza con esa hoja.

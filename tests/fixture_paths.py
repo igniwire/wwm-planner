@@ -6,5 +6,5 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURE = os.path.join(HERE, "fixtures", "sample_sheet_rev181.xlsx")
 # Real exported sheets (optional): every .xlsx in fixtures/real runs the oracle too.
 # The blank English template Claude fills (template/ in the repository).
-TEMPLATE = os.path.join(HERE, os.pardir, "template", "wwm-builds-sheet.xlsx")
+TEMPLATE = os.path.join(HERE, os.pardir, "template", "wwm-planner-sheet.xlsx")
 REAL_SHEETS = sorted(glob.glob(os.path.join(HERE, "fixtures", "real", "*.xlsx")))

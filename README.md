@@ -50,7 +50,7 @@ To build the zip from the source instead, with Python 3.10 or newer, run `python
 
 ### 2. Bring your data
 
-You don't have to fill in the spreadsheet by hand. Bring your data as you have it (your own sheet, screenshots of each piece, a list) and Claude fills in the template `template/wwm-builds-sheet.xlsx` and hands it back in the conversation. **Check it against the game**: every piece, every profile box and every guide. Claude can make mistakes copying data, and you are the one who confirms it is right. After that, Claude updates the sheet with every change and tells you what it changed.
+You don't have to fill in the spreadsheet by hand. Bring your data as you have it (your own sheet, a video of your inventory, screenshots of each piece, a list) and Claude fills in the template `template/wwm-planner-sheet.xlsx` and hands it back in the conversation. **Check it against the game**: every piece, every profile box and every guide. Claude can make mistakes copying data, and you are the one who confirms it is right. After that, Claude updates the sheet with every change and tells you what it changed.
 
 To fill it in yourself, open the template in **Google Sheets**, **Excel** (2010 or later) or **LibreOffice**:
 
@@ -73,6 +73,7 @@ Useful prompts (you can also ask in your own words):
 | Before a retune | "I'm about to retune [piece]" |
 | After a retune | "I retuned [piece]: got [line]" (better with a screenshot) |
 | Add a piece | "New piece" + screenshot |
+| Add many pieces | "Load the pieces in this video" + a video of your inventory |
 | Before a relay | "I'm about to relay [piece]" |
 | See one profile | "How is [profile] doing?" |
 | Change a guide or the priority | "The guide for [build] changed" / "Change the priority: …" |

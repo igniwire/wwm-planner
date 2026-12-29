@@ -41,7 +41,7 @@ def test_zip_has_the_skill_license_and_package(built_zip):
 def test_zip_has_the_blank_template_as_it_is_in_the_repository(built_zip):
     output, _ = built_zip
     with zipfile.ZipFile(output) as archive:
-        assert archive.read("wwm-planner/assets/wwm-builds-sheet.xlsx") == Path(TEMPLATE).read_bytes()
+        assert archive.read("wwm-planner/assets/wwm-planner-sheet.xlsx") == Path(TEMPLATE).read_bytes()
 
 
 def test_every_skill_file_skill_md_names_is_in_the_zip(built_zip):
