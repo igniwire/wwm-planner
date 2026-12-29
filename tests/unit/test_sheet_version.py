@@ -42,10 +42,10 @@ def test_the_template_did_not_change_in_a_version_still_to_come():
 
 @pytest.mark.parametrize(("cell", "answer"), [
     (None, f"Update the sheet. {NO_VERSION}"),
-    ("Sheet version: 0.1.3", "Update the sheet. Sheet version 0.1.3; the template changed in "
-     f"{TEMPLATE_CHANGED_IN}: rebuild it with --resize to get the changes"),
-    (f"Sheet version: {TEMPLATE_CHANGED_IN}", f"Sheet version {TEMPLATE_CHANGED_IN}: up to date "
-     f"(the template last changed in {TEMPLATE_CHANGED_IN})"),
+    ("Sheet version: 0.1.3", ("Update the sheet. Sheet version 0.1.3; the template changed in "
+     f"{TEMPLATE_CHANGED_IN}: rebuild it with --resize to get the changes")),
+    (f"Sheet version: {TEMPLATE_CHANGED_IN}", (f"Sheet version {TEMPLATE_CHANGED_IN}: up to date "
+     f"(the template last changed in {TEMPLATE_CHANGED_IN})")),
 ])
 def test_check_with_a_sheet_says_both_versions_and_whether_to_update(tmp_path, capsys, cell, answer):
     workbook = load_workbook(TEMPLATE)      # not recalculated: the version is not a formula
