@@ -46,6 +46,7 @@ Feature: Reading the exported sheet
       | the Inventory header "Line R" says "Line 6"      | The Inventory tab is missing columns: ['Line R']                         |
       | the Inventory row 3 has the piece of row 2       | Duplicate piece in the Inventory tab: Abanico K                          |
       | the Summary cell A5 says "Jade PvE"              | Duplicate profile in the Summary tab: Jade PvE                           |
+      | the Summary cell A4 is empty                     | The Summary tab has no profiles                                          |
       | the Summary cell A3 says "Profiles"              | Could not find the header row starting with 'Profile' in the Summary tab |
       | the Summary "Extra" of "Jade PvE" says "Agility" | Cannot read 'Agility' in the Summary tab (expected a count and a line, e.g. '2 Power') |
       | the Line R of "Abanico K" says "3a"              | Abanico K: Line R says '3a' (must be a line number from 2 to 5, or empty) |
