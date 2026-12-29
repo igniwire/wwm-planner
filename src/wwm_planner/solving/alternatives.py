@@ -64,7 +64,7 @@ class AlternativeScore:
 
     def dominates(self, other: AlternativeScore) -> bool:
         mine, theirs = self.values(), other.values()
-        return mine != theirs and all(a <= b for a, b in zip(mine, theirs))
+        return mine != theirs and all(a <= b for a, b in zip(mine, theirs, strict=True))
 
 
 # The dimensions, in table order (the fields of AlternativeScore): the best alternative on each

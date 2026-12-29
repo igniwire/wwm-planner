@@ -343,7 +343,7 @@ class TabWriter:
 
 def apply_style(cell, style: Style) -> None:
     cell.font = Font(name=FONT_NAME, size=FONT_SIZE, bold=style.bold or None,
-                     color=TEXT_ON_FILL.get(style.fill))
+                     color=TEXT_ON_FILL.get(style.fill) if style.fill else None)
     if style.fill:
         cell.fill = PatternFill("solid", fgColor=style.fill)
     cell.alignment = Alignment(vertical="top", wrap_text=style.wrap or None)

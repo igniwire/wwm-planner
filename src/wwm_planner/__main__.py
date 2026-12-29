@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Callable, Sequence
+from io import TextIOWrapper
 
 USAGE = ("Usage: python -m wwm_planner <sheet.xlsx>, or --check to test the optimizer, or "
          "--resize <sheet.xlsx> <new.xlsx> [--profiles N] to rebuild the sheet")
@@ -59,8 +60,9 @@ def command(arguments: Sequence[str]) -> Callable[[], str] | None:
 def main(arguments: Sequence[str]) -> int:
     # The report and the error messages use characters such as "→" and "í" (sheet tab names)
     # that the Windows console code page cannot encode.
-    sys.stdout.reconfigure(encoding="utf-8")
-    sys.stderr.reconfigure(encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, TextIOWrapper):
+            stream.reconfigure(encoding="utf-8")
     run = command(arguments)
     if run is None:
         print(USAGE, file=sys.stderr)

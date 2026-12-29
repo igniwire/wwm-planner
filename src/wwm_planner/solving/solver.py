@@ -99,7 +99,7 @@ def retune_can_help(variant: Variant, guide: Mapping[str, int]) -> bool:
     one it replaces: compared with the piece as it is, it is never better on any dimension of
     the score, so it can never be part of a non-dominated alternative. Leaving it out only
     speeds up the search."""
-    if not variant.is_retune:
+    if variant.old_line is None or variant.new_line is None:    # not a retune
         return True
     new_row = count_key(variant.new_line)
     return guide.get(new_row, 0) > 0 and new_row != count_key(variant.old_line)

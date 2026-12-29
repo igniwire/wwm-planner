@@ -8,11 +8,11 @@ The recalculation tests need LibreOffice and a Python that imports uno; they are
 them, unless WWM_REQUIRE_LIBREOFFICE=1 (the CI job that installs LibreOffice sets it)."""
 import os
 import shutil
-from collections import Counter
 import subprocess
 import zipfile
+from collections import Counter
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator
 
 import pytest
 from fixture_paths import FIXTURE, HERE, TEMPLATE
@@ -196,7 +196,7 @@ def test_the_optimizer_reads_the_recalculated_sheet_as_it_was_written(recalculat
     written, _, _, output = recalculated
     read = XlsxRepository(str(output)).load()
     assert [p.name for p in read.profiles] == ORDER
-    for read_profile, written_profile in zip(read.profiles, written.profiles):
+    for read_profile, written_profile in zip(read.profiles, written.profiles, strict=True):
         assert sorted(read_profile.equipped) == sorted(MARKS[read_profile.name]), read_profile.name
         assert dict(read_profile.guide) == dict(written_profile.guide), written_profile.name
     assert {name: (p.slot, p.lines, p.relayed, p.retuned_line) for name, p in read.pieces.items()} == \

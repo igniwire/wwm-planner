@@ -58,7 +58,7 @@ def test_each_layer_imports_only_what_the_architecture_allows(layer):
 def test_every_dimension_of_the_score_is_listed_named_and_solved():
     """A dimension added to the score but left out of one list would be ignored there without a
     word (the report would not show it, or the solver would not search it)."""
-    assert DIMENSIONS == tuple(field.name for field in fields(AlternativeScore))
+    assert tuple(field.name for field in fields(AlternativeScore)) == DIMENSIONS
     assert set(DIMENSION_NAMES) == set(DIMENSIONS)
     inventory = sample_inventory()
     model = _Model(SelectionRequest(inventory.profiles[0], inventory.pieces))

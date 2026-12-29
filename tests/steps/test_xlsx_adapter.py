@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 import openpyxl
-from fixture_paths import FIXTURE, HERE, TEMPLATE
+from fixture_paths import FIXTURE, TEMPLATE
 from pytest_bdd import given, parsers, scenarios, then, when
 from template_filling import fill_template
 

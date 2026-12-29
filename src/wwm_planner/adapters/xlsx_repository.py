@@ -109,7 +109,7 @@ class XlsxRepository(InventoryRepository):
         names = list(self._summary_rows)
         guides = self._guides(names)
         pieces, equipped = self._inventory(names)
-        return Inventory(pieces, tuple(Profile(name, guides[name], equipped[name])
+        return Inventory(pieces, tuple(Profile(name, guides[name], tuple(equipped[name]))
                                        for name in names), self._catalog)
 
     def summary(self) -> Mapping[str, SummaryRow]:

@@ -76,7 +76,8 @@ class MilpSolver(Solver):
             if selection is not None:
                 add(selection)
         # After step 1 the best value of every dimension is among the scores found.
-        best_values = [min(values) for values in zip(*(score.values() for score in scores))]
+        best_values = [min(values) for values in zip(*(score.values() for score in scores),
+                                                      strict=True)]
         while len(found) < MAX_ALTERNATIVES:
             selection = model.best("possible_changes",
                                    model.not_dominated_by(scores, best_values))
@@ -85,7 +86,7 @@ class MilpSolver(Solver):
             add(selection)
         return tuple(build_alternative(model.scorer, selection, score,
                                        model.count_same_score(selection, score))
-                     for selection, score in zip(found, scores))
+                     for selection, score in zip(found, scores, strict=True))
 
 
 class _Model:
@@ -197,7 +198,8 @@ class _Model:
         binary = self.size
         for score in scores:
             switches: dict[int, float] = {}
-            for dimension, value, best in zip(DIMENSIONS, score.values(), best_values):
+            for dimension, value, best in zip(DIMENSIONS, score.values(), best_values,
+                                              strict=True):
                 slack = self.upper_bounds[dimension] - (value - 1)
                 if value <= best or slack <= 0:
                     continue
@@ -212,7 +214,7 @@ class _Model:
     def _same_score(self, score: AlternativeScore,
                     excluded: Sequence[list[int]]) -> list[_Constraint]:
         constraints = [self._on_dimension(dimension, value, value)
-                       for dimension, value in zip(DIMENSIONS, score.values())]
+                       for dimension, value in zip(DIMENSIONS, score.values(), strict=True)]
         constraints += [_Constraint({i: 1 for i in chosen}, -np.inf, len(chosen) - 1)
                         for chosen in excluded]
         return constraints

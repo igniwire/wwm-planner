@@ -57,7 +57,7 @@ class Catalog:
                             f"(valid slots: {', '.join(sorted(self.slots))})")
 
 
-# Today's lists; the sheet's catalog will replace them.
+# The template's lists, for a sheet without a Catalog tab (a test keeps them equal).
 DEFAULT_CATALOG = Catalog(
     weapons=frozenset({"Fan", "Umbrella", "Drum", "Spear", "Mo Blade", "Sword", "Dual Blades",
                        "Rope Dart", "Heng Blade", "Dual Spears", "Gauntlets"}),

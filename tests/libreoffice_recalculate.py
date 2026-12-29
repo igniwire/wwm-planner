@@ -16,6 +16,7 @@ import sys
 import tempfile
 import time
 import uuid
+from contextlib import suppress
 from typing import Any
 
 import uno
@@ -50,7 +51,8 @@ def connect(pipe: str, office: subprocess.Popen) -> Any:
             return resolver.resolve(f"uno:pipe,name={pipe};urp;StarOffice.ComponentContext")
         except Exception:
             if office.poll() is not None:
-                raise LibreOfficeFailed(f"LibreOffice exited with code {office.returncode} while starting")
+                raise LibreOfficeFailed(f"LibreOffice exited with code {office.returncode} "
+                                        f"while starting") from None
             if time.monotonic() > deadline:
                 raise LibreOfficeFailed(f"LibreOffice did not answer in {STARTUP_SECONDS} s") from None
             time.sleep(RETRY_SECONDS)
@@ -64,10 +66,8 @@ def save_recalculated(context: Any, source: str, output: str) -> None:
     document.storeToURL(uno.systemPathToFileUrl(os.path.abspath(output)),
                         (property_value("FilterName", XLSX_FILTER),))
     document.close(True)
-    try:
+    with suppress(Exception):   # LibreOffice closes the connection as it quits
         desktop.terminate()
-    except Exception:
-        pass   # LibreOffice closes the connection as it quits
 
 
 def stop_process_tree(office: subprocess.Popen) -> None:
@@ -91,10 +91,9 @@ def recalculate(soffice: str, source: str, output: str) -> None:
                                   start_new_session=os.name != "nt")
         try:
             save_recalculated(connect(pipe, office), source, output)
-            try:
+            # The sheet is saved: a slow shutdown is not a failure (finally kills it).
+            with suppress(subprocess.TimeoutExpired):
                 office.wait(timeout=SHUTDOWN_SECONDS)
-            except subprocess.TimeoutExpired:
-                pass   # the sheet is saved: a slow shutdown is not a failure (finally kills it)
         finally:
             if office.poll() is None:
                 stop_process_tree(office)
