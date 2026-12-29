@@ -62,12 +62,27 @@ other locations.
 ## Conversation evals
 
 The cases in `skill/wwm-planner/evals/` check Claude's behavior with the skill (`docs/test-plan.md`,
-section 6). They are billed model runs: run them by hand before a skill release or after a
-`SKILL.md` change, never in CI.
+section 6). They are billed model runs, and expensive: about 60,000–130,000 tokens per case and
+1.1 million for the 12 (2026-12-09), enough to use up the account's limit and stop the work.
+
+**Never run them automatically or without the owner's explicit yes, given for that run.** Not in CI,
+a hook, a scheduled task or a loop, and not as a step of another task: approving a release, a
+`SKILL.md` text or an earlier run does not approve this one. Before asking, say which cases and
+their estimated cost.
+
+| What changed | What to propose |
+|---|---|
+| Code, docs, READMEs or the page | Nothing: the pytest suite is enough |
+| A path or a clarifying sentence in `SKILL.md` | Nothing, or 1 case when in doubt |
+| A rule or a step of `SKILL.md` | Only the 1 to 3 cases that cover it |
+| The method as a whole, or a major release | The 12, once, at the end |
+
+Run them last, with the text approved and the commits done, when the owner does not need Claude
+right after. If a case fails, repeat that case, not the round.
 
 | Command | What it does |
 |---|---|
-| `claude plugin eval skill/wwm-planner --scaffold --allow-tools Write,Edit,Bash` | Claude Code (2.1.269 or later) runs every case with and without the skill and writes its report under `skill/wwm-planner/evals/results/` (git-ignored). |
+| `claude plugin eval skill/wwm-planner --scaffold --allow-tools Write,Edit,Bash` | Claude Code (2.1.269 or later) runs every case with and without the skill (about twice the cost above) and writes its report under `skill/wwm-planner/evals/results/` (git-ignored). |
 
 With Claude Code, the skill-creator method also works: one run per case with the skill installed
 from `dist/wwm-planner.zip`, outputs and grading under `skill/wwm-planner-workspace/`

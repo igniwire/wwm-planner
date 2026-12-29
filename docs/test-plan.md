@@ -298,8 +298,8 @@ evals covers it, in `skill/wwm-planner/evals/`: one folder per case with the pla
 (`files/`). The layout is the one `claude plugin eval` reads; the zip leaves `evals/` out. The
 sheets are the sample written into the template (`tests/make_eval_sheets.py`), recalculated, or
 broken in one place on purpose (a Relay typo, no computed values, an empty PvP guide): made-up
-data, never a player's sheet. They run by hand before each skill release and after any `SKILL.md`
-change, not in CI: they are billed model runs (`docs/commands.md`, "Conversation evals").
+data, never a player's sheet. They are billed model runs: never automatic, and only with the
+owner's explicit yes for that run (`docs/commands.md`, "Conversation evals", says which to propose).
 
 | Case | The player says | Checks |
 |---|---|---|

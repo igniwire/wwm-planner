@@ -121,6 +121,9 @@ Patterns and why:
   cross-check on random small inventories.
 - **Oracle**: the line count must match the sheet's `Summary` tab. Any `.xlsx` dropped in
   `tests/fixtures/real/` (git-ignored: it contains a player's data) runs the oracle too.
+- **Conversation evals** (`skill/wwm-planner/evals/`): billed and expensive. **Never run them
+  automatically or without the owner's explicit yes for that run**, with the cases and the
+  estimated cost stated first. When to propose them: `docs/commands.md`, "Conversation evals".
 - **Mutation check**: after changing a rule, inject the bug on purpose and confirm a test fails.
   Watch for tests that fail for the wrong reason (example below).
 - Setup: in a virtual environment, `pip install -e ".[test]"` (pytest, pytest-bdd, pytest-cov),
