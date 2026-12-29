@@ -49,6 +49,7 @@ Al empezar con un jugador sin historial (la hoja no tiene Steps ni History, o di
    | Antes de retunear | «Voy a retunear [pieza]» |
    | Después de retunear | «Retuneé [pieza]: salió [línea]» (mejor con captura) |
    | Cargar una pieza | «Pieza nueva» + captura |
+   | Cargar muchas piezas | «Cargá mis piezas desde este video» + video de la bolsa |
    | Antes de un relay | «Voy a relayear [pieza]» |
    | Ver un perfil | «¿Cómo está [perfil]?» |
    | Cambiar una guía o la prioridad | «Cambió la guía de [build]» / «Cambia la prioridad: …» |
@@ -210,6 +211,19 @@ Biblioteca recomendada, qué puede salir, qué resultados sirven (y cuáles tamb
 2. Correr la verificación completa con la pieza incluida (no solo contra la pieza del mismo slot). Incluir las piezas sin godstats.
 3. Proponer dónde va y esperar el sí. Si no mejora nada, material con una nota de para qué podría servir.
 4. Si una pieza de material tiene 2 o más líneas perdidas y no mejora ningún perfil, preguntarle al jugador si quiere reciclarla y explicarle por qué: qué líneas pierde, que no mejora a nadie y para qué podría servir si la guarda.
+
+### Piezas desde un video
+Sirve para cargar o actualizar muchas piezas a la vez. Para una o dos, alcanza con capturas.
+1. **Cómo grabarlo** (decírselo al jugador si todavía no lo hizo): en 1920×1080, con la bolsa abierta, slot por slot, dejando el mouse quieto unos 2 segundos sobre cada pieza. Después, lo mismo con el Arsenal.
+2. **Extraer**: con las herramientas del entorno (FFmpeg, OpenCV). No tomar cuadros a intervalos fijos: recorrer todos en tamaño chico, detectar cuándo el tooltip queda quieto y guardar un recorte nítido de cada uno. Ubicar antes el tooltip en un cuadro completo, porque su lugar depende de la resolución. Si se ven dos, separar el de la pieza equipada del de la señalada.
+3. **Leer** los recortes como imagen, en grupos chicos, y usar el OCR solo para comparar: confunde números, pierde la coma decimal y saltea líneas. Si no coinciden, ampliar el recorte. De cada pieza: slot, tier, relay, las 5 líneas en orden, la R, el nombre y los valores. Guardar lo leído en un archivo a medida que se avanza.
+4. **Controlar**: quitar las repetidas, comprobar que cada pieza tenga 5 líneas y revisar contra la grilla de la bolsa que no falte ninguna. Las que tienen menos de 5 líneas no van a la hoja: listarlas aparte.
+5. **Comparar con la hoja** por slot, líneas y valores, una pieza con una sola. Un retuneo cambia una línea, así que una pieza parecida puede ser la misma: si hay duda, va al paso 6.
+6. **Si algo queda en duda, pedirle al jugador que lo verifique en el juego**, sin adivinar. Identificar cada pieza para que la encuentre rápido: el recorte del tooltip, el slot, el nombre en el juego, el tier, el minuto del video y su lugar en la bolsa (fila y columna) o si está equipada o en el Arsenal. Si ya está en la hoja, también su nombre ahí. Decir qué dato hay que mirar y qué se leyó: «Línea 4: ¿Max Phys o Min Phys?». Juntar todas las dudas en una sola lista numerada, para que responda de una vez. Lo que no se confirme no se escribe en la hoja: queda anotado como pendiente.
+7. **Mostrar el resumen antes de escribir**: iguales, cambiadas (antes → después), nuevas, dudosas y las de la hoja que no aparecieron. Escribir solo con el sí del jugador. No borrar una pieza porque no aparezca: puede estar en el Arsenal o haberse salteado.
+8. Las piezas nuevas entran sin marcar perfiles y las casillas de las demás no se tocan. Después, recalcular y correr la verificación completa.
+
+Si el video no llega o no se puede procesar, pedir capturas.
 
 ### Pasos
 - Numerados, ordenados según la prioridad de los perfiles; «For» lista los perfiles que mejora, separados por coma y espacio («Jade PvE, Jade PvP»).
