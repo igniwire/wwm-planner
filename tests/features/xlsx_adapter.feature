@@ -136,7 +136,7 @@ Feature: Reading the exported sheet
       | Jade PvE  |
 
   @R-RET-05c @R-VER-04
-  Scenario Outline: "Excluded in R" is optional; "?" marks an incomplete history
+  Scenario Outline: "Excluded in R" is optional; an R line has a known history only when the cell says so
     Given the "Excluded in R" of "Lanza · T" <cell>
     When the sheet is read
     Then "Lanza · T" has "<recorded>" recorded as retuned out and its history is <history>
@@ -144,10 +144,28 @@ Feature: Reading the exported sheet
     Examples:
       | cell                     | recorded        | history  |
       | is a column the sheet lacks | none        | unknown  |
-      | is empty                 | none            | known    |
+      | is empty                 | none            | unknown  |
+      | says "none"              | none            | known    |
       | says "Min Phys, Power"   | Min Phys, Power | known    |
       | says "?"                 | none            | unknown  |
       | says "?, Power"          | Power           | unknown  |
+
+  @R-RET-05c @R-VER-04
+  Scenario: A piece never retuned has a known history with an empty "Excluded in R"
+    Given the "Excluded in R" of "Bracer K" is empty
+    When the sheet is read
+    Then "Bracer K" has "none" recorded as retuned out and its history is known
+
+  @R-RET-05c @R-VER-01a
+  Scenario Outline: "none" together with other values in "Excluded in R" stops the reading
+    Given the "Excluded in R" of "Lanza · T" says "<cell>"
+    When the sheet is read
+    Then the reading stops with "Lanza · T: 'Excluded in R' says 'none' together with other values (write 'none' alone, or only the lines that already rolled)"
+
+    Examples:
+      | cell        |
+      | none, Power |
+      | ?, none     |
 
   @R-RELAY-01 @R-RELAY-02
   Scenario Outline: Only "Yes" in the Relay column freezes a piece

@@ -220,7 +220,7 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 | An empty Slot is named as empty, not "None" | BV |
 | An empty row between profiles, or ticked boxes under a name that is not a profile, stops the reading; a profile removed everywhere is simply not read | EC |
 | A profile (PvE or PvP) with an empty guide column stops the reading | EC |
-| `Excluded in R` optional: absent, empty, listed outcomes, `?` | DT |
+| `Excluded in R` optional: absent, empty, `none`, listed outcomes, `?`; `none` with other values stops the reading | DT |
 | Only `Relay = Yes` freezes a piece; any value the dropdown does not offer (`Sí`, `yes`, empty) stops the reading | EC |
 | A profile box: ticked equips, unticked or empty does not; text (`Yes`, `x`, `TRUE`, `Sí`) stops the reading | EC |
 | The old Spanish sheet stops with "copy it into the English template first" | EC |

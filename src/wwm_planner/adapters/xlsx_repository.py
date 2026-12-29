@@ -8,7 +8,8 @@ Tabs used:
   changes, extra and missing lines the sheet computes.
 - Inventory: one row per piece. Columns by header: Piece, Slot, Relay, Line 1..5, Line R, one
   checkbox column per profile and, optionally, "Excluded in R" (what already rolled on the R
-  line, comma-separated; "?" when the history is incomplete).
+  line, comma-separated; "none" when nothing else did; empty or "?" when the history is
+  incomplete).
 - Guides: one row per line type and one column per profile, down to the "Total" row.
 - Catalog (optional): Slot and Kind (Armor or Weapon), Line and Kind (Base or Godstat). The
   armor slots and the base lines must be exactly the game's; the weapons and godstats are the
@@ -69,7 +70,9 @@ NOT_A_SPREADSHEET_ERRORS = (InvalidFileException, zipfile.BadZipFile, KeyError, 
 # The tab that tells the old Spanish sheet, which is no longer read.
 OLD_SPANISH_SUMMARY_TAB = "Resumen"
 
+# In "Excluded in R": the history is incomplete, or it is complete and nothing else rolled.
 UNKNOWN_HISTORY_MARK = "?"
+NOTHING_EXCLUDED_MARK = "none"
 
 # The summary header row is searched for in the first rows of the tab.
 HEADER_SEARCH_ROWS = 20
@@ -290,7 +293,7 @@ def _piece(name: str, values: tuple[Any, ...], headers: dict[str, int],
            catalog: Catalog) -> Piece:
     lines = tuple(str(values[headers[header]] or "").strip() for header in LINE_HEADERS)
     retuned_line = _retuned_line(name, values[headers[RETUNED_LINE_HEADER]])
-    excluded, history_known = _retune_history(values, headers, retuned_line)
+    excluded, history_known = _retune_history(name, values, headers, retuned_line)
     relay = _relay(name, values[headers[RELAY_HEADER]])
     slot = str(values[headers[SLOT_HEADER]] or "").strip()
     catalog.check_slot(name, slot)
@@ -320,16 +323,22 @@ def _box_is_ticked(piece: str, profile: str, value: Any) -> bool:
                     f"ticked or unticked: typed text is not a tick, not even TRUE)")
 
 
-def _retune_history(values: tuple[Any, ...], headers: dict[str, int],
+def _retune_history(name: str, values: tuple[Any, ...], headers: dict[str, int],
                     retuned_line: int | None) -> tuple[frozenset[str], bool]:
     """(outcomes recorded as retuned out, whether the R-line history is known). Without the
-    optional column, or with "?" in it, the history of a piece with an R line is unknown."""
+    optional column, with an empty cell or with "?" in it, the history of a piece with an R line
+    is unknown: a cell nobody filled is not taken for "nothing else rolled", which is "none"."""
     if EXCLUDED_OUTCOMES_HEADER not in headers:
         return frozenset(), retuned_line is None
     cell = values[headers[EXCLUDED_OUTCOMES_HEADER]]
     entries = [entry.strip() for entry in str(cell or "").split(",") if entry.strip()]
-    history_known = retuned_line is None or UNKNOWN_HISTORY_MARK not in entries
-    return frozenset(entry for entry in entries if entry != UNKNOWN_HISTORY_MARK), history_known
+    if NOTHING_EXCLUDED_MARK in entries and len(entries) > 1:
+        raise DataError(f"{name}: '{EXCLUDED_OUTCOMES_HEADER}' says '{NOTHING_EXCLUDED_MARK}' "
+                        f"together with other values (write '{NOTHING_EXCLUDED_MARK}' alone, or "
+                        f"only the lines that already rolled)")
+    history_known = retuned_line is None or (bool(entries) and UNKNOWN_HISTORY_MARK not in entries)
+    outcomes = frozenset(entries) - {UNKNOWN_HISTORY_MARK, NOTHING_EXCLUDED_MARK}
+    return outcomes, history_known
 
 
 def _retuned_line(name: str, value: Any) -> int | None:

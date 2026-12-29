@@ -41,7 +41,7 @@ template is built from code (`xlsx_template.py`, written by `tools/build_templat
 | `Inventory`, `Piece`, `Slot`, `Line 1`…`Line 5` | `Piece.name`, `slot` (the catalog's slot names, checked while reading: any other stops it), `lines` |
 | `Inventory`, `Relay`: `Yes` (relayed), `No` or `Origin`; any other value, empty included, stops the reading (`RELAY_VALUES`), so a relayed piece is never read as free to retune | `Piece.relayed` |
 | `Inventory`, `Line R` | `Piece.retuned_line` |
-| `Inventory`, `Excluded in R` (optional, comma-separated; `?` = unknown) | `Piece.excluded_outcomes`, `retune_history_known` |
+| `Inventory`, `Excluded in R` (optional, comma-separated; `none` = nothing else rolled; empty or `?` = unknown) | `Piece.excluded_outcomes`, `retune_history_known` |
 | `Inventory`, one checkbox column per profile: ticked (`TRUE`) equips the piece; unticked or empty does not; any other value (`Yes`, `x`, text `TRUE`, `Sí`) stops the reading, because the sheet's formulas count only ticked boxes and would disagree with the optimizer (`_box_is_ticked`) | `Profile.equipped` |
 
 The profile names in the `Guides` and `Inventory` headers are formulas (`='Summary'!A4`): the
@@ -61,8 +61,9 @@ text), a `Line R` that is not a number
   or a file that is not an `.xlsx` (a zip or a Word document renamed to it too) raises `DataError` with a message that says what to fix. The
   old Spanish sheet (a `Resumen` tab and no `Summary`) says it must be copied into the English
   template first.
-- A piece with an R line has a known history only when the `Excluded in R` column exists and
-  does not contain `?`.
+- A piece with an R line has a known history only when its `Excluded in R` cell lists lines without
+  `?`, or says `none`. No column, an empty cell or `?` mean unknown: a cell nobody filled is never
+  read as "nothing else rolled". `none` together with other values stops the reading.
 - Every profile, PvE or PvP, needs a guide column with numbers; an empty one stops the reading.
   No guide is taken from another profile.
 
@@ -75,7 +76,7 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 | Hoja sugerida: tabs and columns | `XlsxRepository` and its tab and header constants | `test_oracle.py`; `xlsx_adapter.feature`: slot names, the `Summary` header, "A sheet the reader cannot trust…", "A slot the game does not have…", "A file that is not the exported sheet…", the blank template, profile boxes |
 | Never hide an option silently (`CLAUDE.md`, ground rule 7): no profile is dropped by an empty row, no box is misread | `_stop_on_columns_without_profile`, `_box_is_ticked` | `xlsx_adapter.feature`: "An empty row between profiles in the Summary stops the reading…", "Ticked boxes under a profile the Summary does not have…", "Fewer profiles…", "A profile box is a checkbox…", "Text in a profile box stops the reading…" |
 | Perfiles PvE y PvP: a PvP profile is a profile like any other; its guide is the player's | `_guides` (an empty column stops the reading) | `xlsx_adapter.feature`: "A PvP profile's guide is the one written in its column…", "A profile with no guide stops the reading…" |
-| Verificación completa, step 4: unknown R-line history | `_piece` (`Excluded in R`, `?`) | `xlsx_adapter.feature`: "`Excluded in R` is optional…" |
+| Verificación completa, step 4: unknown R-line history | `_piece` (`Excluded in R`, `none`, `?`) | `xlsx_adapter.feature`: "`Excluded in R` is optional…", "`none` together with other values…" |
 | Relay: only `Yes` freezes a piece; Tier 100 origin pieces are not frozen | `_relay`, `_piece` (`RELAYED_VALUE`, `RELAY_VALUES`) | `xlsx_adapter.feature`: "Only Yes in the Relay column…", "A Relay the dropdown does not offer…" |
 | Verificación completa, step 1: on a sheet error, `Error: …` and no traceback, on any console | `__main__.py` | `xlsx_adapter.feature`: "The command line prints the report, or one error line…" |
 | Oracle: the count matches the sheet's `Summary` tab (`CLAUDE.md`, Testing strategy) | `summary()` | `test_oracle.py::test_count_matches_the_summary` |

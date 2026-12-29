@@ -136,7 +136,7 @@ Patterns and why:
 
 ## Current state (2026-12-07)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **514 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **518 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. The fixture
   generator and `tools/` are in English too (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
@@ -190,8 +190,8 @@ Patterns and why:
     guide is the player's goal. Nothing is derived from a PvE profile: an empty guide column stops
     the reading and Claude asks for the guide. PvP attunements stay with the player (each class
     uses them differently).
-- Known limitations: the R-line history is often incomplete (sheet column `Excluded in R`, "?" for
-  unknown, is proposed but not yet in the player's sheet).
+- Known limitations: the R-line history is often incomplete (sheet column `Excluded in R`: empty or "?"
+  for unknown, "none" for nothing else rolled; it is not yet in the player's sheet).
 
 ## First tasks
 

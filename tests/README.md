@@ -50,6 +50,6 @@ a guide), `template_filling.py` (fills the template the way Claude does) and
 
 Export the sheet as `.xlsx` and put it in `tests/fixtures/real/`. The oracle test picks it up and compares the tool's count with your sheet's `Summary` tab. The sheet must hold computed values: open and save it in a spreadsheet, or recalculate it with LibreOffice (`libreoffice_recalculate.py`).
 
-To tell the optimizer what already rolled on each R line, add a column **`Excluded in R`** to the `Inventory` tab with the outcomes that already rolled, comma-separated. Listed outcomes are flagged "probably will not roll", not removed. If you do not know, write `?`: retunes of that piece are flagged "confirm in the in-game preview" (uncertain).
+To tell the optimizer what already rolled on each R line, add a column **`Excluded in R`** to the `Inventory` tab with the outcomes that already rolled, comma-separated. Listed outcomes are flagged "probably will not roll", not removed. If nothing else rolled, write `none`. If you do not know, leave it empty or write `?`: retunes of that piece are flagged "confirm in the in-game preview" (uncertain).
 
 `fixtures/sample_sheet_rev181.xlsx` is a sample snapshot built by `make_fixture.py` (`python tests/make_fixture.py`; the regenerated cells must not change).
