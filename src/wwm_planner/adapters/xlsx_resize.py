@@ -11,21 +11,19 @@ recalculation before the sheet can be read.
 """
 from __future__ import annotations
 
-import zipfile
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import openpyxl
-from openpyxl.utils.exceptions import InvalidFileException
 from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.formula import ArrayFormula
 from openpyxl.worksheet.worksheet import Worksheet
 
 from wwm_planner.adapters.xlsx_repository import (CATALOG_TAB, GUIDE_TOTAL_ROW, GUIDES_TAB,
-                                                  INVENTORY_TAB, SUMMARY_TAB,
-                                                  read_catalog_lists)
+                                                  INVENTORY_TAB, NOT_A_SPREADSHEET_ERRORS,
+                                                  SUMMARY_TAB, read_catalog_lists)
 from wwm_planner.adapters.xlsx_template import (COMPARISON_TAB, HISTORY_TAB, STEPS_TAB, GUIDE_ROWS_AFTER_GODSTATS,
                                                 GUIDE_ROWS_BEFORE_GODSTATS,
                                                 GUIDES_FIRST_PROFILE_COLUMN,
@@ -185,7 +183,7 @@ def _open(source: str) -> Workbook:
         return openpyxl.load_workbook(source)
     except FileNotFoundError:
         raise DataError(f"File not found: {source}") from None
-    except (InvalidFileException, zipfile.BadZipFile):
+    except NOT_A_SPREADSHEET_ERRORS:
         raise DataError(f"Cannot open {source} as a spreadsheet (export the sheet as .xlsx)") \
             from None
 

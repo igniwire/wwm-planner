@@ -106,9 +106,11 @@ Feature: Reading the exported sheet
     Then the reading stops with a message that starts with "<start>"
 
     Examples:
-      | file                       | start            |
-      | a path where no file is    | File not found:  |
-      | a text file named notes.md | Cannot open      |
+      | file                                      | start            |
+      | a path where no file is                   | File not found:  |
+      | a text file named notes.md                | Cannot open      |
+      | a zip of photos renamed to photos.xlsx    | Cannot open      |
+      | a Word document renamed to notes.xlsx     | Cannot open      |
 
   @R-VER-01a
   Scenario: The blank template, never recalculated, says to recalculate it

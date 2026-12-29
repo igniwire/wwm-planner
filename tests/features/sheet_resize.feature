@@ -103,3 +103,4 @@ Feature: Resizing the sheet
       | --resize SHEET                                  | 2    | Usage: python -m wwm_planner            |
       | --resize MISSING.xlsx NEW                       | 1    | Error: File not found: MISSING.xlsx     |
       | --resize notes.txt NEW                          | 1    | Error: Cannot open notes.txt as a spreadsheet |
+      | --resize photos.xlsx NEW                        | 1    | Error: Cannot open photos.xlsx as a spreadsheet |

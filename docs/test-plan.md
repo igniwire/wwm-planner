@@ -215,7 +215,7 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 |---|---|
 | Slot names are the game's; any other slot stops the reading with the valid ones | EC |
 | `Summary` header "Profile" alone or with a note; a title like "Profiles of the sheet" does not count | EC |
-| Missing tab, missing column, duplicate piece, duplicate profile, file not found, not an `.xlsx` | EC |
+| Missing tab, missing column, duplicate piece, duplicate profile, file not found, not an `.xlsx` (text, a zip, a Word document) | EC |
 | A sheet saved without computed values (the blank template, a filled copy never recalculated) says to recalculate it | EC |
 | An empty Slot is named as empty, not "None" | BV |
 | An empty row between profiles, or ticked boxes under a name that is not a profile, stops the reading; a profile removed everywhere is simply not read | EC |

@@ -62,6 +62,10 @@ CATALOG_LINE_HEADER, KIND_HEADER = "Line", "Kind"
 ARMOR_KIND, WEAPON_KIND = "Armor", "Weapon"
 BASE_KIND, GODSTAT_KIND = "Base", "Godstat"
 
+# What openpyxl raises on a file that is not a workbook: another extension, not a zip, a zip
+# without Office parts (KeyError), another Office document (OSError).
+NOT_A_SPREADSHEET_ERRORS = (InvalidFileException, zipfile.BadZipFile, KeyError, OSError)
+
 # The tab that tells the old Spanish sheet, which is no longer read.
 OLD_SPANISH_SUMMARY_TAB = "Resumen"
 
@@ -118,7 +122,7 @@ class XlsxRepository(InventoryRepository):
             return openpyxl.load_workbook(self._path, data_only=True)
         except FileNotFoundError:
             raise DataError(f"File not found: {self._path}") from None
-        except (InvalidFileException, zipfile.BadZipFile):
+        except NOT_A_SPREADSHEET_ERRORS:
             raise DataError(f"Cannot open {self._path} as a spreadsheet "
                             f"(export the sheet as .xlsx)") from None
 

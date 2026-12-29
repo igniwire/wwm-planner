@@ -1,5 +1,6 @@
 """Steps for features/xlsx_adapter.feature: each scenario edits a copy of the sample sheet."""
 import os
+import zipfile
 import subprocess
 import sys
 
@@ -21,6 +22,12 @@ NOT_UTF8_CONSOLE = "cp850"
 STREAMS = {"output": "stdout", "errors": "stderr"}
 EXCLUDED_HEADER = "Excluded in R"
 BOX_STATES = {"ticked": True, "unticked": False, "empty": None}
+
+
+WORD_CONTENT_TYPES = (
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-'
+    'officedocument.wordprocessingml.document.main+xml"/></Types>')
 
 
 def save(sheet, tmp_path):
@@ -117,6 +124,21 @@ def a_text_file(sheet, tmp_path, name):
     sheet["path"] = os.path.join(tmp_path, name)
     with open(sheet["path"], "w", encoding="utf-8") as file:
         file.write("not a sheet")
+
+
+@given("a zip of photos renamed to photos.xlsx")
+def a_zip_of_photos(sheet, tmp_path):
+    sheet["path"] = os.path.join(tmp_path, "photos.xlsx")
+    with zipfile.ZipFile(sheet["path"], "w") as archive:
+        archive.writestr("photo.png", b"not a sheet")
+
+
+@given("a Word document renamed to notes.xlsx")
+def a_word_document(sheet, tmp_path):
+    """A valid Office file whose main part is not a workbook."""
+    sheet["path"] = os.path.join(tmp_path, "notes.xlsx")
+    with zipfile.ZipFile(sheet["path"], "w") as archive:
+        archive.writestr("[Content_Types].xml", WORD_CONTENT_TYPES)
 
 
 @given(parsers.parse('the "Excluded in R" of "{piece}" is a column the sheet lacks'))

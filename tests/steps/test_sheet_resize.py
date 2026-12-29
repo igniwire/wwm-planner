@@ -2,6 +2,7 @@
 filled into the template. The resized sheet is compared by place, without a recalculation (the
 LibreOffice test reads a recalculated one)."""
 import shlex
+import zipfile
 
 import openpyxl
 import pytest
@@ -200,13 +201,17 @@ def resized_over_itself(sheet):
 def command_line(sheet, capsys, arguments):
     notes = sheet["path"].with_name("notes.txt")
     notes.write_text("not a sheet", encoding="utf-8")
+    photos = sheet["path"].with_name("photos.xlsx")
+    with zipfile.ZipFile(photos, "w") as archive:
+        archive.writestr("photo.png", b"not a sheet")
     places = {"SHEET": str(sheet["path"]), "NEW": str(sheet["output"]),
-              "MISSING.xlsx": "MISSING.xlsx", "notes.txt": str(notes)}
+              "MISSING.xlsx": "MISSING.xlsx", "notes.txt": str(notes),
+              "photos.xlsx": str(photos)}
     words = [places.get(word, word) for word in shlex.split(arguments)]
     sheet["exit"] = main(words)
     captured = capsys.readouterr()
     sheet["printed"] = (captured.out + captured.err).replace(str(sheet["output"]), "NEW").replace(
-        places["notes.txt"], "notes.txt")
+        places["notes.txt"], "notes.txt").replace(places["photos.xlsx"], "photos.xlsx")
 
 
 # --- Then ---------------------------------------------------------------------------------

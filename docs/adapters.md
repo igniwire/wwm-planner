@@ -58,7 +58,7 @@ that a guide is missing.
 - A missing required column, a missing tab, a duplicate piece or profile, an unknown or empty slot, a `Relay` the
   dropdown does not offer, a profile box that is not a checkbox (text, even `TRUE`, is named as
 text), a `Line R` that is not a number
-  or a file that is not an `.xlsx` raises `DataError` with a message that says what to fix. The
+  or a file that is not an `.xlsx` (a zip or a Word document renamed to it too) raises `DataError` with a message that says what to fix. The
   old Spanish sheet (a `Resumen` tab and no `Summary`) says it must be copied into the English
   template first.
 - A piece with an R line has a known history only when the `Excluded in R` column exists and
