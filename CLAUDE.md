@@ -81,7 +81,7 @@ src/wwm_planner/
                   xlsx_resize.py      --resize: rebuild a player's sheet, copy every cell they wrote
                   memory_repository.py  in-memory repository for tests
   self_check.py   known small inventory: python -m wwm_planner --check proves the optimizer runs
-  __main__.py     command line: python -m wwm_planner <sheet.xlsx> | --check | --resize
+  __main__.py     command line: python -m wwm_planner <sheet.xlsx> | --check [sheet.xlsx] | --resize
 tests/
   features/       *.feature (pytest-bdd)
   steps/          step definitions, Test Data Builders (a_piece().in_slot("Bracer")...)
@@ -136,7 +136,7 @@ Patterns and why:
 
 ## Current state (2026-12-07)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **553 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **557 tests pass**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. The fixture
   generator and `tools/` are in English too (task 3). Mutation checks were
   run for every retune rule and tie-break weight.

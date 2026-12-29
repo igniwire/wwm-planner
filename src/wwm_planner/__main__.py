@@ -1,5 +1,6 @@
 """Command line: python -m wwm_planner <sheet.xlsx> prints the full verification report;
 python -m wwm_planner --check proves the optimizer runs here (self_check.py);
+python -m wwm_planner --check <sheet.xlsx> says whether the sheet needs an update;
 python -m wwm_planner --resize <sheet.xlsx> <new.xlsx> [--profiles N] rebuilds the sheet with N
 profile slots and its Catalog's weapons and godstats (adapters/xlsx_resize.py)."""
 from __future__ import annotations
@@ -9,6 +10,7 @@ from collections.abc import Callable, Sequence
 from io import TextIOWrapper
 
 USAGE = ("Usage: python -m wwm_planner <sheet.xlsx>, or --check to test the optimizer, or "
+         "--check <sheet.xlsx> to compare its version with the template, or "
          "--resize <sheet.xlsx> <new.xlsx> [--profiles N] to rebuild the sheet")
 CHECK_OPTION = "--check"
 RESIZE_OPTION, PROFILES_OPTION = "--resize", "--profiles"
@@ -37,6 +39,12 @@ def self_check() -> str:
     return run_self_check()
 
 
+def sheet_check(sheet_path: str) -> str:
+    from wwm_planner.adapters.xlsx_repository import XlsxRepository
+
+    return XlsxRepository(sheet_path).version_status()
+
+
 def resize(arguments: Sequence[str]) -> str:
     """arguments: <sheet.xlsx> <new.xlsx> [--profiles N] (already checked by command)."""
     from wwm_planner.adapters.xlsx_resize import resize_sheet
@@ -49,6 +57,9 @@ def command(arguments: Sequence[str]) -> Callable[[], str] | None:
     """What to run, or None when the arguments are not a valid use."""
     if len(arguments) == 1 and arguments[0] == CHECK_OPTION:
         return self_check
+    if (len(arguments) == 2 and arguments[0] == CHECK_OPTION
+            and not arguments[1].startswith(OPTION_PREFIX)):
+        return lambda: sheet_check(arguments[1])
     if len(arguments) == 1 and not arguments[0].startswith(OPTION_PREFIX):
         return lambda: report(arguments[0])
     if arguments and arguments[0] == RESIZE_OPTION:

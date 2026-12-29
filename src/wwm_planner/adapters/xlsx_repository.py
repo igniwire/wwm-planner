@@ -33,7 +33,7 @@ from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.worksheet import Worksheet
 
 from wwm_planner.adapters.repository import InventoryRepository
-from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, version_notice
+from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, version_notice, version_status
 from wwm_planner.domain.catalog import DEFAULT_CATALOG, Catalog
 from wwm_planner.domain.errors import DataError
 from wwm_planner.domain.inventory import Inventory
@@ -132,7 +132,15 @@ class XlsxRepository(InventoryRepository):
 
     def version_notice(self) -> str | None:
         """What to tell the player when the template changed after this sheet was made."""
-        return version_notice(self._tab(SUMMARY_TAB).cell(*SHEET_VERSION_CELL).value)
+        return version_notice(self._version_cell)
+
+    def version_status(self) -> str:
+        """Both versions and whether the sheet needs an update; the sheet may be not recalculated."""
+        return version_status(self._version_cell)
+
+    @property
+    def _version_cell(self) -> Any:
+        return self._tab(SUMMARY_TAB).cell(*SHEET_VERSION_CELL).value
 
     @cached_property
     def _workbook(self) -> Workbook:

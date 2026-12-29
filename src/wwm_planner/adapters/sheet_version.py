@@ -42,5 +42,15 @@ def version_notice(cell_value: Any, changed_in: str = TEMPLATE_CHANGED_IN) -> st
             f"rebuild it with --resize to get the changes")
 
 
+def version_status(cell_value: Any, changed_in: str = TEMPLATE_CHANGED_IN) -> str:
+    """The skill's version and the sheet's, and whether the sheet needs an update."""
+    skill = f"Skill version {__version__}"
+    notice = version_notice(cell_value, changed_in)
+    if notice:
+        return f"{skill}\nUpdate the sheet. {notice}"
+    sheet = ".".join(map(str, read_version(cell_value) or ()))
+    return f"{skill}\nSheet version {sheet}: up to date (the template last changed in {changed_in})"
+
+
 def _numbers(version: str) -> Version:
     return tuple(int(number) for number in version.split("."))
