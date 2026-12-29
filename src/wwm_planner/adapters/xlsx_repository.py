@@ -156,6 +156,8 @@ class XlsxRepository(InventoryRepository):
         row = header_row + 1
         while tab.cell(row, 1).value:
             name = str(tab.cell(row, 1).value).strip()
+            if name in rows:
+                raise DataError(f"Duplicate profile in the {SUMMARY_TAB} tab: {name}")
             rows[name] = SummaryRow(
                 changes=_cell(tab, row, headers, CHANGES_HEADER),
                 extra=_counts_or_none(tab, row, headers, EXTRA_HEADER),

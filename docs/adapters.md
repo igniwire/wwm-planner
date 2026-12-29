@@ -55,7 +55,7 @@ that a guide is missing.
 - Columns are found by header text, never by position. The summary header row is the first of
   its first 20 rows whose column A is `Profile`, alone or followed by a note in parentheses, so
   the title `Profile summary (…)` above it is not taken for it.
-- A missing required column, a missing tab, a duplicate piece, an unknown or empty slot, a `Relay` the
+- A missing required column, a missing tab, a duplicate piece or profile, an unknown or empty slot, a `Relay` the
   dropdown does not offer, a profile box that is not a checkbox (text, even `TRUE`, is named as
 text), a `Line R` that is not a number
   or a file that is not an `.xlsx` raises `DataError` with a message that says what to fix. The
