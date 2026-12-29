@@ -65,7 +65,7 @@ def main(arguments: Sequence[str]) -> int:
     if run is None:
         print(USAGE, file=sys.stderr)
         return EXIT_USAGE
-    from wwm_planner.domain.errors import DataError
+    from wwm_planner.domain.errors import DataError, SolverError
     from wwm_planner.self_check import SelfCheckFailed
 
     try:
@@ -73,7 +73,7 @@ def main(arguments: Sequence[str]) -> int:
     except ModuleNotFoundError as error:
         print(f"Error: missing Python library: {error.name}", file=sys.stderr)
         return EXIT_NOT_READY
-    except SelfCheckFailed as error:
+    except (SelfCheckFailed, SolverError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return EXIT_NOT_READY
     except DataError as error:

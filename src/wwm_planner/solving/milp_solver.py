@@ -22,6 +22,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 
+from wwm_planner.domain.errors import SolverError
 from wwm_planner.domain.lines import CAPPED, LINES_PER_BUILD, count_key
 from wwm_planner.domain.variant import Variant
 from wwm_planner.solving.alternatives import (DIMENSIONS, MAX_ALTERNATIVES,
@@ -36,7 +37,9 @@ from wwm_planner.solving.solver import (SelectionRequest, Solver, candidate_vari
 SOLVER_OPTIONS = {"mip_rel_gap": 0}
 # A solved binary is "selected" when above this (the solver returns floats).
 SELECTED_THRESHOLD = 0.5
+# scipy.optimize.milp statuses; any other one (a limit, numerical difficulties) is no answer.
 MILP_SUCCESS = 0
+MILP_INFEASIBLE = 2
 # Lines a selection can lack or have over the guide on one row, at most.
 ROW_BOUND = LINES_PER_BUILD
 # Blocks of row variables after the candidate binaries.
@@ -243,6 +246,8 @@ class _Model:
         return in_slot_order(self.request, chosen)
 
     def _solve(self, objective: np.ndarray, extra: list[_Constraint]) -> np.ndarray | None:
+        """None only when the solver proved that no selection meets the constraints. Raises
+        SolverError when it gave up: taken as "none", it would hide options without a word."""
         constraints = self.base + extra
         total = max([self.size - 1] + [index for c in extra for index in c.coefficients]) + 1
         matrix = np.zeros((len(constraints), total))
@@ -258,4 +263,9 @@ class _Model:
                                                    [c.high for c in constraints]),
                       integrality=binary.astype(float), bounds=Bounds(np.zeros(total), upper),
                       options=SOLVER_OPTIONS)
-        return result.x if result.status == MILP_SUCCESS else None
+        if result.status == MILP_INFEASIBLE:
+            return None
+        if result.status != MILP_SUCCESS:
+            raise SolverError(f"the solver stopped without an answer ({result.message}). The sheet "
+                              f"is not the problem: run it again, and report it if it repeats")
+        return result.x

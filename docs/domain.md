@@ -30,6 +30,7 @@ the data comes from (`adapters`). It imports nothing outside the standard librar
 | `is_weapon(slot)` | function | Every slot that is not one of the 6 armor slots (meaningful for a known slot). |
 | `is_godstat(row)` | function | Every line or guide row that is not a base one (meaningful after validation). |
 | `DataError` | exception | Bad input: a piece, guide or profile entered wrong; the message says what to fix. |
+| `SolverError` | exception | The solver stopped without an answer; the data may be right. |
 | `LINES_PER_PIECE`, `FIRST_LINE`, `RETUNABLE_LINE_NUMBERS`, `LINES_PER_BUILD` | constants | 5, 1, (2–5), 40. |
 | `PATHS`, `PATH_MAX`, `PATH_MIN`, `COMMON_LINES`, `BASE_LINES`, `BASE_GUIDE_ROWS`, `ORIGIN_ONLY_BASE_LINES`, `CAPPED`, `COUNT_AS` | constants | Base lines, the ones every catalog has (PATH_MAX and PATH_MIN derive from PATHS; BASE_LINES is common plus path lines; ORIGIN_ONLY_BASE_LINES is Precision). |
 | `ARMOR_SLOTS`, `PIECES_PER_BUILD`, `WEAPONS_PER_BUILD` | constants | The 6 armor slots; a build is 8 pieces, 2 of them weapons. |

@@ -26,3 +26,15 @@ Feature: Self-check
     Given the self-check expects 2 changes today
     When the self-check runs
     Then it exits with 3 and its errors say "Error: the self-check found 1 changes today"
+
+  @R-VER-01a
+  Scenario Outline: A solver that gives up is an error, not "there are no more options"
+    Given the solver gives up on its search number <number>
+    When the command line runs with "<argument>"
+    Then it exits with 3 and its errors say "Error: the solver stopped without an answer (numerical difficulties)"
+
+    Examples:
+      | number | argument     |
+      | 1      | --check      |
+      | 2      | --check      |
+      | 2      | sample sheet |

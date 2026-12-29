@@ -81,7 +81,7 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 | R-FIRST-01..04 | Primera conversación, steps 1–4 | introduce the skill, explain how it works and the useful prompts, ask to check everything, ask only what the sheet does not say | Claude | evals |
 | R-VER-00 | Verificación completa, step 0 | remind the player to load missing pieces | Claude | evals |
 | R-VER-01 | Verificación completa, step 1 | every combination with the whole inventory, with the bundled optimizer | implemented | `alternatives.feature`, unit cross-check |
-| R-VER-01a | Verificación completa, step 1 | on a sheet error, explain what to fix; never make up a result | implemented (error messages) + Claude | `data_validation.feature`, evals |
+| R-VER-01a | Verificación completa, step 1 | on a sheet error, explain what to fix; never make up a result | implemented (error messages) + Claude | `data_validation.feature`, `self_check.feature` (the solver gives up), evals |
 | R-VER-01b | Verificación completa, step 1 | independent check on every verification (blind count of today's changes, retune rules, targeted search), against what the conversation knows; full manual analysis on request | Claude | evals |
 | R-VER-02 | Verificación completa, step 2 | shared pieces and priority; no resources on builds on hold | implemented | `priority_and_shared_pieces.feature` |
 | R-VER-03 | Verificación completa, step 3 | pending steps | not implemented | — |

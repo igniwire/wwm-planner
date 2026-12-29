@@ -74,6 +74,8 @@ On the rev 181 sample sheet the eight profiles take about 4 seconds.
 - With `MAX_ALTERNATIVES` or fewer non-dominated scores, `MilpSolver` finds them all
   (`BruteForceSolver` is the oracle).
 - `possible_changes <= guaranteed_changes` for every non-dominated alternative.
+- "No more options" means the solver proved it (infeasible). Any other end without a solution (a
+  limit, numerical difficulties) raises `SolverError`: no option is hidden without a word.
 - A profile `on_hold` gets only the pieces as they are.
 - Tie-break between equal scores, in order: no retune that makes another profile worse
   (`HARMFUL_RETUNE_EXTRA_COST`), no flagged outcome (`FLAGGED_OUTCOME_EXTRA_COST`), no retune
