@@ -13,6 +13,7 @@ from template_filling import fill_template
 
 from wwm_planner.__main__ import main
 from wwm_planner.adapters import XlsxRepository
+from wwm_planner.adapters.sheet_version import version_label
 from wwm_planner.adapters.xlsx_resize import OLD_DROPDOWN_TAB, resize_sheet
 from wwm_planner.adapters.xlsx_template import (CATALOG_LINE_COLUMN, CATALOG_SLOT_COLUMN,
                                                 GUIDES_FIRST_PROFILE_COLUMN,
@@ -178,7 +179,7 @@ def old_sheet(sheet):
     sheet["before"] = player_data(sheet["path"])
 
 
-@given(parsers.re(r'the (?P<tab>How to use|Builds|Guides) cell (?P<cell>[A-Z]+\d+) says '
+@given(parsers.re(r'the (?P<tab>How to use|Builds|Guides|Summary) cell (?P<cell>[A-Z]+\d+) says '
                   r'"(?P<text>[^"]+)"$'))
 def cell_says(sheet, tab, cell, text):
     edit(sheet, lambda workbook: workbook[tab].__setitem__(cell, text))
@@ -297,7 +298,12 @@ def catalog_weapons(sheet, names):
 
 @then(parsers.parse('the resize lists "{place}" as template text replaced'))
 def replaced(sheet, place):
-    assert sheet["result"].replaced_texts == (place,)
+    assert sheet["result"].replaced_texts == (() if place == "nothing" else (place,))
+
+
+@then("the Summary cell A2 of the resized sheet has the current version")
+def resized_has_the_current_version(sheet):
+    assert openpyxl.load_workbook(sheet["output"])["Summary"]["A2"].value == version_label()
 
 
 @then(parsers.parse('the resize says "{line}"'))

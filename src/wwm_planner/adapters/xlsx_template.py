@@ -18,6 +18,7 @@ from openpyxl.worksheet.formula import ArrayFormula
 from openpyxl.worksheet.worksheet import Worksheet
 
 from wwm_planner.adapters import sheet_texts as texts
+from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, version_label
 from wwm_planner.adapters.xlsx_repository import (
     ARMOR_KIND, BASE_KIND, CATALOG_LINE_HEADER, CATALOG_TAB, CHANGES_HEADER, EXTRA_HEADER,
     GODSTAT_KIND, GUIDE_TOTAL_ROW, GUIDES_TAB, INVENTORY_TAB, KIND_HEADER, LINE_HEADERS,
@@ -389,6 +390,7 @@ def build_workbook(layout: SheetLayout = SheetLayout()) -> Workbook:
 def _summary(sheet: Worksheet, references: References) -> None:
     layout, tab = references.layout, TabWriter(sheet)
     tab.write(1, 1, texts.SUMMARY_TITLE, TITLE)
+    tab.calc(*SHEET_VERSION_CELL, version_label())
     tab.row_of(3, 1, SUMMARY_HEADERS, HEADER)
     difference_names = absolute(None, 2, references.summary_difference_header_row,
                                 references.summary_last_difference_column,

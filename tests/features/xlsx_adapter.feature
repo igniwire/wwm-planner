@@ -258,6 +258,18 @@ Feature: Reading the exported sheet
       | the Relay of "Abanico K" says "Yes → No"    | 1    | errors | Error: Abanico K: Relay says 'Yes → No' (must be Yes, No or Origin) |
       | no file argument                            | 2    | errors | Usage: python -m wwm_planner <sheet.xlsx>, or --check to test the optimizer, or --resize <sheet.xlsx> <new.xlsx> [--profiles N] to rebuild the sheet |
 
+  @R-SHEET-02
+  Scenario: The report starts with a notice when the sheet is older than the template
+    Given the sample sheet
+    When the command line runs on a console that is not UTF-8
+    Then its output starts with "Sheet with no version (made before 0.1.4): rebuild it with --resize to get the template's changes"
+
+  @R-SHEET-02
+  Scenario: A sheet of the current version gets no notice
+    Given the sheet has the current version in Summary A2
+    When the command line runs on a console that is not UTF-8
+    Then its output starts with "## 1. Jade PvE: today 1"
+
   # --- The Catalog tab: the weapons and godstats the sheet knows -----------------------------
 
   @R-VER-01

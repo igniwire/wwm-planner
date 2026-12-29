@@ -99,7 +99,7 @@ The workflows are in `.github/workflows/` and run on GitHub once pushed.
 | `pages.yml` | a push to `main` that changes `site/`, or `gh workflow run pages.yml` | Publishes `site/` on GitHub Pages (<https://igniwire.github.io/wwm-planner/>). Settings > Pages > Source must be "GitHub Actions". |
 | `release.yml` | a pushed `v*` tag | Runs the suite and attaches `dist/wwm-planner.zip` to a GitHub release, with `docs/releases/<tag>.md` as its notes. |
 
-To publish a release: set `__version__` in `src/wwm_planner/__init__.py` (`pyproject.toml` reads it), write its notes in `docs/releases/v<version>.md` (English, then Spanish, for players), push, wait for CI, then tag:
+To publish a release: set `__version__` in `src/wwm_planner/__init__.py` (`pyproject.toml` reads it), rebuild and clean the template (its Summary A2 has the version; if anything else in it changed, set `TEMPLATE_CHANGED_IN` too), write its notes in `docs/releases/v<version>.md` (English, then Spanish, for players), push, wait for CI, then tag:
 
 ```
 git tag v0.1.0

@@ -21,6 +21,7 @@ from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.formula import ArrayFormula
 from openpyxl.worksheet.worksheet import Worksheet
 
+from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, read_version
 from wwm_planner.adapters.xlsx_repository import (CATALOG_TAB, GUIDE_TOTAL_ROW, GUIDES_TAB,
                                                   INVENTORY_TAB, NOT_A_SPREADSHEET_ERRORS,
                                                   SUMMARY_TAB, read_catalog_lists)
@@ -254,6 +255,9 @@ def _copy_player_cells(workbook: Workbook, old_blank: Workbook, rebuilt: Workboo
                 # An unticked box is the same as an empty one.
                 if value is None or value is False or _is_formula(value):
                     continue
+                if (tab, (cell.row, cell.column)) == (SUMMARY_TAB, SHEET_VERSION_CELL) \
+                        and read_version(value):
+                    continue    # the new sheet has the current version
                 target = None if tab == CATALOG_TAB else mapping.target(tab, cell.row,
                                                                          cell.column)
                 template_value = blank.cell(cell.row, cell.column).value

@@ -4,7 +4,8 @@ The sheet is the English template (template/wwm-builds-sheet.xlsx), which Claude
 whatever the player brings; its tab names, headers and values are mapped to the domain only here.
 
 Tabs used:
-- Summary: the profiles in priority order (column "Profile"), optionally which ones are on hold
+- Summary: the sheet's version (A2, sheet_version.py), the profiles in priority order (column
+  "Profile"), optionally which ones are on hold
   (column "On hold") and, for the oracle test, the changes, extra and missing lines the sheet
   computes.
 - Inventory: one row per piece. Columns by header: Piece, Slot, Relay, Line 1..5, Line R, one
@@ -32,6 +33,7 @@ from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.worksheet import Worksheet
 
 from wwm_planner.adapters.repository import InventoryRepository
+from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, version_notice
 from wwm_planner.domain.catalog import DEFAULT_CATALOG, Catalog
 from wwm_planner.domain.errors import DataError
 from wwm_planner.domain.inventory import Inventory
@@ -127,6 +129,10 @@ class XlsxRepository(InventoryRepository):
     def summary(self) -> Mapping[str, SummaryRow]:
         """Profile name -> its row of the summary tab; used by the oracle test."""
         return MappingProxyType(self._summary_rows)
+
+    def version_notice(self) -> str | None:
+        """What to tell the player when the template changed after this sheet was made."""
+        return version_notice(self._tab(SUMMARY_TAB).cell(*SHEET_VERSION_CELL).value)
 
     @cached_property
     def _workbook(self) -> Workbook:

@@ -12,6 +12,7 @@ from template_filling import fill_template
 from wwm_planner.adapters import XlsxRepository
 from wwm_planner.adapters.xlsx_template import (CATALOG_LINE_COLUMN, CATALOG_SLOT_COLUMN,
                                                 SheetLayout, write_catalog)
+from wwm_planner.adapters.sheet_version import version_label
 from wwm_planner.domain import DataError
 from wwm_planner.domain.lines import LINES_PER_BUILD
 
@@ -73,6 +74,12 @@ def the_blank_template(sheet):
 @given(parsers.parse('the {tab_name} cell A{row:d} says "{text}"'))
 def summary_cell_says(sheet, tmp_path, tab_name, row, text):
     sheet["workbook"][tab_name].cell(row, 1).value = text
+    save(sheet, tmp_path)
+
+
+@given("the sheet has the current version in Summary A2")
+def has_the_current_version(sheet, tmp_path):
+    sheet["workbook"]["Summary"]["A2"] = version_label()
     save(sheet, tmp_path)
 
 
@@ -333,6 +340,16 @@ def the_command_line_runs(sheet):
 
 
 # --- Then ---------------------------------------------------------------------------------
+
+def _output(run):
+    return run.stdout.decode("utf-8")
+
+
+@then(parsers.parse('its output starts with "{start}"'))
+def output_starts_with(run, start):
+    assert run.returncode == 0
+    assert _output(run).startswith(start)
+
 
 def inventory(read):
     assert read["error"] is None, read["error"]

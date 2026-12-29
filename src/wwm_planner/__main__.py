@@ -25,8 +25,10 @@ def report(sheet_path: str) -> str:
     from wwm_planner.solving.milp_solver import MilpSolver
     from wwm_planner.verification import BuildVerifier
 
-    inventory = XlsxRepository(sheet_path).load()
-    return ReportPresenter().render(BuildVerifier(MilpSolver()).verify(inventory))
+    repository = XlsxRepository(sheet_path)
+    text = ReportPresenter().render(BuildVerifier(MilpSolver()).verify(repository.load()))
+    notice = repository.version_notice()
+    return f"{notice}\n{text}" if notice else text
 
 
 def self_check() -> str:

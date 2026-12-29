@@ -72,6 +72,18 @@ Feature: Resizing the sheet
     And the Guides rows of the resized sheet have "Art of Sword DMG Boost" just before "Body"
     And the resized sheet holds the same player data
 
+  @R-SHEET-02
+  Scenario Outline: Resizing writes the current version, whatever the sheet said
+    Given the Summary cell A2 says "<before>"
+    When the sheet is resized to 8 profile slots
+    Then the Summary cell A2 of the resized sheet has the current version
+    And the resize lists "<replaced>" as template text replaced
+
+    Examples:
+      | before               | replaced   |
+      | Sheet version: 0.1.0 | nothing    |
+      | my own note          | Summary!A2 |
+
   @R-SHEET-01
   Scenario: Template text the player's copy has different is replaced and listed
     Given the How to use cell B3 says "An older help text"
