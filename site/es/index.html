@@ -20,9 +20,10 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#23262B">
+<script>document.documentElement.classList.add("js")</script>
 <style>
 @font-face{font-family:'Oxanium';font-style:normal;font-weight:600;font-display:swap;src:url(../assets/fonts/oxanium-600-latin.woff2) format('woff2')}
-@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400 500;font-display:swap;src:url(../assets/fonts/ibm-plex-sans-latin.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400 600;font-display:swap;src:url(../assets/fonts/ibm-plex-sans-latin.woff2) format('woff2')}
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/jetbrains-mono-400-latin.woff2) format('woff2')}
 body{margin:0;background:#23262B}
 a{color:#EEF1F4}a:hover{color:#C6FF00}
@@ -35,6 +36,7 @@ a{color:#EEF1F4}a:hover{color:#C6FF00}
 @media (max-width:600px){.col{padding:0 20px}.h1{font-size:34px !important;line-height:40px !important}.sec{padding:56px 0}}
 .logo{height:40px;width:auto}
 @media (max-width:600px){ .logo{height:30px} }
+html:not(.js) .anim{display:none}
 </style>
 </head>
 <body>
@@ -137,13 +139,16 @@ a{color:#EEF1F4}a:hover{color:#C6FF00}
 
 <li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">2</span><div style="min-width:0"><p style="margin:0;font-weight:500">Activa la ejecución de código</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">Configuración > Capacidades > «Ejecución de código y creación de archivos» (o «Crear y editar archivos»).</p></div></li>
 
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">3</span><div style="min-width:0"><p style="margin:0;font-weight:500">Sube la skill</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">Explorar > Plugins > Agregar > Subir plugin. Elige el zip tal cual.</p></div></li>
+<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">3</span><div style="min-width:0"><p style="margin:0;font-weight:500">Sube la skill</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">Explorar > Plugins > Agregar > Subir plugin. Elige el zip tal cual.<span class="anim"> La animación de abajo llega al mismo lugar desde Configuración.</span></p></div></li>
 
 <li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">4</span><div style="min-width:0"><p style="margin:0;font-weight:500">Comprueba que esté</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">«Wwm planner» aparece en Tus plugins.</p></div></li>
 
 <li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">5</span><div style="min-width:0"><p style="margin:0;font-weight:500">Empieza</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">En una conversación nueva: «Usa wwm-planner: verifica todo».</p></div></li>
 
 </ol>
+<p style="margin:32px 0 0;color:#A3AAB4"><span style="color:#EEF1F4;font-weight:500">¿Ya la tenías instalada?</span> Claude no reemplaza la versión anterior: quedan las dos. Elimina la anterior en Tus plugins antes de subir la nueva. Tu hoja no se pierde.</p>
+<div class="anim" style="margin-top:40px"><p style="margin:0 0 16px;font-weight:500">Cómo subirla, paso a paso</p>
+<wwm-install></wwm-install></div>
 <p style="margin:32px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">En los planes Team y Enterprise, un administrador tiene que habilitar las skills y la ejecución de código. Los nombres de los menús de Claude pueden cambiar.</p>
 </div></section>
 
@@ -161,5 +166,6 @@ a{color:#EEF1F4}a:hover{color:#C6FF00}
 <p style="margin:8px 0 0">Se ofrece tal como está, sin garantías. Cada jugador decide qué hacer en su cuenta.</p>
 </div></footer>
 </div>
+<script src="../assets/wwm-install.js" defer></script>
 </body>
 </html>
