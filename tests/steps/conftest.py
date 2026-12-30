@@ -5,7 +5,7 @@ from builders import a_piece, split_lines
 from pytest_bdd import given, parsers, then, when
 
 from wwm_planner.domain import DEFAULT_CATALOG, PATH_MIN
-from wwm_planner.domain.lines import RETUNABLE_LINE_NUMBERS
+from wwm_planner.domain.lines import ORIGIN_ONLY_BASE_LINES, RETUNABLE_LINE_NUMBERS
 from wwm_planner.reporting import format_odds
 from wwm_planner.retuning import LIBRARIES, library_odds, retune_outcomes
 
@@ -105,8 +105,9 @@ def library_offers_exactly(subject, line_number, library, outcomes):
 
 @then("no line offers an origin-only line or a path Min")
 def no_origin_only_or_path_min(subject):
+    never_rolled = ORIGIN_ONLY_BASE_LINES | DEFAULT_CATALOG.godstats | PATH_MIN
     for number in ALL_LINE_NUMBERS:
-        assert not set(offered(subject, number)) & (DEFAULT_CATALOG.origin_only | PATH_MIN)
+        assert not set(offered(subject, number)) & never_rolled
 
 
 @then(parsers.parse('line {line_number:d} offers "{outcome}" without flags'))

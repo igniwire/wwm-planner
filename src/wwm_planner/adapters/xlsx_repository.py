@@ -35,7 +35,7 @@ from openpyxl.worksheet.worksheet import Worksheet
 from wwm_planner.adapters.repository import InventoryRepository
 from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, version_notice, version_status
 from wwm_planner.domain.catalog import DEFAULT_CATALOG, Catalog
-from wwm_planner.domain.errors import DataError
+from wwm_planner.domain.errors import DataError, any_of
 from wwm_planner.domain.inventory import Inventory
 from wwm_planner.domain.lines import BASE_LINES, LINES_PER_PIECE, PATHS
 from wwm_planner.domain.piece import Piece
@@ -152,13 +152,7 @@ class XlsxRepository(InventoryRepository):
 
     @cached_property
     def _workbook(self) -> Workbook:
-        try:
-            return openpyxl.load_workbook(self._path, data_only=True)
-        except FileNotFoundError:
-            raise DataError(f"File not found: {self._path}") from None
-        except NOT_A_SPREADSHEET_ERRORS:
-            raise DataError(f"Cannot open {self._path} as a spreadsheet "
-                            f"(export the sheet as .xlsx)") from None
+        return open_workbook(self._path, computed_values=True)
 
     def _tab(self, name: str) -> Worksheet:
         sheetnames = self._workbook.sheetnames
@@ -271,6 +265,21 @@ class XlsxRepository(InventoryRepository):
         return pieces, equipped
 
 
+def open_workbook(path: str, computed_values: bool) -> Workbook:
+    """computed_values: what each formula gives instead of the formula."""
+    try:
+        return openpyxl.load_workbook(path, data_only=computed_values)
+    except FileNotFoundError:
+        raise DataError(f"File not found: {path}") from None
+    except NOT_A_SPREADSHEET_ERRORS:
+        raise DataError(f"Cannot open {path} as a spreadsheet (export the sheet as .xlsx)") from None
+
+
+def _text(value: Any) -> str:
+    """What a cell says, without the spaces around it; an empty cell says nothing."""
+    return "" if value is None else str(value).strip()
+
+
 def read_catalog_lists(tab: Worksheet) -> tuple[tuple[str, ...], tuple[str, ...]]:
     """The weapons and the godstats of a Catalog tab, in sheet order, after checking that its
     armor slots and base lines are exactly the game's."""
@@ -338,17 +347,17 @@ def _piece(name: str, values: tuple[Any, ...], headers: dict[str, int],
 
 
 def _relay(name: str, value: Any) -> str:
-    text = str(value if value is not None else "").strip()
+    text = _text(value)
     if text not in RELAY_VALUES:
         raise DataError(f"{name}: {RELAY_HEADER} says '{text}' "
-                        f"(must be {', '.join(RELAY_VALUES[:-1])} or {RELAY_VALUES[-1]})")
+                        f"(must be {any_of(RELAY_VALUES)})")
     return text
 
 
 def _on_hold(profile: str, value: Any) -> bool:
     """Whether the player put the build on hold. Without the column, or with the cell empty, the
     build is active."""
-    text = str(value if value is not None else "").strip()
+    text = _text(value)
     if text and text not in ON_HOLD_VALUES:
         raise DataError(f"{profile}: {ON_HOLD_HEADER} says '{text}' "
                         f"(must be {' or '.join(ON_HOLD_VALUES)}, or empty)")
@@ -357,10 +366,10 @@ def _on_hold(profile: str, value: Any) -> bool:
 
 def read_path(profile: str, value: Any) -> str | None:
     """The path the player selected for the build, or None when the cell is empty."""
-    text = str(value if value is not None else "").strip()
+    text = _text(value)
     if text and text not in PATHS:
         raise DataError(f"{profile}: {PATH_HEADER} says '{text}' "
-                        f"(must be {', '.join(PATHS[:-1])} or {PATHS[-1]}, or empty)")
+                        f"(must be {any_of(PATHS)}, or empty)")
     return text or None
 
 
@@ -370,7 +379,7 @@ def _stop_on_missing_paths(profiles: Iterable[Profile], pieces: Mapping[str, Pie
                for reason in (why_path_is_needed(profile, pieces),) if reason]
     if missing:
         raise DataError(f"No {PATH_HEADER} for {'; '.join(missing)}. Ask the player which path each "
-                        f"build uses ({', '.join(PATHS[:-1])} or {PATHS[-1]}) and write it in the "
+                        f"build uses ({any_of(PATHS)}) and write it in the "
                         f"{PATH_HEADER} column of the {SUMMARY_TAB} tab (a sheet without that column "
                         f"needs --resize)")
 
@@ -428,7 +437,7 @@ def _retune_history(name: str, values: tuple[Any, ...], headers: dict[str, int],
 
 def _retuned_line(name: str, value: Any) -> int | None:
     """The R line number, or None when the cell is empty. Piece checks that it is 2 to 5."""
-    text = str(value if value is not None else "").strip()
+    text = _text(value)
     if not text:
         return None
     if text.isdigit():

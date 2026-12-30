@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 
 from wwm_planner.domain.catalog import DEFAULT_CATALOG, Catalog
-from wwm_planner.domain.errors import DataError
+from wwm_planner.domain.errors import DataError, any_of
 from wwm_planner.domain.lines import FORMLESS_LINES, LINES_PER_BUILD, PATH_GUIDE_ROWS, PATHS
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.profile import Profile
@@ -58,12 +58,12 @@ def _validate_path(profile: Profile, pieces: Mapping[str, Piece]) -> None:
     if profile.path is not None:
         if profile.path not in PATHS:
             raise DataError(f"{profile.name}: unknown path '{profile.path}' "
-                            f"(must be {', '.join(PATHS[:-1])} or {PATHS[-1]})")
+                            f"(must be {any_of(PATHS)})")
         return
     reason = why_path_is_needed(profile, pieces)
     if reason:
         raise DataError(f"{profile.name} has no path and {reason}: ask the player which path the "
-                        f"build uses ({', '.join(PATHS[:-1])} or {PATHS[-1]})")
+                        f"build uses ({any_of(PATHS)})")
 
 
 def why_path_is_needed(profile: Profile, pieces: Mapping[str, Piece]) -> str | None:

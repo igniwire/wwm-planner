@@ -1,5 +1,5 @@
 """The blank template is built from code (adapters/xlsx_template.py): the committed template is
-exactly what the code builds, and the code's lists are the catalog's and the reader's."""
+exactly what the code builds, and the code's lists are the domain's and the reader's."""
 import hashlib
 
 import pytest
@@ -28,8 +28,7 @@ def test_the_committed_template_is_what_the_code_builds(built):
 
 def test_the_template_lists_the_default_catalog():
     layout = SheetLayout()
-    assert set(layout.weapons) == DEFAULT_CATALOG.weapons
-    assert set(layout.godstats) == DEFAULT_CATALOG.godstats
+    assert set(layout.slots) == DEFAULT_CATALOG.slots
     assert set(layout.guide_rows) == BASE_GUIDE_ROWS | DEFAULT_CATALOG.godstats
     assert set(layout.lines) == BASE_LINES | DEFAULT_CATALOG.godstats
     assert len(layout.lines) == len(set(layout.lines))

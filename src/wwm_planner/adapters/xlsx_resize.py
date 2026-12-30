@@ -25,17 +25,16 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import openpyxl
 from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.formula import ArrayFormula
 from openpyxl.worksheet.worksheet import Worksheet
 
 from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, read_version
 from wwm_planner.adapters.xlsx_repository import (CATALOG_TAB, GUIDE_TOTAL_ROW, GUIDES_TAB,
-                                                  INVENTORY_TAB, NOT_A_SPREADSHEET_ERRORS,
+                                                  INVENTORY_TAB,
                                                   ON_HOLD_VALUES,
                                                   OLD_FORMLESS_ROWS, PATH_HEADER, SUMMARY_TAB,
-                                                  read_catalog_lists, read_path)
+                                                  open_workbook, read_catalog_lists, read_path)
 from wwm_planner.adapters.xlsx_template import (COMPARISON_TAB, HISTORY_TAB, STEPS_TAB, GUIDE_ROWS_AFTER_GODSTATS,
                                                 GUIDE_ROWS_BEFORE_GODSTATS,
                                                 GUIDES_FIRST_PROFILE_COLUMN,
@@ -43,9 +42,10 @@ from wwm_planner.adapters.xlsx_template import (COMPARISON_TAB, HISTORY_TAB, STE
                                                 INVENTORY_HEADERS_AFTER_PROFILES,
                                                 ORIGIN_ONLY_HEADER, SUMMARY_FIRST_PROFILE_ROW,
                                                 SUMMARY_ON_HOLD_COLUMN, SUMMARY_PATH_COLUMN,
-                                                TAB_ORDER, TEMPLATE_GODSTATS, TEMPLATE_WEAPONS, SheetLayout,
+                                                TAB_ORDER, SheetLayout,
                                                 build_workbook, example_profiles)
-from wwm_planner.domain.errors import DataError
+from wwm_planner.domain.catalog import DEFAULT_GODSTATS, DEFAULT_WEAPONS
+from wwm_planner.domain.errors import DataError, any_of
 from wwm_planner.domain.lines import PATHS
 
 # The hidden tab of sheets made before the Catalog tab: its lists are the template's.
@@ -186,18 +186,18 @@ def resize_sheet(source: str, destination: str, profile_slots: int | None = None
     many as it has) and the weapons and godstats of its Catalog tab."""
     if Path(source).resolve() == Path(destination).resolve():
         raise DataError("Write the resized sheet to a new file, not over the sheet being read")
-    workbook = _open(source)
+    workbook = open_workbook(source, computed_values=False)
     left_out = _undo_export_changes(workbook)
     _stop_on_unknown_tabs(workbook)
     has_catalog = CATALOG_TAB in workbook.sheetnames
     weapons, godstats = (read_catalog_lists(workbook[CATALOG_TAB]) if has_catalog
-                         else (TEMPLATE_WEAPONS, None))
+                         else (DEFAULT_WEAPONS, None))
     old = _old_layout(workbook, weapons)
     if godstats is None:
         # A sheet made before the Catalog tab gets the template's godstats, and keeps any
         # Guides row the player added by hand.
-        godstats = TEMPLATE_GODSTATS + tuple(name for name in old.godstats
-                                             if name not in TEMPLATE_GODSTATS)
+        godstats = DEFAULT_GODSTATS + tuple(name for name in old.godstats
+                                             if name not in DEFAULT_GODSTATS)
     slots = old.profile_count if profile_slots is None else profile_slots
     if slots < 1:
         raise DataError(f"A sheet needs at least 1 profile slot (asked for {slots})")
@@ -215,16 +215,6 @@ def resize_sheet(source: str, destination: str, profile_slots: int | None = None
     rebuilt.properties = workbook.properties
     rebuilt.save(destination)
     return ResizeResult(slots, tuple(names), weapons, godstats, tuple(replaced), left_out)
-
-
-def _open(source: str) -> Workbook:
-    try:
-        return openpyxl.load_workbook(source)
-    except FileNotFoundError:
-        raise DataError(f"File not found: {source}") from None
-    except NOT_A_SPREADSHEET_ERRORS:
-        raise DataError(f"Cannot open {source} as a spreadsheet (export the sheet as .xlsx)") \
-            from None
 
 
 def _undo_export_changes(workbook: Workbook) -> tuple[str, ...]:
@@ -313,7 +303,7 @@ def _paths(workbook: Workbook, old: SheetLayout) -> dict[int, str]:
         header = summary.cell(SUMMARY_HEADER_ROW, SUMMARY_PATH_COLUMN).coordinate
         raise DataError(f"Formless now counts as the path of each build, and the sheet does not say "
                         f"the path of {', '.join(asking)}. Ask the player which one each uses "
-                        f"({', '.join(PATHS[:-1])} or {PATHS[-1]}), write '{PATH_HEADER}' in Summary "
+                        f"({any_of(PATHS)}), write '{PATH_HEADER}' in Summary "
                         f"{header} and each path below it, in the row of its profile, then resize")
     return paths
 

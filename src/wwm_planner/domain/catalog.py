@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from wwm_planner.domain.errors import DataError
-from wwm_planner.domain.lines import BASE_GUIDE_ROWS, BASE_LINES, ORIGIN_ONLY_BASE_LINES
+from wwm_planner.domain.lines import BASE_GUIDE_ROWS, BASE_LINES
 from wwm_planner.domain.slots import ARMOR_SLOTS
 
 
@@ -27,7 +27,7 @@ class Catalog:
         armor_named_as_weapon = sorted(self.weapons & set(ARMOR_SLOTS))
         if armor_named_as_weapon:
             raise DataError(f"The catalog lists armor slots as weapons: {armor_named_as_weapon}")
-        base_named_as_godstat = sorted(self.godstats & (BASE_LINES | BASE_GUIDE_ROWS))
+        base_named_as_godstat = sorted(self.godstats & BASE_LINES)
         if base_named_as_godstat:
             raise DataError(f"The catalog lists base lines as godstats: {base_named_as_godstat}")
 
@@ -45,11 +45,6 @@ class Catalog:
         """Every row a guide can have."""
         return BASE_GUIDE_ROWS | self.godstats
 
-    @property
-    def origin_only(self) -> frozenset[str]:
-        """Lines a retune never rolls: they only come with the piece."""
-        return ORIGIN_ONLY_BASE_LINES | self.godstats
-
     def check_slot(self, piece_name: str, slot: str) -> None:
         """Raise DataError when the slot is not a known one."""
         if slot not in self.slots:
@@ -57,10 +52,14 @@ class Catalog:
                             f"(valid slots: {', '.join(sorted(self.slots))})")
 
 
-# The template's lists, for a sheet without a Catalog tab (a test keeps them equal).
-DEFAULT_CATALOG = Catalog(
-    weapons=frozenset({"Fan", "Umbrella", "Drum", "Spear", "Mo Blade", "Sword", "Dual Blades",
-                       "Rope Dart", "Heng Blade", "Dual Spears", "Gauntlets"}),
-    godstats=frozenset({"All Martial", "All Mystic", "Single-Target Mystic", "Area Mystic",
-                        "DMG vs Boss", "Vs. Player", "Fan %", "Umbrella %", "Mo Blade %",
-                        "Art of Drum", "Art of Sword DMG Boost"}))
+# The blank template's lists, in the order of its dropdowns and Guides rows; also the catalog of a
+# sheet without a Catalog tab.
+DEFAULT_WEAPONS: tuple[str, ...] = (
+    "Fan", "Umbrella", "Mo Blade", "Spear", "Drum", "Sword", "Dual Blades", "Rope Dart",
+    "Heng Blade", "Dual Spears", "Gauntlets")
+# A weapon's % line is added only with its exact in-game name: Art of Sword DMG Boost is the only
+# one confirmed beyond the sheet's first ones.
+DEFAULT_GODSTATS: tuple[str, ...] = (
+    "All Martial", "All Mystic", "Single-Target Mystic", "Area Mystic", "DMG vs Boss",
+    "Vs. Player", "Fan %", "Umbrella %", "Mo Blade %", "Art of Drum", "Art of Sword DMG Boost")
+DEFAULT_CATALOG = Catalog(frozenset(DEFAULT_WEAPONS), frozenset(DEFAULT_GODSTATS))

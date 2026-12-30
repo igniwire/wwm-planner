@@ -24,6 +24,7 @@ from wwm_planner.adapters.xlsx_repository import (
     GODSTAT_KIND, GUIDE_TOTAL_ROW, GUIDES_TAB, INVENTORY_TAB, KIND_HEADER, LINE_HEADERS,
     MISSING_HEADER, ON_HOLD_HEADER, ON_HOLD_VALUES, PATH_HEADER, PIECE_HEADER, RELAY_HEADER,
     RETUNED_LINE_HEADER, SLOT_HEADER, SUMMARY_TAB, WEAPON_KIND)
+from wwm_planner.domain.catalog import DEFAULT_GODSTATS, DEFAULT_WEAPONS
 from wwm_planner.domain.lines import (LINES_PER_BUILD, MAX_FORMLESS, MIN_FORMLESS,
                                       ORIGIN_ONLY_BASE_LINES, PATH_GUIDE_ROWS, PATHS)
 from wwm_planner.domain.slots import ARMOR_SLOTS, PIECES_PER_BUILD
@@ -75,14 +76,6 @@ def example_profiles(count: int) -> tuple[str, ...]:
 
 EXAMPLE_PROFILES = example_profiles(TEMPLATE_PROFILE_SLOTS)
 
-# The template's catalog, in the order of its dropdowns and Guides rows.
-TEMPLATE_WEAPONS = ("Fan", "Umbrella", "Mo Blade", "Spear", "Drum", "Sword", "Dual Blades",
-                    "Rope Dart", "Heng Blade", "Dual Spears", "Gauntlets")
-# A weapon's % line is added only with its exact in-game name: Art of Sword DMG Boost is the
-# only one confirmed beyond the sheet's first ones.
-TEMPLATE_GODSTATS = ("All Martial", "All Mystic", "Single-Target Mystic", "Area Mystic",
-                     "DMG vs Boss", "Vs. Player", "Fan %", "Umbrella %", "Mo Blade %",
-                     "Art of Drum", "Art of Sword DMG Boost")
 # Base lines around the godstats, as the Guides rows show them. Formless has no row: it counts as
 # the Max or Min of the path in the Summary column "Path" (the dropdown lists it).
 GUIDE_ROWS_BEFORE_GODSTATS = (
@@ -176,8 +169,8 @@ class SheetLayout:
     rows_before_godstats: other than the default only to describe an older sheet (--resize)."""
 
     profiles: tuple[str, ...] = EXAMPLE_PROFILES
-    weapons: tuple[str, ...] = TEMPLATE_WEAPONS
-    godstats: tuple[str, ...] = TEMPLATE_GODSTATS
+    weapons: tuple[str, ...] = DEFAULT_WEAPONS
+    godstats: tuple[str, ...] = DEFAULT_GODSTATS
     rows_before_godstats: tuple[str, ...] = GUIDE_ROWS_BEFORE_GODSTATS
 
     @property

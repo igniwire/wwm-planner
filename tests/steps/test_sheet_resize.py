@@ -21,9 +21,10 @@ from wwm_planner.adapters.xlsx_template import (CATALOG_LINE_COLUMN, CATALOG_SLO
                                                 GUIDES_FIRST_PROFILE_COLUMN,
                                                 INVENTORY_FIRST_PROFILE_COLUMN,
                                                 ORIGIN_ONLY_HEADER, SUMMARY_FIRST_PROFILE_ROW,
-                                                TAB_ORDER, TEMPLATE_GODSTATS, SheetLayout,
+                                                TAB_ORDER, SheetLayout,
                                                 build_workbook)
 from wwm_planner.domain import DataError, Inventory
+from wwm_planner.domain.catalog import DEFAULT_GODSTATS
 
 scenarios("../features/sheet_resize.feature")
 
@@ -313,7 +314,7 @@ def catalog_weapons(sheet, names):
                if catalog.cell(row, CATALOG_SLOT_COLUMN + 1).value == "Weapon"]
     assert weapons == [name.strip() for name in names.split(",")]
     assert OLD_DROPDOWN_TAB not in resized_workbook(sheet).sheetnames
-    assert sheet["result"].godstats == TEMPLATE_GODSTATS
+    assert sheet["result"].godstats == DEFAULT_GODSTATS
 
 
 @then(parsers.parse('the resize lists "{place}" as template text replaced'))

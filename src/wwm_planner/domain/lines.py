@@ -48,4 +48,4 @@ def count_key(line: str, path: str | None) -> str:
 def is_godstat(row: str) -> bool:
     """A guide row or line that is not a base one. Only meaningful after validation, which
     stops on any row the catalog does not list."""
-    return row not in BASE_LINES and row not in BASE_GUIDE_ROWS
+    return row not in BASE_LINES
