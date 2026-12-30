@@ -230,7 +230,7 @@ The ranking, non-domination and guaranteed ≤ possible rows are checked in `uni
 | A sheet saved without computed values (the blank template, a filled copy never recalculated) says to recalculate it | EC |
 | An empty Slot is named as empty, not "None" | BV |
 | An empty row between profiles, or ticked boxes under a name that is not a profile, stops the reading; a profile removed everywhere is simply not read | EC |
-| A profile (PvE or PvP) with an empty guide column stops the reading | EC |
+| A profile (PvE or PvP) with an empty guide column stops the reading; so does a count that is not a whole number | EC |
 | `Excluded in R` optional: absent, empty, `none`, listed outcomes, `?`; `none` with other values stops the reading | DT |
 | Only `Relay = Yes` freezes a piece; any value the dropdown does not offer (`Sí`, `yes`, empty) stops the reading | EC |
 | A profile box: ticked equips, unticked or empty does not; text (`Yes`, `x`, `TRUE`, `Sí`) stops the reading | EC |

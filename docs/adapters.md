@@ -68,7 +68,8 @@ text), a `Line R` that is not a number
 - A piece with an R line has a known history only when its `Excluded in R` cell lists lines without
   `?`, or says `none`. No column, an empty cell or `?` mean unknown: a cell nobody filled is never
   read as "nothing else rolled". `none` together with other values stops the reading.
-- Every profile, PvE or PvP, needs a guide column with numbers; an empty one stops the reading.
+- Every profile, PvE or PvP, needs a guide column with numbers; an empty one stops the reading, and
+  so does a count that is not a whole number (`_whole_counts`): it is never cut to one.
   No guide is taken from another profile.
 
 ## Game rules implemented

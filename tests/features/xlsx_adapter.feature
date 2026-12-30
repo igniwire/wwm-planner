@@ -150,6 +150,17 @@ Feature: Reading the exported sheet
     Then the guide of "Jade PvP" has 2 "Vs. Player" and no "DMG vs Boss"
     And every guide adds up to 40 lines
 
+  @R-SHEET-01
+  Scenario Outline: A guide count that is not a whole number stops the reading: it is never cut to one
+    Given the guide of "Jade PvE" says <count> for "<line>"
+    When the sheet is read
+    Then the reading stops with "The guide for Jade PvE has <count> for <line> in the Guides tab (must be a whole number)"
+
+    Examples:
+      | count | line    |
+      | 8.5   | Power   |
+      | 0.5   | Agility |
+
   @R-PROF-01
   Scenario Outline: A profile with no guide stops the reading: no guide is taken from another profile
     Given the Guides column of "<profile>" is empty

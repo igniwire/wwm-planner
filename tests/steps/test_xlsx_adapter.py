@@ -248,6 +248,13 @@ def guide_column_is_empty(sheet, tmp_path, profile):
     save(sheet, tmp_path)
 
 
+@given(parsers.parse('the guide of "{profile}" says {count:g} for "{line}"'))
+def guide_count_says(sheet, tmp_path, profile, count, line):
+    tab = sheet["workbook"]["Guides"]
+    tab.cell(row_named(tab, line), header_column(tab, profile)).value = count
+    save(sheet, tmp_path)
+
+
 @given(parsers.parse('the Inventory has a column "{header}" with a ticked box for "{piece}"'))
 def extra_profile_column(sheet, tmp_path, header, piece):
     tab = sheet["workbook"]["Inventory"]

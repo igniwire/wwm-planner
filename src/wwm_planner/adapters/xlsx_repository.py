@@ -217,7 +217,7 @@ class XlsxRepository(InventoryRepository):
         headers = _headers(tab, HEADER_ROW)
         columns = {name: column for name, column in headers.items() if column > 0}
         _stop_if_not_recalculated(GUIDES_TAB, headers, profile_names)
-        counts: dict[str, dict[str, int]] = {name: {} for name in columns}
+        counts: dict[str, dict[str, float]] = {name: {} for name in columns}
         row = FIRST_DATA_ROW
         while True:
             guide_row = tab.cell(row, 1).value
@@ -226,12 +226,12 @@ class XlsxRepository(InventoryRepository):
             for name, column in columns.items():
                 count = tab.cell(row, column + 1).value
                 if isinstance(count, (int, float)) and not isinstance(count, bool) and count:
-                    counts[name][str(guide_row).strip()] = int(count)
+                    counts[name][str(guide_row).strip()] = count
             row += 1
         _stop_on_columns_without_profile(
             GUIDES_TAB, [name for name, guide in counts.items() if guide], profile_names)
         _stop_on_old_formless_rows(counts, profile_names)
-        guides = {name: counts.get(name, {}) for name in profile_names}
+        guides = {name: _whole_counts(name, counts.get(name, {})) for name in profile_names}
         for name, guide in guides.items():
             if not guide:
                 raise DataError(f"Could not find the guide for {name} "
@@ -375,7 +375,17 @@ def _stop_on_missing_paths(profiles: Iterable[Profile], pieces: Mapping[str, Pie
                         f"needs --resize)")
 
 
-def _stop_on_old_formless_rows(guides: Mapping[str, Mapping[str, int]],
+def _whole_counts(profile: str, guide: Mapping[str, float]) -> dict[str, int]:
+    """The guide with its counts as whole numbers: a cut decimal would change the player's goal
+    without a word (8.5 Power read as 8)."""
+    for line, count in guide.items():
+        if count != int(count):
+            raise DataError(f"The guide for {profile} has {count} for {line} in the {GUIDES_TAB} "
+                            f"tab (must be a whole number)")
+    return {line: int(count) for line, count in guide.items()}
+
+
+def _stop_on_old_formless_rows(guides: Mapping[str, Mapping[str, float]],
                                profile_names: list[str]) -> None:
     """An old sheet's Formless counts say nothing about the build's path: they are not guessed."""
     asking = [name for name in profile_names if set(guides.get(name, {})) & set(OLD_FORMLESS_ROWS)]
