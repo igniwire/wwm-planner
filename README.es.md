@@ -2,7 +2,7 @@
 
 [English](README.md) · **Español** · [Página del proyecto](https://igniwire.github.io/wwm-planner/es/)
 
-Una skill para Claude y una hoja de cálculo para armar y mantener builds de equipo en **Where Winds Meet** cuando varias builds comparten el mismo inventario.
+Muchas builds, un inventario: wwm-planner te ayuda a hacer que encajen en **Where Winds Meet**. Es una skill para Claude y una hoja de cálculo, gratis y de código abierto.
 
 El trabajo que antes se hacía a mano (contar líneas contra la guía, decidir qué retunear, qué biblioteca usar, qué pieza buscar) lo hace Claude siguiendo un método fijo, y la hoja lleva el registro.
 

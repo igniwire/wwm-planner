@@ -2,7 +2,7 @@
 
 **English** · [Español](README.es.md) · [Project page](https://igniwire.github.io/wwm-planner/)
 
-A Claude skill and a spreadsheet to build and maintain gear builds in **Where Winds Meet** when several builds share the same inventory.
+Many builds, one inventory: wwm-planner helps you make them fit in **Where Winds Meet**. It's a Claude skill and a spreadsheet, free and open source.
 
 The work that used to be done by hand (counting lines against the guide, deciding what to retune, which library to use, which piece to look for) is done by Claude following a fixed method, while the spreadsheet keeps the record.
 
