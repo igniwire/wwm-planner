@@ -20,30 +20,29 @@ Both are undone before anything is compared (_undo_export_changes).
 """
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
+from enum import Enum, auto
 from pathlib import Path
 from typing import Any
 
+from openpyxl.cell import Cell
 from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.formula import ArrayFormula
 from openpyxl.worksheet.worksheet import Worksheet
 
+from wwm_planner.adapters.sheet_layout import SheetLayout, example_profiles
+from wwm_planner.adapters.sheet_schema import (
+    CATALOG_TAB, COMPARISON_PROFILE_CELL, COMPARISON_TAB, GUIDES_FIRST_PROFILE_COLUMN,
+    GUIDES_TAB, GUIDE_ROWS_AFTER_GODSTATS, GUIDE_ROWS_BEFORE_GODSTATS, GUIDE_TOTAL_ROW,
+    HISTORY_TAB, INVENTORY_FIRST_PROFILE_COLUMN, INVENTORY_HEADERS_AFTER_PROFILES,
+    INVENTORY_TAB, ON_HOLD_VALUES, ORIGIN_ONLY_HEADER, PATH_HEADER, STEPS_TAB,
+    SUMMARY_FIRST_PROFILE_ROW, SUMMARY_HEADER_ROW, SUMMARY_ON_HOLD_COLUMN,
+    SUMMARY_PATH_COLUMN, SUMMARY_TAB, TAB_ORDER)
 from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, read_version
-from wwm_planner.adapters.xlsx_repository import (CATALOG_TAB, GUIDE_TOTAL_ROW, GUIDES_TAB,
-                                                  INVENTORY_TAB,
-                                                  ON_HOLD_VALUES,
-                                                  OLD_FORMLESS_ROWS, PATH_HEADER, SUMMARY_TAB,
-                                                  open_workbook, read_catalog_lists, read_path)
-from wwm_planner.adapters.xlsx_template import (COMPARISON_TAB, HISTORY_TAB, STEPS_TAB, GUIDE_ROWS_AFTER_GODSTATS,
-                                                GUIDE_ROWS_BEFORE_GODSTATS,
-                                                GUIDES_FIRST_PROFILE_COLUMN,
-                                                INVENTORY_FIRST_PROFILE_COLUMN,
-                                                INVENTORY_HEADERS_AFTER_PROFILES,
-                                                ORIGIN_ONLY_HEADER, SUMMARY_FIRST_PROFILE_ROW,
-                                                SUMMARY_ON_HOLD_COLUMN, SUMMARY_PATH_COLUMN,
-                                                TAB_ORDER, SheetLayout,
-                                                build_workbook, example_profiles)
+from wwm_planner.adapters.xlsx_repository import (OLD_FORMLESS_ROWS, open_workbook,
+                                                  read_catalog_lists, read_path)
+from wwm_planner.adapters.xlsx_template import build_workbook
 from wwm_planner.domain.catalog import DEFAULT_GODSTATS, DEFAULT_WEAPONS
 from wwm_planner.domain.errors import DataError, any_of
 from wwm_planner.domain.lines import PATHS
@@ -57,8 +56,6 @@ OLD_ROWS_BEFORE_GODSTATS = (
     "Max Phys", "Power", "Crit", "Agility", "Precision", "Min Phys", "Momentum", "Affinity",
     "Max Formless / Max Stonesplit", "Max Silkbind", "Min Silkbind", "Max Bellstrike", "Min Bellstrike",
     "Max Bamboocut", "Min Stonesplit", "Min Bamboocut", "Min Formless")
-SUMMARY_HEADER_ROW = SUMMARY_FIRST_PROFILE_ROW - 1
-COMPARISON_PROFILE = (1, 2)    # Comparison B1: the profile the player compares
 BOX_FORMULAS = {"=TRUE()": True, "=FALSE()": False}
 # How many cells a "would be lost" message names before "and N more".
 CELLS_NAMED = 10
@@ -120,7 +117,7 @@ class _Mapping:
         if tab == SUMMARY_TAB:
             return column == 1 and self._old_profile(row - SUMMARY_FIRST_PROFILE_ROW)
         if tab == COMPARISON_TAB:
-            return (row, column) == COMPARISON_PROFILE
+            return (row, column) == COMPARISON_PROFILE_CELL
         return tab == INVENTORY_TAB and row > 1 and self._old_profile(
             column - INVENTORY_FIRST_PROFILE_COLUMN)
 
@@ -137,7 +134,7 @@ class _Mapping:
         return (row, column) if players and index is not None else None
 
     def _comparison(self, row: int, column: int) -> Position | None:
-        return COMPARISON_PROFILE if (row, column) == COMPARISON_PROFILE else None
+        return COMPARISON_PROFILE_CELL if (row, column) == COMPARISON_PROFILE_CELL else None
 
     def _inventory(self, row: int, column: int) -> Position | None:
         first, old_last = (INVENTORY_FIRST_PROFILE_COLUMN,
@@ -317,69 +314,87 @@ def _written_value(value: Any) -> Any:
     return BOX_FORMULAS.get(value, value) if isinstance(value, str) else value
 
 
+class _Fate(Enum):
+    """What the resize does with a cell that has something in it."""
+
+    KEPT_BY_TEMPLATE = auto()   # the new sheet already has it, or its own version of it
+    COPIED = auto()             # the player's, with a place in the new sheet
+    REPLACED = auto()           # template text the player's copy had different: listed
+    LOST = auto()               # the player's, with no place: stops the resize
+
+
+def _fate(tab: str, cell: Cell, value: Any, template_value: Any, mapping: _Mapping) -> _Fate:
+    if (tab, (cell.row, cell.column)) == (SUMMARY_TAB, SHEET_VERSION_CELL) and read_version(value):
+        return _Fate.KEPT_BY_TEMPLATE
+    if _is_formula(value):
+        # The template's formulas are rebuilt; one the player wrote has no copy.
+        players = tab != CATALOG_TAB and not _is_formula(template_value)
+        return _Fate.LOST if players else _Fate.KEPT_BY_TEMPLATE
+    if template_value is not None and not mapping.always_copied(tab, cell.row, cell.column):
+        if value == template_value:
+            return _Fate.KEPT_BY_TEMPLATE
+        return _Fate.LOST if _is_formula(template_value) else _Fate.REPLACED
+    has_a_place = mapping.target(tab, cell.row, cell.column) is not None
+    return _Fate.COPIED if has_a_place else _Fate.LOST
+
+
 def _copy_player_cells(workbook: Workbook, old_blank: Workbook, rebuilt: Workbook,
                        mapping: _Mapping) -> list[str]:
     """Copy every cell the player wrote; return the template texts replaced. Stops, before
     anything is written, when a cell would be lost."""
     writes: list[tuple[str, Position, Any]] = []
-    replaced: list[str] = []
-    lost: list[str] = []
-    for tab in workbook.sheetnames:
-        if tab == OLD_DROPDOWN_TAB:
-            continue
+    places: dict[_Fate, list[str]] = {fate: [] for fate in _Fate}
+    for tab, cell, value in _filled_cells(workbook):
         # The Catalog tab is rebuilt from its own lists: compare it with the rebuilt one.
         blank = (rebuilt if tab == CATALOG_TAB else old_blank)[tab]
-        for row in workbook[tab].iter_rows():
+        fate = _fate(tab, cell, value, blank.cell(cell.row, cell.column).value, mapping)
+        places[fate].append(f"{tab}!{cell.coordinate}")
+        if fate is _Fate.COPIED:
+            writes.append((tab, mapping.target(tab, cell.row, cell.column), value))
+    _stop_on_lost_cells(places[_Fate.LOST])
+    _clear_filled_in_names(rebuilt, mapping.new)
+    _write_cells(rebuilt, writes)
+    return places[_Fate.REPLACED]
+
+
+def _filled_cells(workbook: Workbook) -> Iterator[tuple[str, Cell, Any]]:
+    """(tab, cell, what is written in it) for every cell that is not empty. An unticked box is the
+    same as an empty one."""
+    for sheet in workbook.worksheets:
+        if sheet.title == OLD_DROPDOWN_TAB:
+            continue
+        for row in sheet.iter_rows():
             for cell in row:
                 value = _written_value(cell.value)
-                # An unticked box is the same as an empty one.
-                if value is None or value is False:
-                    continue
-                if (tab, (cell.row, cell.column)) == (SUMMARY_TAB, SHEET_VERSION_CELL) \
-                        and read_version(value):
-                    continue    # the new sheet has the current version
-                target = None if tab == CATALOG_TAB else mapping.target(tab, cell.row,
-                                                                         cell.column)
-                template_value = blank.cell(cell.row, cell.column).value
-                place = f"{tab}!{cell.coordinate}"
-                if _is_formula(value):
-                    # The template's formulas are rebuilt; one the player wrote has no copy.
-                    if tab != CATALOG_TAB and not _is_formula(template_value):
-                        lost.append(place)
-                    continue
-                if template_value is not None and not mapping.always_copied(
-                        tab, cell.row, cell.column):
-                    if value != template_value and not _is_formula(template_value):
-                        replaced.append(place)
-                    elif value != template_value:
-                        lost.append(place)
-                elif target is not None:
-                    writes.append((tab, target, value))
-                else:
-                    lost.append(place)
+                if value is not None and value is not False:
+                    yield sheet.title, cell, value
+
+
+def _stop_on_lost_cells(lost: list[str]) -> None:
     if lost:
         more = f" and {len(lost) - CELLS_NAMED} more" if len(lost) > CELLS_NAMED else ""
         raise DataError(f"These cells have no place in the resized sheet and would be lost: "
                         f"{', '.join(lost[:CELLS_NAMED])}{more}. Move what they hold (to Notes, "
                         f"or to a profile slot the new sheet has), or ask for more profile "
                         f"slots, then resize")
-    _clear_filled_in_names(rebuilt, mapping.new)
+
+
+def _write_cells(rebuilt: Workbook, writes: Iterable[tuple[str, Position, Any]]) -> None:
+    """Two old Guides rows that are one now (Formless and its path's own line) add up."""
     written: set[tuple[str, Position]] = set()
     for tab, place, value in writes:
         cell = rebuilt[tab].cell(*place)
         if (tab, place) in written:
-            # Two old Guides rows are one now (Formless and its path's own line): they add up.
             if not all(isinstance(count, (int, float)) for count in (cell.value, value)):
                 raise DataError(f"{tab}!{cell.coordinate} of the resized sheet adds two counts of "
                                 f"the old one, '{cell.value}' and '{value}': write both as numbers")
             value += cell.value
         cell.value = value
         written.add((tab, place))
-    return replaced
 
 
 def _clear_filled_in_names(rebuilt: Workbook, layout: SheetLayout) -> None:
     """The example names go: the player's names (or blanks) take their place."""
     for index in range(layout.profile_count):
         rebuilt[SUMMARY_TAB].cell(SUMMARY_FIRST_PROFILE_ROW + index, 1).value = None
-    rebuilt[COMPARISON_TAB].cell(*COMPARISON_PROFILE).value = None
+    rebuilt[COMPARISON_TAB].cell(*COMPARISON_PROFILE_CELL).value = None

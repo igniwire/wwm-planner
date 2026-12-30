@@ -10,9 +10,10 @@ from pytest_bdd import given, parsers, scenarios, then, when
 from template_filling import fill_template
 
 from wwm_planner.adapters import XlsxRepository
-from wwm_planner.adapters.xlsx_template import (CATALOG_LINE_COLUMN, CATALOG_SLOT_COLUMN,
-                                                SheetLayout, write_catalog)
+from wwm_planner.adapters.sheet_layout import SheetLayout
+from wwm_planner.adapters.sheet_schema import CATALOG_LINE_COLUMN, CATALOG_SLOT_COLUMN
 from wwm_planner.adapters.sheet_version import version_label
+from wwm_planner.adapters.xlsx_template import write_catalog
 from wwm_planner.domain import DataError
 from wwm_planner.domain.lines import LINES_PER_BUILD
 

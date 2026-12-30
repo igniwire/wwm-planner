@@ -1,5 +1,5 @@
 """The words the blank sheet shows the player: titles, headers and help (English, like the
-rest of the template). Layout and formulas are in xlsx_template.py."""
+rest of the template). Names of tabs and headers are in sheet_schema.py."""
 from __future__ import annotations
 
 SUMMARY_TITLE = 'Profile summary (all computed: do not type here, except the names in column A, On hold and Path)'
@@ -67,3 +67,6 @@ HELP_ROWS: tuple[tuple[str, str], ...] = (("What you write and what you don't",
   'if it is only for the PvP profile. Material or with a pending step: slot and letter (Bracer O). '
   'Missing piece: "SEARCH [piece] for [build]".'))
 HELP_HEADERS = ('Topic', 'How to use the sheet')
+
+# What a build block says when no pending step is for it.
+NO_PENDING_STEPS = "No pending steps"

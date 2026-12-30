@@ -1,373 +1,46 @@
-"""Builds the blank sheet from code (Builder): every formula follows from how many profiles the
-sheet holds and which slots and lines its catalog lists, so a bigger sheet is the same code with
-other numbers.
-
-Formulas use nothing newer than Excel 2010 and nothing LibreOffice 24.2 lacks (no `_xlfn.`, no
-dynamic arrays): `tests/test_sheet_in_libreoffice.py` recalculates what this module writes.
+"""Builds the blank sheet from code (Builder): every tab follows from how many profiles the sheet
+holds and which slots and lines its catalog lists, so a bigger sheet is the same code with other
+numbers. The formulas are in sheet_formulas.py, the look in sheet_look.py, the names and places in
+sheet_schema.py.
 """
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from collections.abc import Sequence
 
 from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
-from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
-from openpyxl.worksheet.formula import ArrayFormula
 from openpyxl.worksheet.worksheet import Worksheet
 
 from wwm_planner.adapters import sheet_texts as texts
+from wwm_planner.adapters.sheet_formulas import (
+    References, absolute, build_status, column, difference_formula, joined_differences,
+    nth_match, profile_name_formula, steps_column)
+from wwm_planner.adapters.sheet_layout import BASE_LINE_ORDER, SheetLayout
+from wwm_planner.adapters.sheet_look import (
+    CALCULATED, CALCULATED_HEADER, COLUMN_WIDTHS, DATE, FIRST_TO_FILL, HEADER, PLAIN,
+    TAB_COLORS, TITLE, WRAPPED, TabWriter)
+from wwm_planner.adapters.sheet_schema import (
+    ARMOR_KIND, AVAILABLE_HEADER, BASE_KIND, BUILDS_TAB, BUILD_BLOCK_ROWS,
+    BUILD_PIECE_HEADERS, BUILD_PIECE_ROWS, BUILD_STEP_COLUMNS, BUILD_STEP_HEADERS,
+    BUILD_STEP_ROWS, CATALOG_LAST_ROW, CATALOG_LINE_COLUMN, CATALOG_LINE_HEADER,
+    CATALOG_RELAY_COLUMN, CATALOG_SLOT_COLUMN, CATALOG_STATUS_COLUMN, CATALOG_TAB,
+    COMPARISON_FIRST_LINE_ROW, COMPARISON_GUIDE_LABEL, COMPARISON_HEADERS, COMPARISON_LABELS,
+    COMPARISON_PROFILE_CELL, COMPARISON_TAB, FOR_HEADER, GODSTAT_KIND,
+    GUIDES_FIRST_PROFILE_COLUMN, GUIDES_TAB, GUIDE_LINE_HEADER, GUIDE_TOTAL_ROW, HELP_TAB,
+    HISTORY_HEADERS, HISTORY_ROWS, HISTORY_TAB, INVENTORY_FIRST_PROFILE_COLUMN,
+    INVENTORY_HEADERS_AFTER_PROFILES, INVENTORY_HEADERS_BEFORE_PROFILES, INVENTORY_TAB,
+    KIND_HEADER, LAST_RETUNE_HEADER, LINE_HEADERS, ON_HOLD_VALUES, ORIGIN_ONLY_HEADER,
+    ORIGIN_ONLY_NO, ORIGIN_ONLY_YES, PENDING_STATUS, PIECE_HEADER, RELAY_DROPDOWN,
+    RELAY_HEADER, RESULT_HEADER, SEARCH_PREFIX, SLOT_HEADER, STATUS_HEADER, STATUS_VALUES,
+    STEPS_TAB, STEP_HEADER, STEP_HEADERS, STEP_ROWS, SUMMARY_FIRST_PROFILE_ROW,
+    SUMMARY_HEADERS, SUMMARY_HEADER_ROW, SUMMARY_ON_HOLD_COLUMN, SUMMARY_PATH_COLUMN,
+    SUMMARY_TAB, TAB_ORDER, WEAPON_KIND, column_of)
 from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, version_label
-from wwm_planner.adapters.xlsx_repository import (
-    ARMOR_KIND, BASE_KIND, CATALOG_LINE_HEADER, CATALOG_TAB, CHANGES_HEADER, EXTRA_HEADER,
-    GODSTAT_KIND, GUIDE_TOTAL_ROW, GUIDES_TAB, INVENTORY_TAB, KIND_HEADER, LINE_HEADERS,
-    MISSING_HEADER, ON_HOLD_HEADER, ON_HOLD_VALUES, PATH_HEADER, PIECE_HEADER, RELAY_HEADER,
-    RETUNED_LINE_HEADER, SLOT_HEADER, SUMMARY_TAB, WEAPON_KIND)
-from wwm_planner.domain.catalog import DEFAULT_GODSTATS, DEFAULT_WEAPONS
-from wwm_planner.domain.lines import (LINES_PER_BUILD, MAX_FORMLESS, MIN_FORMLESS,
-                                      ORIGIN_ONLY_BASE_LINES, PATH_GUIDE_ROWS, PATHS)
+from wwm_planner.domain.lines import LINES_PER_BUILD, ORIGIN_ONLY_BASE_LINES, PATHS
 from wwm_planner.domain.slots import ARMOR_SLOTS, PIECES_PER_BUILD
 
-# --- Tabs, headers and values the template shows ----------------------------------------------
-
-BUILDS_TAB, STEPS_TAB, HISTORY_TAB = "Builds", "Steps", "History"
-COMPARISON_TAB, HELP_TAB = "Comparison", "How to use"
-TAB_ORDER = (SUMMARY_TAB, BUILDS_TAB, INVENTORY_TAB, STEPS_TAB, HISTORY_TAB, COMPARISON_TAB,
-             GUIDES_TAB, CATALOG_TAB, HELP_TAB)
-
-PROFILE_COLUMN_HEADER = "Profile (in priority order)"
-SUMMARY_HEADERS = (PROFILE_COLUMN_HEADER, "Pieces", "Lines", CHANGES_HEADER, EXTRA_HEADER,
-                   MISSING_HEADER, "Check", ON_HOLD_HEADER, PATH_HEADER)
-IN_GAME_NAME_HEADER, NOTES_HEADER = "In-game name", "Notes"
-STATUS_HEADER = "Status"
-INVENTORY_HEADERS_BEFORE_PROFILES = (PIECE_HEADER, SLOT_HEADER, "Tier", RELAY_HEADER,
-                                     *LINE_HEADERS, RETUNED_LINE_HEADER)
-INVENTORY_HEADERS_AFTER_PROFILES = (IN_GAME_NAME_HEADER, NOTES_HEADER, "Values (game order)")
-BUILD_PIECE_HEADERS = (PIECE_HEADER, SLOT_HEADER, *LINE_HEADERS, RETUNED_LINE_HEADER,
-                       IN_GAME_NAME_HEADER, NOTES_HEADER)
-BUILD_STEP_HEADERS = ("Pending step", "Piece", "Line to change", "Looking for",
-                      "Also works / effect", "Available")
-STEP_HEADERS = ("For", STATUS_HEADER, "Available", "Piece", "Line R today", "Looking for", "Also works",
-                "Result", "Last retune", "Step")
-HISTORY_HEADERS = tuple(header for header in STEP_HEADERS if header != "Available")
-COMPARISON_LABELS = ("Profile", "Pieces marked", "Changes", "Lines counted")
-COMPARISON_HEADERS = ("Line", "Guide", "You have", "Difference", "What it means")
-GUIDE_LINE_HEADER, ORIGIN_ONLY_HEADER = "Line", "Origin only (†)"
-ORIGIN_ONLY_YES, ORIGIN_ONLY_NO = "Yes", "No"
-# The Relay dropdown starts with the usual answer (most pieces are not relayed); same values as
-# RELAY_VALUES, which the reader accepts.
-RELAY_DROPDOWN = ("No", "Yes", "Origin")
-STATUS_VALUES = ("Pending", "Done", "Discarded")
-PENDING_STATUS = STATUS_VALUES[0]
-SEARCH_PREFIX = "SEARCH"
-NO_PENDING_STEPS = "No pending steps"
-
-TEMPLATE_PROFILE_SLOTS = 8
-PROFILE_KINDS = ("PvE", "PvP")
-
-
-def example_profiles(count: int) -> tuple[str, ...]:
-    """Example names the player writes over: Build 1 PvE, Build 1 PvP, Build 2 PvE…"""
-    kinds = len(PROFILE_KINDS)
-    return tuple(f"Build {index // kinds + 1} {PROFILE_KINDS[index % kinds]}"
-                 for index in range(count))
-
-
-EXAMPLE_PROFILES = example_profiles(TEMPLATE_PROFILE_SLOTS)
-
-# Base lines around the godstats, as the Guides rows show them. Formless has no row: it counts as
-# the Max or Min of the path in the Summary column "Path" (the dropdown lists it).
-GUIDE_ROWS_BEFORE_GODSTATS = (
-    "Max Phys", "Power", "Crit", "Agility", "Precision", "Min Phys", "Momentum", "Affinity",
-    "Max Stonesplit", "Max Silkbind", "Min Silkbind", "Max Bellstrike", "Min Bellstrike",
-    "Max Bamboocut", "Min Stonesplit", "Min Bamboocut")
-GUIDE_ROWS_AFTER_GODSTATS = ("Body", "Physical Defense", "Max HP")
-
-# The Catalog tab: (header, column) of each list. A blank column keeps the two Kind columns apart.
-CATALOG_SLOT_COLUMN, CATALOG_LINE_COLUMN = 1, 4
-CATALOG_RELAY_COLUMN, CATALOG_STATUS_COLUMN = 7, 8
-# Rows below the fixed ones where the player adds weapons and godstats (dropdown on Kind).
-CATALOG_LAST_ROW = 100
-
-# --- Sizes ----------------------------------------------------------------------------------
-
-INVENTORY_PIECE_ROWS = 302      # pieces the inventory holds (rows 2 to 303)
-STEP_ROWS = 128                 # steps the Steps tab formats (rows 2 to 129)
-STEP_ROWS_READ = 208            # steps the Builds tab reads (rows 2 to 209)
-HISTORY_ROWS = 199              # rows 2 to 200
-BUILD_PIECE_ROWS = 10           # pieces a build block lists: 8 plus room for mistakes
-BUILD_STEP_ROWS = 4             # pending steps a build block lists
-# A build block: title, piece headers, pieces, step headers, steps, one blank row.
-BUILD_BLOCK_ROWS = 1 + 1 + BUILD_PIECE_ROWS + 1 + BUILD_STEP_ROWS + 1
-NOT_FOUND_ROW = "10^6"          # SMALL() key for a row that does not match: after every real row
-MID_START, MID_LENGTH = 3, 2000  # drop the leading ", " of a joined list
-EXCEL_FORMULA_LIMIT = 8192
-
-# --- Positions ------------------------------------------------------------------------------
-
-SUMMARY_FIRST_PROFILE_ROW = 4
-SUMMARY_ON_HOLD_COLUMN = SUMMARY_HEADERS.index(ON_HOLD_HEADER) + 1
-SUMMARY_PATH_COLUMN = SUMMARY_HEADERS.index(PATH_HEADER) + 1
-INVENTORY_FIRST_PROFILE_COLUMN = len(INVENTORY_HEADERS_BEFORE_PROFILES) + 1
-GUIDES_FIRST_PROFILE_COLUMN = 2
-COMPARISON_FIRST_LINE_ROW = 8
-
-# --- Look -----------------------------------------------------------------------------------
-
-# igniwire's palette, each colour with one meaning: light grey (ice) calculated, gunmetal header,
-# lime (acid) what to fill in first; white (no fill) what the player writes. The text on each
-# fill is chosen for contrast: 5.1:1, 13.4:1 and 15:1.
-CALCULATED_FILL, HEADER_FILL, FIRST_TO_FILL_FILL = "FFDDE1E5", "FF23262B", "FFC6FF00"
-TEXT_ON_FILL = {CALCULATED_FILL: "FF555C66", HEADER_FILL: "FFEEF1F4", FIRST_TO_FILL_FILL: "FF16181C"}
-# Tabs: gunmetal where the player writes, grey where they only read, lime for the help (start here).
-INPUT_TAB_COLOR, READ_TAB_COLOR, HELP_TAB_COLOR = "FF23262B", "FF959CA6", "FFC6FF00"
-DATE_FORMAT = "yyyy-mm-dd"
-FONT_NAME, FONT_SIZE = "Arial", 10
-TAB_COLORS = {SUMMARY_TAB: READ_TAB_COLOR, BUILDS_TAB: READ_TAB_COLOR,
-              INVENTORY_TAB: INPUT_TAB_COLOR, STEPS_TAB: INPUT_TAB_COLOR,
-              HISTORY_TAB: INPUT_TAB_COLOR, COMPARISON_TAB: READ_TAB_COLOR,
-              GUIDES_TAB: INPUT_TAB_COLOR, CATALOG_TAB: INPUT_TAB_COLOR,
-              HELP_TAB: HELP_TAB_COLOR}
-# Column widths in characters (Excel's unit), by tab.
-COLUMN_WIDTHS: dict[str, dict[str, float]] = {
-    SUMMARY_TAB: {"A": 32.85714285714285},
-    STEPS_TAB: {"A": 24.28571428571428, "B": 14.28571428571429, "C": 15.71428571428571,
-                "D": 31.42857142857143, "E": 30.0, "G": 54.28571428571428, "H": 40.0,
-                "I": 14.28571428571429, "J": 7.142857142857143},
-    HISTORY_TAB: {"A": 24.28571428571428, "B": 14.28571428571429, "C": 31.42857142857143,
-                  "D": 30.0, "F": 54.28571428571428, "G": 40.0, "H": 14.28571428571429,
-                  "I": 7.142857142857143},
-    GUIDES_TAB: {"A": 31.42857142857143},
-    CATALOG_TAB: {"A": 16.0, "B": 10.0, "C": 3.0, "D": 31.42857142857143, "E": 10.0, "F": 3.0,
-                  "G": 10.0, "H": 10.0},
-    HELP_TAB: {"A": 20.0, "B": 100.0},
-}
-
-
-@dataclass(frozen=True)
-class Style:
-    bold: bool = False
-    fill: str | None = None
-    wrap: bool = False
-    number_format: str = "General"
-
-
-PLAIN = Style()
-HEADER = Style(bold=True, fill=HEADER_FILL)
-CALCULATED = Style(fill=CALCULATED_FILL)
-CALCULATED_HEADER = Style(bold=True, fill=CALCULATED_FILL)
-FIRST_TO_FILL = Style(fill=FIRST_TO_FILL_FILL)
-TITLE = Style(bold=True)
-WRAPPED = Style(wrap=True)
-DATE = Style(number_format=DATE_FORMAT)
-
-
-@dataclass(frozen=True)
-class SheetLayout:
-    """What a sheet holds: its profile slots (example names) and its catalog, in sheet order.
-    rows_before_godstats: other than the default only to describe an older sheet (--resize)."""
-
-    profiles: tuple[str, ...] = EXAMPLE_PROFILES
-    weapons: tuple[str, ...] = DEFAULT_WEAPONS
-    godstats: tuple[str, ...] = DEFAULT_GODSTATS
-    rows_before_godstats: tuple[str, ...] = GUIDE_ROWS_BEFORE_GODSTATS
-
-    @property
-    def profile_count(self) -> int:
-        return len(self.profiles)
-
-    @property
-    def slots(self) -> tuple[str, ...]:
-        """The armor slots (fixed by the game), then the weapons."""
-        return (*ARMOR_SLOTS, *self.weapons)
-
-    @property
-    def guide_rows(self) -> tuple[str, ...]:
-        return (*self.rows_before_godstats, *self.godstats, *GUIDE_ROWS_AFTER_GODSTATS)
-
-    @property
-    def lines(self) -> tuple[str, ...]:
-        """Every line a piece can have: the base lines (fixed by the game), then the godstats."""
-        return (*BASE_LINE_ORDER, *self.godstats)
-
-
-def _base_line_order() -> tuple[str, ...]:
-    """The base lines in the order of the Guides rows, with the Formless lines, which have none:
-    the Max before the paths' lines and the Min after them."""
-    first_path_row = min(GUIDE_ROWS_BEFORE_GODSTATS.index(row) for row in PATH_GUIDE_ROWS)
-    return (*GUIDE_ROWS_BEFORE_GODSTATS[:first_path_row], MAX_FORMLESS,
-            *GUIDE_ROWS_BEFORE_GODSTATS[first_path_row:], MIN_FORMLESS, *GUIDE_ROWS_AFTER_GODSTATS)
-
-
-BASE_LINE_ORDER = _base_line_order()
-
-
-# --- References -----------------------------------------------------------------------------
-
-def column(number: int) -> str:
-    return get_column_letter(number)
-
-
-def absolute(tab: str | None, first_column: int, first_row: int, last_column: int,
-             last_row: int) -> str:
-    sheet = f"'{tab}'!" if tab else ""
-    return (f"{sheet}${column(first_column)}${first_row}:"
-            f"${column(last_column)}${last_row}")
-
-
-class References:
-    """The ranges the formulas share, for one layout."""
-
-    def __init__(self, layout: SheetLayout) -> None:
-        count = layout.profile_count
-        self.layout = layout
-        self.last_profile_row = SUMMARY_FIRST_PROFILE_ROW + count - 1
-        self.inventory_last_row = 1 + INVENTORY_PIECE_ROWS
-        self.inventory_last_profile_column = INVENTORY_FIRST_PROFILE_COLUMN + count - 1
-        self.guides_last_profile_column = GUIDES_FIRST_PROFILE_COLUMN + count - 1
-        self.guides_last_row = 1 + len(layout.guide_rows)
-        self.summary_duplicate_row = self.last_profile_row + 2
-        self.summary_difference_header_row = self.summary_duplicate_row + 2
-        self.summary_first_difference_row = self.summary_difference_header_row + 1
-        self.summary_last_difference_row = (self.summary_difference_header_row
-                                            + len(layout.guide_rows))
-        self.summary_last_difference_column = 1 + count
-
-    def summary_profiles(self, column_letter: str = "A") -> str:
-        number = ord(column_letter) - ord("A") + 1
-        return absolute(SUMMARY_TAB, number, SUMMARY_FIRST_PROFILE_ROW, number,
-                        self.last_profile_row)
-
-    @property
-    def inventory_boxes(self) -> str:
-        return absolute(INVENTORY_TAB, INVENTORY_FIRST_PROFILE_COLUMN, 2,
-                        self.inventory_last_profile_column, self.inventory_last_row)
-
-    @property
-    def inventory_box_headers(self) -> str:
-        return absolute(INVENTORY_TAB, INVENTORY_FIRST_PROFILE_COLUMN, 1,
-                        self.inventory_last_profile_column, 1)
-
-    def inventory_column(self, number: int) -> str:
-        return absolute(INVENTORY_TAB, number, 2, number, self.inventory_last_row)
-
-    @property
-    def inventory_lines(self) -> str:
-        first = INVENTORY_HEADERS_BEFORE_PROFILES.index(LINE_HEADERS[0]) + 1
-        return absolute(INVENTORY_TAB, first, 2, first + len(LINE_HEADERS) - 1,
-                        self.inventory_last_row)
-
-    def boxes_of(self, profile: str) -> str:
-        """The checkbox column of a profile, found by its name in the Inventory header."""
-        return f"INDEX({self.inventory_boxes},0,MATCH({profile},{self.inventory_box_headers},0))"
-
-    @property
-    def guide_counts(self) -> str:
-        return absolute(GUIDES_TAB, GUIDES_FIRST_PROFILE_COLUMN, 2,
-                        self.guides_last_profile_column, self.guides_last_row)
-
-    @property
-    def guide_names(self) -> str:
-        return absolute(GUIDES_TAB, 1, 2, 1, self.guides_last_row)
-
-    @property
-    def guide_headers(self) -> str:
-        return absolute(GUIDES_TAB, GUIDES_FIRST_PROFILE_COLUMN, 1,
-                        self.guides_last_profile_column, 1)
-
-    def guide_count(self, line: str, profile: str) -> str:
-        return (f"IFERROR(INDEX({self.guide_counts},MATCH({line},{self.guide_names},0),"
-                f"MATCH({profile},{self.guide_headers},0))+0,0)")
-
-    def path_of(self, profile: str) -> str:
-        """The path selected for a profile in Summary (empty text or 0 when there is none)."""
-        return (f"INDEX({self.summary_profiles(column(SUMMARY_PATH_COLUMN))},"
-                f"MATCH({profile},{self.summary_profiles()},0))")
-
-    def lines_counted(self, line: str, profile: str) -> str:
-        """Lines of the profile's pieces that count in a Guides row: the line itself, plus Formless
-        when the row is the Max or Min of the build's path. "Max " and "Min " are 4 characters."""
-        kind = f"LEFT({line},4)"
-        return (f"SUMPRODUCT(({self.boxes_of(profile)}=TRUE)*(({self.inventory_lines}={line})"
-                f'+({line}={kind}&{self.path_of(profile)})*({self.inventory_lines}={kind}&"Formless")))')
-
-    def path_is_needed(self, profile: str) -> str:
-        """More than 0 when the build has Formless lines or its guide asks for path lines: the
-        same rule as the optimizer's (domain/validation.py)."""
-        lines = self.inventory_lines
-        rows = ",".join(f'"{row}"' for row in GUIDE_ROWS_BEFORE_GODSTATS if row in PATH_GUIDE_ROWS)
-        return (f'SUMPRODUCT(({self.boxes_of(profile)}=TRUE)*(({lines}="{MAX_FORMLESS}")'
-                f'+({lines}="{MIN_FORMLESS}")))'
-                f"+SUMPRODUCT(SUMIF({self.guide_names},{{{rows}}},"
-                f"INDEX({self.guide_counts},0,MATCH({profile},{self.guide_headers},0))))")
-
-
-def profile_name_formula(tab_row: int) -> str:
-    """A header that shows a Summary profile name, blank when the slot is unused."""
-    return f"=IF('{SUMMARY_TAB}'!A{tab_row}=\"\",\"\",'{SUMMARY_TAB}'!A{tab_row})"
-
-
-def checked(formula: str) -> str:
-    if len(formula) > EXCEL_FORMULA_LIMIT:
-        raise ValueError(f"A formula is {len(formula)} characters long, over Excel's "
-                         f"{EXCEL_FORMULA_LIMIT}: the sheet has too many guide rows")
-    return formula
-
-
-# --- Writing ----------------------------------------------------------------------------------
-
-class TabWriter:
-    """Writes cells with their look and remembers which ones are calculated."""
-
-    def __init__(self, sheet: Worksheet) -> None:
-        self.sheet = sheet
-        self.calculated: list[str] = []
-
-    def write(self, row: int, column_number: int, value: object, style: Style,
-              array: bool = False) -> None:
-        cell = self.sheet.cell(row, column_number)
-        if isinstance(value, str) and value.startswith("="):
-            value = checked(value)
-            if array:
-                value = ArrayFormula(cell.coordinate, value)
-        cell.value = value
-        apply_style(cell, style)
-
-    def calc(self, row: int, column_number: int, value: object, style: Style = CALCULATED,
-             array: bool = False) -> None:
-        """A calculated cell: grey, and typing in it is refused."""
-        self.write(row, column_number, value, style, array)
-        self.calculated.append(self.sheet.cell(row, column_number).coordinate)
-
-    def row_of(self, row: int, first_column: int, values: Iterable[object], style: Style) -> None:
-        for offset, value in enumerate(values):
-            self.write(row, first_column + offset, value, style)
-
-    def style_area(self, first_row: int, last_row: int, first_column: int, last_column: int,
-                   style: Style) -> None:
-        for row in range(first_row, last_row + 1):
-            for column_number in range(first_column, last_column + 1):
-                apply_style(self.sheet.cell(row, column_number), style)
-
-    def guard(self, cells: Sequence[str] | None = None) -> None:
-        """Refuse typing in the calculated cells (works in Excel and Google Sheets)."""
-        guarded = cells if cells is not None else self.calculated
-        validation = DataValidation(type="custom", formula1="FALSE", allow_blank=False,
-                                    showErrorMessage=True,
-                                    errorTitle=texts.CALCULATED_CELL_TITLE,
-                                    error=texts.CALCULATED_CELL_MESSAGE)
-        validation.sqref = " ".join(guarded)
-        self.sheet.add_data_validation(validation)
-
-
-def apply_style(cell, style: Style) -> None:
-    cell.font = Font(name=FONT_NAME, size=FONT_SIZE, bold=style.bold or None,
-                     color=TEXT_ON_FILL.get(style.fill) if style.fill else None)
-    if style.fill:
-        cell.fill = PatternFill("solid", fgColor=style.fill)
-    cell.alignment = Alignment(vertical="top", wrap_text=style.wrap or None)
-    cell.number_format = style.number_format
+# The game's wait between two retunes of one piece (SKILL.md, «Retuneo»).
+DAYS_BETWEEN_RETUNES = 3
 
 
 def dropdown(sheet: Worksheet, catalog_column: int, count: int, area: str) -> None:
@@ -410,7 +83,7 @@ def _summary(sheet: Worksheet, references: References) -> None:
     path = column(SUMMARY_PATH_COLUMN)
     tab.write(1, 1, texts.SUMMARY_TITLE, TITLE)
     tab.calc(*SHEET_VERSION_CELL, version_label())
-    tab.row_of(3, 1, SUMMARY_HEADERS, HEADER)
+    tab.row_of(SUMMARY_HEADER_ROW, 1, SUMMARY_HEADERS, HEADER)
     difference_names = absolute(None, 2, references.summary_difference_header_row,
                                 references.summary_last_difference_column,
                                 references.summary_difference_header_row)
@@ -428,8 +101,8 @@ def _summary(sheet: Worksheet, references: References) -> None:
         column_of = f"INDEX({differences},0,MATCH({profile},{difference_names},0))"
         tab.calc(row, 4, f'=IF({profile}="","",MAX(SUMIF({column_of},">0"),'
                          f'-SUMIF({column_of},"<0")))')
-        tab.calc(row, 5, _joined_differences(references, profile, extra=True))
-        tab.calc(row, 6, _joined_differences(references, profile, extra=False))
+        tab.calc(row, 5, joined_differences(references, profile, extra=True))
+        tab.calc(row, 6, joined_differences(references, profile, extra=False))
         tab.calc(row, 7, f'=IF({profile}="","",IF(AND(B{row}={PIECES_PER_BUILD},'
                          f'C{row}={LINES_PER_BUILD}),IF({path}{row}<>"","OK",'
                          f'IF({references.path_is_needed(profile)}>0,"{texts.CHECK_PATH}","OK")),'
@@ -462,36 +135,15 @@ def _summary(sheet: Worksheet, references: References) -> None:
         for profile_offset in range(layout.profile_count):
             letter = column(2 + profile_offset)
             tab.calc(row, 2 + profile_offset,
-                     _difference_formula(references, f"{letter}${header_row}", f"$A{row}"),
+                     difference_formula(references, f"{letter}${header_row}", f"$A{row}"),
                      array=True)
     tab.guard()
-
-
-def _joined_differences(references: References, profile: str, extra: bool) -> str:
-    """'2 Max Phys, 1 Crit': every row of the difference table over (extra) or under the guide."""
-    comparison, sign = (">0", "") if extra else ("<0", "-")
-    header = absolute(None, 2, references.summary_difference_header_row,
-                      references.summary_last_difference_column,
-                      references.summary_difference_header_row)
-    parts = []
-    for row in range(references.summary_first_difference_row,
-                     references.summary_last_difference_row + 1):
-        value = (f"INDEX({absolute(None, 2, row, references.summary_last_difference_column, row)}"
-                 f",MATCH({profile},{header},0))")
-        parts.append(f'IF({value}{comparison},", "&{sign}{value}&" "&$A${row},"")')
-    return f'=IF({profile}="","",MID({"&".join(parts)},{MID_START},{MID_LENGTH}))'
-
-
-def _difference_formula(references: References, profile: str, line: str) -> str:
-    """Lines the profile's pieces have minus what its guide asks for, for one guide row."""
-    return (f'=IF({profile}="","",{references.lines_counted(line, profile)}'
-            f"-{references.guide_count(line, profile)})")
 
 
 def _builds(sheet: Worksheet, references: References) -> None:
     tab = TabWriter(sheet)
     count = references.layout.profile_count
-    profiles = references.summary_profiles()
+    profiles = references.summary_profiles
     block_offset = BUILD_BLOCK_ROWS - 1
     for block in range(count):
         title_row = 1 + block * BUILD_BLOCK_ROWS
@@ -499,20 +151,16 @@ def _builds(sheet: Worksheet, references: References) -> None:
         tab.write(title_row, 1, f'=IF(INDEX({profiles},(ROW()+{block_offset})/{BUILD_BLOCK_ROWS})'
                                 f'="","",INDEX({profiles},(ROW()+{block_offset})/'
                                 f'{BUILD_BLOCK_ROWS}))', CALCULATED_HEADER)
-        tab.write(title_row, 2, _build_status(references, title_row), CALCULATED_HEADER)
+        tab.write(title_row, 2, build_status(references, title_row), CALCULATED_HEADER)
         tab.row_of(title_row + 1, 1, BUILD_PIECE_HEADERS, CALCULATED_HEADER)
         boxes = f"({references.boxes_of(profile)}=TRUE)"
         row_numbers = f"(ROW({references.inventory_column(1)})-1)"
-        sources = [1, 2, *range(5, 5 + len(LINE_HEADERS) + 1),
-                   references.inventory_last_profile_column + 1,
-                   references.inventory_last_profile_column + 2]
         for piece in range(1, BUILD_PIECE_ROWS + 1):
-            for offset, source in enumerate(sources):
+            for offset, header in enumerate(BUILD_PIECE_HEADERS):
+                value = nth_match(references.inventory_column_under(header), boxes, row_numbers,
+                                  piece)
                 tab.write(title_row + 1 + piece, 1 + offset,
-                          f'=IF({profile}="","",IFERROR(INDEX('
-                          f'{references.inventory_column(source)},SUMPRODUCT(SMALL({boxes}*'
-                          f'{row_numbers}+(1-{boxes})*{NOT_FOUND_ROW},{piece})))&"",""))',
-                          CALCULATED)
+                          f'=IF({profile}="","",IFERROR({value}&"",""))', CALCULATED)
         step_header_row = title_row + 2 + BUILD_PIECE_ROWS
         tab.row_of(step_header_row, 1, BUILD_STEP_HEADERS, CALCULATED_HEADER)
         _build_steps(tab, profile, step_header_row)
@@ -526,35 +174,17 @@ def _builds(sheet: Worksheet, references: References) -> None:
     tab.guard([f"A1:{column(len(BUILD_PIECE_HEADERS))}{last_row}"])
 
 
-def _build_status(references: References, title_row: int) -> str:
-    profile = f"$A{title_row}"
-    names = references.summary_profiles()
-
-    def summary(letter: str) -> str:
-        return f"INDEX({references.summary_profiles(letter)},MATCH({profile},{names},0))"
-
-    return (f'=IF($A${title_row}="","","{CHANGES_HEADER}: "&{summary("D")}'
-            f'&IF({summary("E")}="",""," · {EXTRA_HEADER}: "&{summary("E")})'
-            f'&IF({summary("F")}="",""," · {MISSING_HEADER}: "&{summary("F")}))')
-
-
 def _build_steps(tab: TabWriter, profile: str, header_row: int) -> None:
-    last = 1 + STEP_ROWS_READ
-
-    def steps(letter: str) -> str:
-        number = ord(letter) - ord("A") + 1
-        return absolute(STEPS_TAB, number, 2, number, last)
-
-    matches = (f'(({steps("B")}="{PENDING_STATUS}")*ISNUMBER(SEARCH(", "&{profile}&",",'
-               f'", "&{steps("A")}&",")))')
-    row_numbers = f"(ROW({steps('A')})-1)"
+    builds = steps_column(FOR_HEADER)
+    matches = (f'(({steps_column(STATUS_HEADER)}="{PENDING_STATUS}")*ISNUMBER(SEARCH(", "&{profile}'
+               f'&",",", "&{builds}&",")))')
+    row_numbers = f"(ROW({builds})-1)"
     for step in range(1, BUILD_STEP_ROWS + 1):
-        for offset, letter in enumerate("JDEFGC"):
-            empty = NO_PENDING_STEPS if step == 1 and offset == 0 else ""
+        for offset, (_, source) in enumerate(BUILD_STEP_COLUMNS):
+            empty = texts.NO_PENDING_STEPS if step == 1 and offset == 0 else ""
+            value = nth_match(steps_column(source), matches, row_numbers, step)
             tab.write(header_row + step, 1 + offset,
-                      f'=IF({profile}="","",IFERROR(INDEX({steps(letter)},SUMPRODUCT(SMALL('
-                      f'{matches}*{row_numbers}+(1-{matches})*{NOT_FOUND_ROW},{step})))&"",'
-                      f'"{empty}"))', CALCULATED)
+                      f'=IF({profile}="","",IFERROR({value}&"","{empty}"))', CALCULATED)
 
 
 def _inventory(sheet: Worksheet, references: References) -> None:
@@ -571,11 +201,12 @@ def _inventory(sheet: Worksheet, references: References) -> None:
             tab.write(row, column_number, False, PLAIN)
     sheet.freeze_panes = "B2"
     last = references.inventory_last_row
-    dropdown(sheet, CATALOG_SLOT_COLUMN, len(layout.slots), f"B2:B{last}")
-    first_line = column(INVENTORY_HEADERS_BEFORE_PROFILES.index(LINE_HEADERS[0]) + 1)
-    last_line = column(INVENTORY_HEADERS_BEFORE_PROFILES.index(LINE_HEADERS[-1]) + 1)
+    slot = column(column_of(INVENTORY_HEADERS_BEFORE_PROFILES, SLOT_HEADER))
+    dropdown(sheet, CATALOG_SLOT_COLUMN, len(layout.slots), f"{slot}2:{slot}{last}")
+    first_line = column(column_of(INVENTORY_HEADERS_BEFORE_PROFILES, LINE_HEADERS[0]))
+    last_line = column(column_of(INVENTORY_HEADERS_BEFORE_PROFILES, LINE_HEADERS[-1]))
     dropdown(sheet, CATALOG_LINE_COLUMN, len(layout.lines), f"{first_line}2:{last_line}{last}")
-    relay = column(INVENTORY_HEADERS_BEFORE_PROFILES.index(RELAY_HEADER) + 1)
+    relay = column(column_of(INVENTORY_HEADERS_BEFORE_PROFILES, RELAY_HEADER))
     dropdown(sheet, CATALOG_RELAY_COLUMN, len(RELAY_DROPDOWN), f"{relay}2:{relay}{last}")
     tab.guard()
 
@@ -584,31 +215,41 @@ def _steps(sheet: Worksheet) -> None:
     tab = TabWriter(sheet)
     tab.row_of(1, 1, STEP_HEADERS, HEADER)
     last = 1 + STEP_ROWS
+    status, available, piece, last_retune, step = (
+        column(column_of(STEP_HEADERS, header)) for header in (
+            STATUS_HEADER, AVAILABLE_HEADER, PIECE_HEADER, LAST_RETUNE_HEADER, STEP_HEADER))
     for row in range(2, last + 1):
-        tab.calc(row, 3, f'=IF(J{row}="","",IF(LEFT(D{row},{len(SEARCH_PREFIX)})='
-                         f'"{SEARCH_PREFIX}","—",IF(B{row}<>"{PENDING_STATUS}","",IF(I{row}="",'
-                         f'"Available now",IF(TODAY()>=I{row}+3,"Available now","From "&YEAR(I{row}+3)'
-                         f'&"-"&TEXT(MONTH(I{row}+3),"00")&"-"&TEXT(DAY(I{row}+3),"00"))))))')
-    tab.style_area(2, last, 4, 8, WRAPPED)
-    tab.style_area(2, last, 9, 9, DATE)
-    dropdown(sheet, CATALOG_STATUS_COLUMN, len(STATUS_VALUES), f"B2:B{last}")
-    tab.guard([f"C2:C{last}"])
+        date = f"{last_retune}{row}+{DAYS_BETWEEN_RETUNES}"
+        tab.calc(row, column_of(STEP_HEADERS, AVAILABLE_HEADER),
+                 f'=IF({step}{row}="","",IF(LEFT({piece}{row},{len(SEARCH_PREFIX)})='
+                 f'"{SEARCH_PREFIX}","—",IF({status}{row}<>"{PENDING_STATUS}","",'
+                 f'IF({last_retune}{row}="","Available now",IF(TODAY()>={date},"Available now",'
+                 f'"From "&YEAR({date})&"-"&TEXT(MONTH({date}),"00")&"-"&TEXT(DAY({date}),"00"))))))')
+    _style_step_columns(tab, STEP_HEADERS, last)
+    dropdown(sheet, CATALOG_STATUS_COLUMN, len(STATUS_VALUES), f"{status}2:{status}{last}")
+    tab.guard([f"{available}2:{available}{last}"])
+
+
+def _style_step_columns(tab: TabWriter, headers: Sequence[str], last_row: int) -> None:
+    """The columns Steps and History share: from the piece to the result, long texts; then a date."""
+    tab.style_area(2, last_row, column_of(headers, PIECE_HEADER), column_of(headers, RESULT_HEADER),
+                   WRAPPED)
+    date = column_of(headers, LAST_RETUNE_HEADER)
+    tab.style_area(2, last_row, date, date, DATE)
 
 
 def _history(sheet: Worksheet) -> None:
     tab = TabWriter(sheet)
     tab.row_of(1, 1, HISTORY_HEADERS, HEADER)
-    last = 1 + HISTORY_ROWS
-    tab.style_area(2, last, 3, 7, WRAPPED)
-    tab.style_area(2, last, 8, 8, DATE)
+    _style_step_columns(tab, HISTORY_HEADERS, 1 + HISTORY_ROWS)
 
 
 def _comparison(sheet: Worksheet, references: References) -> None:
     layout, tab = references.layout, TabWriter(sheet)
     first, last = COMPARISON_FIRST_LINE_ROW, COMPARISON_FIRST_LINE_ROW + len(layout.guide_rows) - 1
     tab.write(1, 1, COMPARISON_LABELS[0], PLAIN)
-    tab.write(1, 2, layout.profiles[0], FIRST_TO_FILL)
-    tab.write(1, 3, "Guide", PLAIN)
+    tab.write(*COMPARISON_PROFILE_CELL, layout.profiles[0], FIRST_TO_FILL)
+    tab.write(1, 3, COMPARISON_GUIDE_LABEL, PLAIN)
     tab.calc(1, 4, "=$B$1")
     tab.write(2, 1, COMPARISON_LABELS[1], PLAIN)
     tab.calc(2, 2, f"=SUMPRODUCT(--({references.boxes_of('$B$1')}=TRUE))", array=True)

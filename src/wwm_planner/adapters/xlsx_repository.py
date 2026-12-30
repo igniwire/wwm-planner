@@ -1,13 +1,13 @@
 """Reads the build sheet exported as .xlsx (Repository + Adapter).
 
 The sheet is the English template (template/wwm-planner-sheet.xlsx), which Claude fills from
-whatever the player brings; its tab names, headers and values are mapped to the domain only here.
+whatever the player brings; its tab names, headers and values (sheet_schema.py) are mapped to the
+domain only here.
 
 Tabs used:
 - Summary: the sheet's version (A2, sheet_version.py), the profiles in priority order (column
-  "Profile"), optionally which ones are on hold
-  (column "On hold") and the path each build selected (column "Path"), and, for the oracle test, the changes, extra and missing lines the sheet
-  computes.
+  "Profile"), optionally which ones are on hold (column "On hold") and the path each build selected
+  (column "Path"), and, for the oracle test, the changes, extra and missing lines the sheet computes.
 - Inventory: one row per piece. Columns by header: Piece, Slot, Relay, Line 1..5, Line R, one
   checkbox column per profile and, optionally, "Excluded in R" (what already rolled on the R
   line, comma-separated; "none" when nothing else did; empty or "?" when the history is
@@ -33,48 +33,30 @@ from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.worksheet import Worksheet
 
 from wwm_planner.adapters.repository import InventoryRepository
+from wwm_planner.adapters.sheet_schema import (
+    ARMOR_KIND, BASE_KIND, CATALOG_LINE_HEADER, CATALOG_TAB, CHANGES_HEADER,
+    EXCLUDED_OUTCOMES_HEADER, EXTRA_HEADER, FIRST_DATA_ROW, GODSTAT_KIND, GUIDES_TAB,
+    GUIDE_TOTAL_ROW, HEADER_ROW, INVENTORY_TAB, KIND_HEADER, LINE_HEADERS, MISSING_HEADER,
+    ON_HOLD_HEADER, ON_HOLD_VALUE, ON_HOLD_VALUES, PATH_HEADER, PIECE_HEADER, PROFILE_HEADER,
+    RELAYED_VALUE, RELAY_HEADER, RELAY_VALUES, RETUNED_LINE_HEADER, SLOT_HEADER, SUMMARY_TAB,
+    WEAPON_KIND)
 from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, version_notice, version_status
 from wwm_planner.domain.catalog import DEFAULT_CATALOG, Catalog
 from wwm_planner.domain.errors import DataError, any_of
 from wwm_planner.domain.inventory import Inventory
-from wwm_planner.domain.lines import BASE_LINES, LINES_PER_PIECE, PATHS
+from wwm_planner.domain.lines import BASE_LINES, PATHS
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.profile import Profile
 from wwm_planner.domain.slots import ARMOR_SLOTS
 from wwm_planner.domain.validation import why_path_is_needed
 
-
-# The template's tab names, headers and values (mapped to the domain only in this module).
-SUMMARY_TAB, INVENTORY_TAB, GUIDES_TAB = "Summary", "Inventory", "Guides"
-PROFILE_HEADER = "Profile"
-CHANGES_HEADER, EXTRA_HEADER, MISSING_HEADER = "Changes today", "Extra", "Missing"
-ON_HOLD_HEADER, PATH_HEADER = "On hold", "Path"
-PIECE_HEADER, SLOT_HEADER, RELAY_HEADER = "Piece", "Slot", "Relay"
-LINE_HEADERS: tuple[str, ...] = tuple(f"Line {number}" for number in range(1, LINES_PER_PIECE + 1))
-RETUNED_LINE_HEADER = "Line R"
-EXCLUDED_OUTCOMES_HEADER = "Excluded in R"
 REQUIRED_INVENTORY_HEADERS: tuple[str, ...] = (
     PIECE_HEADER, SLOT_HEADER, RELAY_HEADER, *LINE_HEADERS, RETUNED_LINE_HEADER)
-GUIDE_TOTAL_ROW = "Total"
-RELAYED_VALUE = "Yes"
-# Every value the Relay dropdown offers; any other value stops the reading, because a relayed
-# piece read as not relayed would get retunes the game refuses.
-RELAY_VALUES: tuple[str, ...] = ("Yes", "No", "Origin")
-ON_HOLD_VALUE = "Yes"
-# Every value the On hold dropdown offers; empty is "No", and any other value stops the reading.
-ON_HOLD_VALUES: tuple[str, ...] = (ON_HOLD_VALUE, "No")
 
 # Guides rows of the sheets made before the Path column (0.1.6), which counted Formless without
 # knowing each build's path -> the kind of line they held. --resize moves their counts.
 OLD_FORMLESS_ROWS: Mapping[str, str] = MappingProxyType(
     {"Max Formless / Max Stonesplit": "Max", "Min Formless": "Min"})
-
-# The Catalog tab: the slots and the lines the sheet knows, each with its kind. The armor slots
-# and the base lines are fixed by the game; the weapons and the godstats grow with patches.
-CATALOG_TAB = "Catalog"
-CATALOG_LINE_HEADER, KIND_HEADER = "Line", "Kind"
-ARMOR_KIND, WEAPON_KIND = "Armor", "Weapon"
-BASE_KIND, GODSTAT_KIND = "Base", "Godstat"
 
 # What openpyxl raises on a file that is not a workbook: another extension, not a zip, a zip
 # without Office parts (KeyError), another Office document (OSError).
@@ -89,9 +71,6 @@ NOTHING_EXCLUDED_MARK = "none"
 
 # The summary header row is searched for in the first rows of the tab.
 HEADER_SEARCH_ROWS = 20
-HEADER_ROW = 1
-FIRST_DATA_ROW = 2
-
 
 
 @dataclass(frozen=True)

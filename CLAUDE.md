@@ -77,6 +77,8 @@ src/wwm_planner/
   adapters/       repository.py       InventoryRepository interface
                   xlsx_repository.py  Repository + Adapter for the exported sheet
                   xlsx_template.py    Builder: the blank sheet from code (any profile count and catalog)
+                  sheet_schema.py     names and places of the sheet: tabs, headers, values, sizes
+                  sheet_layout.py · sheet_formulas.py · sheet_look.py   what the builder writes with
                   sheet_texts.py      the words the sheet shows
                   sheet_version.py    the version a sheet carries, and whether it needs an update
                   xlsx_resize.py      --resize: rebuild a player's sheet, copy every cell they wrote

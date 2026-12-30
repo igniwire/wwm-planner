@@ -7,10 +7,21 @@ the player's build sheet exported as `.xlsx`, and `MemoryRepository` serves an i
 in code (tests). The command line (`__main__.py`) wires the sheet, the verifier and the report.
 
 This is the only place in the package that knows the sheet: its tab names, headers and values
-are mapped to the domain here and nowhere else. The sheet is the English template
+(`sheet_schema.py`) are mapped to the domain here and nowhere else. The sheet is the English template
 (`template/wwm-planner-sheet.xlsx`), which Claude fills from whatever the player brings. The
-template is built from code (`xlsx_template.py`, written by `tools/build_template.py`). Only
-`xlsx_repository.py`, `xlsx_template.py` and `xlsx_resize.py` import openpyxl.
+template is built from code (`xlsx_template.py`, written by `tools/build_template.py`).
+
+| Module | What it holds |
+|---|---|
+| `sheet_schema.py` | Names and places: tabs, headers, values, first rows and columns, sizes. |
+| `sheet_layout.py` | `SheetLayout`: the profile slots and the catalog of one sheet. |
+| `sheet_formulas.py` | Every range and shared formula, from a layout (`References`). |
+| `sheet_look.py` | Colors, column widths and `TabWriter`, which gives each cell its look and its guard. |
+| `sheet_texts.py` | The longer texts: titles, help tab, guard message. |
+| `sheet_version.py` | The version cell and its notice. |
+| `xlsx_template.py` | `build_workbook`: one function per tab. |
+| `xlsx_repository.py` | The reader. |
+| `xlsx_resize.py` | `--resize`. |
 
 ## Public API
 
@@ -18,10 +29,10 @@ template is built from code (`xlsx_template.py`, written by `tools/build_templat
 |---|---|---|
 | `InventoryRepository` | interface | `load() -> Inventory`; raises `DataError` when the source cannot be read. |
 | `XlsxRepository(path)` | repository | `load()` reads the summary, guides and inventory tabs; `summary()` returns what the summary tab computes, for the oracle test. |
-| `SUMMARY_TAB`, `PIECE_HEADER`, `LINE_HEADERS`, `RELAY_VALUES`… | constants | The template's tab names, headers and values, mapped to the domain only in this module. |
+| `SUMMARY_TAB`, `PIECE_HEADER`, `LINE_HEADERS`, `RELAY_VALUES`… | constants (`sheet_schema.py`) | The template's tab names, headers and values, mapped to the domain only in this module. |
 | `MemoryRepository(pieces, profiles)` | repository | Returns the inventory it was built with. |
 | `build_workbook(layout)` | builder (`xlsx_template.py`) | The blank sheet for a `SheetLayout`: every tab, formula, look, dropdown and guard. Formulas follow from the layout, so more profiles or catalog lines are the same code with other numbers; a formula over Excel's 8,192 characters raises `ValueError`. |
-| `SheetLayout(profiles, weapons, godstats)` | value object (`xlsx_template.py`) | What a sheet holds: its profile slots (example names) and its catalog in sheet order; derives `slots`, `guide_rows`, `lines`. The default is the template: 8 example profiles and `DEFAULT_CATALOG` in the template's order. |
+| `SheetLayout(profiles, weapons, godstats)` | value object (`sheet_layout.py`) | What a sheet holds: its profile slots (example names) and its catalog in sheet order; derives `slots`, `guide_rows`, `lines`. The default is the template: 8 example profiles and `DEFAULT_CATALOG` in the template's order. |
 | `sheet_texts.py` | constants | The words the sheet shows: titles, help tab, guard message. |
 | `SummaryRow` | value object | `changes`, `extra`, `missing` (`None` when the column is absent) and `on_hold` from one `Summary` row. |
 | `parse_counts(text, tab_name)` | function | `"1 Min Phys, 2 Power"` → `{'Min Phys': 1, 'Power': 2}`; `tab_name` goes in the error message. |

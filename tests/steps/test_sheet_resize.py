@@ -14,15 +14,15 @@ from template_filling import fill_template
 
 from wwm_planner.__main__ import main
 from wwm_planner.adapters import XlsxRepository
+from wwm_planner.adapters.sheet_layout import SheetLayout
+from wwm_planner.adapters.sheet_schema import (CATALOG_LINE_COLUMN, CATALOG_SLOT_COLUMN,
+                                               GUIDES_FIRST_PROFILE_COLUMN,
+                                               INVENTORY_FIRST_PROFILE_COLUMN, ORIGIN_ONLY_HEADER,
+                                               SUMMARY_FIRST_PROFILE_ROW, TAB_ORDER)
 from wwm_planner.adapters.sheet_version import version_label
 from wwm_planner.adapters.xlsx_resize import (OLD_DROPDOWN_TAB, OLD_ROWS_BEFORE_GODSTATS,
                                               resize_sheet)
-from wwm_planner.adapters.xlsx_template import (CATALOG_LINE_COLUMN, CATALOG_SLOT_COLUMN,
-                                                GUIDES_FIRST_PROFILE_COLUMN,
-                                                INVENTORY_FIRST_PROFILE_COLUMN,
-                                                ORIGIN_ONLY_HEADER, SUMMARY_FIRST_PROFILE_ROW,
-                                                TAB_ORDER, SheetLayout,
-                                                build_workbook)
+from wwm_planner.adapters.xlsx_template import build_workbook
 from wwm_planner.domain import DataError, Inventory
 from wwm_planner.domain.catalog import DEFAULT_GODSTATS
 

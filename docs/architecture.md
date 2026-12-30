@@ -45,16 +45,15 @@ Each package may import only from the packages above it in this list:
 4. `verification` imports `domain` and `solving`.
 5. `reporting` imports `domain`, `solving` (the result types) and `verification`; it only formats:
    the odds it shows come computed in each retune (`Variant.odds`).
-6. `adapters` imports `domain`; only `xlsx_repository.py`, `xlsx_template.py` and `xlsx_resize.py`
-   import openpyxl.
+6. `adapters` imports `domain`; it is the only package that imports openpyxl.
 7. `self_check` imports `domain`, `solving` and `verification`, and numpy, scipy and openpyxl only
    to report their versions; it imports them inside `run_self_check`, so a missing library is a
    `ModuleNotFoundError` that `__main__` reports.
 8. `__main__` imports everything it wires, inside the functions that use it, for the same reason.
 
-Sheet names (tabs, headers, slot values) appear only in `adapters/xlsx_repository.py`, in its
-module constants (`SUMMARY_TAB`, `PIECE_HEADER`…), and in `adapters/xlsx_template.py`, which
-builds the blank template from code and reuses the reader's constants; the longer texts are in
+Sheet names (tabs, headers, slot values) and places appear only in `adapters/sheet_schema.py`
+(`SUMMARY_TAB`, `PIECE_HEADER`…), which the reader, the template builder and `--resize` share
+([adapters.md](adapters.md) lists what each module holds); the longer texts are in
 `adapters/sheet_texts.py`, the version cell in `adapters/sheet_version.py`, and the names only older
 or exported sheets have in `adapters/xlsx_resize.py`. The blank template,
 `template/wwm-planner-sheet.xlsx` (written by `tools/build_template.py`), is in English; Claude fills it with openpyxl and recalculates it

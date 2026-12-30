@@ -7,10 +7,10 @@ from fixture_paths import TEMPLATE
 from openpyxl import load_workbook
 from template_comparison import cell_content, validations, workbook_differences
 
-from wwm_planner.adapters import xlsx_template
+from wwm_planner.adapters.sheet_layout import SheetLayout
+from wwm_planner.adapters.sheet_schema import RELAY_DROPDOWN, RELAY_VALUES, SUMMARY_TAB
 from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, TEMPLATE_CHANGED_IN
-from wwm_planner.adapters.xlsx_repository import RELAY_VALUES, SUMMARY_TAB
-from wwm_planner.adapters.xlsx_template import SheetLayout, build_workbook
+from wwm_planner.adapters.xlsx_template import build_workbook
 from wwm_planner.domain import BASE_GUIDE_ROWS, BASE_LINES, DEFAULT_CATALOG
 
 
@@ -35,7 +35,7 @@ def test_the_template_lists_the_default_catalog():
 
 
 def test_the_relay_dropdown_offers_what_the_reader_accepts():
-    assert sorted(xlsx_template.RELAY_DROPDOWN) == sorted(RELAY_VALUES)
+    assert sorted(RELAY_DROPDOWN) == sorted(RELAY_VALUES)
 
 
 def test_a_formula_over_the_excel_limit_is_refused():
