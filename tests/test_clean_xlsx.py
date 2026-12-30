@@ -2,6 +2,7 @@
 import zipfile
 
 import pytest
+
 from tool_scripts import load_tool
 
 clean_xlsx = load_tool("clean_xlsx")

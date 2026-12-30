@@ -7,6 +7,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
+
 from fixture_paths import FIXTURE, HERE, TEMPLATE
 from tool_scripts import load_tool
 

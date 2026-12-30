@@ -7,8 +7,7 @@ from string import ascii_uppercase
 
 from wwm_planner.domain.lines import CAPPED, is_godstat
 from wwm_planner.domain.variant import LibraryOdds, Variant
-from wwm_planner.solving.alternatives import (DIMENSIONS, MAX_SAME_SCORE_COUNTED, Alternative,
-                                              AlternativeScore)
+from wwm_planner.solving.alternatives import DIMENSIONS, MAX_SAME_SCORE_COUNTED, Alternative, AlternativeScore
 from wwm_planner.solving.solver import ProfileEffect
 from wwm_planner.verification import ProfileResult, SharedPieceConflict, Verification
 

@@ -2,6 +2,7 @@
 import json
 
 import pytest
+
 from tool_scripts import load_tool
 
 mutation_score = load_tool("mutation_score")

@@ -7,21 +7,25 @@ from dataclasses import replace
 
 import openpyxl
 import pytest
+from pytest_bdd import given, parsers, scenarios, then, when
+
 from exported_sheet import export_changes
 from fixture_paths import FIXTURE
-from pytest_bdd import given, parsers, scenarios, then, when
 from template_filling import fill_template
-
 from wwm_planner.__main__ import main
 from wwm_planner.adapters import XlsxRepository
 from wwm_planner.adapters.sheet_layout import SheetLayout
-from wwm_planner.adapters.sheet_schema import (CATALOG_LINE_COLUMN, CATALOG_SLOT_COLUMN,
-                                               GUIDES_FIRST_PROFILE_COLUMN,
-                                               INVENTORY_FIRST_PROFILE_COLUMN, ORIGIN_ONLY_HEADER,
-                                               SUMMARY_FIRST_PROFILE_ROW, TAB_ORDER)
+from wwm_planner.adapters.sheet_schema import (
+    CATALOG_LINE_COLUMN,
+    CATALOG_SLOT_COLUMN,
+    GUIDES_FIRST_PROFILE_COLUMN,
+    INVENTORY_FIRST_PROFILE_COLUMN,
+    ORIGIN_ONLY_HEADER,
+    SUMMARY_FIRST_PROFILE_ROW,
+    TAB_ORDER,
+)
 from wwm_planner.adapters.sheet_version import version_label
-from wwm_planner.adapters.xlsx_resize import (OLD_DROPDOWN_TAB, OLD_ROWS_BEFORE_GODSTATS,
-                                              resize_sheet)
+from wwm_planner.adapters.xlsx_resize import OLD_DROPDOWN_TAB, OLD_ROWS_BEFORE_GODSTATS, resize_sheet
 from wwm_planner.adapters.xlsx_template import build_workbook
 from wwm_planner.domain import DataError, Inventory
 from wwm_planner.domain.catalog import DEFAULT_GODSTATS
@@ -148,10 +152,10 @@ def catalog_also_lists(sheet, name_list, name, kind):
 def add_to_catalog(sheet, column, entries):
     """In one edit: each one reads and writes the whole workbook."""
     def change(workbook):
-        tab, row = workbook["Catalog"], 2
-        while tab.cell(row, column).value:
-            row += 1
-        for row, (name, kind) in enumerate(entries, start=row):
+        tab, first_empty = workbook["Catalog"], 2
+        while tab.cell(first_empty, column).value:
+            first_empty += 1
+        for row, (name, kind) in enumerate(entries, start=first_empty):
             tab.cell(row, column).value, tab.cell(row, column + 1).value = name, kind
     edit(sheet, change)
 

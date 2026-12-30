@@ -1,11 +1,10 @@
 import pytest
-from fixture_paths import FIXTURE
 
+from fixture_paths import FIXTURE
 from wwm_planner.adapters import XlsxRepository
 from wwm_planner.domain import Inventory
 from wwm_planner.solving import MilpSolver
 from wwm_planner.verification import BuildVerifier
-
 
 RULE_TAG_PREFIX = "R-"
 

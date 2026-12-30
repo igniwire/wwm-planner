@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache
 
 from openpyxl.cell import Cell
 from openpyxl.styles import Alignment, Font, PatternFill
@@ -14,8 +14,16 @@ from openpyxl.worksheet.worksheet import Worksheet
 from wwm_planner.adapters import sheet_texts as texts
 from wwm_planner.adapters.sheet_formulas import checked
 from wwm_planner.adapters.sheet_schema import (
-    BUILDS_TAB, CATALOG_TAB, COMPARISON_TAB, GUIDES_TAB, HELP_TAB, HISTORY_TAB, INVENTORY_TAB,
-    STEPS_TAB, SUMMARY_TAB)
+    BUILDS_TAB,
+    CATALOG_TAB,
+    COMPARISON_TAB,
+    GUIDES_TAB,
+    HELP_TAB,
+    HISTORY_TAB,
+    INVENTORY_TAB,
+    STEPS_TAB,
+    SUMMARY_TAB,
+)
 
 # igniwire's palette, each colour with one meaning: light grey (ice) calculated, gunmetal header,
 # lime (acid) what to fill in first; white (no fill) what the player writes. The text on each
@@ -116,7 +124,7 @@ def apply_style(cell: Cell, style: Style) -> None:
     cell.number_format = style.number_format
 
 
-@lru_cache(maxsize=None)
+@cache
 def _openpyxl_styles(style: Style) -> tuple[Font, PatternFill | None, Alignment]:
     """Built once per look: the sheet has thousands of cells and a handful of looks."""
     font = Font(name=FONT_NAME, size=FONT_SIZE, bold=style.bold or None,

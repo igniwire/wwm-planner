@@ -21,6 +21,7 @@ pip install -e ".[test]"                # the package plus pytest, pytest-bdd, p
 | `python -m pytest -q -n auto --dist loadgroup --cov=wwm_planner --cov-branch --cov-report=term-missing --cov-fail-under=90` | The suite with branch coverage, as CI runs it: fails under 90% (`docs/test-plan.md`, section 1). |
 | `python -m pytest -q tests/steps/test_retune_rules.py` | One capability: each `features/<name>.feature` runs through `steps/test_<name>.py` (pytest does not collect a `.feature` path). |
 | `python -m pytest -q -k "Helm"` | Only the scenarios and tests whose name contains the word. |
+| `pip install -e ".[lint]"`, then `ruff check src tests tools` | The linter, as CI runs it (rules in `[tool.ruff]`, `pyproject.toml`); `--fix` sorts the imports and applies the safe fixes. |
 | `python tests/make_eval_sheets.py` | Rebuilds the sheets of the conversation evals (`skill/wwm-planner/evals/<case>/files/`) from the sample: fills the template, breaks it where a case needs it, recalculates with LibreOffice and cleans the metadata. |
 | `python tests/make_fixture.py` | Regenerates `tests/fixtures/sample_sheet_rev181.xlsx`. Its cells must not change: if they do, the oracle values change too. When only its internal dates changed, `git checkout -- tests/fixtures/sample_sheet_rev181.xlsx`. |
 

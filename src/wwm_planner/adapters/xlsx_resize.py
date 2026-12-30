@@ -33,15 +33,31 @@ from openpyxl.worksheet.worksheet import Worksheet
 
 from wwm_planner.adapters.sheet_layout import SheetLayout, example_profiles
 from wwm_planner.adapters.sheet_schema import (
-    CATALOG_TAB, COMPARISON_PROFILE_CELL, COMPARISON_TAB, GUIDES_FIRST_PROFILE_COLUMN,
-    GUIDES_TAB, GUIDE_ROWS_AFTER_GODSTATS, GUIDE_ROWS_BEFORE_GODSTATS, GUIDE_TOTAL_ROW,
-    HISTORY_TAB, INVENTORY_FIRST_PROFILE_COLUMN, INVENTORY_HEADERS_AFTER_PROFILES,
-    INVENTORY_TAB, ON_HOLD_VALUES, ORIGIN_ONLY_HEADER, PATH_HEADER, STEPS_TAB,
-    SUMMARY_FIRST_PROFILE_ROW, SUMMARY_HEADER_ROW, SUMMARY_ON_HOLD_COLUMN,
-    SUMMARY_PATH_COLUMN, SUMMARY_TAB, TAB_ORDER)
+    CATALOG_TAB,
+    COMPARISON_PROFILE_CELL,
+    COMPARISON_TAB,
+    GUIDE_ROWS_AFTER_GODSTATS,
+    GUIDE_ROWS_BEFORE_GODSTATS,
+    GUIDE_TOTAL_ROW,
+    GUIDES_FIRST_PROFILE_COLUMN,
+    GUIDES_TAB,
+    HISTORY_TAB,
+    INVENTORY_FIRST_PROFILE_COLUMN,
+    INVENTORY_HEADERS_AFTER_PROFILES,
+    INVENTORY_TAB,
+    ON_HOLD_VALUES,
+    ORIGIN_ONLY_HEADER,
+    PATH_HEADER,
+    STEPS_TAB,
+    SUMMARY_FIRST_PROFILE_ROW,
+    SUMMARY_HEADER_ROW,
+    SUMMARY_ON_HOLD_COLUMN,
+    SUMMARY_PATH_COLUMN,
+    SUMMARY_TAB,
+    TAB_ORDER,
+)
 from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, read_version
-from wwm_planner.adapters.xlsx_repository import (OLD_FORMLESS_ROWS, open_workbook,
-                                                  read_catalog_lists, read_path)
+from wwm_planner.adapters.xlsx_repository import OLD_FORMLESS_ROWS, open_workbook, read_catalog_lists, read_path
 from wwm_planner.adapters.xlsx_template import build_workbook
 from wwm_planner.domain.catalog import DEFAULT_GODSTATS, DEFAULT_WEAPONS
 from wwm_planner.domain.errors import DataError, any_of

@@ -1,7 +1,7 @@
 """Steps for features/alternatives.feature."""
-from disc_build_steps import use_disc_build_steps
 from pytest_bdd import parsers, scenarios, then
 
+from disc_build_steps import use_disc_build_steps
 from wwm_planner.reporting import deviation_labels, format_counts
 from wwm_planner.solving import DIMENSIONS
 

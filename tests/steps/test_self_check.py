@@ -3,9 +3,9 @@ import sys
 from itertools import count
 from types import SimpleNamespace
 
-from fixture_paths import FIXTURE
 from pytest_bdd import given, parsers, scenarios, then, when
 
+from fixture_paths import FIXTURE
 from wwm_planner import self_check
 from wwm_planner.__main__ import main
 

@@ -1,6 +1,5 @@
 """Which alternatives are shown, in which order, and what each is best on."""
-from wwm_planner.solving import DIMENSIONS, MAX_ALTERNATIVES, Alternative, AlternativeScore
-from wwm_planner.solving import rank_alternatives
+from wwm_planner.solving import DIMENSIONS, MAX_ALTERNATIVES, Alternative, AlternativeScore, rank_alternatives
 
 
 def an_alternative(*values):
@@ -37,4 +36,4 @@ def test_more_bests_than_fit_name_the_dimensions_left_out():
     ranked = rank_alternatives(alternatives)
     assert len(ranked.shown) == MAX_ALTERNATIVES
     assert ranked.best_not_shown == DIMENSIONS[MAX_ALTERNATIVES:]
-    assert dict(ranked.best_values) == {dimension: 0 for dimension in DIMENSIONS}
+    assert dict(ranked.best_values) == dict.fromkeys(DIMENSIONS, 0)

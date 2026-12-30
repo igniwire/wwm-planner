@@ -1,6 +1,5 @@
 """Tie-break between selections with exactly the same score."""
 from matching_build import DISC, MATCHING_BUILD_LINES
-
 from wwm_planner.domain import PIECES_PER_BUILD, Piece, Profile, RetuneFlag, Variant
 from wwm_planner.solving import MilpSolver, ProfileEffect, SelectionRequest
 from wwm_planner.solving.alternatives import tie_break_cost

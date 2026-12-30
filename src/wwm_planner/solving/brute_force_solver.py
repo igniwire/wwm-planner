@@ -5,10 +5,8 @@ from __future__ import annotations
 from itertools import product
 
 from wwm_planner.domain.variant import Variant
-from wwm_planner.solving.alternatives import (Alternative, AlternativeScore, Scorer,
-                                              build_alternative)
-from wwm_planner.solving.solver import (SelectionRequest, Solver, candidate_variants,
-                                        candidates_in_slot, profile_slots)
+from wwm_planner.solving.alternatives import Alternative, AlternativeScore, Scorer, build_alternative
+from wwm_planner.solving.solver import SelectionRequest, Solver, candidate_variants, candidates_in_slot, profile_slots
 
 
 class BruteForceSolver(Solver):

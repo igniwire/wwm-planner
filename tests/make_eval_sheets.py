@@ -27,12 +27,20 @@ import tempfile
 from collections.abc import Callable
 from pathlib import Path
 
-from fixture_paths import FIXTURE, HERE
 from openpyxl import load_workbook
-from template_filling import (FIRST_DATA_ROW, FOR_SEPARATOR, GUIDES_FIRST_PROFILE_COLUMN, PENDING_STEP, PIECE_COLUMN,
-                              RELAY_COLUMN, STEPS_FOR, fill_template)
-from test_sheet_in_libreoffice import RECALCULATE_SCRIPT, RECALCULATE_SECONDS, find_libreoffice
 
+from fixture_paths import FIXTURE, HERE
+from template_filling import (
+    FIRST_DATA_ROW,
+    FOR_SEPARATOR,
+    GUIDES_FIRST_PROFILE_COLUMN,
+    PENDING_STEP,
+    PIECE_COLUMN,
+    RELAY_COLUMN,
+    STEPS_FOR,
+    fill_template,
+)
+from test_sheet_in_libreoffice import RECALCULATE_SCRIPT, RECALCULATE_SECONDS, find_libreoffice
 from wwm_planner.adapters import XlsxRepository
 from wwm_planner.domain.inventory import Inventory
 

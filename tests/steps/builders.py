@@ -10,7 +10,6 @@ from collections import Counter
 from collections.abc import Iterable
 
 from matching_build import MATCHING_BUILD_LINES
-
 from wwm_planner.adapters import MemoryRepository
 from wwm_planner.domain import Piece, Profile, count_key
 

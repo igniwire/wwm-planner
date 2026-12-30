@@ -1,8 +1,8 @@
 """Steps for features/priority_and_shared_pieces.feature."""
-from builders import a_piece, a_profile, split_lines
-from matching_build import DISC, MATCHING_BUILD_LINES
 from pytest_bdd import given, parsers, scenarios, then, when
 
+from builders import a_piece, a_profile, split_lines
+from matching_build import DISC, MATCHING_BUILD_LINES
 from wwm_planner.domain import Inventory, Piece
 from wwm_planner.reporting import ReportPresenter
 from wwm_planner.solving import MilpSolver

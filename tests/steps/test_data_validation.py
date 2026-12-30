@@ -2,12 +2,11 @@
 from dataclasses import replace
 
 import pytest
-from builders import a_matching_build, a_piece, a_profile
-from matching_build import MATCHING_BUILD_LINES
 from pytest_bdd import given, parsers, scenarios, then, when
 
-from wwm_planner.domain import (DEFAULT_CATALOG, Catalog, DataError, Inventory,
-                                validate_inventory_and_profiles)
+from builders import a_matching_build, a_piece, a_profile
+from matching_build import MATCHING_BUILD_LINES
+from wwm_planner.domain import DEFAULT_CATALOG, Catalog, DataError, Inventory, validate_inventory_and_profiles
 from wwm_planner.solving import MilpSolver
 from wwm_planner.verification import BuildVerifier
 

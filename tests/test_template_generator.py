@@ -3,10 +3,10 @@ exactly what the code builds, and the code's lists are the domain's and the read
 import hashlib
 
 import pytest
-from fixture_paths import TEMPLATE
 from openpyxl import load_workbook
-from template_comparison import cell_content, validations, workbook_differences
 
+from fixture_paths import TEMPLATE
+from template_comparison import cell_content, validations, workbook_differences
 from wwm_planner.adapters.sheet_layout import SheetLayout
 from wwm_planner.adapters.sheet_schema import RELAY_DROPDOWN, RELAY_VALUES, SUMMARY_TAB
 from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, TEMPLATE_CHANGED_IN

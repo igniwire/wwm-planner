@@ -4,9 +4,9 @@ the template layout test and the LibreOffice test."""
 import datetime
 from pathlib import Path
 
-from fixture_paths import TEMPLATE
 from openpyxl import load_workbook
 
+from fixture_paths import TEMPLATE
 from wwm_planner.domain.inventory import Inventory
 
 # Fixed places in the template (the reader finds columns by header; Claude writes by place).

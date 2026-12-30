@@ -16,12 +16,13 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from exported_sheet import export_file
-from fixture_paths import FIXTURE, HERE, TEMPLATE
-from make_fixture import MARKS, ORDER, PATHS
 from openpyxl import load_workbook
 from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.worksheet import Worksheet
+
+from exported_sheet import export_file
+from fixture_paths import FIXTURE, HERE, TEMPLATE
+from make_fixture import MARKS, ORDER, PATHS
 from template_filling import (
     GUIDES_FIRST_PROFILE_COLUMN,
     INVENTORY_FIRST_PROFILE_COLUMN,
@@ -31,14 +32,13 @@ from template_filling import (
     SUMMARY_FIRST_ROW,
     fill_template,
 )
-
 from wwm_planner.adapters import XlsxRepository, parse_counts
 from wwm_planner.adapters.sheet_texts import CHECK_PATH
 from wwm_planner.adapters.xlsx_resize import resize_sheet
 from wwm_planner.domain import Piece, Profile
 from wwm_planner.domain.counting import changes, diff, equipped_lines
-from wwm_planner.domain.lines import BASE_GUIDE_ROWS, count_key
 from wwm_planner.domain.inventory import Inventory
+from wwm_planner.domain.lines import BASE_GUIDE_ROWS, count_key
 from wwm_planner.reporting import ReportPresenter
 from wwm_planner.solving.milp_solver import MilpSolver
 from wwm_planner.verification import BuildVerifier

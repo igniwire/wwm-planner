@@ -3,10 +3,10 @@ pieces match the guide, so only the Disc slot decides.
 
 pytest-bdd registers a step in the module that defines it, so a test module calls
 use_disc_build_steps() to register these in its own namespace (stacklevel)."""
-from builders import a_piece, split_lines
-from matching_build import DISC, MATCHING_BUILD_LINES
 from pytest_bdd import given, parsers, when
 
+from builders import a_piece, split_lines
+from matching_build import DISC, MATCHING_BUILD_LINES
 from wwm_planner.domain import Inventory, Piece, Profile, count_key
 from wwm_planner.solving import MilpSolver
 from wwm_planner.verification import BuildVerifier

@@ -34,12 +34,36 @@ from openpyxl.worksheet.worksheet import Worksheet
 
 from wwm_planner.adapters.repository import InventoryRepository
 from wwm_planner.adapters.sheet_schema import (
-    ARMOR_KIND, BASE_KIND, CATALOG_LINE_HEADER, CATALOG_TAB, CHANGES_HEADER,
-    EXCLUDED_OUTCOMES_HEADER, EXTRA_HEADER, FIRST_DATA_ROW, GODSTAT_KIND, GUIDES_TAB,
-    GUIDE_TOTAL_ROW, HEADER_ROW, INVENTORY_TAB, KIND_HEADER, LINE_HEADERS, MISSING_HEADER,
-    ON_HOLD_HEADER, ON_HOLD_VALUE, ON_HOLD_VALUES, PATH_HEADER, PIECE_HEADER, PROFILE_HEADER,
-    RELAYED_VALUE, RELAY_HEADER, RELAY_VALUES, RETUNED_LINE_HEADER, SLOT_HEADER, SUMMARY_TAB,
-    WEAPON_KIND)
+    ARMOR_KIND,
+    BASE_KIND,
+    CATALOG_LINE_HEADER,
+    CATALOG_TAB,
+    CHANGES_HEADER,
+    EXCLUDED_OUTCOMES_HEADER,
+    EXTRA_HEADER,
+    FIRST_DATA_ROW,
+    GODSTAT_KIND,
+    GUIDE_TOTAL_ROW,
+    GUIDES_TAB,
+    HEADER_ROW,
+    INVENTORY_TAB,
+    KIND_HEADER,
+    LINE_HEADERS,
+    MISSING_HEADER,
+    ON_HOLD_HEADER,
+    ON_HOLD_VALUE,
+    ON_HOLD_VALUES,
+    PATH_HEADER,
+    PIECE_HEADER,
+    PROFILE_HEADER,
+    RELAY_HEADER,
+    RELAY_VALUES,
+    RELAYED_VALUE,
+    RETUNED_LINE_HEADER,
+    SLOT_HEADER,
+    SUMMARY_TAB,
+    WEAPON_KIND,
+)
 from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, version_notice, version_status
 from wwm_planner.domain.catalog import DEFAULT_CATALOG, Catalog
 from wwm_planner.domain.errors import DataError, any_of

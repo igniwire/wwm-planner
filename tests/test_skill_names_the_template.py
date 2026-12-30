@@ -5,8 +5,9 @@ import re
 from pathlib import Path
 
 import pytest
-from fixture_paths import HERE, TEMPLATE
 from openpyxl import load_workbook
+
+from fixture_paths import HERE, TEMPLATE
 from template_filling import PROFILE_SLOTS
 
 SKILL = Path(HERE).parent / "skill" / "wwm-planner" / "SKILL.md"

@@ -3,11 +3,9 @@ from collections import defaultdict
 
 import pytest
 
-from wwm_planner.domain import (CAPPED, Inventory, Profile, changes, diff, equipped_lines,
-                                lines_of)
+from wwm_planner.domain import CAPPED, Inventory, Profile, changes, diff, equipped_lines, lines_of
 from wwm_planner.solving import MilpSolver
 from wwm_planner.verification import BuildVerifier
-
 
 # With xdist, one process verifies the sample sheet for all these tests (--dist loadgroup).
 pytestmark = pytest.mark.xdist_group("sample_results")
@@ -65,7 +63,7 @@ def test_never_worse_than_today(results):
 def test_crit_and_precision_short_is_what_the_alternative_lacks(sample_sheet, results):
     """The guide is never relaxed: a capped line under the guide is counted, not hidden
     (R-VER-05)."""
-    pieces, profiles, _ = sample_sheet
+    _, profiles, _ = sample_sheet
     by_name = {p.name: p for p in profiles}
     for r, a in all_alternatives(results):
         difference = diff(lines_of(a.selection), by_name[r.profile_name].guide,

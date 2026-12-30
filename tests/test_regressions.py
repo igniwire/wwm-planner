@@ -2,8 +2,8 @@
 from collections import Counter
 
 import pytest
-from matching_build import DISC, MATCHING_BUILD_LINES
 
+from matching_build import DISC, MATCHING_BUILD_LINES
 from wwm_planner.domain import Piece, Profile
 from wwm_planner.solving import MilpSolver, SelectionRequest
 

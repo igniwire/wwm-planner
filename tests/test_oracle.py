@@ -1,8 +1,8 @@
 """Oracle: the tool's count must match the sheet's Summary tab."""
 import pytest
-from fixture_paths import FIXTURE, REAL_SHEETS
 from openpyxl import load_workbook
 
+from fixture_paths import FIXTURE, REAL_SHEETS
 from wwm_planner.adapters import XlsxRepository
 from wwm_planner.domain import changes, diff, equipped_lines
 

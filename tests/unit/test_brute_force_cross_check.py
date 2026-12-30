@@ -10,8 +10,7 @@ import random
 import pytest
 
 from wwm_planner.domain import ARMOR_SLOTS, Piece, Profile, count_key
-from wwm_planner.solving import (DIMENSIONS, MAX_ALTERNATIVES, BruteForceSolver, MilpSolver,
-                                 SelectionRequest)
+from wwm_planner.solving import DIMENSIONS, MAX_ALTERNATIVES, BruteForceSolver, MilpSolver, SelectionRequest
 from wwm_planner.solving.alternatives import MAX_SAME_SCORE_COUNTED
 
 POOL = ["Max Phys", "Power", "Crit", "Agility", "Min Phys", "Momentum", "Affinity", "Precision",

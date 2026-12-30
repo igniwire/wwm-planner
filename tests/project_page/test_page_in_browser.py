@@ -8,6 +8,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+
 from page_files import SITE
 
 REQUIRED = bool(os.environ.get("WWM_REQUIRE_BROWSER"))

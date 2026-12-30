@@ -1,8 +1,8 @@
 """The version written in the sheet (Summary A2) and what the report says about it."""
 import pytest
-from fixture_paths import TEMPLATE
 from openpyxl import load_workbook
 
+from fixture_paths import TEMPLATE
 from wwm_planner import __version__
 from wwm_planner.__main__ import EXIT_BAD_DATA, main
 from wwm_planner.adapters.sheet_version import (

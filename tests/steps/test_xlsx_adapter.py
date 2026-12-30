@@ -1,14 +1,14 @@
 """Steps for features/xlsx_adapter.feature: each scenario edits a copy of the sample sheet."""
 import os
-import zipfile
 import subprocess
 import sys
+import zipfile
 
 import openpyxl
-from fixture_paths import FIXTURE, TEMPLATE
 from pytest_bdd import given, parsers, scenarios, then, when
-from template_filling import fill_template
 
+from fixture_paths import FIXTURE, TEMPLATE
+from template_filling import fill_template
 from wwm_planner.adapters import XlsxRepository
 from wwm_planner.adapters.sheet_layout import SheetLayout
 from wwm_planner.adapters.sheet_schema import CATALOG_LINE_COLUMN, CATALOG_SLOT_COLUMN

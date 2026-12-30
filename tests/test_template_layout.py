@@ -7,10 +7,10 @@ claude.ai: the save must keep the guard and the colors."""
 from pathlib import Path
 
 import pytest
-from fixture_paths import FIXTURE, TEMPLATE
 from openpyxl import load_workbook
-from template_filling import fill_template
 
+from fixture_paths import FIXTURE, TEMPLATE
+from template_filling import fill_template
 from wwm_planner.adapters import XlsxRepository
 
 CALCULATED_FILL = "FFDDE1E5"
@@ -69,7 +69,7 @@ def cells(sheet, areas):
 
 
 def test_every_formula_is_light_grey_and_refuses_typing(template):
-    layout, workbook = template
+    _, workbook = template
     for sheet in workbook.worksheets:
         for cell in (c for row in sheet.iter_rows() for c in row if is_formula(c)):
             assert cell.fill.fgColor.rgb == CALCULATED_FILL, f"{sheet.title}!{cell.coordinate}"

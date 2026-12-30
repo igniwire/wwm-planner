@@ -1,7 +1,7 @@
 """Steps for features/report_content.feature."""
-from disc_build_steps import use_disc_build_steps, verify_disc_build
 from pytest_bdd import parsers, scenarios, then, when
 
+from disc_build_steps import use_disc_build_steps, verify_disc_build
 from wwm_planner.reporting import ReportPresenter
 
 scenarios("../features/report_content.feature")

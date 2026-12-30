@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 import pytest
+
 from fixture_paths import HERE
 
 REPOSITORY = Path(HERE).parent

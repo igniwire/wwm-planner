@@ -5,6 +5,7 @@ import re
 import struct
 
 import pytest
+
 from page_files import PAGES, PUBLIC_ADDRESS, SITE, PageReader, read_page
 
 LANGUAGES = list(PAGES)

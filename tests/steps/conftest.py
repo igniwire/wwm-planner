@@ -1,9 +1,9 @@
 """Steps shared by the retune features: a piece, what its lines offer, and the odds."""
 from dataclasses import replace
 
-from builders import a_piece, split_lines
 from pytest_bdd import given, parsers, then, when
 
+from builders import a_piece, split_lines
 from wwm_planner.domain import DEFAULT_CATALOG, PATH_MIN
 from wwm_planner.domain.lines import ORIGIN_ONLY_BASE_LINES, RETUNABLE_LINE_NUMBERS
 from wwm_planner.reporting import format_odds

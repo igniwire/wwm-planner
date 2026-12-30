@@ -1,9 +1,9 @@
 """Steps for features/line_counting.feature."""
 from dataclasses import replace
 
-from builders import a_matching_build, a_profile, an_inventory
 from pytest_bdd import given, parsers, scenarios, then, when
 
+from builders import a_matching_build, a_profile, an_inventory
 from wwm_planner.solving import MilpSolver
 from wwm_planner.verification import BuildVerifier
 

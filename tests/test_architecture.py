@@ -6,8 +6,8 @@ from dataclasses import fields
 from pathlib import Path
 
 import pytest
-from fixture_paths import HERE
 
+from fixture_paths import HERE
 from wwm_planner.reporting import DIMENSION_NAMES
 from wwm_planner.self_check import sample_inventory
 from wwm_planner.solving.alternatives import DIMENSIONS, AlternativeScore

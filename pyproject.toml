@@ -21,6 +21,8 @@ dependencies = [
 test = ["pytest", "pytest-bdd", "pytest-cov", "pytest-xdist"]
 # The project page in a browser; then: playwright install chromium webkit
 browser = ["playwright"]
+# Pinned: a newer version can find new things in code nobody touched.
+lint = ["ruff==0.17.8"]
 
 [tool.setuptools.dynamic]
 version = { attr = "wwm_planner.__version__" }
@@ -30,6 +32,20 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests", "tests/steps", "tests/project_page"]
+
+[tool.ruff.lint]
+# Errors and style (E), unused or undefined names (F), import order (I), likely bugs (B), old
+# syntax (UP), comprehensions (C4) and unpacked values nobody uses (RUF059).
+select = ["E", "F", "I", "B", "UP", "C4", "RUF059"]
+
+[tool.ruff.lint.per-file-ignores]
+# Texts and data that read better in one line.
+"src/wwm_planner/adapters/sheet_texts.py" = ["E501"]
+"tests/make_fixture.py" = ["E501"]
 
 # Runs in CI only (.github/workflows/mutation.yml): mutmut does not run natively on Windows.
 [tool.mutmut]

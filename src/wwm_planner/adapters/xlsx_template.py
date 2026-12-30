@@ -13,34 +13,106 @@ from openpyxl.worksheet.worksheet import Worksheet
 
 from wwm_planner.adapters import sheet_texts as texts
 from wwm_planner.adapters.sheet_formulas import (
-    References, absolute, build_status, column, difference_formula, joined_differences,
-    nth_match, profile_name_formula, steps_column)
+    References,
+    absolute,
+    build_status,
+    column,
+    difference_formula,
+    joined_differences,
+    nth_match,
+    profile_name_formula,
+    steps_column,
+)
 from wwm_planner.adapters.sheet_layout import BASE_LINE_ORDER, SheetLayout
 from wwm_planner.adapters.sheet_look import (
-    CALCULATED, CALCULATED_HEADER, COLUMN_WIDTHS, DATE, FIRST_TO_FILL, HEADER, PLAIN,
-    TAB_COLORS, TITLE, WRAPPED, TabWriter)
+    CALCULATED,
+    CALCULATED_HEADER,
+    COLUMN_WIDTHS,
+    DATE,
+    FIRST_TO_FILL,
+    HEADER,
+    PLAIN,
+    TAB_COLORS,
+    TITLE,
+    WRAPPED,
+    TabWriter,
+)
 from wwm_planner.adapters.sheet_schema import (
-    ARMOR_KIND, AVAILABLE_HEADER, BASE_KIND, BUILDS_TAB, BUILD_BLOCK_ROWS,
-    BUILD_PIECE_HEADERS, BUILD_PIECE_ROWS, BUILD_STEP_COLUMNS, BUILD_STEP_HEADERS,
-    BUILD_STEP_ROWS, CATALOG_LAST_ROW, CATALOG_LINE_COLUMN, CATALOG_LINE_HEADER,
-    CATALOG_RELAY_COLUMN, CATALOG_SLOT_COLUMN, CATALOG_STATUS_COLUMN, CATALOG_TAB,
-    COMPARISON_FIRST_LINE_ROW, COMPARISON_GUIDE_LABEL, COMPARISON_HEADERS, COMPARISON_LABELS,
-    COMPARISON_PROFILE_CELL, COMPARISON_TAB, FOR_HEADER, GODSTAT_KIND,
-    GUIDES_FIRST_PROFILE_COLUMN, GUIDES_TAB, GUIDE_LINE_HEADER, GUIDE_TOTAL_ROW, HELP_TAB,
-    HISTORY_HEADERS, HISTORY_ROWS, HISTORY_TAB, INVENTORY_FIRST_PROFILE_COLUMN,
-    INVENTORY_HEADERS_AFTER_PROFILES, INVENTORY_HEADERS_BEFORE_PROFILES, INVENTORY_TAB,
-    KIND_HEADER, LAST_RETUNE_HEADER, LINE_HEADERS, ON_HOLD_VALUES, ORIGIN_ONLY_HEADER,
-    ORIGIN_ONLY_NO, ORIGIN_ONLY_YES, PENDING_STATUS, PIECE_HEADER, RELAY_DROPDOWN,
-    RELAY_HEADER, RESULT_HEADER, SEARCH_PREFIX, SLOT_HEADER, STATUS_HEADER, STATUS_VALUES,
-    STEPS_TAB, STEP_HEADER, STEP_HEADERS, STEP_ROWS, SUMMARY_FIRST_PROFILE_ROW,
-    SUMMARY_HEADERS, SUMMARY_HEADER_ROW, SUMMARY_ON_HOLD_COLUMN, SUMMARY_PATH_COLUMN,
-    SUMMARY_TAB, TAB_ORDER, WEAPON_KIND, column_of)
+    ARMOR_KIND,
+    AVAILABLE_HEADER,
+    BASE_KIND,
+    BUILD_BLOCK_ROWS,
+    BUILD_PIECE_HEADERS,
+    BUILD_PIECE_ROWS,
+    BUILD_STEP_COLUMNS,
+    BUILD_STEP_HEADERS,
+    BUILD_STEP_ROWS,
+    BUILDS_TAB,
+    CATALOG_LAST_ROW,
+    CATALOG_LINE_COLUMN,
+    CATALOG_LINE_HEADER,
+    CATALOG_RELAY_COLUMN,
+    CATALOG_SLOT_COLUMN,
+    CATALOG_STATUS_COLUMN,
+    CATALOG_TAB,
+    COMPARISON_FIRST_LINE_ROW,
+    COMPARISON_GUIDE_LABEL,
+    COMPARISON_HEADERS,
+    COMPARISON_LABELS,
+    COMPARISON_PROFILE_CELL,
+    COMPARISON_TAB,
+    FOR_HEADER,
+    GODSTAT_KIND,
+    GUIDE_LINE_HEADER,
+    GUIDE_TOTAL_ROW,
+    GUIDES_FIRST_PROFILE_COLUMN,
+    GUIDES_TAB,
+    HELP_TAB,
+    HISTORY_HEADERS,
+    HISTORY_ROWS,
+    HISTORY_TAB,
+    INVENTORY_FIRST_PROFILE_COLUMN,
+    INVENTORY_HEADERS_AFTER_PROFILES,
+    INVENTORY_HEADERS_BEFORE_PROFILES,
+    INVENTORY_TAB,
+    KIND_HEADER,
+    LAST_RETUNE_HEADER,
+    LINE_HEADERS,
+    ON_HOLD_VALUES,
+    ORIGIN_ONLY_HEADER,
+    ORIGIN_ONLY_NO,
+    ORIGIN_ONLY_YES,
+    PENDING_STATUS,
+    PIECE_HEADER,
+    RELAY_DROPDOWN,
+    RELAY_HEADER,
+    RESULT_HEADER,
+    SEARCH_PREFIX,
+    SLOT_HEADER,
+    STATUS_HEADER,
+    STATUS_VALUES,
+    STEP_HEADER,
+    STEP_HEADERS,
+    STEP_ROWS,
+    STEPS_TAB,
+    SUMMARY_FIRST_PROFILE_ROW,
+    SUMMARY_HEADER_ROW,
+    SUMMARY_HEADERS,
+    SUMMARY_ON_HOLD_COLUMN,
+    SUMMARY_PATH_COLUMN,
+    SUMMARY_TAB,
+    TAB_ORDER,
+    WEAPON_KIND,
+    column_of,
+)
 from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, version_label
 from wwm_planner.domain.lines import LINES_PER_BUILD, ORIGIN_ONLY_BASE_LINES, PATHS
 from wwm_planner.domain.slots import ARMOR_SLOTS, PIECES_PER_BUILD
 
 # The game's wait between two retunes of one piece (SKILL.md, «Retuneo»).
 DAYS_BETWEEN_RETUNES = 3
+# The blank template: every default of SheetLayout.
+TEMPLATE_LAYOUT = SheetLayout()
 
 
 def dropdown(sheet: Worksheet, catalog_column: int, count: int, area: str) -> None:
@@ -55,7 +127,7 @@ def dropdown(sheet: Worksheet, catalog_column: int, count: int, area: str) -> No
 
 # --- Tabs -----------------------------------------------------------------------------------
 
-def build_workbook(layout: SheetLayout = SheetLayout()) -> Workbook:
+def build_workbook(layout: SheetLayout = TEMPLATE_LAYOUT) -> Workbook:
     """The blank sheet for this layout."""
     workbook = Workbook()
     workbook.remove(workbook.active)

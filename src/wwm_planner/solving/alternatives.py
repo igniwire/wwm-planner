@@ -16,8 +16,7 @@ from wwm_planner.domain.lines import CAPPED, is_godstat
 from wwm_planner.domain.profile import Profile
 from wwm_planner.domain.slots import PIECES_PER_BUILD
 from wwm_planner.domain.variant import Variant
-from wwm_planner.solving.solver import (ProfileEffect, SelectionRequest,
-                                        effects_on_other_profiles)
+from wwm_planner.solving.solver import ProfileEffect, SelectionRequest, effects_on_other_profiles
 
 # How many alternatives a profile shows at most.
 MAX_ALTERNATIVES = 5

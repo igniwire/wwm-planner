@@ -25,13 +25,27 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 from wwm_planner.domain.errors import SolverError
 from wwm_planner.domain.lines import CAPPED, LINES_PER_BUILD, count_key
 from wwm_planner.domain.variant import Variant
-from wwm_planner.solving.alternatives import (DIMENSIONS, MAX_ALTERNATIVES,
-                                              MAX_SAME_SCORE_COUNTED, Alternative,
-                                              AlternativeScore, Scorer, asked_godstats,
-                                              build_alternative, is_moved, names_its_outcome,
-                                              tie_break_cost)
-from wwm_planner.solving.solver import (SelectionRequest, Solver, candidate_variants,
-                                        candidates_in_slot, in_slot_order, profile_slots)
+from wwm_planner.solving.alternatives import (
+    DIMENSIONS,
+    MAX_ALTERNATIVES,
+    MAX_SAME_SCORE_COUNTED,
+    Alternative,
+    AlternativeScore,
+    Scorer,
+    asked_godstats,
+    build_alternative,
+    is_moved,
+    names_its_outcome,
+    tie_break_cost,
+)
+from wwm_planner.solving.solver import (
+    SelectionRequest,
+    Solver,
+    candidate_variants,
+    candidates_in_slot,
+    in_slot_order,
+    profile_slots,
+)
 
 # HiGHS stops at a relative gap of 1e-4 by default, too coarse for the tie-break weights.
 SOLVER_OPTIONS = {"mip_rel_gap": 0}
@@ -215,7 +229,7 @@ class _Model:
                     excluded: Sequence[list[int]]) -> list[_Constraint]:
         constraints = [self._on_dimension(dimension, value, value)
                        for dimension, value in zip(DIMENSIONS, score.values(), strict=True)]
-        constraints += [_Constraint({i: 1 for i in chosen}, -np.inf, len(chosen) - 1)
+        constraints += [_Constraint(dict.fromkeys(chosen, 1), -np.inf, len(chosen) - 1)
                         for chosen in excluded]
         return constraints
 

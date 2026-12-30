@@ -16,6 +16,10 @@ import zipfile
 ALIAS = "igniwire"
 REMOVED_PARTS = {"docProps/custom.xml", "docProps/thumbnail.jpeg", "docProps/thumbnail.png"}
 REMOVED_PART_PREFIXES = ("xl/persons/",)
+# What names a removed part: [Content_Types].xml has an Override, the .rels files a Relationship.
+REMOVED_PART_REFERENCES = (
+    r'<Override[^>]*PartName="/(docProps/custom\.xml|docProps/thumbnail\.\w+|xl/persons/[^"]*)"[^>]*/>',
+    r'<Relationship[^>]*Target="[^"]*(custom\.xml|thumbnail\.\w+|persons/[^"]*)"[^>]*/>')
 
 CORE_PROPERTIES = "docProps/core.xml"
 APP_PROPERTIES = "docProps/app.xml"
@@ -48,8 +52,8 @@ def clean_app_properties(xml: str) -> str:
 
 def drop_removed_part_references(xml: str) -> str:
     """Remove from [Content_Types].xml and the .rels files what points to a removed part."""
-    xml = re.sub(r'<Override[^>]*PartName="/(docProps/custom\.xml|docProps/thumbnail\.\w+|xl/persons/[^"]*)"[^>]*/>', "", xml)
-    xml = re.sub(r'<Relationship[^>]*Target="[^"]*(custom\.xml|thumbnail\.\w+|persons/[^"]*)"[^>]*/>', "", xml)
+    for reference in REMOVED_PART_REFERENCES:
+        xml = re.sub(reference, "", xml)
     return xml
 
 

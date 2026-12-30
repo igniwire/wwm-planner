@@ -9,8 +9,7 @@ from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.retune_flag import RetuneFlag
 from wwm_planner.domain.variant import LibraryOdds, Variant
 from wwm_planner.retuning.libraries import LIBRARIES, LIBRARY_NAMES
-from wwm_planner.retuning.rules import (HARD_RETUNE_RULES, SOFT_RETUNE_RULES,
-                                        RetuneCandidate)
+from wwm_planner.retuning.rules import HARD_RETUNE_RULES, SOFT_RETUNE_RULES, RetuneCandidate
 
 
 @dataclass(frozen=True)
