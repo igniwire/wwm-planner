@@ -103,7 +103,7 @@ tests/
   steps/             step definitions and Test Data Builders
   unit/              properties, brute-force cross-check, completeness, metamorphic tests
   fixtures/          sample_sheet_rev181.xlsx (+ make_fixture.py); real/ is git-ignored
-  previews/          the preview corpus (section 5)
+  previews/          not created yet: the preview corpus (section 5)
   test_*.py          end to end and guards: the oracle, the skill zip, the template in
                      LibreOffice (8 and 5 profiles), the template built from code, the template
                      layout, the layers, SKILL.md's
@@ -134,13 +134,14 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 |---|---|
 | A build that matches the guide has 0 changes | EC |
 | One extra and one missing line is 1 change | BV |
-| Unbalanced extra and missing: the change count is the larger total | EC |
-| Line position inside a piece does not matter | EC |
 | Formless counts as the Max or Min of the build's path (Outline: 4 paths × Max/Min, and the crossed cases) | DT |
 | One Formless piece shared by builds of two paths counts as each one's | EC |
 | A build short of its path's Max can retune a weapon to Max Formless | EC |
 | A line from another path counts as extra | EC |
-| Fewer or more than 40 lines is never counted | BV |
+| Retuning a shared weapon to or from Max Formless changes the other build by its own path (improves, makes worse) | EC |
+
+Outside this file: unbalanced totals in `unit/test_counting.py`; a guide or a piece short of its lines
+in `data_validation.feature`.
 
 ### retune_rules.feature
 
@@ -264,7 +265,8 @@ hides a valid option and nobody notices: costly. So the tests weigh the two erro
 
 ### Preview corpus
 
-Every in-game preview the player shares becomes a fixture in `tests/previews/`: the piece state
+Not started: the folder does not exist until the first preview is recorded. Every in-game preview
+the player shares becomes a fixture in `tests/previews/`: the piece state
 (slot, lines, R line, relay, recorded exclusions), the library, and the outcomes the game shows as
 available and as greyed out. For each one, compare the optimizer's outcome set with the game's:
 
