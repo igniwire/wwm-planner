@@ -5,7 +5,7 @@
 const TEXT = {
 es: {
   label: 'Pasos para cargar tu inventario con un video', pause: 'Pausar', play: 'Reproducir',
-  steps: ['Abre tu inventario y empieza a <b>grabar la pantalla</b>', 'Haz clic en una pieza y espera <b>un segundo</b>', 'Repite con <b>todas tus piezas</b>, slot por slot', '<b>Arrastra el video</b> a una conversación con Claude', 'Claude lee cada pausa y, <b>con tu sí</b>, anota las piezas en tu hoja', '<b>Revisa la hoja</b> contra el juego', 'Claude <b>propone mejoras</b> y tú decides'],
+  steps: ['Abre tu inventario y empieza a <b>grabar la pantalla</b>', 'Haz clic en una pieza y espera <b>dos segundos</b>', 'Repite con <b>todas tus piezas</b>, slot por slot', '<b>Arrastra el video</b> a una conversación con Claude', 'Claude lee cada pausa y, <b>con tu sí</b>, anota las piezas en tu hoja', '<b>Revisa la hoja</b> contra el juego', 'Claude <b>propone mejoras</b> y tú decides'],
   also: 'También sirve',
   notes: [['phone', '<b>Fotos con el celular.</b> Sácale una a cada pieza en la pantalla, aunque juegues en PC.'], ['mic', '<b>Tu voz.</b> Dicta el nombre de la pieza y sus cinco líneas.'], ['clock', '<b>¿El video pesa mucho?</b> Graba uno por slot. Si puedes, espera dos segundos por pieza.']],
   record: 'Grabar', file: 'inventario.mp4', videos: 'Videos', chat: 'Chat nuevo', ask: 'Carga las piezas de este video en mi hoja', placeholder: 'Escribe un mensaje',
@@ -14,7 +14,7 @@ es: {
 },
 en: {
   label: 'Steps to load your inventory from a video', pause: 'Pause', play: 'Play',
-  steps: ['Open your inventory and start <b>recording your screen</b>', 'Click a piece and wait <b>one second</b>', 'Repeat with <b>all your pieces</b>, slot by slot', '<b>Drag the video</b> into a chat with Claude', 'Claude reads each pause and, <b>with your OK</b>, logs the pieces in your sheet', '<b>Check the sheet</b> against the game', 'Claude <b>suggests upgrades</b> and you decide'],
+  steps: ['Open your inventory and start <b>recording your screen</b>', 'Click a piece and wait <b>two seconds</b>', 'Repeat with <b>all your pieces</b>, slot by slot', '<b>Drag the video</b> into a chat with Claude', 'Claude reads each pause and, <b>with your OK</b>, logs the pieces in your sheet', '<b>Check the sheet</b> against the game', 'Claude <b>suggests upgrades</b> and you decide'],
   also: 'This works too',
   notes: [['phone', '<b>Phone photos.</b> Take one of each piece on your screen, even if you play on PC.'], ['mic', '<b>Your voice.</b> Dictate the name of the piece and its five lines.'], ['clock', '<b>Is the video too big?</b> Record one per slot. If you can, wait two seconds on each piece.']],
   record: 'Record', file: 'inventory.mp4', videos: 'Videos', chat: 'New chat', ask: 'Load the pieces in this video into my sheet', placeholder: 'Write a message',
@@ -163,7 +163,7 @@ class WwmInventory extends HTMLElement {
     const T = this.T = TEXT[lang] || TEXT.en, root = this.shadowRoot;
     root.innerHTML = `<style>${CSS}</style><div class="wrap"><div><div class="stage" aria-hidden="true"><div class="fit"><div class="cam">${screens(T)}</div></div><div class="a big" hidden><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></div></div><button type="button" class="toggle"></button></div>
       <ol aria-label="${T.label}">${T.steps.map((s, i) => `<li><button type="button"><i>${i + 1}</i><span>${s}</span></button></li>`).join('')}</ol>
-      <div class="also"><p>${T.also}</p><ul>${T.notes.map(n => `<li>${icon(n[0])}<span>${n[1]}</span></li>`).join('')}</ul></div></div>`;
+      </div>`;
     this.el = {}; root.querySelectorAll('[id]').forEach(e => this.el[e.id] = e);
     for (const c of ['stage', 'fit', 'cam', 'ring', 'lab', 'chip', 'cur', 'big']) this.el[c] = root.querySelector('.' + c);
     this.fill = root.querySelector('.ring .f');
@@ -263,7 +263,7 @@ class WwmInventory extends HTMLElement {
     }
     el.ring.style.opacity = ring;
     el.lab.style.opacity = count === null ? 0 : ring;
-    if (count !== null) { el.lab.textContent = count.toFixed(1).replace('.', T.dec) + T.sec; el.lab.style.transform = `translate(${target.x + target.w / 2 - 28}px,${target.y + target.h + 14}px)`; }
+    if (count !== null) { el.lab.textContent = (count * 2).toFixed(1).replace('.', T.dec) + T.sec; el.lab.style.transform = `translate(${target.x + target.w / 2 - 28}px,${target.y + target.h + 14}px)`; }
 
     const [px, py] = between(this.path, t);
     el.cur.style.transform = `translate(${px - 4}px,${py - 2}px) scale(${1.15 - .22 * press})`;

@@ -11,13 +11,14 @@
   try { picked = localStorage.getItem('wwm-planner-lang'); } catch { return; }
   const language = picked || (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
   if (!/^es\b/i.test(language)) return;
-  const sections = {'#what-it-does': '#que-hace', '#how-it-works': '#como-se-usa', '#install': '#instalar', '#support': '#apoyar'};
+  const sections = {'#example': '#ejemplo', '#what-it-does': '#que-hace', '#how-it-works': '#como-se-usa',
+    '#install': '#instalar', '#update': '#actualizar', '#support': '#apoyar'};
   location.replace('es/' + location.search + (sections[location.hash] || ''));
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>wwm-planner · Plan your Where Winds Meet builds with Claude</title>
-<meta name="description" content="Stop counting lines. Plan every Where Winds Meet build from one inventory with Claude. Free and open source.">
+<title>wwm-planner · Make your Where Winds Meet builds fit</title>
+<meta name="description" content="Many builds, one inventory. Load your gear with photos, a video or your voice and plan your retunes with Claude. Free and open source.">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -25,8 +26,8 @@
 <link rel="alternate" hreflang="es" href="https://igniwire.github.io/wwm-planner/es/">
 <link rel="alternate" hreflang="x-default" href="https://igniwire.github.io/wwm-planner/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="wwm-planner · Plan your Where Winds Meet builds with Claude">
-<meta property="og:description" content="Stop counting lines. Plan every Where Winds Meet build from one inventory with Claude. Free and open source.">
+<meta property="og:title" content="wwm-planner · Make your Where Winds Meet builds fit">
+<meta property="og:description" content="Many builds, one inventory. Load your gear with photos, a video or your voice and plan your retunes with Claude. Free and open source.">
 <meta property="og:url" content="https://igniwire.github.io/wwm-planner/">
 <meta property="og:image" content="https://igniwire.github.io/wwm-planner/assets/og-en.png">
 <meta property="og:image:width" content="1200">
@@ -34,163 +35,273 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#23262B">
 <script>document.documentElement.classList.add("js")</script>
-<style>
-@font-face{font-family:'Oxanium';font-style:normal;font-weight:600;font-display:swap;src:url(assets/fonts/oxanium-600-latin.woff2) format('woff2')}
-@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400 600;font-display:swap;src:url(assets/fonts/ibm-plex-sans-latin.woff2) format('woff2')}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/jetbrains-mono-400-latin.woff2) format('woff2')}
-body{margin:0;background:#23262B}
-a{color:#EEF1F4}a:hover{color:#C6FF00}
-.col{max-width:720px;margin:0 auto;padding:0 32px;box-sizing:border-box}
-.lbl{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.04em;color:#A3AAB4;margin:0}
-.h2{font-family:'Oxanium',sans-serif;font-weight:600;font-size:28px;line-height:34px;color:#EEF1F4;margin:10px 0 0}
-.sec{border-top:1px solid #5A606A;padding:72px 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:4px;font-family:'IBM Plex Sans',sans-serif;font-weight:500;font-size:16px;text-decoration:none;box-sizing:border-box}
-.mono{font-family:'JetBrains Mono',monospace}
-@media (max-width:600px){.col{padding:0 20px}.h1{font-size:34px !important;line-height:40px !important}.sec{padding:56px 0}}
-.logo{height:40px;width:auto}
-@media (max-width:600px){ .logo{height:30px} }
-html:not(.js) .anim{display:none}
-</style>
+<link rel="stylesheet" href="assets/wwm-page.css">
 </head>
 <body>
-<div style="background:#23262B;color:#EEF1F4;font-family:'IBM Plex Sans',sans-serif;font-size:16px;line-height:26px;min-width:320px">
-
-<header class="col" style="display:flex;align-items:center;justify-content:space-between;min-height:80px">
-<a href="#" aria-label="igniwire" style="display:flex;align-items:center;gap:10px;text-decoration:none">
-<svg viewBox="36 36 639 130" class="logo" role="img" aria-label="igniwire" style="display:block"><g transform="translate(31 19)"><rect x="12" y="24" width="36" height="92" rx="4" fill="none" stroke="#EEF1F4" stroke-width="5"/> <path d="M20 34H40V42H34V98H40V106H20V98H26V42H20Z" fill="#D3D8DF"/> <path d="M80 36V104L88 112H116L124 104V66L132 58V50M102 62V112" fill="none" stroke="#5A606A" stroke-width="6" stroke-linejoin="miter"/> <circle cx="80" cy="30" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="102" cy="56" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="132" cy="44" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="63.5" cy="70" r="6" fill="#C6FF00"/></g><g transform="translate(205 138) scale(0.1240506329113924)"><g transform="scale(1 -1)"><path d="M74.96746826171875 0V525.0325317382812H191.96563720703125V0Z M331.24627685546875 157.75372314453125V367.27880859375Q331.24627685546875 525.0325317382812 489 525.0325317382812H776.7537231445312V-42.24627685546875Q776.7537231445312 -200 619 -200H427.524169921875L374.7379150390625 -160.70538330078125V-98.03436279296875H613.9674682617188Q659.7555541992188 -98.03436279296875 659.7555541992188 -52.24627685546875V0H489Q331.24627685546875 0 331.24627685546875 157.75372314453125Z M448.24444580078125 147.75372314453125Q448.24444580078125 101.96563720703125 494.03253173828125 101.96563720703125H659.7555541992188V423.06689453125H494.03253173828125Q448.24444580078125 423.06689453125 448.24444580078125 377.27880859375Z M923.9674682617188 0V525.0325317382812H1211.72119140625Q1369.0650634765625 525.0325317382812 1369.0650634765625 367.27880859375V0H1252.06689453125V377.27880859375Q1252.06689453125 423.06689453125 1206.27880859375 423.06689453125H1040.9656372070312V0Z M1514.9674682617188 0V525.0325317382812H1631.9656372070312V0Z M1729.639404296875 506.77044677734375 1742.5408935546875 525.0325317382812H1840.5065307617188L1930.04833984375 101.96563720703125H1939.7862548828125L2047.0167236328125 525.0325317382812H2177.736083984375L2284.966552734375 101.96563720703125H2295.1143188476562L2384.6561279296875 525.0325317382812H2482.2119140625L2495.1134033203125 506.77044677734375L2383.5883178710938 0H2205.39404296875L2112.3764038085938 386.5594482421875L2019.3587646484375 0H1841.5743408203125Z M2592.9674682617188 0V525.0325317382812H2709.9656372070312V0Z M2855.9674682617188 0V460Q2892.3280639648438 525.0325317382812 2993.72119140625 525.0325317382812H3098.7537231445312L3151.5399780273438 485.7379150390625V423.06689453125H3021.1793823242188Q2986.5232543945312 423.06689453125 2972.9656372070312 405.50927734375V0Z M3244.9674682617188 157.75372314453125V367.27880859375Q3244.9674682617188 525.0325317382812 3402.72119140625 525.0325317382812H3532.72119140625Q3690.0650634765625 525.0325317382812 3690.0650634765625 367.27880859375V218.9349365234375H3361.9656372070312V147.75372314453125Q3361.9656372070312 101.96563720703125 3407.7537231445312 101.96563720703125H3670.0650634765625V39.29461669921875L3617.27880859375 0H3402.72119140625Q3244.9674682617188 0 3244.9674682617188 157.75372314453125Z M3361.9656372070312 309.687744140625H3573.06689453125V377.27880859375Q3573.06689453125 423.06689453125 3527.27880859375 423.06689453125H3407.7537231445312Q3361.9656372070312 423.06689453125 3361.9656372070312 377.27880859375Z" fill="#EEF1F4"/><path d="M71.7379150390625 615.639404296875V735.3922119140625H195.1951904296875V615.639404296875Z M1511.7379150390625 615.639404296875V735.3922119140625H1635.1951904296875V615.639404296875Z M2589.7379150390625 615.639404296875V735.3922119140625H2713.1951904296875V615.639404296875Z" fill="#C6FF00"/></g></g></svg>
-</a>
-<nav aria-label="Language" style="display:flex;gap:4px"><a href="./" aria-current="page" class="mono" style="min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:#EEF1F4;font-size:13px;text-underline-offset:6px">EN</a><a href="es/" hreflang="es" lang="es" class="mono" style="min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:#A3AAB4;font-size:13px;text-decoration:none">ES</a></nav>
+<header class="col">
+<a href="#" aria-label="igniwire"><svg viewBox="36 36 639 130" class="logo" role="img" aria-label="igniwire"><g id="logo"><g transform="translate(31 19)"><rect x="12" y="24" width="36" height="92" rx="4" fill="none" stroke="#EEF1F4" stroke-width="5"/> <path d="M20 34H40V42H34V98H40V106H20V98H26V42H20Z" fill="#D3D8DF"/> <path d="M80 36V104L88 112H116L124 104V66L132 58V50M102 62V112" fill="none" stroke="#5A606A" stroke-width="6" stroke-linejoin="miter"/> <circle cx="80" cy="30" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="102" cy="56" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="132" cy="44" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="63.5" cy="70" r="6" fill="#C6FF00"/></g><g transform="translate(205 138) scale(0.1240506329113924)"><g transform="scale(1 -1)"><path d="M74.96746826171875 0V525.0325317382812H191.96563720703125V0Z M331.24627685546875 157.75372314453125V367.27880859375Q331.24627685546875 525.0325317382812 489 525.0325317382812H776.7537231445312V-42.24627685546875Q776.7537231445312 -200 619 -200H427.524169921875L374.7379150390625 -160.70538330078125V-98.03436279296875H613.9674682617188Q659.7555541992188 -98.03436279296875 659.7555541992188 -52.24627685546875V0H489Q331.24627685546875 0 331.24627685546875 157.75372314453125Z M448.24444580078125 147.75372314453125Q448.24444580078125 101.96563720703125 494.03253173828125 101.96563720703125H659.7555541992188V423.06689453125H494.03253173828125Q448.24444580078125 423.06689453125 448.24444580078125 377.27880859375Z M923.9674682617188 0V525.0325317382812H1211.72119140625Q1369.0650634765625 525.0325317382812 1369.0650634765625 367.27880859375V0H1252.06689453125V377.27880859375Q1252.06689453125 423.06689453125 1206.27880859375 423.06689453125H1040.9656372070312V0Z M1514.9674682617188 0V525.0325317382812H1631.9656372070312V0Z M1729.639404296875 506.77044677734375 1742.5408935546875 525.0325317382812H1840.5065307617188L1930.04833984375 101.96563720703125H1939.7862548828125L2047.0167236328125 525.0325317382812H2177.736083984375L2284.966552734375 101.96563720703125H2295.1143188476562L2384.6561279296875 525.0325317382812H2482.2119140625L2495.1134033203125 506.77044677734375L2383.5883178710938 0H2205.39404296875L2112.3764038085938 386.5594482421875L2019.3587646484375 0H1841.5743408203125Z M2592.9674682617188 0V525.0325317382812H2709.9656372070312V0Z M2855.9674682617188 0V460Q2892.3280639648438 525.0325317382812 2993.72119140625 525.0325317382812H3098.7537231445312L3151.5399780273438 485.7379150390625V423.06689453125H3021.1793823242188Q2986.5232543945312 423.06689453125 2972.9656372070312 405.50927734375V0Z M3244.9674682617188 157.75372314453125V367.27880859375Q3244.9674682617188 525.0325317382812 3402.72119140625 525.0325317382812H3532.72119140625Q3690.0650634765625 525.0325317382812 3690.0650634765625 367.27880859375V218.9349365234375H3361.9656372070312V147.75372314453125Q3361.9656372070312 101.96563720703125 3407.7537231445312 101.96563720703125H3670.0650634765625V39.29461669921875L3617.27880859375 0H3402.72119140625Q3244.9674682617188 0 3244.9674682617188 157.75372314453125Z M3361.9656372070312 309.687744140625H3573.06689453125V377.27880859375Q3573.06689453125 423.06689453125 3527.27880859375 423.06689453125H3407.7537231445312Q3361.9656372070312 423.06689453125 3361.9656372070312 377.27880859375Z" fill="#EEF1F4"/><path d="M71.7379150390625 615.639404296875V735.3922119140625H195.1951904296875V615.639404296875Z M1511.7379150390625 615.639404296875V735.3922119140625H1635.1951904296875V615.639404296875Z M2589.7379150390625 615.639404296875V735.3922119140625H2713.1951904296875V615.639404296875Z" fill="#C6FF00"/></g></g></g></svg></a>
+<nav aria-label="Menu">
+<a href="#example" class="opt">Example</a>
+<a href="#install">Install</a>
+<a href="#support" class="opt">Support</a>
+<a href="./" class="lang" aria-current="page">EN</a>
+<a href="es/" class="lang" hreflang="es" lang="es">ES</a>
+</nav>
 </header>
 
 <main>
-<section class="col" style="padding-top:64px;padding-bottom:80px">
+<section class="col hero">
+<div>
 <p class="lbl">WWM-PLANNER · FOR WHERE WINDS MEET</p>
-<h1 class="h1" style="font-family:'Oxanium',sans-serif;font-weight:600;font-size:46px;line-height:52px;margin:16px 0 20px"><span style="display:block">Stop counting lines.</span><span style="display:block;color:#A3AAB4;text-wrap:balance">Plan every build from one inventory.</span></h1>
-<p style="font-size:18px;line-height:30px;color:#A3AAB4;margin:0 0 36px">What to retune, which library to use and which piece to farm. Claude does the math; you make the call.</p>
-<div style="display:flex;flex-wrap:wrap;gap:12px">
-<a href="https://github.com/igniwire/wwm-planner/releases/latest/download/wwm-planner.zip" class="btn" style="background:#C6FF00;color:#16181C">Download wwm-planner.zip</a>
-<a href="https://github.com/igniwire/wwm-planner" class="btn" style="color:#EEF1F4;border:1.5px solid #5A606A">View on GitHub</a>
+<h1><span>Many builds.</span> <span>One inventory.</span> <span>Make them fit.</span></h1>
+<p class="big">Talk to Claude and find out where each piece goes, which line to retune and which library to use. You make the call.</p>
+<a href="#install" class="btn main">Install for free</a>
+<p class="note">Free and open source. Works on Claude’s free plan, within its usage limits. Install it from the web or desktop app.</p>
 </div>
+<figure>
+<svg class="art" id="chest" viewBox="0 62 560 364" role="img" aria-label="A swordsman carrying a sack full of gear opens a chest and jumps in surprise: a glowing piece rises out of it">
+<g class="opened"><path class="rays" d="M298 280L262 260M494 280L530 260M308 240L282 212M484 240L510 212" stroke="#7C838E" stroke-width="3"/></g>
+<path d="M0 412H560" stroke="#D3D8DF" stroke-width="3"/>
+<g class="jump"><g transform="translate(150 408) scale(1.26)" stroke="#EEF1F4" stroke-width="2.800"><g transform="translate(-72 -104) rotate(-28) scale(2.2) translate(-12 -12)"><path d="M12 3c5 0 9 4 9 9H3c0-5 4-9 9-9zM12 3v16a2 2 0 004 0M12 3c-3 3-3 6-3 9M12 3c3 3 3 6 3 9" fill="#16181C" stroke="#D3D8DF" stroke-width="1.2"/></g><g transform="translate(-42 -112) rotate(14) scale(2) translate(-12 -12)"><path d="M12 20L3 10a13 13 0 0118 0zM12 20L8 7.5M12 20l4-12.5M12 20V6.500" fill="#2c3036" stroke="#D3D8DF" stroke-width="1.2"/></g><g transform="translate(-92 -78) rotate(-30) scale(1.9) translate(-12 -12)"><path d="M5 20v-8a7 7 0 0114 0v8l-4-2v-5H9v5zM12 5V2" fill="#16181C" stroke="#D3D8DF" stroke-width="1.2"/></g><path d="M-20 -80C-60 -96 -104 -76 -98 -28C-94 4 -44 4 -22 -4z" fill="#2c3036"/><path d="M-78 -52l12 12m0-12l-12 12" stroke="#7C838E"/>
+
+<path d="M-22 -18V-2H-34V4H-8V-18zM22 -18V-2H34V4H8V-18z" fill="#16181C"/>
+<path d="M-20 -88L-28 -52L-38 -14H38L28 -52L20 -88z" fill="#2c3036"/><path d="M-12 -86L8 -56M12 -86L0 -68M0 -44V-14" stroke="#D3D8DF" stroke-width="2.200"/><path d="M-28 -56H28V-45H-28z" fill="#16181C"/>
+<path d="M-23 -130V-112C-23 -96 -12 -88 0 -88C12 -88 23 -96 23 -112V-130z" fill="#2c3036"/><g class="calm"><path d="M-13 -112H-5M13 -112H5M-5 -99H6" stroke-width="3"/></g><g class="wow"><circle cx="-9" cy="-113" r="6.500" fill="#EEF1F4"/><circle cx="9" cy="-113" r="6.500" fill="#EEF1F4"/><circle cx="-7" cy="-113" r="2" fill="#16181C" stroke="none"/><circle cx="11" cy="-113" r="2" fill="#16181C" stroke="none"/><ellipse cx="1" cy="-97" rx="5" ry="6.500" fill="#16181C"/></g><path d="M-18 -90C-8 -80 8 -80 18 -90L20 -80C8 -72 -8 -72 -20 -80z" fill="#5A606A"/>
+<path d="M-24 -122C-26 -148 26 -148 24 -122C10 -130 -10 -130 -24 -122z" fill="#16181C"/><circle cx="0" cy="-149" r="8" fill="#16181C"/><g class="hat"><path d="M-52 -122C-30 -134 -10 -156 0 -166C10 -156 30 -134 52 -122C24 -114 -24 -114 -52 -122z" fill="#16181C"/><path d="M0 -164L-20 -120M0 -164L20 -120" stroke="#7C838E" stroke-width="1.800"/></g><g class="calm"><path d="M20 -80L58 -70M-20 -80L-40 -60L-30 -48" stroke-width="10"/><path d="M20 -80L58 -70M-20 -80L-40 -60L-30 -48" stroke="#2c3036" stroke-width="4.500"/><circle cx="62" cy="-69" r="7" fill="#2c3036"/></g><g class="wow"><path d="M-20 -80L-48 -90L-56 -120M20 -80L48 -90L56 -120" stroke-width="10"/><path d="M-20 -80L-48 -90L-56 -120M20 -80L48 -90L56 -120" stroke="#2c3036" stroke-width="4.500"/><circle cx="-57" cy="-125" r="7" fill="#2c3036"/><circle cx="57" cy="-125" r="7" fill="#2c3036"/></g></g></g>
+<g class="opened"><path d="M302 306L322 236C326 224 334 220 344 220H448C458 220 466 224 470 236L490 306z" fill="#16181C" stroke="#EEF1F4" stroke-width="4"/><path d="M340 222L326 304M452 222L466 304" stroke="#5A606A" stroke-width="3"/></g>
+<g class="opened burst"><g transform="translate(352 284) rotate(-12) scale(2.8) translate(-12 -12)"><path d="M8 3L3 6v5l3 1v9h12v-9l3-1V6l-5-3a4 4 0 01-8 0zM6 12.500h12M6 16.700h12M12 7.500v13.500" fill="#2c3036" stroke="#D3D8DF" stroke-width="1.1"/></g><g transform="translate(396 288) rotate(0) scale(2.7) translate(-12 -12)"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 9a3 3 0 100 6 3 3 0 000-6z" fill="#16181C" stroke="#7C838E" stroke-width="1.1"/></g><g transform="translate(440 284) rotate(14) scale(2.7) translate(-12 -12)"><path d="M4 4h6v11l-1 5H4zM14 4h6v16h-5l-1-5zM4 9h6M14 9h6" fill="#2c3036" stroke="#D3D8DF" stroke-width="1.1"/></g></g>
+<g class="opened prize"><g transform="translate(396 150) rotate(8) scale(4.4) translate(-12 -12)"><path d="M8 3h8l2 7-2 11H8L6 10zM6.500 9h11M7.500 15h9" fill="#C6FF00" stroke="#C6FF00" stroke-width="1"/></g><text x="396" y="168" text-anchor="middle" font-family="Oxanium,sans-serif" font-weight="600" font-size="52" fill="#16181C" transform="rotate(8 396 150)">?</text><path d="M330 128v16M322 136h16M462 158v14M455 165h14M448 92v12M442 98h12" stroke="#EEF1F4" stroke-width="2.500"/></g>
+<g class="shut"><path d="M302 306V282C302 256 320 242 344 242H448C472 242 490 256 490 282V306z" fill="#16181C" stroke="#EEF1F4" stroke-width="4"/><path d="M334 244V306M458 244V306" stroke="#5A606A" stroke-width="3"/></g>
+<g class="box"><path d="M302 306H490V410H302z" fill="#16181C" stroke="#EEF1F4" stroke-width="4"/><path d="M334 308V408M458 308V408M304 384H488" stroke="#5A606A" stroke-width="3"/><path d="M294 306H498" stroke="#EEF1F4" stroke-width="7"/><path d="M380 300H412V334L396 346L380 334z" fill="#2c3036" stroke="#EEF1F4" stroke-width="3"/><path d="M396 316v12" stroke="#EEF1F4" stroke-width="4"/></g></svg>
+<script>document.getElementById('chest').classList.add('go')</script>
+<div class="replay"><button type="button" class="txt" data-replay="chest">Replay the scene</button></div>
+</figure>
 </section>
 
-<section id="what-it-does" class="col"><div class="sec">
-<p class="lbl">J2 · WHAT IT DOES</p>
-<h2 class="h2">The math, handled.</h2>
-<p style="color:#A3AAB4;margin:12px 0 32px">Claude follows a fixed method and the sheet keeps the record. The call is always yours.</p>
-<dl style="margin:0;display:flex;flex-direction:column;gap:20px">
-
-<div><dt style="font-weight:500;color:#EEF1F4">Snap it with your phone</dt><dd style="margin:2px 0 0;color:#A3AAB4">Send a screenshot, or just take a photo of your screen from your phone, even if you play on a PC or tablet. Claude reads the piece’s lines, checks them against your whole inventory and tells you where it goes.</dd></div>
-
-<div><dt style="font-weight:500;color:#EEF1F4">Counts your lines</dt><dd style="margin:2px 0 0;color:#A3AAB4">Compares each build’s 40 lines against its guide and tells you how many changes away it is.</dd></div>
-
-<div><dt style="font-weight:500;color:#EEF1F4">Builds that share pieces</dt><dd style="margin:2px 0 0;color:#A3AAB4">For every retune, shows which other builds get better or worse, based on your priorities.</dd></div>
-
-<div><dt style="font-weight:500;color:#EEF1F4">Plans retunes</dt><dd style="margin:2px 0 0;color:#A3AAB4">Which line to change, which library to use, what can roll and the odds.</dd></div>
-
-<div><dt style="font-weight:500;color:#EEF1F4">Built-in optimizer</dt><dd style="margin:2px 0 0;color:#A3AAB4">Tries every combination in your inventory and shows up to 5 options per build.</dd></div>
-
-</dl>
-<p style="margin:28px 0 0;color:#A3AAB4">It also tracks your pending steps and history, and adapts the sheet when new weapons come out.</p>
-</div></section>
-
-<section id="how-it-works" class="col"><div class="sec">
-<p class="lbl">J3 · HOW IT WORKS</p>
-<h2 class="h2">Talk to Claude. The sheet updates itself.</h2>
-<p style="margin:28px 0 0;padding-left:16px;border-left:2px solid #EEF1F4;color:#EEF1F4">Retunes and relays can’t be undone. <span style="color:#A3AAB4">The tool explains your options; the in-game preview always has the final word.</span></p>
-<ol style="list-style:none;margin:32px 0 48px;padding:0;display:flex;flex-direction:column;gap:20px">
-
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">01</span><div><p style="margin:0;font-weight:500">Bring your data</p><p style="margin:2px 0 0;color:#A3AAB4">Your own sheet, a list, a video of your inventory, or screenshots and phone photos of each piece.</p></div></li>
-
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">02</span><div><p style="margin:0;font-weight:500">Check the sheet against the game</p><p style="margin:2px 0 0;color:#A3AAB4">Confirm that every piece, build and guide is right.</p></div></li>
-
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">03</span><div><p style="margin:0;font-weight:500">Ask for what you need</p><p style="margin:2px 0 0;color:#A3AAB4">In your own words: “Check everything” or “What’s next?”</p></div></li>
-
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">04</span><div><p style="margin:0;font-weight:500">Follow the steps</p><p style="margin:2px 0 0;color:#A3AAB4">Tell Claude how each retune went and it updates the sheet.</p></div></li>
-
-</ol>
-<div class="anim" style="margin:0 0 48px"><p style="margin:0 0 16px;font-weight:500">Lots of pieces? Record a video</p>
-<wwm-inventory></wwm-inventory></div>
-<p class="lbl" style="margin-bottom:4px">THINGS YOU CAN SAY</p>
-<p style="margin:0 0 8px;font-size:14px;color:#A3AAB4">Any wording works. These are just examples.</p>
+<section class="col" id="example" data-other="ejemplo"><div class="sec">
+<h2>Your gear isn’t perfect. It can still fit.</h2>
+<p class="lead">You choose which pieces to keep. Claude shows where they help and what changes in your other builds.</p>
+<div class="talk">
 <div>
-
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
-<span style="color:#A3AAB4">See how all your profiles stand</span><span class="mono" style="font-size:14px;color:#EEF1F4">“Check everything”</span>
+<div class="chat">
+<div class="msg me"><small>Player</small><div class="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l2 7-2 11H8L6 10zM6.500 9h11M7.500 15h9"/></svg>photo of the bracer</div><p>I kept this bracer. Where does it fit?</p></div>
+<div class="msg"><small>Claude</small><p>Use it in your PvE build instead of the one you’re wearing: it gets you closer to your guide, from 3 changes to 2. For PvP, keep the one you have.</p></div>
+<div class="msg me"><small>Player</small><p>What if I retune it?</p></div>
+<div class="msg"><small>Claude</small><p>Change line 4 with the Silkbind library. If you roll Power, your PvE build is 1 change away. If not, it stays at 2.</p></div>
+<div class="msg me"><small>Player</small><p>Let’s do it. Put PvP on hold.</p></div>
+<div class="msg"><small>Claude</small><p>Noted. Check the in-game preview before you confirm. Tell me what you rolled and I’ll update the sheet.</p></div>
 </div>
-
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
-<span style="color:#A3AAB4">Know what to do next</span><span class="mono" style="font-size:14px;color:#EEF1F4">“What’s next?”</span>
+<div class="under"><p class="note">Sample conversation with made-up data.</p><button type="button" class="txt" data-replay="advice">Replay the chat</button></div>
+<p class="note">“Changes” are the lines you still need to match the guide you chose.</p>
 </div>
+<figure>
+<svg class="art" id="advice" viewBox="-36 18 520 388" role="img" aria-label="A swordsman with an overflowing sack offers a patched-up bracer to the Bookkeeper, who compares several, raises a finger and recommends using that one">
+<path d="M-36 392H484" stroke="#D3D8DF" stroke-width="3"/>
+<g transform="translate(122 388) scale(1.18)" stroke="#EEF1F4" stroke-width="2.800"><g transform="translate(-70 -112) rotate(-28) scale(2.2) translate(-12 -12)"><path d="M12 3c5 0 9 4 9 9H3c0-5 4-9 9-9zM12 3v16a2 2 0 004 0M12 3c-3 3-3 6-3 9M12 3c3 3 3 6 3 9" fill="#16181C" stroke="#D3D8DF" stroke-width="1.2"/></g><g transform="translate(-36 -120) rotate(20) scale(2) translate(-12 -12)"><path d="M12 20L3 10a13 13 0 0118 0zM12 20L8 7.5M12 20l4-12.5M12 20V6.500" fill="#2c3036" stroke="#D3D8DF" stroke-width="1.2"/></g><g transform="translate(-92 -84) rotate(-30) scale(1.9) translate(-12 -12)"><path d="M5 20v-8a7 7 0 0114 0v8l-4-2v-5H9v5zM12 5V2" fill="#16181C" stroke="#D3D8DF" stroke-width="1.2"/></g><path d="M-20 -88C-60 -104 -104 -84 -98 -36C-94 -8 -44 -8 -22 -24z" fill="#2c3036"/><path d="M-78 -62l12 12m0-12l-12 12" stroke="#7C838E"/>
 
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
-<span style="color:#A3AAB4">Before a retune</span><span class="mono" style="font-size:14px;color:#EEF1F4">“I’m about to retune [piece]”</span>
+<path d="M-22 -18V-2H-34V4H-8V-18zM22 -18V-2H34V4H8V-18z" fill="#16181C"/>
+<path d="M-20 -88L-28 -52L-38 -14H38L28 -52L20 -88z" fill="#2c3036"/><path d="M-12 -86L8 -56M12 -86L0 -68M0 -44V-14" stroke="#D3D8DF" stroke-width="2.200"/><path d="M-28 -56H28V-45H-28z" fill="#16181C"/>
+<path d="M-23 -130V-112C-23 -96 -12 -88 0 -88C12 -88 23 -96 23 -112V-130z" fill="#2c3036"/><path d="M-13 -114L-5 -111M13 -114L5 -111M-5 -99H6" stroke-width="3"/><path d="M-18 -90C-8 -80 8 -80 18 -90L20 -80C8 -72 -8 -72 -20 -80z" fill="#5A606A"/>
+<g class=""><path d="M-52 -122C-30 -134 -10 -156 0 -166C10 -156 30 -134 52 -122C24 -114 -24 -114 -52 -122z" fill="#16181C"/><path d="M0 -164L-20 -120M0 -164L20 -120" stroke="#7C838E" stroke-width="1.800"/></g><path d="M18 -80L66 -84" stroke-width="10"/><path d="M18 -80L66 -84" stroke="#2c3036" stroke-width="4.500"/><circle cx="68" cy="-84" r="7" fill="#2c3036"/><path d="M-20 -80L-40 -60L-30 -48" stroke-width="9"/><path d="M-20 -80L-40 -60L-30 -48" stroke="#2c3036" stroke-width="4"/></g>
+<g class="offer"><g transform="translate(222 276) rotate(8) scale(3) translate(-12 -12)"><path d="M8 3h8l2 7-2 11H8L6 10zM6.500 9h11M7.500 15h9" fill="#C6FF00" stroke="#16181C" stroke-width="1.1"/></g><g fill="#EEF1F4" stroke="#16181C" stroke-width="2"><path d="M203 268l38 12l-3 10l-38 -12z"/><path d="M232 262l9 6l-22 30l-9 -6z"/></g></g>
+<path d="M270 392V306H444V392" fill="#16181C" stroke="#EEF1F4" stroke-width="3"/><g transform="translate(376 304) scale(0.98)" stroke="#EEF1F4" stroke-width="2.800">
+<path d="M-20 -40L-48 -24L-58 6H58L48 -24L20 -40z" fill="#2c3036"/><path d="M-14 -40L0 -14L14 -40M0 -14V6" stroke="#D3D8DF" stroke-width="2.200"/>
+<path d="M-26 -98V-64C-26 -44 -12 -34 0 -34C12 -34 26 -44 26 -64V-98z" fill="#2c3036"/>
+<path d="M-28 -92H-92M28 -92H92" stroke-width="5" stroke="#D3D8DF"/><circle cx="-96" cy="-92" r="5" fill="#16181C"/><circle cx="96" cy="-92" r="5" fill="#16181C"/>
+<path d="M-30 -86V-104C-30 -116 -22 -120 -16 -120V-134H16V-120C22 -120 30 -116 30 -104V-86z" fill="#16181C"/><path d="M-30 -98H30" stroke="#7C838E" stroke-width="2"/>
+<circle cx="-12" cy="-70" r="10" fill="#16181C"/><circle cx="12" cy="-70" r="10" fill="#16181C"/><path d="M-2 -70H2M-22 -72H-26M22 -72H26"/><g class="eyes"><circle cx="-13" cy="-69" r="2" fill="#EEF1F4"/><circle cx="11" cy="-69" r="2" fill="#EEF1F4"/></g>
+<path d="M-2 -54C-8 -58 -14 -54 -20 -50M2 -54C8 -58 14 -54 20 -50" stroke-width="2.600"/><path d="M-7 -46C-3 -41 4 -41 8 -47" stroke-width="2.400"/><path d="M-4 -34L0 -18L4 -34" fill="#D3D8DF" stroke-width="1.800"/></g><g class="idea" fill="#2c3036" stroke="#EEF1F4" stroke-width="2.600"><path d="M404 282L430 272L462 280L452 306H402z"/><path d="M428 262V204c0-9 14-9 14 0V262z"/><rect x="442" y="238" width="11" height="26" rx="5.500"/><rect x="452" y="240" width="11" height="26" rx="5.500"/><rect x="462" y="242" width="11" height="26" rx="5.500"/><path d="M428 256C436 252 440 256 446 256H473V268C473 280 466 286 456 286H442C433 286 428 280 428 270z"/><path d="M430 274C424 266 430 258 438 260L458 264C465 266 463 275 456 274L442 273"/></g><path d="M260 304H454" stroke="#EEF1F4" stroke-width="6"/><g transform="translate(276 300) scale(0.6)" class="mini"><path d="M0 0H96V-54H0z" fill="#16181C" stroke="#EEF1F4" stroke-width="3"/><path d="M14 -54V0" stroke="#5A606A" stroke-width="2"/><path class="b1" style="--i:0" d="M8 -46h12" stroke="#D3D8DF" stroke-width="7"/><path class="b2" style="--i:0" d="M8 -20h12M8 -8h12" stroke="#D3D8DF" stroke-width="7"/><path d="M31 -54V0" stroke="#5A606A" stroke-width="2"/><path class="b1" style="--i:1" d="M25 -46h12" stroke="#D3D8DF" stroke-width="7"/><path class="b2" style="--i:1" d="M25 -26h12M25 -8h12" stroke="#D3D8DF" stroke-width="7"/><path d="M48 -54V0" stroke="#5A606A" stroke-width="2"/><path class="b1" style="--i:2" d="M42 -46h12" stroke="#D3D8DF" stroke-width="7"/><path class="b2" style="--i:2" d="M42 -20h12M42 -8h12" stroke="#D3D8DF" stroke-width="7"/><path d="M65 -54V0" stroke="#5A606A" stroke-width="2"/><path class="b1" style="--i:3" d="M59 -46h12" stroke="#D3D8DF" stroke-width="7"/><path class="b2" style="--i:3" d="M59 -26h12M59 -8h12" stroke="#D3D8DF" stroke-width="7"/><path d="M82 -54V0" stroke="#5A606A" stroke-width="2"/><path class="b1" style="--i:4" d="M76 -46h12" stroke="#D3D8DF" stroke-width="7"/><path class="b2" style="--i:4" d="M76 -20h12M76 -8h12" stroke="#D3D8DF" stroke-width="7"/><path d="M0 -37H96" stroke="#EEF1F4" stroke-width="2.500"/></g>
+<g class="say2"><path d="M238 30H462V128H384L370 150V128H238z" fill="#EEF1F4"/>
+<g class="no"><g transform="translate(274 80) rotate(0) scale(2.5) translate(-12 -12)"><path d="M8 3h8l2 7-2 11H8L6 10zM6.500 9h11M7.500 15h9" fill="#D3D8DF" stroke="#7C838E" stroke-width="1.2"/></g><g transform="translate(326 80) rotate(0) scale(2.5) translate(-12 -12)"><path d="M8 3h8l2 7-2 11H8L6 10zM6.500 9h11M7.500 15h9" fill="#D3D8DF" stroke="#7C838E" stroke-width="1.2"/></g></g>
+<g class="pick"><g transform="translate(392 78) rotate(6) scale(3.5) translate(-12 -12)"><path d="M8 3h8l2 7-2 11H8L6 10zM6.500 9h11M7.500 15h9" fill="#C6FF00" stroke="#16181C" stroke-width="1.1"/></g><g fill="#EEF1F4" stroke="#16181C" stroke-width="2"><path d="M373 70l38 11l-3 10l-38 -11z"/><path d="M404 60l9 6l-22 32l-9 -6z"/></g></g>
+<g class="yes"><circle cx="432" cy="104" r="15" fill="#16181C"/><path d="M425 104l5 6l10 -12" stroke="#EEF1F4" stroke-width="3.500"/></g></g></svg>
+</figure>
 </div>
-
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
-<span style="color:#A3AAB4">After a retune</span><span class="mono" style="font-size:14px;color:#EEF1F4">“Retuned [piece]: got [line]”</span>
-</div>
-
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
-<span style="color:#A3AAB4">Add a piece</span><span class="mono" style="font-size:14px;color:#EEF1F4">“New piece” + photo</span>
-</div>
-
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
-<span style="color:#A3AAB4">Add many pieces</span><span class="mono" style="font-size:14px;color:#EEF1F4">“Load the pieces in this video” + video</span>
-</div>
-
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
-<span style="color:#A3AAB4">Before a relay</span><span class="mono" style="font-size:14px;color:#EEF1F4">“I’m about to relay [piece]”</span>
-</div>
-
-</div>
-<p style="margin:16px 0 0;font-size:14px;color:#A3AAB4">Works with Google Sheets, Excel (2010 or later) and LibreOffice.</p>
 </div></section>
 
-<section id="install" class="col"><div class="sec">
-<p class="lbl">J4 · INSTALL</p>
-<h2 class="h2">Ready in a couple of minutes.</h2>
-<p style="color:#A3AAB4;margin:12px 0 28px">Install it in Claude (web or desktop) by uploading a .zip file. No coding required.</p>
-<p style="color:#A3AAB4;margin:-16px 0 28px;font-size:15px">You’ll need: a Claude account with code execution turned on. <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">Check which plans support skills →</a></p>
-<a href="https://github.com/igniwire/wwm-planner/releases/latest/download/wwm-planner.zip" class="btn" style="background:#C6FF00;color:#16181C">Download wwm-planner.zip</a>
-<ol style="list-style:none;margin:36px 0 0;padding:0;display:flex;flex-direction:column;gap:18px">
+<section class="col" id="what-it-does" data-other="que-hace"><div class="sec">
+<h2>Every new build makes your inventory harder.</h2>
+<p class="lead">And once it all fits, a patch lands.</p>
+<div class="four">
+<div><h3>All your builds at once.</h3><p>Before each retune, see which builds get better and which get worse.</p></div>
+<div><h3>Pieces that work for now.</h3><p>It tries everything you kept and separates what you have today from what you could get.</p></div>
+<div><h3>When the next patch lands.</h3><p>Bring the new guide and Claude redoes the math with the pieces you already have.</p></div>
+<div><h3>Talk it through, then decide.</h3><p>Get up to 5 options per build. Ask why, rule one out or change your priorities.</p></div>
+</div>
+<p class="close">It counts lines, not damage, so you can check every number against your gear.</p>
+</div></section>
 
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">1</span><div style="min-width:0"><p style="margin:0;font-weight:500">Download wwm-planner.zip</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">From GitHub Releases. Don’t unzip it.</p></div></li>
-
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">2</span><div style="min-width:0"><p style="margin:0;font-weight:500">Turn on code execution</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">Settings > Capabilities > “Code execution and file creation” (or “Create and edit files”).</p></div></li>
-
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">3</span><div style="min-width:0"><p style="margin:0;font-weight:500">Upload the skill</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">Explore > Plugins > Add > Upload plugin. Choose the zip as is.<span class="anim"> The animation below gets to the same place from Settings.</span></p></div></li>
-
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">4</span><div style="min-width:0"><p style="margin:0;font-weight:500">Check that it’s there</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">“Wwm planner” shows up under Your plugins.</p></div></li>
-
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">5</span><div style="min-width:0"><p style="margin:0;font-weight:500">Start</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">In a new chat: “Use wwm-planner: check everything”.</p></div></li>
-
+<section class="col" id="how-it-works" data-other="como-se-usa"><div class="sec">
+<h2>Show Claude your gear, your way.</h2>
+<p class="lead">No need to fill in the sheet by hand. Claude logs the pieces and you check them against the game.</p>
+<div class="three">
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM7 5v14M17 5v14M3 12h4M17 12h4"/></svg><h3>A video, for lots of pieces.</h3><p>Record your inventory and wait about two seconds on each one.</p></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v20H7zM11 19h2"/></svg><h3>A photo, for a single piece.</h3><p>A screenshot or a phone photo of your screen works.</p></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg><h3>Your voice, no typing.</h3><p>Dictate the piece’s name and its five lines.</p></div>
+</div>
+<h3 class="an">How to record the video</h3>
+<wwm-inventory>
+<!-- Shown only when the animation does not load; the same steps as assets/wwm-inventory.js -->
+<ol class="loop tall">
+  <li>Open your inventory and start <b>recording your screen</b></li>
+  <li>Click a piece and wait <b>two seconds</b></li>
+  <li>Repeat with <b>all your pieces</b>, slot by slot</li>
+  <li><b>Drag the video</b> into a chat with Claude</li>
+  <li>Claude reads each pause and, <b>with your OK</b>, logs the pieces in your sheet</li>
+  <li><b>Check the sheet</b> against the game</li>
+  <li>Claude <b>suggests upgrades</b> and you decide</li>
 </ol>
-<p style="margin:32px 0 0;color:#A3AAB4"><span style="color:#EEF1F4;font-weight:500">Already have it installed?</span> Claude doesn’t replace the old version: you end up with both. Remove the old one from Your plugins before uploading the new one. Your sheet is not affected.</p>
-<div class="anim" style="margin-top:40px"><p style="margin:0 0 16px;font-weight:500">How to upload it, step by step</p>
-<wwm-install></wwm-install></div>
-<p style="margin:32px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">On Team and Enterprise plans, an admin needs to enable skills and code execution. Claude’s menu names may change.</p>
+</wwm-inventory>
+<p class="soft after">File too big? Record one video per slot.</p>
 </div></section>
 
-<section id="support" class="col" hidden><div class="sec">
-<p class="lbl">J5 · SUPPORT</p>
-<p style="margin:12px 0 24px;color:#A3AAB4">wwm-planner is free and open source. If it saved you hours of math, you can sponsor it on GitHub.</p>
-<a href="https://github.com/sponsors/igniwire" class="btn" style="color:#EEF1F4;border:1.5px solid #EEF1F4">Sponsor on GitHub</a>
-</div></section>
-
-</main>
-<footer class="col"><div style="border-top:1px solid #5A606A;padding:32px 0 48px;font-size:13px;line-height:21px;color:#A3AAB4">
-<div style="margin-bottom:20px"><svg viewBox="36 36 639 130" height="28" width="138" role="img" aria-label="igniwire" style="display:block"><g transform="translate(31 19)"><rect x="12" y="24" width="36" height="92" rx="4" fill="none" stroke="#EEF1F4" stroke-width="5"/> <path d="M20 34H40V42H34V98H40V106H20V98H26V42H20Z" fill="#D3D8DF"/> <path d="M80 36V104L88 112H116L124 104V66L132 58V50M102 62V112" fill="none" stroke="#5A606A" stroke-width="6" stroke-linejoin="miter"/> <circle cx="80" cy="30" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="102" cy="56" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="132" cy="44" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="63.5" cy="70" r="6" fill="#C6FF00"/></g><g transform="translate(205 138) scale(0.1240506329113924)"><g transform="scale(1 -1)"><path d="M74.96746826171875 0V525.0325317382812H191.96563720703125V0Z M331.24627685546875 157.75372314453125V367.27880859375Q331.24627685546875 525.0325317382812 489 525.0325317382812H776.7537231445312V-42.24627685546875Q776.7537231445312 -200 619 -200H427.524169921875L374.7379150390625 -160.70538330078125V-98.03436279296875H613.9674682617188Q659.7555541992188 -98.03436279296875 659.7555541992188 -52.24627685546875V0H489Q331.24627685546875 0 331.24627685546875 157.75372314453125Z M448.24444580078125 147.75372314453125Q448.24444580078125 101.96563720703125 494.03253173828125 101.96563720703125H659.7555541992188V423.06689453125H494.03253173828125Q448.24444580078125 423.06689453125 448.24444580078125 377.27880859375Z M923.9674682617188 0V525.0325317382812H1211.72119140625Q1369.0650634765625 525.0325317382812 1369.0650634765625 367.27880859375V0H1252.06689453125V377.27880859375Q1252.06689453125 423.06689453125 1206.27880859375 423.06689453125H1040.9656372070312V0Z M1514.9674682617188 0V525.0325317382812H1631.9656372070312V0Z M1729.639404296875 506.77044677734375 1742.5408935546875 525.0325317382812H1840.5065307617188L1930.04833984375 101.96563720703125H1939.7862548828125L2047.0167236328125 525.0325317382812H2177.736083984375L2284.966552734375 101.96563720703125H2295.1143188476562L2384.6561279296875 525.0325317382812H2482.2119140625L2495.1134033203125 506.77044677734375L2383.5883178710938 0H2205.39404296875L2112.3764038085938 386.5594482421875L2019.3587646484375 0H1841.5743408203125Z M2592.9674682617188 0V525.0325317382812H2709.9656372070312V0Z M2855.9674682617188 0V460Q2892.3280639648438 525.0325317382812 2993.72119140625 525.0325317382812H3098.7537231445312L3151.5399780273438 485.7379150390625V423.06689453125H3021.1793823242188Q2986.5232543945312 423.06689453125 2972.9656372070312 405.50927734375V0Z M3244.9674682617188 157.75372314453125V367.27880859375Q3244.9674682617188 525.0325317382812 3402.72119140625 525.0325317382812H3532.72119140625Q3690.0650634765625 525.0325317382812 3690.0650634765625 367.27880859375V218.9349365234375H3361.9656372070312V147.75372314453125Q3361.9656372070312 101.96563720703125 3407.7537231445312 101.96563720703125H3670.0650634765625V39.29461669921875L3617.27880859375 0H3402.72119140625Q3244.9674682617188 0 3244.9674682617188 157.75372314453125Z M3361.9656372070312 309.687744140625H3573.06689453125V377.27880859375Q3573.06689453125 423.06689453125 3527.27880859375 423.06689453125H3407.7537231445312Q3361.9656372070312 423.06689453125 3361.9656372070312 377.27880859375Z" fill="#EEF1F4"/><path d="M71.7379150390625 615.639404296875V735.3922119140625H195.1951904296875V615.639404296875Z M1511.7379150390625 615.639404296875V735.3922119140625H1635.1951904296875V615.639404296875Z M2589.7379150390625 615.639404296875V735.3922119140625H2713.1951904296875V615.639404296875Z" fill="#C6FF00"/></g></g></svg></div>
-<p style="margin:0">MIT © 2026 igniwire · <a href="https://github.com/igniwire/wwm-planner">github.com/igniwire/wwm-planner</a></p>
-<p style="margin:12px 0 0">Fan-made project, not affiliated with the developers or publishers of Where Winds Meet. Game names and assets belong to their respective owners.</p>
-<p style="margin:8px 0 0">Provided as is, without warranty. Each player decides what to do with their own account.</p>
-</div></footer>
+<section class="col"><div class="sec">
+<h2>Talk it over with the Bookkeeper.</h2>
+<p class="lead">The Bookkeeper is wwm-planner inside Claude. Ask in your own words; these lines are a start.</p>
+<ul class="say">
+  <li><span>See all your builds</span><q>Check everything</q><button type="button" class="btn copy" data-copy="Check everything" data-done="Copied" aria-label="Copy: Check everything">Copy</button></li>
+  <li><span>Know what to do next</span><q>What’s next?</q><button type="button" class="btn copy" data-copy="What’s next?" data-done="Copied" aria-label="Copy: What’s next?">Copy</button></li>
+  <li><span>Before a retune</span><q>I’m about to retune [piece]</q><button type="button" class="btn copy" data-copy="I’m about to retune [piece]" data-done="Copied" aria-label="Copy: I’m about to retune [piece]">Copy</button></li>
+  <li><span>After a retune</span><q>Retuned [piece]: got [line]</q><button type="button" class="btn copy" data-copy="Retuned [piece]: got [line]" data-done="Copied" aria-label="Copy: Retuned [piece]: got [line]">Copy</button></li>
+</ul>
+<div class="sheet">
+<h3>Your sheet is the memory.</h3>
+<div class="two">
+<div>
+<h4>Your first time</h4>
+<ol class="loop tall">
+  <li><b>Show it your pieces</b> with a video, photos or your voice. You don’t need a sheet.</li>
+  <li><b>Tell it which builds you run,</b> which guide each one follows and which matters most.</li>
+  <li><b>Claude builds your sheet.</b> Check it against the game and save it.</li>
+</ol>
 </div>
+<div>
+<h4>Every time you come back</h4>
+<ol class="loop tall">
+  <li><b>Upload your latest sheet</b> when you start the chat.</li>
+  <li><b>Tell it what changed:</b> a new piece, a retune or a guide for a new patch.</li>
+  <li><b>Claude updates it and hands it back.</b> Save it for next time.</li>
+</ol>
+</div>
+</div>
+<p class="note">Works with Excel (2010 or later), Google Sheets and LibreOffice.</p>
+<p class="warn"><b>Retunes and relays can’t be undone.</b> Always check the in-game preview: if it doesn’t match, trust the game.</p>
+</div>
+</div></section>
+
+<section class="col" id="install" data-other="instalar"><div class="sec">
+<h2>Install it once.</h2>
+<p class="lead">Upload one file to Claude and you’re set. No coding.</p>
+<p class="lead"><b>You’ll need</b> a Claude account, free works too, and a browser or the desktop app.</p>
+<p class="phone">You’re on a phone. Installing is easier on a computer, so save this page for later.</p>
+<div class="get"><a href="https://github.com/igniwire/wwm-planner/releases/latest/download/wwm-planner.zip" class="btn main">Download wwm-planner.zip</a><span class="soft">Don’t unzip it.</span></div>
+<p class="already"><a href="#update">Already have it installed? See how to update</a></p>
+<wwm-install>
+<!-- Shown only when the animation does not load; the same steps as assets/wwm-install.js -->
+<ol class="loop tall">
+  <li><b>Turn on code execution.</b> In Claude: Settings &gt; Capabilities &gt; “Code execution and file creation” (or “Create and edit files”).</li>
+  <li><b>Open Plugins</b> in the sidebar, or go to claude.ai/plugins.</li>
+  <li><b>Upload the zip.</b> Add &gt; Upload plugin.</li>
+  <li><b>Start.</b> Open a new chat, attach your pieces or your sheet and type: “Use wwm-planner: check everything”.</li>
+</ol>
+</wwm-install>
+<details class="help"><summary>Don’t see Plugins?</summary><p>Go to Customize &gt; Skills &gt; + &gt; Create skill &gt; Upload a skill.</p></details>
+<p class="note">On Team and Enterprise plans, an admin has to enable it. Menu names may change.</p>
+</div></section>
+
+<section class="col"><div class="sec">
+<h2>Before you install</h2>
+<div class="faq">
+<details><summary>Why install this when there are web calculators?</summary><p>Because you can talk it through. It knows your pieces, builds and priorities, and redoes the math when you change your mind. If you run a single build, a calculator may be enough.</p></details>
+<details><summary>Do I have to pay?</summary><p>wwm-planner is free. It also works on Claude’s free plan, which has usage limits.<span hidden> If it helps you and you’d like to support it, you can <a href="#support">donate a bowl of noodles</a>. It’s optional.</span></p></details>
+<details><summary>Is it a cheat?</summary><p>It doesn’t connect to the game or change it. It only works with the photos, videos and data you give it.</p></details>
+<details><summary>Can it be wrong?</summary><p>Yes. Claude can misread a piece. Check the sheet the first time and look at the in-game preview before you spend anything.</p></details>
+<details><summary>Where do my screenshots go?</summary><p>To your chat in Claude. They stay in your account under Claude’s privacy policy. igniwire never receives your screenshots or your sheet.</p></details>
+<details><summary>Does it pick my guide or measure my damage?</summary><p>No. You choose the guide, and it counts how many lines you need to match it.</p></details>
+</div>
+</div></section>
+
+<section class="col"><div class="sec">
+<div id="update" data-other="actualizar">
+<h2>Already using it? Here’s how to update.</h2>
+<p class="lead">Claude doesn’t update it for you. It takes three steps, and your sheet is safe.</p>
+<ol class="loop">
+  <li><b>Remove the old version</b> in Your plugins. Otherwise you end up with both.</li>
+  <li><b>Upload the new zip.</b> Add &gt; Upload plugin.</li>
+  <li><b>Open a new chat and upload your sheet.</b> If it’s out of date, Claude tells you, asks before updating it and gives you a backup.</li>
+</ol>
+<div class="get end"><a href="https://github.com/igniwire/wwm-planner/releases/latest/download/wwm-planner.zip" class="btn">Download the latest version</a><a href="https://github.com/igniwire/wwm-planner/releases/latest">See what’s new</a></div>
+</div>
+<div class="give" id="support" data-other="apoyar">
+<div>
+<!-- No donation platform yet. To publish the request: put its name and link in the button and remove
+     the three "hidden" (here, the illustration below and the sentence in the questions). -->
+<div hidden>
+<h2>Buy the Bookkeeper a bowl of noodles.</h2>
+<p>He does the math, but he can’t eat lines.</p>
+<p class="dir">Your donation goes to the person who makes and maintains wwm-planner. Literally, for food.</p>
+<p>It’s optional. The tool is free and complete whether you donate or not.</p>
+<a class="btn">Donate on [platform]</a>
+</div>
+<div class="free">
+<h3>You can also help for free</h3>
+<ul>
+  <li><a href="https://github.com/igniwire/wwm-planner">Star it on GitHub</a></li>
+  <li><a href="https://github.com/igniwire/wwm-planner/issues">Report a bug</a></li>
+  <li><a href="https://igniwire.github.io/wwm-planner/" data-copy="https://igniwire.github.io/wwm-planner/" data-done="Link copied">Share it with your guild</a></li>
+</ul>
+</div>
+</div>
+<figure hidden>
+<svg class="art" id="noodles" viewBox="0 70 440 302" role="img" aria-label="The Bookkeeper smiling, with a thumb up and a heart, behind a bowl of noodles">
+<path d="M0 340H440" stroke="#EEF1F4" stroke-width="6"/><path d="M34 343V372M406 343V372" stroke="#5A606A" stroke-width="3"/>
+<g transform="translate(220 266) scale(1.22)" stroke="#EEF1F4" stroke-width="2.800">
+<path d="M-20 -40L-48 -24L-58 6H58L48 -24L20 -40z" fill="#2c3036"/><path d="M-14 -40L0 -14L14 -40M0 -14V6" stroke="#D3D8DF" stroke-width="2.200"/>
+<path d="M-26 -98V-64C-26 -44 -12 -34 0 -34C12 -34 26 -44 26 -64V-98z" fill="#2c3036"/>
+<path d="M-28 -92H-92M28 -92H92" stroke-width="5" stroke="#D3D8DF"/><circle cx="-96" cy="-92" r="5" fill="#16181C"/><circle cx="96" cy="-92" r="5" fill="#16181C"/>
+<path d="M-30 -86V-104C-30 -116 -22 -120 -16 -120V-134H16V-120C22 -120 30 -116 30 -104V-86z" fill="#16181C"/><path d="M-30 -98H30" stroke="#7C838E" stroke-width="2"/>
+<circle cx="-12" cy="-70" r="10" fill="#16181C"/><circle cx="12" cy="-70" r="10" fill="#16181C"/><path d="M-2 -70H2M-22 -72H-26M22 -72H26"/><g class="sad"><circle cx="-12" cy="-67" r="2.200" fill="#EEF1F4"/><circle cx="12" cy="-67" r="2.200" fill="#EEF1F4"/><path d="M-6 -43C-2 -47 2 -47 6 -43" stroke-width="2.400"/></g><g class="hap"><path d="M-17 -67C-15 -74 -9 -74 -7 -67M7 -67C9 -74 15 -74 17 -67" stroke-width="2.800"/><path d="M-11 -50C-9 -37 9 -37 11 -50C4 -47 -4 -47 -11 -50z" fill="#EEF1F4" stroke-width="1.500"/></g>
+<path d="M-2 -54C-8 -58 -14 -54 -20 -50M2 -54C8 -58 14 -54 20 -50" stroke-width="2.600"/><path d="M-4 -34L0 -18L4 -34" fill="#D3D8DF" stroke-width="1.800"/></g>
+<g class="thumb"><path d="M280 240L340 206L356 238L300 282z" fill="#2c3036" stroke="#EEF1F4" stroke-width="3.200"/><path d="M349 196V172C349 160 365 160 365 172V194" fill="#2c3036" stroke="#EEF1F4" stroke-width="3.200"/><rect x="340" y="194" width="42" height="38" rx="10" fill="#2c3036" stroke="#EEF1F4" stroke-width="3.200"/><path d="M381 204H362M382 213H362M381 222H362" stroke="#EEF1F4" stroke-width="2.600"/></g>
+<path d="M66 340V332H374V340" stroke="none"/>
+<path d="M116 262C118 236 150 226 176 230C192 218 234 216 250 228C282 222 312 238 316 262z" fill="#2c3036" stroke="#EEF1F4" stroke-width="3"/>
+<path d="M124 258C134 232 154 236 160 250C166 264 178 252 176 240" stroke="#D3D8DF" stroke-width="5"/><path d="M150 262C152 234 184 230 190 250C194 264 206 260 206 244" stroke="#7C838E" stroke-width="5"/><path d="M188 262C190 230 222 228 228 246C232 260 246 258 244 242" stroke="#D3D8DF" stroke-width="5"/><path d="M226 262C230 232 262 230 266 250C268 262 282 260 280 246" stroke="#7C838E" stroke-width="5"/><path d="M262 262C268 236 296 238 308 258" stroke="#D3D8DF" stroke-width="5"/>
+<g stroke="#16181C" stroke-width="2.500"><ellipse cx="272" cy="240" rx="24" ry="17" transform="rotate(-14 272 240)" fill="#EEF1F4"/><circle cx="270" cy="241" r="8.500" fill="#7C838E"/><circle cx="222" cy="234" r="16" fill="#EEF1F4"/></g><path d="M222 234c4-5 9 1 5 6c-6 7-16 0-13-9c4-10 20-9 22 2" stroke="#5A606A" stroke-width="2.500"/>
+<g fill="none" stroke="#EEF1F4" stroke-width="2.500"><circle cx="186" cy="244" r="4"/><circle cx="244" cy="250" r="4"/></g>
+<g class="chop"><path d="M84 176L170 248M96 168L180 242" stroke="#D3D8DF" stroke-width="5"/><path d="M160 246L104 214L90 240L142 278z" fill="#2c3036" stroke="#EEF1F4" stroke-width="3.200"/><circle cx="104" cy="204" r="13" fill="#2c3036" stroke="#EEF1F4" stroke-width="3.200"/></g>
+<path d="M104 262H328C326 300 300 326 272 334H160C132 326 106 300 104 262z" fill="#16181C" stroke="#EEF1F4" stroke-width="4.500"/><path d="M168 336H264" stroke="#EEF1F4" stroke-width="7"/>
+<path d="M126 290H160L172 302H204L216 290H250L262 302H300" stroke="#5A606A" stroke-width="3"/><circle cx="126" cy="290" r="4" fill="#16181C" stroke="#D3D8DF" stroke-width="2.500"/>
+<path d="M136 262V276C136 284 128 284 128 292" stroke="none"/><path d="M292 252C300 254 306 260 306 272V286" stroke="#D3D8DF" stroke-width="5"/><path d="M299 286H313V298H299zM303 298V306M309 298V306" fill="#D3D8DF" stroke="#D3D8DF" stroke-width="2.500"/>
+<g class="love"><path d="M322 136C300 120 292 108 296 96C300 84 316 84 322 97C328 84 344 84 348 96C352 108 344 120 322 136z" fill="#C6FF00"/></g><path class="steam" d="M296 214C286 202 306 192 296 178" stroke="#7C838E" stroke-width="3.500"/></svg>
+<div class="replay"><button type="button" class="txt" data-replay="noodles">Replay the scene</button></div>
+</figure>
+</div>
+</div></section>
+</main>
+
+<footer class="col"><div class="sec">
+<svg viewBox="36 36 639 130" class="logo" role="img" aria-label="igniwire"><use href="#logo"/></svg>
+<p class="note">wwm-planner, by igniwire · MIT License · © 2026</p>
+<div class="links"><a href="https://github.com/igniwire/wwm-planner">Code on GitHub</a><a href="https://github.com/igniwire/wwm-planner/issues">Report a bug</a><a href="https://github.com/igniwire/wwm-planner/releases/latest">Release notes</a></div>
+<p class="note">Fan-made project, not affiliated with the developers or publishers of Where Winds Meet. Game names and assets belong to their respective owners.</p>
+<p class="note">Provided as is, without warranty. Each player decides what to do with their own account.</p>
+</div></footer>
+<p id="status" class="sr" role="status" data-failed="Couldn’t copy"></p>
+
 <script src="assets/wwm-install.js" defer></script>
 <script src="assets/wwm-inventory.js" defer></script>
+<script src="assets/wwm-scenes.js" defer></script>
 <script>
-/* The language picked here wins over the browser's on the next visit. */
-for (const link of document.querySelectorAll('nav a')) for (const event of ['click', 'auxclick'])
-  link.addEventListener(event, () => { try { localStorage.setItem('wwm-planner-lang', link.textContent.trim().toLowerCase()); } catch {} });
+/* The language picked here wins over the browser's on the next visit, and the other page opens at
+   the section named in the address. */
+for (const link of document.querySelectorAll('nav .lang')) {
+  const page = link.getAttribute('href');
+  for (const event of ['pointerdown', 'click', 'auxclick']) link.addEventListener(event, () => {
+    const section = location.hash && document.getElementById(location.hash.slice(1));
+    if (section && !link.hasAttribute('aria-current')) link.href = page + '#' + section.dataset.other;
+    if (event !== 'pointerdown') try { localStorage.setItem('wwm-planner-lang', link.textContent.trim().toLowerCase()); } catch {}
+  });
+}
 </script>
 </body>
 </html>

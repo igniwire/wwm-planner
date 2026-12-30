@@ -88,19 +88,30 @@ Every command (tests, coverage, mutation, tools, CI, releases) is in [commands.m
 ## Project page
 
 `site/` is the public page, <https://igniwire.github.io/wwm-planner/>: static HTML and CSS with no
-build step, `index.html` in English and `es/index.html` in Spanish, sharing `site/assets/` (icons,
-the share images `og-en.png` / `og-es.png`, and the fonts as `woff2` with their OFL licenses, so
-the page loads nothing from other sites). The only script files are two animations in
-`site/assets/` (both languages, no dependencies): `wwm-install.js` (`<wwm-install>`, the install steps)
-and `wwm-inventory.js` (`<wwm-inventory>`, loading the inventory from a video). They stop off screen,
-have a pause button, wait for Play under `prefers-reduced-motion`, and without JavaScript the page hides them.
+build step, `index.html` in English and `es/index.html` in Spanish, sharing `site/assets/` (the
+styles `wwm-page.css`, icons, the share images `og-en.png` / `og-es.png`, and the fonts as `woff2` with their OFL licenses, so
+the page loads nothing from other sites). All the content is written in the HTML, so it reads
+without JavaScript; a text that changes is changed in both pages. The script files are in
+`site/assets/` (both languages, no dependencies):
+
+- `wwm-install.js` (`<wwm-install>`, the install steps) and `wwm-inventory.js` (`<wwm-inventory>`,
+  loading the inventory from a video): two animations that stop off screen, have a pause button and
+  wait for Play under `prefers-reduced-motion`. Each element holds its steps as a plain list, shown
+  only when the animation does not load: a step that changes is changed in the script and in both pages.
+- `wwm-scenes.js`: the three illustrations (inline SVG, animated in `wwm-page.css`), the sample chat,
+  and the copy and share buttons. An illustration plays once, and again when clicked or with its
+  replay button; without JavaScript or under `prefers-reduced-motion` it stays in its final state.
+
 Two short inline scripts choose the language: the main address opens `es/` when the browser's first
 language is Spanish, and the language picked with EN/ES (kept in `localStorage`) wins. `es/` never
-redirects, so a link to it opens in Spanish for everyone. Its design, colors and texts come from the designer: a
+redirects, so a link to it opens in Spanish for everyone. Both keep the section named in the address:
+a new section needs its two names in the list at the top of `index.html` and in `data-other` in each
+page. `#what-it-does`, `#how-it-works`, `#que-hace` and `#como-se-usa` come from links already shared:
+keep them. Its design, colors and texts come from the designer: a
 change to them is the owner's call. Both download buttons point to
 `releases/latest/download/wwm-planner.zip`, so every release must attach a file with exactly that
-name (`release.yml` does). The Support section is `hidden` until GitHub Sponsors approves the
-profile. The content between the header and the footer is in `<main>` (Lighthouse accessibility needs the landmark). `.github/workflows/pages.yml` publishes only `site/` on every push to `main` that changes it.
+name (`release.yml` does). The Support section shows the free ways to help; the donation request, its
+illustration and its sentence in the questions are `hidden` until there is a donation platform. The content between the header and the footer is in `<main>` (Lighthouse accessibility needs the landmark). `.github/workflows/pages.yml` publishes only `site/` on every push to `main` that changes it.
 
 ## Keeping the docs in sync
 

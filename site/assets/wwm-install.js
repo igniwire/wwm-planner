@@ -4,7 +4,7 @@
 (() => {
 const TEXT = {
 es: {
-  steps: ['Abre el menú de tu cuenta y elige <b>Configuración</b>', 'Entra en <b>Plugins</b>', 'Elige la pestaña <b>Skills</b>', 'Haz clic en <b>Buscar y agregar más plugins</b>', 'Pulsa <b>Agregar</b> y elige <b>Subir plugin</b>', 'Arrastra el <b>wwm-planner.zip</b> que descargaste', 'Haz clic en <b>Subir</b>', 'Listo: ya puedes usar la skill en tus chats'],
+  steps: ['<b>Activa la ejecución de código.</b> Configuración &gt; Capacidades &gt; «Ejecución de código y creación de archivos» (o «Crear y editar archivos»).', '<b>Abre Plugins</b> en la barra lateral, o entra a claude.ai/plugins.', '<b>Sube el zip.</b> Agregar &gt; Subir plugin.', '<b>Empieza.</b> Abre una conversación, adjunta tus piezas o tu hoja y escribe: «Usa wwm-planner: verifica todo».'], code: 'Ejecución de código y creación de archivos',
   label: 'Pasos para instalar wwm-planner en Claude', pause: 'Pausar', play: 'Reproducir',
   newChat: 'Nuevo chat', create: 'Crear', library: 'Tu biblioteca', explore: 'Explorar', settings: 'Configuración', language: 'Idioma', help: 'Ayuda', logout: 'Cerrar sesión', search: 'Buscar',
   nav: ['Cuenta', 'Facturación', 'Uso', 'Apariencia', 'Capacidades', 'Privacidad'], filter: 'Filtra tus plugins', all: 'Todo', connectors: 'Conectores', active: 'Activos', included: 'Incluidos', more: 'Buscar y agregar más plugins', artifacts: 'Artefactos', yours: 'Tus plugins', add: 'Agregar',
@@ -12,7 +12,7 @@ es: {
   send: 'Subir', cancel: 'Cancelar', pick: 'Elige un archivo para continuar.', preview: 'Vista previa', downloads: 'Descargas', finished: 'Completado', isNew: 'Nuevo', added: 'Agregado', tryIt: 'Probar en chat', summary: 'Resumen', files: 'Archivos', toast: 'Wwm planner se agregó y está listo para usarse.'
 },
 en: {
-  steps: ['Open your account menu and choose <b>Settings</b>', 'Go to <b>Plugins</b>', 'Select the <b>Skills</b> tab', 'Click <b>Browse and add more plugins</b>', 'Press <b>Add</b>, then choose <b>Upload plugin</b>', 'Drag in the <b>wwm-planner.zip</b> you downloaded', 'Click <b>Upload</b>', 'Done: the skill is ready to use in your chats'],
+  steps: ['<b>Turn on code execution.</b> Settings &gt; Capabilities &gt; “Code execution and file creation” (or “Create and edit files”).', '<b>Open Plugins</b> in the sidebar, or go to claude.ai/plugins.', '<b>Upload the zip.</b> Add &gt; Upload plugin.', '<b>Start.</b> Open a new chat, attach your pieces or your sheet and type: “Use wwm-planner: check everything”.'], code: 'Code execution and file creation',
   label: 'Steps to install wwm-planner in Claude', pause: 'Pause', play: 'Play',
   newChat: 'New chat', create: 'Create', library: 'Your library', explore: 'Explore', settings: 'Settings', language: 'Language', help: 'Help', logout: 'Log out', search: 'Search',
   nav: ['Account', 'Billing', 'Usage', 'Appearance', 'Capabilities', 'Privacy'], filter: 'Filter your plugins', all: 'All', connectors: 'Connectors', active: 'Active', included: 'Included', more: 'Browse and add more plugins', artifacts: 'Artifacts', yours: 'Your plugins', add: 'Add',
@@ -23,10 +23,10 @@ const DESC = 'Plan Where Winds Meet gear builds that share one inventory, with P
 const ICONS = {edit:'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z',plus:'M12 5v14M5 12h14',library:'M4 4h4v16H4zM8 4h4v16H8zM14 5l4-1 3 15-4 1z',explore:'M4 10h16v10H4zM8 6l1-3M15 6l2-3M12 6V4',gear:'M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',globe:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',help:'M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1-1.5 2M12 17v.1',out:'M9 4H5v16h4M10 12h10M16 8l4 4-4 4',search:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l4 4',user:'M12 4a4 4 0 100 8 4 4 0 000-8zM5 20c0-4 3-6 7-6s7 2 7 6',card:'M3 6h18v12H3zM3 10h18',clock:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',eye:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 4v16',bag:'M4 8h16v11H4zM9 8V5h6v3',shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',plug:'M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4',next:'M5 12h14M13 6l6 6-6 6',back:'M19 12H5M11 6l-6 6 6 6',down:'M6 9l6 6 6-6',up:'M12 16V4M7 9l5-5 5 5M4 20h16',chat:'M12 4c5 0 9 3 9 7.500S17 19 12 19c-1 0-2 0-3-.4L4 20l1.500-3.500C4 15 3 13.500 3 11.500 3 7 7 4 12 4z',info:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5M12 8v.1',zip:'M6 2h8l5 5v15H6zM14 2v5h5M10 4v1M10 7v1M10 10v1M8.500 13h3v4h-3z',close:'M6 6l12 12M18 6L6 18',check:'M5 12.500l5 5L20 7',link:'M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1'};
 
 /* ---------- tiempos, en segundos ---------- */
-const STEP = [0, 4.2, 6.6, 9.2, 12, 16.2, 21, 23.8], END = 28;      // inicio de cada paso
-const STILL = [3.5, 5.6, 8.1, 11, 15.4, 19.7, 22.5, 26];            // fotograma fijo si hay movimiento reducido
-const CLICKS = [[1.9,'acct'],[3.7,'mset'],[5.8,'nplug'],[8.3,'tsk'],[11.2,'more'],[13.7,'add'],[15.6,'mup'],[18,'dl'],[22.7,'sub']];
-const SCREEN = [0, 3.85, 11.35, 15.75, 20.1, 23.6];
+const STEP = [0, 10, 12.6, 23.8], END = 28;      // inicio de cada paso
+const STILL = [9.2, 11.6, 19.7, 26];            // fotograma fijo si hay movimiento reducido
+const CLICKS = [[1.9,'acct'],[3.7,'mset'],[5.8,'ncap'],[8.3,'tog'],[11.7,'ptab'],[13.7,'add'],[15.6,'mup'],[18,'dl'],[22.7,'sub']];
+const SCREEN = [0, 3.85, 9.9, 15.75, 20.1, 23.6];
 const CW = 1160, CH = 526, VH = 500;                                 // lienzo interno y alto visible
 
 const CSS = `
@@ -43,7 +43,7 @@ ol{list-style:none;display:grid;align-content:start}
 li button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;min-height:44px;padding:7px 0;cursor:pointer;color:var(--soft);font-size:16px;line-height:1.35;transition:color .25s}
 li b{font-weight:600}
 li i{font:600 16px/1 Oxanium,"IBM Plex Sans",sans-serif;width:28px;height:28px;border:1px solid var(--trace);border-radius:4px;display:grid;place-items:center;flex:none;transition:background .25s,color .25s,border-color .25s}
-li button:hover{color:var(--ink)}li button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+li button b{color:var(--ink)}li button{align-items:flex-start;line-height:1.45}li button:hover{color:var(--ink)}li button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
 li.past i{color:var(--chrome);border-color:var(--trace2)}
 li.now button{color:var(--ink)}li.now i{background:var(--ink);border-color:var(--ink);color:var(--deep)}
 @container (min-width:900px){.wrap{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:40px;align-items:center}}
@@ -96,10 +96,11 @@ function screens(T) {
   <div class="scr" id="s0">${side(0, 'acct')}<div class="a" style="left:400px;top:190px;width:600px"><div style="display:grid;place-items:center;margin-bottom:26px">${sk(290, 'height:20px')}</div><div style="height:104px;background:var(--bg);border:1px solid #434952;border-radius:8px;padding:16px;position:relative">${sk(150)}<span class="a" style="left:14px;bottom:12px">${icon('plus')}</span><span class="a sk" style="right:12px;bottom:12px;width:30px;height:30px"></span></div></div>
     <div class="a menu" id="m0" style="left:10px;bottom:62px;width:268px"><div style="padding:9px 10px">${sk(150, 'height:9px')}</div>${item('gear', T.settings, 'mset')}${item('globe', T.language)}${item('help', T.help)}<div class="hr"></div>${item('out', T.logout)}</div></div>
   <div class="scr" id="s1">${side(0)}<div class="a" style="inset:0;background:#000a"></div><div class="a" style="left:200px;top:20px;width:780px;height:486px;background:#1f2226;border:1px solid var(--trace);border-radius:8px;overflow:hidden"><div class="b" style="height:46px;border-bottom:1px solid #343941;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:16px">${T.settings}${icon('close')}</div>
-    <div class="a" style="left:0;top:46px;bottom:0;width:206px;border-right:1px solid #343941;padding:12px"><div class="search" style="margin-bottom:9px">${icon('search')}${T.search}</div>${T.nav.map((n, i) => item(['user','card','clock','eye','bag','shield'][i], n, i ? '' : 'nacc')).join('')}<div class="hr"></div>${item('plug', 'Plugins', 'nplug')}</div>
+    <div class="a" style="left:0;top:46px;bottom:0;width:206px;border-right:1px solid #343941;padding:12px"><div class="search" style="margin-bottom:9px">${icon('search')}${T.search}</div>${T.nav.map((n, i) => item(['user','card','clock','eye','bag','shield'][i], n, i ? i === 4 ? 'ncap' : '' : 'nacc')).join('')}<div class="hr"></div>${item('plug', 'Plugins', 'nplug')}</div>
     <div class="a" id="pacc" style="left:228px;top:70px;right:22px;display:grid;gap:26px">${[[90,60],[130,120],[170,120],[110,44],[190,150],[140,90]].map(p => `<div style="display:flex;justify-content:space-between">${sk(p[0])}${sk(p[1], 'height:18px')}</div>`).join('')}</div>
+    <div class="a" id="pcap" style="left:228px;top:70px;right:22px;display:grid;gap:26px"><div class="b" style="font-size:18px">${T.nav[4]}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:16px"><span>${T.code}</span><span id="tog" style="width:44px;height:24px;border-radius:12px;background:#3a3f47;padding:3px;flex:none;transition:background .2s"><span id="knob" style="display:block;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .2s"></span></span></div>${[[170,44],[130,44],[190,44]].map(p => `<div style="display:flex;justify-content:space-between">${sk(p[0])}${sk(p[1], 'height:18px')}</div>`).join('')}</div>
     <div class="a" id="pplug" style="left:228px;top:62px;right:22px"><div style="display:flex;gap:10px;margin-bottom:20px"><div class="search">${icon('search')}${T.filter}</div>${seg('id="tall"', 'id="tsk"')}</div><div class="b">${T.active}</div><div style="position:relative">${rows}<div class="a" id="skills" style="inset:0;background:#1f2226"><div class="dim" style="height:24px;padding-top:4px;font-size:13px">${T.included}</div>${[112,140,96].map(w => `<div class="row" style="height:44px"><u>${icon('plug')}</u>${sk(w)}</div>`).join('')}</div></div><div class="link" id="more" style="margin-top:20px">${T.more}${icon('next')}</div></div></div></div>
-  <div class="scr" id="s2">${side(1)}<div class="a main"><div style="display:flex;align-items:baseline;gap:22px;margin-bottom:20px"><h4>${T.explore}</h4><span class="dim">${T.artifacts}</span><span style="border-bottom:2px solid;padding-bottom:4px">Plugins</span></div>
+  <div class="scr" id="s2">${side(1)}<div class="a main"><div style="display:flex;align-items:baseline;gap:22px;margin-bottom:20px"><h4>${T.explore}</h4><span class="dim">${T.artifacts}</span><span id="ptab" style="border-bottom:2px solid;padding-bottom:4px">Plugins</span></div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px">${[80,100,70,90].map(w => `<div style="background:var(--bg);border-radius:6px;height:78px;padding:16px;display:grid;gap:9px;align-content:end">${sk(w)}${sk(w + 30, 'height:8px;opacity:.6')}</div>`).join('')}</div>
     <div style="display:flex;gap:10px;margin-bottom:24px;align-items:center"><div class="search">${icon('search')}${T.search}</div>${seg()}<div class="btn lite" id="add">${T.add}${icon('down')}</div></div><div class="b">${T.yours}</div>${rows}</div>
     <div class="a menu" id="m2" style="right:110px;top:236px;width:296px">${item('up', T.upload, 'mup')}${item('link', T.custom)}<div class="hr"></div>${item('edit', T.make)}${item('chat', T.makeWith)}</div></div>
@@ -140,7 +141,7 @@ class WwmInstall extends HTMLElement {
     if (lang === this.built) return; this.built = lang;
     const T = TEXT[lang] || TEXT.en, root = this.shadowRoot;
     root.innerHTML = `<style>${CSS}</style><div class="wrap"><div><div class="stage" aria-hidden="true"><div class="fit"><div class="cam">${screens(T)}</div></div><div class="a big" hidden><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></div></div><button type="button" class="toggle"></button></div>
-      <ol aria-label="${T.label}">${T.steps.map((s, i) => `<li><button type="button"><i>${i < 7 ? i + 1 : icon('check')}</i><span>${s}</span></button></li>`).join('')}</ol></div>`;
+      <ol aria-label="${T.label}">${T.steps.map((s, i) => `<li><button type="button"><i>${i + 1}</i><span>${s}</span></button></li>`).join('')}</ol></div>`;
     this.el = {}; root.querySelectorAll('[id]').forEach(e => this.el[e.id] = e);
     for (const c of ['stage', 'fit', 'cam', 'ring', 'chip', 'cur', 'big']) this.el[c] = root.querySelector('.' + c);
     this.items = [...root.querySelectorAll('li')];
@@ -162,17 +163,17 @@ class WwmInstall extends HTMLElement {
     el.stage.style.height = VH * k + 2 + 'px'; el.fit.style.transform = `scale(${k})`;
     el.m0.style.transform = el.m2.style.transform = el.m3.style.transform = 'none';
     const cam = el.cam.getBoundingClientRect(), s = cam.width / CW;
-    const box = this.box = {}; for (const id of ['acct','mset','nplug','tsk','more','add','mup','dl','drop','sub']) { const r = el[id].getBoundingClientRect(); box[id] = {x: (r.x - cam.x) / s, y: (r.y - cam.y) / s, w: r.width / s, h: r.height / s}; }
+    const box = this.box = {}; for (const id of ['acct','mset','ncap','tog','ptab','add','mup','dl','drop','sub']) { const r = el[id].getBoundingClientRect(); box[id] = {x: (r.x - cam.x) / s, y: (r.y - cam.y) / s, w: r.width / s, h: r.height / s}; }
     const at = (id, dx = 0, dy = 0) => [box[id].x + box[id].w / 2 + dx, box[id].y + box[id].h / 2 + dy];
-    const hit = id => id === 'acct' || id === 'mset' || id === 'nplug' || id === 'mup' ? [box[id].x + 110, box[id].y + box[id].h / 2 + 4] : at(id, 4, 5);
+    const hit = id => id === 'acct' || id === 'mset' || id === 'ncap' || id === 'mup' ? [box[id].x + 110, box[id].y + box[id].h / 2 + 4] : at(id, 4, 5);
     const land = at('drop', -60, 14);
     const p = CLICKS.map(([t, id]) => [t, ...hit(id)]);
     this.path = [[0, 520, 330], ...p.slice(0, 8).flatMap(([t, x, y]) => [[t - .3, x, y], [t + .3, x, y]]), [19.6, ...land], [20.3, ...land], [22.4, ...p[8].slice(1)], [23.4, ...p[8].slice(1)]];
     const z = .95, home = [narrow ? 300 : 420, 263, z], c = (id, dx, dy, zoom) => [...at(id, dx, dy), zoom];
-    const modal = narrow ? c('nplug', 130, -60, 1) : [590, 263, z], tab = narrow ? c('tsk', -150, 120, 1.05) : [600, 230, 1], more = narrow ? c('more', 40, -80, 1.05) : [600, 280, 1];
+    const modal = narrow ? c('ncap', 130, -60, 1) : [590, 263, z], tab = narrow ? c('tog', -150, 60, 1.05) : c('tog', -200, 80, 1.15), more = narrow ? c('ptab', 60, 120, 1) : [600, 230, 1];
     const add = c('add', narrow ? -90 : -170, 60, narrow ? 1.2 : 1.3), up = narrow ? c('dl', -90, 80, 1) : [700, 230, 1], drop = narrow ? c('drop', 0, 0, 1) : [700, 230, 1], send = c('sub', narrow ? 170 : 240, -90, narrow ? 1.1 : 1.15), done = [narrow ? 615 : 690, 190, narrow ? .95 : 1];
     const hold = (a, b, v) => [[a, ...v], [b, ...v]];
-    this.shots = [[0, ...home], ...hold(1.4, 3.75, [180, 420, 1.3]), ...hold(4.5, 5.9, modal), ...hold(6.9, 8.6, tab), ...hold(9.7, 11.3, more), ...hold(12.6, 15.7, add), ...hold(16.6, 18.2, up), ...hold(19.6, 20.4, drop), ...hold(21.4, 23.5, send), ...hold(24.2, 27.4, done), [27.9, ...home]];
+    this.shots = [[0, ...home], ...hold(1.4, 3.75, [180, 420, 1.3]), ...hold(4.5, 5.9, modal), ...hold(6.9, 8.6, tab), ...hold(9.95, 11.9, more), ...hold(12.6, 15.7, add), ...hold(16.6, 18.2, up), ...hold(19.6, 20.4, drop), ...hold(21.4, 23.5, send), ...hold(24.2, 27.4, done), [27.9, ...home]];
     this.draw(this.t);
   }
 
@@ -184,9 +185,9 @@ class WwmInstall extends HTMLElement {
     SCREEN.forEach((s, i) => { if (i) { const o = ramp(t, s, .3), covered = i < 5 && t > SCREEN[i + 1] + .35; fade(el['s' + i], covered ? 0 : i === 5 ? o * back : o); } });
     const menu = (e, on, off, y) => { fade(e, t < off ? ramp(t, on, .22) : 0, y); };
     menu(el.m0, 1.95, 4.2, 10); menu(el.m2, 13.75, 16.1, -10); menu(el.m3, 16.5, 20.45, -12); 
-    const plugins = t >= 5.85, skills = t >= 8.35, inModal = t > 3.8 && t < 11.7;
-    see(el.pacc, inModal && !plugins); see(el.pplug, inModal && plugins); see(el.skills, inModal && skills);
-    el.nacc.classList.toggle('on', !plugins); el.nplug.classList.toggle('on', plugins);
+    const plugins = t >= 5.85, skills = t >= 8.35, inModal = t > 3.8 && t < 10.25;
+    see(el.pacc, inModal && !plugins); see(el.pplug, false); see(el.skills, false); see(el.pcap, inModal && plugins); el.tog.style.background = skills ? 'var(--chrome)' : ''; el.knob.style.transform = skills ? 'translateX(20px)' : ''; el.knob.style.background = skills ? 'var(--deep)' : 'var(--ink)';
+    el.nacc.classList.toggle('on', !plugins); el.ncap.classList.toggle('on', plugins);
     el.tall.classList.toggle('on', !skills); el.tsk.classList.toggle('on', skills);
     el.drop.classList.toggle('hot', t > 19 && t < 20.45);
     fade(el.toast, t > 23.7 ? ramp(t, 23.9, .4) * back : 0, -26);

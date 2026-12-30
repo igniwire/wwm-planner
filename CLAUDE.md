@@ -235,8 +235,9 @@ Patterns and why:
    (later, owner 2026-12-09). Decided: `SKILL.md` runs the optimizer bundled by
    `tools/build_skill.py` (2026-11-30); repository topics added by the owner (2026-12-09);
    donations through GitHub Sponsors and probably Cafecito, being set up (2026-12-09): until Sponsors
-   approves the profile there is no `.github/FUNDING.yml` and the page's Support section is
-   `hidden`; the project page is in `site/`, from the designer's package (2026-12-09).
+   approves the profile there is no `.github/FUNDING.yml` and the page's donation request is
+   `hidden` (its Support section shows the free ways to help); the project page is in `site/`, from
+   the designer's package (2026-12-09, redesigned 2026-12-30).
 7. Generic weapons and godstats (found 2026-12-07 in claude.ai: a Sword + Spear build could not be
    loaded; there is no Sword slot, no `Sword %` line, and the owner already uses the 8 profiles).
    Weapons and godstats were listed by hand in the code, the template (`Dropdown options`, Guides

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>wwm-planner · Planifica tus builds de Where Winds Meet con Claude</title>
-<meta name="description" content="Deja de contar líneas. Planifica todas tus builds de Where Winds Meet con un solo inventario y Claude. Gratis y de código abierto.">
+<title>wwm-planner · Haz que tus builds de Where Winds Meet encajen</title>
+<meta name="description" content="Muchas builds, un inventario. Carga tus piezas con fotos, un video o tu voz y planifica tus retuneos con Claude. Gratis y de código abierto.">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
@@ -12,8 +12,8 @@
 <link rel="alternate" hreflang="es" href="https://igniwire.github.io/wwm-planner/es/">
 <link rel="alternate" hreflang="x-default" href="https://igniwire.github.io/wwm-planner/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="wwm-planner · Planifica tus builds de Where Winds Meet con Claude">
-<meta property="og:description" content="Deja de contar líneas. Planifica todas tus builds de Where Winds Meet con un solo inventario y Claude. Gratis y de código abierto.">
+<meta property="og:title" content="wwm-planner · Haz que tus builds de Where Winds Meet encajen">
+<meta property="og:description" content="Muchas builds, un inventario. Carga tus piezas con fotos, un video o tu voz y planifica tus retuneos con Claude. Gratis y de código abierto.">
 <meta property="og:url" content="https://igniwire.github.io/wwm-planner/es/">
 <meta property="og:image" content="https://igniwire.github.io/wwm-planner/assets/og-es.png">
 <meta property="og:image:width" content="1200">
@@ -21,163 +21,273 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#23262B">
 <script>document.documentElement.classList.add("js")</script>
-<style>
-@font-face{font-family:'Oxanium';font-style:normal;font-weight:600;font-display:swap;src:url(../assets/fonts/oxanium-600-latin.woff2) format('woff2')}
-@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400 600;font-display:swap;src:url(../assets/fonts/ibm-plex-sans-latin.woff2) format('woff2')}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/jetbrains-mono-400-latin.woff2) format('woff2')}
-body{margin:0;background:#23262B}
-a{color:#EEF1F4}a:hover{color:#C6FF00}
-.col{max-width:720px;margin:0 auto;padding:0 32px;box-sizing:border-box}
-.lbl{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.04em;color:#A3AAB4;margin:0}
-.h2{font-family:'Oxanium',sans-serif;font-weight:600;font-size:28px;line-height:34px;color:#EEF1F4;margin:10px 0 0}
-.sec{border-top:1px solid #5A606A;padding:72px 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:4px;font-family:'IBM Plex Sans',sans-serif;font-weight:500;font-size:16px;text-decoration:none;box-sizing:border-box}
-.mono{font-family:'JetBrains Mono',monospace}
-@media (max-width:600px){.col{padding:0 20px}.h1{font-size:34px !important;line-height:40px !important}.sec{padding:56px 0}}
-.logo{height:40px;width:auto}
-@media (max-width:600px){ .logo{height:30px} }
-html:not(.js) .anim{display:none}
-</style>
+<link rel="stylesheet" href="../assets/wwm-page.css">
 </head>
 <body>
-<div style="background:#23262B;color:#EEF1F4;font-family:'IBM Plex Sans',sans-serif;font-size:16px;line-height:26px;min-width:320px">
-
-<header class="col" style="display:flex;align-items:center;justify-content:space-between;min-height:80px">
-<a href="#" aria-label="igniwire" style="display:flex;align-items:center;gap:10px;text-decoration:none">
-<svg viewBox="36 36 639 130" class="logo" role="img" aria-label="igniwire" style="display:block"><g transform="translate(31 19)"><rect x="12" y="24" width="36" height="92" rx="4" fill="none" stroke="#EEF1F4" stroke-width="5"/> <path d="M20 34H40V42H34V98H40V106H20V98H26V42H20Z" fill="#D3D8DF"/> <path d="M80 36V104L88 112H116L124 104V66L132 58V50M102 62V112" fill="none" stroke="#5A606A" stroke-width="6" stroke-linejoin="miter"/> <circle cx="80" cy="30" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="102" cy="56" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="132" cy="44" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="63.5" cy="70" r="6" fill="#C6FF00"/></g><g transform="translate(205 138) scale(0.1240506329113924)"><g transform="scale(1 -1)"><path d="M74.96746826171875 0V525.0325317382812H191.96563720703125V0Z M331.24627685546875 157.75372314453125V367.27880859375Q331.24627685546875 525.0325317382812 489 525.0325317382812H776.7537231445312V-42.24627685546875Q776.7537231445312 -200 619 -200H427.524169921875L374.7379150390625 -160.70538330078125V-98.03436279296875H613.9674682617188Q659.7555541992188 -98.03436279296875 659.7555541992188 -52.24627685546875V0H489Q331.24627685546875 0 331.24627685546875 157.75372314453125Z M448.24444580078125 147.75372314453125Q448.24444580078125 101.96563720703125 494.03253173828125 101.96563720703125H659.7555541992188V423.06689453125H494.03253173828125Q448.24444580078125 423.06689453125 448.24444580078125 377.27880859375Z M923.9674682617188 0V525.0325317382812H1211.72119140625Q1369.0650634765625 525.0325317382812 1369.0650634765625 367.27880859375V0H1252.06689453125V377.27880859375Q1252.06689453125 423.06689453125 1206.27880859375 423.06689453125H1040.9656372070312V0Z M1514.9674682617188 0V525.0325317382812H1631.9656372070312V0Z M1729.639404296875 506.77044677734375 1742.5408935546875 525.0325317382812H1840.5065307617188L1930.04833984375 101.96563720703125H1939.7862548828125L2047.0167236328125 525.0325317382812H2177.736083984375L2284.966552734375 101.96563720703125H2295.1143188476562L2384.6561279296875 525.0325317382812H2482.2119140625L2495.1134033203125 506.77044677734375L2383.5883178710938 0H2205.39404296875L2112.3764038085938 386.5594482421875L2019.3587646484375 0H1841.5743408203125Z M2592.9674682617188 0V525.0325317382812H2709.9656372070312V0Z M2855.9674682617188 0V460Q2892.3280639648438 525.0325317382812 2993.72119140625 525.0325317382812H3098.7537231445312L3151.5399780273438 485.7379150390625V423.06689453125H3021.1793823242188Q2986.5232543945312 423.06689453125 2972.9656372070312 405.50927734375V0Z M3244.9674682617188 157.75372314453125V367.27880859375Q3244.9674682617188 525.0325317382812 3402.72119140625 525.0325317382812H3532.72119140625Q3690.0650634765625 525.0325317382812 3690.0650634765625 367.27880859375V218.9349365234375H3361.9656372070312V147.75372314453125Q3361.9656372070312 101.96563720703125 3407.7537231445312 101.96563720703125H3670.0650634765625V39.29461669921875L3617.27880859375 0H3402.72119140625Q3244.9674682617188 0 3244.9674682617188 157.75372314453125Z M3361.9656372070312 309.687744140625H3573.06689453125V377.27880859375Q3573.06689453125 423.06689453125 3527.27880859375 423.06689453125H3407.7537231445312Q3361.9656372070312 423.06689453125 3361.9656372070312 377.27880859375Z" fill="#EEF1F4"/><path d="M71.7379150390625 615.639404296875V735.3922119140625H195.1951904296875V615.639404296875Z M1511.7379150390625 615.639404296875V735.3922119140625H1635.1951904296875V615.639404296875Z M2589.7379150390625 615.639404296875V735.3922119140625H2713.1951904296875V615.639404296875Z" fill="#C6FF00"/></g></g></svg>
-</a>
-<nav aria-label="Idioma" style="display:flex;gap:4px"><a href="../" hreflang="en" lang="en" class="mono" style="min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:#A3AAB4;font-size:13px;text-decoration:none">EN</a><a href="./" aria-current="page" class="mono" style="min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:#EEF1F4;font-size:13px;text-underline-offset:6px">ES</a></nav>
+<header class="col">
+<a href="#" aria-label="igniwire"><svg viewBox="36 36 639 130" class="logo" role="img" aria-label="igniwire"><g id="logo"><g transform="translate(31 19)"><rect x="12" y="24" width="36" height="92" rx="4" fill="none" stroke="#EEF1F4" stroke-width="5"/> <path d="M20 34H40V42H34V98H40V106H20V98H26V42H20Z" fill="#D3D8DF"/> <path d="M80 36V104L88 112H116L124 104V66L132 58V50M102 62V112" fill="none" stroke="#5A606A" stroke-width="6" stroke-linejoin="miter"/> <circle cx="80" cy="30" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="102" cy="56" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="132" cy="44" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="63.5" cy="70" r="6" fill="#C6FF00"/></g><g transform="translate(205 138) scale(0.1240506329113924)"><g transform="scale(1 -1)"><path d="M74.96746826171875 0V525.0325317382812H191.96563720703125V0Z M331.24627685546875 157.75372314453125V367.27880859375Q331.24627685546875 525.0325317382812 489 525.0325317382812H776.7537231445312V-42.24627685546875Q776.7537231445312 -200 619 -200H427.524169921875L374.7379150390625 -160.70538330078125V-98.03436279296875H613.9674682617188Q659.7555541992188 -98.03436279296875 659.7555541992188 -52.24627685546875V0H489Q331.24627685546875 0 331.24627685546875 157.75372314453125Z M448.24444580078125 147.75372314453125Q448.24444580078125 101.96563720703125 494.03253173828125 101.96563720703125H659.7555541992188V423.06689453125H494.03253173828125Q448.24444580078125 423.06689453125 448.24444580078125 377.27880859375Z M923.9674682617188 0V525.0325317382812H1211.72119140625Q1369.0650634765625 525.0325317382812 1369.0650634765625 367.27880859375V0H1252.06689453125V377.27880859375Q1252.06689453125 423.06689453125 1206.27880859375 423.06689453125H1040.9656372070312V0Z M1514.9674682617188 0V525.0325317382812H1631.9656372070312V0Z M1729.639404296875 506.77044677734375 1742.5408935546875 525.0325317382812H1840.5065307617188L1930.04833984375 101.96563720703125H1939.7862548828125L2047.0167236328125 525.0325317382812H2177.736083984375L2284.966552734375 101.96563720703125H2295.1143188476562L2384.6561279296875 525.0325317382812H2482.2119140625L2495.1134033203125 506.77044677734375L2383.5883178710938 0H2205.39404296875L2112.3764038085938 386.5594482421875L2019.3587646484375 0H1841.5743408203125Z M2592.9674682617188 0V525.0325317382812H2709.9656372070312V0Z M2855.9674682617188 0V460Q2892.3280639648438 525.0325317382812 2993.72119140625 525.0325317382812H3098.7537231445312L3151.5399780273438 485.7379150390625V423.06689453125H3021.1793823242188Q2986.5232543945312 423.06689453125 2972.9656372070312 405.50927734375V0Z M3244.9674682617188 157.75372314453125V367.27880859375Q3244.9674682617188 525.0325317382812 3402.72119140625 525.0325317382812H3532.72119140625Q3690.0650634765625 525.0325317382812 3690.0650634765625 367.27880859375V218.9349365234375H3361.9656372070312V147.75372314453125Q3361.9656372070312 101.96563720703125 3407.7537231445312 101.96563720703125H3670.0650634765625V39.29461669921875L3617.27880859375 0H3402.72119140625Q3244.9674682617188 0 3244.9674682617188 157.75372314453125Z M3361.9656372070312 309.687744140625H3573.06689453125V377.27880859375Q3573.06689453125 423.06689453125 3527.27880859375 423.06689453125H3407.7537231445312Q3361.9656372070312 423.06689453125 3361.9656372070312 377.27880859375Z" fill="#EEF1F4"/><path d="M71.7379150390625 615.639404296875V735.3922119140625H195.1951904296875V615.639404296875Z M1511.7379150390625 615.639404296875V735.3922119140625H1635.1951904296875V615.639404296875Z M2589.7379150390625 615.639404296875V735.3922119140625H2713.1951904296875V615.639404296875Z" fill="#C6FF00"/></g></g></g></svg></a>
+<nav aria-label="Menú">
+<a href="#ejemplo" class="opt">Ejemplo</a>
+<a href="#instalar">Instalar</a>
+<a href="#apoyar" class="opt">Apoyar</a>
+<a href="../" class="lang" hreflang="en" lang="en">EN</a>
+<a href="./" class="lang" aria-current="page">ES</a>
+</nav>
 </header>
 
 <main>
-<section class="col" style="padding-top:64px;padding-bottom:80px">
+<section class="col hero">
+<div>
 <p class="lbl">WWM-PLANNER · PARA WHERE WINDS MEET</p>
-<h1 class="h1" style="font-family:'Oxanium',sans-serif;font-weight:600;font-size:46px;line-height:52px;margin:16px 0 20px"><span style="display:block">Deja de contar líneas.</span><span style="display:block;color:#A3AAB4;text-wrap:balance">Planifica todas tus builds con un solo inventario.</span></h1>
-<p style="font-size:18px;line-height:30px;color:#A3AAB4;margin:0 0 36px">Qué retunear, con qué biblioteca y qué pieza buscar. Claude hace las cuentas; tú decides.</p>
-<div style="display:flex;flex-wrap:wrap;gap:12px">
-<a href="https://github.com/igniwire/wwm-planner/releases/latest/download/wwm-planner.zip" class="btn" style="background:#C6FF00;color:#16181C">Descargar wwm-planner.zip</a>
-<a href="https://github.com/igniwire/wwm-planner" class="btn" style="color:#EEF1F4;border:1.5px solid #5A606A">Ver en GitHub</a>
+<h1><span>Muchas builds.</span> <span>Un inventario.</span> <span>Haz que encajen.</span></h1>
+<p class="big">Habla con Claude y descubre dónde va cada pieza, qué línea retunear y con qué biblioteca. Tú decides.</p>
+<a href="#instalar" class="btn main">Instalar gratis</a>
+<p class="note">Gratis y de código abierto. Funciona con el plan gratis de Claude, dentro de sus límites de uso. Se instala desde la web o el escritorio.</p>
 </div>
+<figure>
+<svg class="art" id="chest" viewBox="0 62 560 364" role="img" aria-label="Un espadachín con una bolsa repleta de equipo abre un cofre y salta de la sorpresa: del cofre sale una pieza brillante">
+<g class="opened"><path class="rays" d="M298 280L262 260M494 280L530 260M308 240L282 212M484 240L510 212" stroke="#7C838E" stroke-width="3"/></g>
+<path d="M0 412H560" stroke="#D3D8DF" stroke-width="3"/>
+<g class="jump"><g transform="translate(150 408) scale(1.26)" stroke="#EEF1F4" stroke-width="2.800"><g transform="translate(-72 -104) rotate(-28) scale(2.2) translate(-12 -12)"><path d="M12 3c5 0 9 4 9 9H3c0-5 4-9 9-9zM12 3v16a2 2 0 004 0M12 3c-3 3-3 6-3 9M12 3c3 3 3 6 3 9" fill="#16181C" stroke="#D3D8DF" stroke-width="1.2"/></g><g transform="translate(-42 -112) rotate(14) scale(2) translate(-12 -12)"><path d="M12 20L3 10a13 13 0 0118 0zM12 20L8 7.5M12 20l4-12.5M12 20V6.500" fill="#2c3036" stroke="#D3D8DF" stroke-width="1.2"/></g><g transform="translate(-92 -78) rotate(-30) scale(1.9) translate(-12 -12)"><path d="M5 20v-8a7 7 0 0114 0v8l-4-2v-5H9v5zM12 5V2" fill="#16181C" stroke="#D3D8DF" stroke-width="1.2"/></g><path d="M-20 -80C-60 -96 -104 -76 -98 -28C-94 4 -44 4 -22 -4z" fill="#2c3036"/><path d="M-78 -52l12 12m0-12l-12 12" stroke="#7C838E"/>
+
+<path d="M-22 -18V-2H-34V4H-8V-18zM22 -18V-2H34V4H8V-18z" fill="#16181C"/>
+<path d="M-20 -88L-28 -52L-38 -14H38L28 -52L20 -88z" fill="#2c3036"/><path d="M-12 -86L8 -56M12 -86L0 -68M0 -44V-14" stroke="#D3D8DF" stroke-width="2.200"/><path d="M-28 -56H28V-45H-28z" fill="#16181C"/>
+<path d="M-23 -130V-112C-23 -96 -12 -88 0 -88C12 -88 23 -96 23 -112V-130z" fill="#2c3036"/><g class="calm"><path d="M-13 -112H-5M13 -112H5M-5 -99H6" stroke-width="3"/></g><g class="wow"><circle cx="-9" cy="-113" r="6.500" fill="#EEF1F4"/><circle cx="9" cy="-113" r="6.500" fill="#EEF1F4"/><circle cx="-7" cy="-113" r="2" fill="#16181C" stroke="none"/><circle cx="11" cy="-113" r="2" fill="#16181C" stroke="none"/><ellipse cx="1" cy="-97" rx="5" ry="6.500" fill="#16181C"/></g><path d="M-18 -90C-8 -80 8 -80 18 -90L20 -80C8 -72 -8 -72 -20 -80z" fill="#5A606A"/>
+<path d="M-24 -122C-26 -148 26 -148 24 -122C10 -130 -10 -130 -24 -122z" fill="#16181C"/><circle cx="0" cy="-149" r="8" fill="#16181C"/><g class="hat"><path d="M-52 -122C-30 -134 -10 -156 0 -166C10 -156 30 -134 52 -122C24 -114 -24 -114 -52 -122z" fill="#16181C"/><path d="M0 -164L-20 -120M0 -164L20 -120" stroke="#7C838E" stroke-width="1.800"/></g><g class="calm"><path d="M20 -80L58 -70M-20 -80L-40 -60L-30 -48" stroke-width="10"/><path d="M20 -80L58 -70M-20 -80L-40 -60L-30 -48" stroke="#2c3036" stroke-width="4.500"/><circle cx="62" cy="-69" r="7" fill="#2c3036"/></g><g class="wow"><path d="M-20 -80L-48 -90L-56 -120M20 -80L48 -90L56 -120" stroke-width="10"/><path d="M-20 -80L-48 -90L-56 -120M20 -80L48 -90L56 -120" stroke="#2c3036" stroke-width="4.500"/><circle cx="-57" cy="-125" r="7" fill="#2c3036"/><circle cx="57" cy="-125" r="7" fill="#2c3036"/></g></g></g>
+<g class="opened"><path d="M302 306L322 236C326 224 334 220 344 220H448C458 220 466 224 470 236L490 306z" fill="#16181C" stroke="#EEF1F4" stroke-width="4"/><path d="M340 222L326 304M452 222L466 304" stroke="#5A606A" stroke-width="3"/></g>
+<g class="opened burst"><g transform="translate(352 284) rotate(-12) scale(2.8) translate(-12 -12)"><path d="M8 3L3 6v5l3 1v9h12v-9l3-1V6l-5-3a4 4 0 01-8 0zM6 12.500h12M6 16.700h12M12 7.500v13.500" fill="#2c3036" stroke="#D3D8DF" stroke-width="1.1"/></g><g transform="translate(396 288) rotate(0) scale(2.7) translate(-12 -12)"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 9a3 3 0 100 6 3 3 0 000-6z" fill="#16181C" stroke="#7C838E" stroke-width="1.1"/></g><g transform="translate(440 284) rotate(14) scale(2.7) translate(-12 -12)"><path d="M4 4h6v11l-1 5H4zM14 4h6v16h-5l-1-5zM4 9h6M14 9h6" fill="#2c3036" stroke="#D3D8DF" stroke-width="1.1"/></g></g>
+<g class="opened prize"><g transform="translate(396 150) rotate(8) scale(4.4) translate(-12 -12)"><path d="M8 3h8l2 7-2 11H8L6 10zM6.500 9h11M7.500 15h9" fill="#C6FF00" stroke="#C6FF00" stroke-width="1"/></g><text x="396" y="168" text-anchor="middle" font-family="Oxanium,sans-serif" font-weight="600" font-size="52" fill="#16181C" transform="rotate(8 396 150)">?</text><path d="M330 128v16M322 136h16M462 158v14M455 165h14M448 92v12M442 98h12" stroke="#EEF1F4" stroke-width="2.500"/></g>
+<g class="shut"><path d="M302 306V282C302 256 320 242 344 242H448C472 242 490 256 490 282V306z" fill="#16181C" stroke="#EEF1F4" stroke-width="4"/><path d="M334 244V306M458 244V306" stroke="#5A606A" stroke-width="3"/></g>
+<g class="box"><path d="M302 306H490V410H302z" fill="#16181C" stroke="#EEF1F4" stroke-width="4"/><path d="M334 308V408M458 308V408M304 384H488" stroke="#5A606A" stroke-width="3"/><path d="M294 306H498" stroke="#EEF1F4" stroke-width="7"/><path d="M380 300H412V334L396 346L380 334z" fill="#2c3036" stroke="#EEF1F4" stroke-width="3"/><path d="M396 316v12" stroke="#EEF1F4" stroke-width="4"/></g></svg>
+<script>document.getElementById('chest').classList.add('go')</script>
+<div class="replay"><button type="button" class="txt" data-replay="chest">Repetir la escena</button></div>
+</figure>
 </section>
 
-<section id="que-hace" class="col"><div class="sec">
-<p class="lbl">J2 · QUÉ HACE</p>
-<h2 class="h2">El trabajo de cuentas, resuelto.</h2>
-<p style="color:#A3AAB4;margin:12px 0 32px">Claude sigue un método fijo y la hoja lleva el registro. La decisión siempre es tuya.</p>
-<dl style="margin:0;display:flex;flex-direction:column;gap:20px">
-
-<div><dt style="font-weight:500;color:#EEF1F4">Sácale una foto con el celular</dt><dd style="margin:2px 0 0;color:#A3AAB4">Manda una captura, o simplemente saca una foto de la pantalla con tu celular, aunque juegues en PC o tablet. Claude lee las líneas de la pieza, las compara con todo tu inventario y te dice dónde va.</dd></div>
-
-<div><dt style="font-weight:500;color:#EEF1F4">Cuenta las líneas</dt><dd style="margin:2px 0 0;color:#A3AAB4">Compara las 40 líneas de cada build con su guía y te dice a cuántos cambios está.</dd></div>
-
-<div><dt style="font-weight:500;color:#EEF1F4">Builds que comparten piezas</dt><dd style="margin:2px 0 0;color:#A3AAB4">Para cada retuneo muestra qué otras builds mejoran o empeoran, según tu prioridad.</dd></div>
-
-<div><dt style="font-weight:500;color:#EEF1F4">Planea retuneos</dt><dd style="margin:2px 0 0;color:#A3AAB4">Qué línea cambiar, qué biblioteca usar, qué puede salir y con qué probabilidad.</dd></div>
-
-<div><dt style="font-weight:500;color:#EEF1F4">Optimizador incluido</dt><dd style="margin:2px 0 0;color:#A3AAB4">Prueba todas las combinaciones del inventario y muestra hasta 5 opciones por build.</dd></div>
-
-</dl>
-<p style="margin:28px 0 0;color:#A3AAB4">También lleva tus pasos pendientes y el historial, y adapta la hoja cuando salen armas nuevas.</p>
-</div></section>
-
-<section id="como-se-usa" class="col"><div class="sec">
-<p class="lbl">J3 · CÓMO SE USA</p>
-<h2 class="h2">Conversas con Claude. La hoja se actualiza sola.</h2>
-<p style="margin:28px 0 0;padding-left:16px;border-left:2px solid #EEF1F4;color:#EEF1F4">Los retuneos y relays no se pueden deshacer. <span style="color:#A3AAB4">La herramienta explica las opciones; la vista previa del juego siempre manda.</span></p>
-<ol style="list-style:none;margin:32px 0 48px;padding:0;display:flex;flex-direction:column;gap:20px">
-
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">01</span><div><p style="margin:0;font-weight:500">Trae tus datos</p><p style="margin:2px 0 0;color:#A3AAB4">Tu hoja, una lista, un video de tu inventario, o capturas y fotos de cada pieza.</p></div></li>
-
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">02</span><div><p style="margin:0;font-weight:500">Revisa la hoja contra el juego</p><p style="margin:2px 0 0;color:#A3AAB4">Confirma que cada pieza, build y guía está bien.</p></div></li>
-
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">03</span><div><p style="margin:0;font-weight:500">Pide lo que necesites</p><p style="margin:2px 0 0;color:#A3AAB4">Con tus palabras: «Verifica todo» o «¿Qué paso sigue?».</p></div></li>
-
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">04</span><div><p style="margin:0;font-weight:500">Sigue los pasos</p><p style="margin:2px 0 0;color:#A3AAB4">Cuéntale a Claude cómo salió cada retuneo y él actualiza la hoja.</p></div></li>
-
-</ol>
-<div class="anim" style="margin:0 0 48px"><p style="margin:0 0 16px;font-weight:500">¿Muchas piezas? Graba un video</p>
-<wwm-inventory></wwm-inventory></div>
-<p class="lbl" style="margin-bottom:4px">COSAS QUE PUEDES DECIR</p>
-<p style="margin:0 0 8px;font-size:14px;color:#A3AAB4">Cualquier forma de decirlo funciona. Son solo ejemplos.</p>
+<section class="col" id="ejemplo" data-other="example"><div class="sec">
+<h2>Tus piezas no son perfectas. Igual pueden encajar.</h2>
+<p class="lead">Tú eliges qué piezas guardas. Claude te muestra dónde sirven y qué cambia en tus otras builds.</p>
+<div class="talk">
 <div>
-
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
-<span style="color:#A3AAB4">Ver cómo están los perfiles</span><span class="mono" style="font-size:14px;color:#EEF1F4">«Verifica todo»</span>
+<div class="chat">
+<div class="msg me"><small>Jugador</small><div class="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l2 7-2 11H8L6 10zM6.500 9h11M7.500 15h9"/></svg>foto del bracer</div><p>Me quedé con este bracer. ¿Dónde encaja?</p></div>
+<div class="msg"><small>Claude</small><p>Úsalo en tu build PvE, en lugar del que llevas: te deja más cerca de tu guía, de 3 cambios a 2. En la PvP, quédate con el que tienes.</p></div>
+<div class="msg me"><small>Jugador</small><p>¿Y si lo retuneo?</p></div>
+<div class="msg"><small>Claude</small><p>Cambia la línea 4 con la biblioteca Silkbind. Si sale Power, tu PvE queda a 1 cambio. Si no, sigue a 2.</p></div>
+<div class="msg me"><small>Jugador</small><p>Hagámoslo. La PvP déjala en espera.</p></div>
+<div class="msg"><small>Claude</small><p>Anotado. Antes de confirmar, mira la vista previa del juego. Cuéntame qué salió y actualizo la hoja.</p></div>
 </div>
-
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
-<span style="color:#A3AAB4">Saber qué hacer ahora</span><span class="mono" style="font-size:14px;color:#EEF1F4">«¿Qué paso sigue?»</span>
+<div class="under"><p class="note">Conversación de ejemplo, con datos inventados.</p><button type="button" class="txt" data-replay="advice">Repetir la charla</button></div>
+<p class="note">«Cambios» son las líneas que faltan para cumplir la guía que elegiste.</p>
 </div>
+<figure>
+<svg class="art" id="advice" viewBox="-36 18 520 388" role="img" aria-label="Un espadachín con una bolsa repleta le ofrece un bracer remendado al Contador, que compara varios, levanta el índice y le recomienda usar ese">
+<path d="M-36 392H484" stroke="#D3D8DF" stroke-width="3"/>
+<g transform="translate(122 388) scale(1.18)" stroke="#EEF1F4" stroke-width="2.800"><g transform="translate(-70 -112) rotate(-28) scale(2.2) translate(-12 -12)"><path d="M12 3c5 0 9 4 9 9H3c0-5 4-9 9-9zM12 3v16a2 2 0 004 0M12 3c-3 3-3 6-3 9M12 3c3 3 3 6 3 9" fill="#16181C" stroke="#D3D8DF" stroke-width="1.2"/></g><g transform="translate(-36 -120) rotate(20) scale(2) translate(-12 -12)"><path d="M12 20L3 10a13 13 0 0118 0zM12 20L8 7.5M12 20l4-12.5M12 20V6.500" fill="#2c3036" stroke="#D3D8DF" stroke-width="1.2"/></g><g transform="translate(-92 -84) rotate(-30) scale(1.9) translate(-12 -12)"><path d="M5 20v-8a7 7 0 0114 0v8l-4-2v-5H9v5zM12 5V2" fill="#16181C" stroke="#D3D8DF" stroke-width="1.2"/></g><path d="M-20 -88C-60 -104 -104 -84 -98 -36C-94 -8 -44 -8 -22 -24z" fill="#2c3036"/><path d="M-78 -62l12 12m0-12l-12 12" stroke="#7C838E"/>
 
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
-<span style="color:#A3AAB4">Antes de retunear</span><span class="mono" style="font-size:14px;color:#EEF1F4">«Voy a retunear [pieza]»</span>
+<path d="M-22 -18V-2H-34V4H-8V-18zM22 -18V-2H34V4H8V-18z" fill="#16181C"/>
+<path d="M-20 -88L-28 -52L-38 -14H38L28 -52L20 -88z" fill="#2c3036"/><path d="M-12 -86L8 -56M12 -86L0 -68M0 -44V-14" stroke="#D3D8DF" stroke-width="2.200"/><path d="M-28 -56H28V-45H-28z" fill="#16181C"/>
+<path d="M-23 -130V-112C-23 -96 -12 -88 0 -88C12 -88 23 -96 23 -112V-130z" fill="#2c3036"/><path d="M-13 -114L-5 -111M13 -114L5 -111M-5 -99H6" stroke-width="3"/><path d="M-18 -90C-8 -80 8 -80 18 -90L20 -80C8 -72 -8 -72 -20 -80z" fill="#5A606A"/>
+<g class=""><path d="M-52 -122C-30 -134 -10 -156 0 -166C10 -156 30 -134 52 -122C24 -114 -24 -114 -52 -122z" fill="#16181C"/><path d="M0 -164L-20 -120M0 -164L20 -120" stroke="#7C838E" stroke-width="1.800"/></g><path d="M18 -80L66 -84" stroke-width="10"/><path d="M18 -80L66 -84" stroke="#2c3036" stroke-width="4.500"/><circle cx="68" cy="-84" r="7" fill="#2c3036"/><path d="M-20 -80L-40 -60L-30 -48" stroke-width="9"/><path d="M-20 -80L-40 -60L-30 -48" stroke="#2c3036" stroke-width="4"/></g>
+<g class="offer"><g transform="translate(222 276) rotate(8) scale(3) translate(-12 -12)"><path d="M8 3h8l2 7-2 11H8L6 10zM6.500 9h11M7.500 15h9" fill="#C6FF00" stroke="#16181C" stroke-width="1.1"/></g><g fill="#EEF1F4" stroke="#16181C" stroke-width="2"><path d="M203 268l38 12l-3 10l-38 -12z"/><path d="M232 262l9 6l-22 30l-9 -6z"/></g></g>
+<path d="M270 392V306H444V392" fill="#16181C" stroke="#EEF1F4" stroke-width="3"/><g transform="translate(376 304) scale(0.98)" stroke="#EEF1F4" stroke-width="2.800">
+<path d="M-20 -40L-48 -24L-58 6H58L48 -24L20 -40z" fill="#2c3036"/><path d="M-14 -40L0 -14L14 -40M0 -14V6" stroke="#D3D8DF" stroke-width="2.200"/>
+<path d="M-26 -98V-64C-26 -44 -12 -34 0 -34C12 -34 26 -44 26 -64V-98z" fill="#2c3036"/>
+<path d="M-28 -92H-92M28 -92H92" stroke-width="5" stroke="#D3D8DF"/><circle cx="-96" cy="-92" r="5" fill="#16181C"/><circle cx="96" cy="-92" r="5" fill="#16181C"/>
+<path d="M-30 -86V-104C-30 -116 -22 -120 -16 -120V-134H16V-120C22 -120 30 -116 30 -104V-86z" fill="#16181C"/><path d="M-30 -98H30" stroke="#7C838E" stroke-width="2"/>
+<circle cx="-12" cy="-70" r="10" fill="#16181C"/><circle cx="12" cy="-70" r="10" fill="#16181C"/><path d="M-2 -70H2M-22 -72H-26M22 -72H26"/><g class="eyes"><circle cx="-13" cy="-69" r="2" fill="#EEF1F4"/><circle cx="11" cy="-69" r="2" fill="#EEF1F4"/></g>
+<path d="M-2 -54C-8 -58 -14 -54 -20 -50M2 -54C8 -58 14 -54 20 -50" stroke-width="2.600"/><path d="M-7 -46C-3 -41 4 -41 8 -47" stroke-width="2.400"/><path d="M-4 -34L0 -18L4 -34" fill="#D3D8DF" stroke-width="1.800"/></g><g class="idea" fill="#2c3036" stroke="#EEF1F4" stroke-width="2.600"><path d="M404 282L430 272L462 280L452 306H402z"/><path d="M428 262V204c0-9 14-9 14 0V262z"/><rect x="442" y="238" width="11" height="26" rx="5.500"/><rect x="452" y="240" width="11" height="26" rx="5.500"/><rect x="462" y="242" width="11" height="26" rx="5.500"/><path d="M428 256C436 252 440 256 446 256H473V268C473 280 466 286 456 286H442C433 286 428 280 428 270z"/><path d="M430 274C424 266 430 258 438 260L458 264C465 266 463 275 456 274L442 273"/></g><path d="M260 304H454" stroke="#EEF1F4" stroke-width="6"/><g transform="translate(276 300) scale(0.6)" class="mini"><path d="M0 0H96V-54H0z" fill="#16181C" stroke="#EEF1F4" stroke-width="3"/><path d="M14 -54V0" stroke="#5A606A" stroke-width="2"/><path class="b1" style="--i:0" d="M8 -46h12" stroke="#D3D8DF" stroke-width="7"/><path class="b2" style="--i:0" d="M8 -20h12M8 -8h12" stroke="#D3D8DF" stroke-width="7"/><path d="M31 -54V0" stroke="#5A606A" stroke-width="2"/><path class="b1" style="--i:1" d="M25 -46h12" stroke="#D3D8DF" stroke-width="7"/><path class="b2" style="--i:1" d="M25 -26h12M25 -8h12" stroke="#D3D8DF" stroke-width="7"/><path d="M48 -54V0" stroke="#5A606A" stroke-width="2"/><path class="b1" style="--i:2" d="M42 -46h12" stroke="#D3D8DF" stroke-width="7"/><path class="b2" style="--i:2" d="M42 -20h12M42 -8h12" stroke="#D3D8DF" stroke-width="7"/><path d="M65 -54V0" stroke="#5A606A" stroke-width="2"/><path class="b1" style="--i:3" d="M59 -46h12" stroke="#D3D8DF" stroke-width="7"/><path class="b2" style="--i:3" d="M59 -26h12M59 -8h12" stroke="#D3D8DF" stroke-width="7"/><path d="M82 -54V0" stroke="#5A606A" stroke-width="2"/><path class="b1" style="--i:4" d="M76 -46h12" stroke="#D3D8DF" stroke-width="7"/><path class="b2" style="--i:4" d="M76 -20h12M76 -8h12" stroke="#D3D8DF" stroke-width="7"/><path d="M0 -37H96" stroke="#EEF1F4" stroke-width="2.500"/></g>
+<g class="say2"><path d="M238 30H462V128H384L370 150V128H238z" fill="#EEF1F4"/>
+<g class="no"><g transform="translate(274 80) rotate(0) scale(2.5) translate(-12 -12)"><path d="M8 3h8l2 7-2 11H8L6 10zM6.500 9h11M7.500 15h9" fill="#D3D8DF" stroke="#7C838E" stroke-width="1.2"/></g><g transform="translate(326 80) rotate(0) scale(2.5) translate(-12 -12)"><path d="M8 3h8l2 7-2 11H8L6 10zM6.500 9h11M7.500 15h9" fill="#D3D8DF" stroke="#7C838E" stroke-width="1.2"/></g></g>
+<g class="pick"><g transform="translate(392 78) rotate(6) scale(3.5) translate(-12 -12)"><path d="M8 3h8l2 7-2 11H8L6 10zM6.500 9h11M7.500 15h9" fill="#C6FF00" stroke="#16181C" stroke-width="1.1"/></g><g fill="#EEF1F4" stroke="#16181C" stroke-width="2"><path d="M373 70l38 11l-3 10l-38 -11z"/><path d="M404 60l9 6l-22 32l-9 -6z"/></g></g>
+<g class="yes"><circle cx="432" cy="104" r="15" fill="#16181C"/><path d="M425 104l5 6l10 -12" stroke="#EEF1F4" stroke-width="3.500"/></g></g></svg>
+</figure>
 </div>
-
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
-<span style="color:#A3AAB4">Después de retunear</span><span class="mono" style="font-size:14px;color:#EEF1F4">«Retuneé [pieza]: salió [línea]»</span>
-</div>
-
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
-<span style="color:#A3AAB4">Cargar una pieza</span><span class="mono" style="font-size:14px;color:#EEF1F4">«Pieza nueva» + foto</span>
-</div>
-
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
-<span style="color:#A3AAB4">Cargar muchas piezas</span><span class="mono" style="font-size:14px;color:#EEF1F4">«Carga las piezas de este video» + video</span>
-</div>
-
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 0;border-bottom:1px solid #5A606A">
-<span style="color:#A3AAB4">Antes de un relay</span><span class="mono" style="font-size:14px;color:#EEF1F4">«Voy a relayear [pieza]»</span>
-</div>
-
-</div>
-<p style="margin:16px 0 0;font-size:14px;color:#A3AAB4">Funciona en Google Sheets, Excel (2010 o posterior) y LibreOffice.</p>
 </div></section>
 
-<section id="instalar" class="col"><div class="sec">
-<p class="lbl">J4 · CÓMO SE INSTALA</p>
-<h2 class="h2">Listo en un par de minutos.</h2>
-<p style="color:#A3AAB4;margin:12px 0 28px">Se instala en Claude (web o escritorio) subiendo un archivo .zip. No hay que programar nada.</p>
-<p style="color:#A3AAB4;margin:-16px 0 28px;font-size:15px">Necesitas: una cuenta de Claude con la ejecución de código activada. <a href="https://support.claude.com/es/articles/12512180-usar-habilidades-en-claude">Consulta qué planes incluyen skills →</a></p>
-<a href="https://github.com/igniwire/wwm-planner/releases/latest/download/wwm-planner.zip" class="btn" style="background:#C6FF00;color:#16181C">Descargar wwm-planner.zip</a>
-<ol style="list-style:none;margin:36px 0 0;padding:0;display:flex;flex-direction:column;gap:18px">
+<section class="col" id="que-hace" data-other="what-it-does"><div class="sec">
+<h2>Cada build nueva complica el inventario.</h2>
+<p class="lead">Y cuando todo encaja, llega un parche.</p>
+<div class="four">
+<div><h3>Todas tus builds a la vez.</h3><p>Antes de cada retuneo ves qué builds mejoran y cuáles empeoran.</p></div>
+<div><h3>Piezas que sirven mientras tanto.</h3><p>Prueba todo lo que guardaste y separa lo que tienes hoy de lo que podrías lograr.</p></div>
+<div><h3>Cuando llega otro parche.</h3><p>Trae la guía nueva y Claude rehace las cuentas con las piezas que ya tienes.</p></div>
+<div><h3>Lo discutes y tú decides.</h3><p>Recibes hasta 5 opciones por build. Pregunta por qué, descarta una o cambia tus prioridades.</p></div>
+</div>
+<p class="close">Cuenta líneas, no daño: puedes comprobar cada número mirando tus piezas.</p>
+</div></section>
 
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">1</span><div style="min-width:0"><p style="margin:0;font-weight:500">Descarga wwm-planner.zip</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">Desde GitHub Releases. No lo descomprimas.</p></div></li>
-
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">2</span><div style="min-width:0"><p style="margin:0;font-weight:500">Activa la ejecución de código</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">Configuración > Capacidades > «Ejecución de código y creación de archivos» (o «Crear y editar archivos»).</p></div></li>
-
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">3</span><div style="min-width:0"><p style="margin:0;font-weight:500">Sube la skill</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">Explorar > Plugins > Agregar > Subir plugin. Elige el zip tal cual.<span class="anim"> La animación de abajo llega al mismo lugar desde Configuración.</span></p></div></li>
-
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">4</span><div style="min-width:0"><p style="margin:0;font-weight:500">Comprueba que esté</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">«Wwm planner» aparece en Tus plugins.</p></div></li>
-
-<li style="display:flex;gap:20px"><span class="mono" style="flex:none;width:28px;font-size:14px;color:#A3AAB4">5</span><div style="min-width:0"><p style="margin:0;font-weight:500">Empieza</p><p class="mono" style="margin:2px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">En una conversación nueva: «Usa wwm-planner: verifica todo».</p></div></li>
-
+<section class="col" id="como-se-usa" data-other="how-it-works"><div class="sec">
+<h2>Muéstrale tus piezas a Claude como te quede cómodo.</h2>
+<p class="lead">No tienes que completar la hoja a mano. Claude anota las piezas y tú las revisas contra el juego.</p>
+<div class="three">
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM7 5v14M17 5v14M3 12h4M17 12h4"/></svg><h3>Un video, para muchas piezas.</h3><p>Graba tu inventario y espera unos dos segundos en cada una.</p></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v20H7zM11 19h2"/></svg><h3>Una foto, para una pieza.</h3><p>Sirve una captura o una foto de la pantalla con el celular.</p></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg><h3>Tu voz, sin escribir.</h3><p>Dicta el nombre de la pieza y sus cinco líneas.</p></div>
+</div>
+<h3 class="an">Cómo grabar el video</h3>
+<wwm-inventory>
+<!-- Shown only when the animation does not load; the same steps as assets/wwm-inventory.js -->
+<ol class="loop tall">
+  <li>Abre tu inventario y empieza a <b>grabar la pantalla</b></li>
+  <li>Haz clic en una pieza y espera <b>dos segundos</b></li>
+  <li>Repite con <b>todas tus piezas</b>, slot por slot</li>
+  <li><b>Arrastra el video</b> a una conversación con Claude</li>
+  <li>Claude lee cada pausa y, <b>con tu sí</b>, anota las piezas en tu hoja</li>
+  <li><b>Revisa la hoja</b> contra el juego</li>
+  <li>Claude <b>propone mejoras</b> y tú decides</li>
 </ol>
-<p style="margin:32px 0 0;color:#A3AAB4"><span style="color:#EEF1F4;font-weight:500">¿Ya la tenías instalada?</span> Claude no reemplaza la versión anterior: quedan las dos. Elimina la anterior en Tus plugins antes de subir la nueva. Tu hoja no se pierde.</p>
-<div class="anim" style="margin-top:40px"><p style="margin:0 0 16px;font-weight:500">Cómo subirla, paso a paso</p>
-<wwm-install></wwm-install></div>
-<p style="margin:32px 0 0;font-size:13px;line-height:21px;color:#A3AAB4">En los planes Team y Enterprise, un administrador tiene que habilitar las skills y la ejecución de código. Los nombres de los menús de Claude pueden cambiar.</p>
+</wwm-inventory>
+<p class="soft after">¿El archivo pesa mucho? Graba un video por slot.</p>
 </div></section>
 
-<section id="apoyar" class="col" hidden><div class="sec">
-<p class="lbl">J5 · APOYAR</p>
-<p style="margin:12px 0 24px;color:#A3AAB4">wwm-planner es gratis y de código abierto. Si te ahorró horas de cuentas, puedes patrocinarlo en GitHub.</p>
-<a href="https://github.com/sponsors/igniwire" class="btn" style="color:#EEF1F4;border:1.5px solid #EEF1F4">Patrocinar en GitHub</a>
-</div></section>
-
-</main>
-<footer class="col"><div style="border-top:1px solid #5A606A;padding:32px 0 48px;font-size:13px;line-height:21px;color:#A3AAB4">
-<div style="margin-bottom:20px"><svg viewBox="36 36 639 130" height="28" width="138" role="img" aria-label="igniwire" style="display:block"><g transform="translate(31 19)"><rect x="12" y="24" width="36" height="92" rx="4" fill="none" stroke="#EEF1F4" stroke-width="5"/> <path d="M20 34H40V42H34V98H40V106H20V98H26V42H20Z" fill="#D3D8DF"/> <path d="M80 36V104L88 112H116L124 104V66L132 58V50M102 62V112" fill="none" stroke="#5A606A" stroke-width="6" stroke-linejoin="miter"/> <circle cx="80" cy="30" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="102" cy="56" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="132" cy="44" r="5.5" fill="none" stroke="#D3D8DF" stroke-width="3.5"/> <circle cx="63.5" cy="70" r="6" fill="#C6FF00"/></g><g transform="translate(205 138) scale(0.1240506329113924)"><g transform="scale(1 -1)"><path d="M74.96746826171875 0V525.0325317382812H191.96563720703125V0Z M331.24627685546875 157.75372314453125V367.27880859375Q331.24627685546875 525.0325317382812 489 525.0325317382812H776.7537231445312V-42.24627685546875Q776.7537231445312 -200 619 -200H427.524169921875L374.7379150390625 -160.70538330078125V-98.03436279296875H613.9674682617188Q659.7555541992188 -98.03436279296875 659.7555541992188 -52.24627685546875V0H489Q331.24627685546875 0 331.24627685546875 157.75372314453125Z M448.24444580078125 147.75372314453125Q448.24444580078125 101.96563720703125 494.03253173828125 101.96563720703125H659.7555541992188V423.06689453125H494.03253173828125Q448.24444580078125 423.06689453125 448.24444580078125 377.27880859375Z M923.9674682617188 0V525.0325317382812H1211.72119140625Q1369.0650634765625 525.0325317382812 1369.0650634765625 367.27880859375V0H1252.06689453125V377.27880859375Q1252.06689453125 423.06689453125 1206.27880859375 423.06689453125H1040.9656372070312V0Z M1514.9674682617188 0V525.0325317382812H1631.9656372070312V0Z M1729.639404296875 506.77044677734375 1742.5408935546875 525.0325317382812H1840.5065307617188L1930.04833984375 101.96563720703125H1939.7862548828125L2047.0167236328125 525.0325317382812H2177.736083984375L2284.966552734375 101.96563720703125H2295.1143188476562L2384.6561279296875 525.0325317382812H2482.2119140625L2495.1134033203125 506.77044677734375L2383.5883178710938 0H2205.39404296875L2112.3764038085938 386.5594482421875L2019.3587646484375 0H1841.5743408203125Z M2592.9674682617188 0V525.0325317382812H2709.9656372070312V0Z M2855.9674682617188 0V460Q2892.3280639648438 525.0325317382812 2993.72119140625 525.0325317382812H3098.7537231445312L3151.5399780273438 485.7379150390625V423.06689453125H3021.1793823242188Q2986.5232543945312 423.06689453125 2972.9656372070312 405.50927734375V0Z M3244.9674682617188 157.75372314453125V367.27880859375Q3244.9674682617188 525.0325317382812 3402.72119140625 525.0325317382812H3532.72119140625Q3690.0650634765625 525.0325317382812 3690.0650634765625 367.27880859375V218.9349365234375H3361.9656372070312V147.75372314453125Q3361.9656372070312 101.96563720703125 3407.7537231445312 101.96563720703125H3670.0650634765625V39.29461669921875L3617.27880859375 0H3402.72119140625Q3244.9674682617188 0 3244.9674682617188 157.75372314453125Z M3361.9656372070312 309.687744140625H3573.06689453125V377.27880859375Q3573.06689453125 423.06689453125 3527.27880859375 423.06689453125H3407.7537231445312Q3361.9656372070312 423.06689453125 3361.9656372070312 377.27880859375Z" fill="#EEF1F4"/><path d="M71.7379150390625 615.639404296875V735.3922119140625H195.1951904296875V615.639404296875Z M1511.7379150390625 615.639404296875V735.3922119140625H1635.1951904296875V615.639404296875Z M2589.7379150390625 615.639404296875V735.3922119140625H2713.1951904296875V615.639404296875Z" fill="#C6FF00"/></g></g></svg></div>
-<p style="margin:0">MIT © 2026 igniwire · <a href="https://github.com/igniwire/wwm-planner">github.com/igniwire/wwm-planner</a></p>
-<p style="margin:12px 0 0">Proyecto hecho por fans, sin relación con los desarrolladores ni con los editores de Where Winds Meet. Los nombres del juego y sus elementos pertenecen a sus dueños.</p>
-<p style="margin:8px 0 0">Se ofrece tal como está, sin garantías. Cada jugador decide qué hacer en su cuenta.</p>
-</div></footer>
+<section class="col"><div class="sec">
+<h2>Háblalo con el Contador.</h2>
+<p class="lead">El Contador es wwm-planner dentro de Claude. Pregúntale con tus palabras; estas frases son un comienzo.</p>
+<ul class="say">
+  <li><span>Ver todas tus builds</span><q>Verifica todo</q><button type="button" class="btn copy" data-copy="Verifica todo" data-done="Copiada" aria-label="Copiar: Verifica todo">Copiar</button></li>
+  <li><span>Saber qué hacer ahora</span><q>¿Qué paso sigue?</q><button type="button" class="btn copy" data-copy="¿Qué paso sigue?" data-done="Copiada" aria-label="Copiar: ¿Qué paso sigue?">Copiar</button></li>
+  <li><span>Antes de retunear</span><q>Voy a retunear [pieza]</q><button type="button" class="btn copy" data-copy="Voy a retunear [pieza]" data-done="Copiada" aria-label="Copiar: Voy a retunear [pieza]">Copiar</button></li>
+  <li><span>Después de retunear</span><q>Retuneé [pieza]: salió [línea]</q><button type="button" class="btn copy" data-copy="Retuneé [pieza]: salió [línea]" data-done="Copiada" aria-label="Copiar: Retuneé [pieza]: salió [línea]">Copiar</button></li>
+</ul>
+<div class="sheet">
+<h3>Tu hoja es la memoria.</h3>
+<div class="two">
+<div>
+<h4>La primera vez</h4>
+<ol class="loop tall">
+  <li><b>Muéstrale tus piezas</b> con un video, fotos o tu voz. No necesitas tener una hoja.</li>
+  <li><b>Cuéntale qué builds usas,</b> qué guía sigue cada una y cuál te importa más.</li>
+  <li><b>Claude arma tu hoja.</b> Revísala contra el juego y guárdala.</li>
+</ol>
 </div>
+<div>
+<h4>Cada vez que vuelves</h4>
+<ol class="loop tall">
+  <li><b>Sube tu última hoja</b> al empezar la conversación.</li>
+  <li><b>Cuéntale qué cambió:</b> una pieza nueva, un retuneo o la guía de otro parche.</li>
+  <li><b>Claude la actualiza y te la devuelve.</b> Guárdala para la próxima vez.</li>
+</ol>
+</div>
+</div>
+<p class="note">Funciona con Excel (2010 o posterior), Google Sheets y LibreOffice.</p>
+<p class="warn"><b>Los retuneos y relays no se pueden deshacer.</b> Compara siempre con la vista previa del juego: si no coincide, manda el juego.</p>
+</div>
+</div></section>
+
+<section class="col" id="instalar" data-other="install"><div class="sec">
+<h2>Instálala una vez.</h2>
+<p class="lead">Subes un archivo a Claude y listo. No hay que programar.</p>
+<p class="lead"><b>Necesitas</b> una cuenta de Claude, también sirve la gratis, y un navegador o la app de escritorio.</p>
+<p class="phone">Estás en un celular. Instalarla es más cómodo desde una computadora: guarda esta página para después.</p>
+<div class="get"><a href="https://github.com/igniwire/wwm-planner/releases/latest/download/wwm-planner.zip" class="btn main">Descargar wwm-planner.zip</a><span class="soft">No lo descomprimas.</span></div>
+<p class="already"><a href="#actualizar">¿Ya la tienes instalada? Mira cómo actualizarla</a></p>
+<wwm-install>
+<!-- Shown only when the animation does not load; the same steps as assets/wwm-install.js -->
+<ol class="loop tall">
+  <li><b>Activa la ejecución de código.</b> En Claude: Configuración &gt; Capacidades &gt; «Ejecución de código y creación de archivos» (o «Crear y editar archivos»).</li>
+  <li><b>Abre Plugins</b> en la barra lateral, o entra a claude.ai/plugins.</li>
+  <li><b>Sube el zip.</b> Agregar &gt; Subir plugin.</li>
+  <li><b>Empieza.</b> Abre una conversación, adjunta tus piezas o tu hoja y escribe: «Usa wwm-planner: verifica todo».</li>
+</ol>
+</wwm-install>
+<details class="help"><summary>¿No ves Plugins?</summary><p>Entra a Personalizar &gt; Skills &gt; + &gt; Crear skill &gt; Subir una skill.</p></details>
+<p class="note">En los planes Team y Enterprise lo habilita un administrador. Los nombres de los menús pueden cambiar.</p>
+</div></section>
+
+<section class="col"><div class="sec">
+<h2>Antes de instalarla</h2>
+<div class="faq">
+<details><summary>¿Por qué instalar algo si hay calculadoras web?</summary><p>Porque puedes conversarlo. Conoce tus piezas, tus builds y tus prioridades, y rehace las cuentas cuando cambias de idea. Si usas una sola build, quizás te alcance con una calculadora.</p></details>
+<details><summary>¿Tengo que pagar?</summary><p>wwm-planner es gratis. Funciona también con el plan gratis de Claude, que tiene límites de uso.<span hidden> Si te sirve y quieres apoyarla, puedes <a href="#apoyar">donar un plato de fideos</a>. Es opcional.</span></p></details>
+<details><summary>¿Es un cheat?</summary><p>No se conecta al juego ni lo modifica. Solo trabaja con las fotos, los videos y los datos que tú le das.</p></details>
+<details><summary>¿Puede equivocarse?</summary><p>Sí. Claude puede leer mal una pieza. Revisa la hoja la primera vez y mira la vista previa del juego antes de gastar recursos.</p></details>
+<details><summary>¿A dónde van mis capturas?</summary><p>A tu conversación en Claude. Se guardan en tu cuenta, según la política de privacidad de Claude. igniwire no recibe tus capturas ni tu hoja.</p></details>
+<details><summary>¿Elige mi guía o mide mi daño?</summary><p>No. La guía la eliges tú, y la herramienta cuenta cuántas líneas te faltan para cumplirla.</p></details>
+</div>
+</div></section>
+
+<section class="col"><div class="sec">
+<div id="actualizar" data-other="update">
+<h2>¿Ya la usas? Así se actualiza.</h2>
+<p class="lead">Claude no la actualiza solo. Son tres pasos y tu hoja no se pierde.</p>
+<ol class="loop">
+  <li><b>Quita la versión anterior</b> en Tus plugins. Si no, quedan las dos.</li>
+  <li><b>Sube el zip nuevo.</b> Agregar &gt; Subir plugin.</li>
+  <li><b>Abre una conversación nueva y sube tu hoja.</b> Si quedó antigua, Claude te avisa, te pide permiso para actualizarla y te da una copia de seguridad.</li>
+</ol>
+<div class="get end"><a href="https://github.com/igniwire/wwm-planner/releases/latest/download/wwm-planner.zip" class="btn">Descargar la última versión</a><a href="https://github.com/igniwire/wwm-planner/releases/latest">Ver qué cambió</a></div>
+</div>
+<div class="give" id="apoyar" data-other="support">
+<div>
+<!-- No donation platform yet. To publish the request: put its name and link in the button and remove
+     the three "hidden" (here, the illustration below and the sentence in the questions). -->
+<div hidden>
+<h2>Invítale un plato de fideos al Contador.</h2>
+<p>Hace las cuentas, pero no come líneas.</p>
+<p class="dir">Tu aporte es para la persona que hace y mantiene wwm-planner. Literalmente, para comida.</p>
+<p>Es opcional. La herramienta es gratis y completa, dones o no.</p>
+<a class="btn">Donar en [plataforma]</a>
+</div>
+<div class="free">
+<h3>También ayudas sin pagar</h3>
+<ul>
+  <li><a href="https://github.com/igniwire/wwm-planner">Dale una estrella en GitHub</a></li>
+  <li><a href="https://github.com/igniwire/wwm-planner/issues">Avisa de un error</a></li>
+  <li><a href="https://igniwire.github.io/wwm-planner/" data-copy="https://igniwire.github.io/wwm-planner/" data-done="Enlace copiado">Compártela con tu gremio</a></li>
+</ul>
+</div>
+</div>
+<figure hidden>
+<svg class="art" id="noodles" viewBox="0 70 440 302" role="img" aria-label="El Contador, sonriente, con el pulgar arriba y un corazón, frente a un plato de fideos">
+<path d="M0 340H440" stroke="#EEF1F4" stroke-width="6"/><path d="M34 343V372M406 343V372" stroke="#5A606A" stroke-width="3"/>
+<g transform="translate(220 266) scale(1.22)" stroke="#EEF1F4" stroke-width="2.800">
+<path d="M-20 -40L-48 -24L-58 6H58L48 -24L20 -40z" fill="#2c3036"/><path d="M-14 -40L0 -14L14 -40M0 -14V6" stroke="#D3D8DF" stroke-width="2.200"/>
+<path d="M-26 -98V-64C-26 -44 -12 -34 0 -34C12 -34 26 -44 26 -64V-98z" fill="#2c3036"/>
+<path d="M-28 -92H-92M28 -92H92" stroke-width="5" stroke="#D3D8DF"/><circle cx="-96" cy="-92" r="5" fill="#16181C"/><circle cx="96" cy="-92" r="5" fill="#16181C"/>
+<path d="M-30 -86V-104C-30 -116 -22 -120 -16 -120V-134H16V-120C22 -120 30 -116 30 -104V-86z" fill="#16181C"/><path d="M-30 -98H30" stroke="#7C838E" stroke-width="2"/>
+<circle cx="-12" cy="-70" r="10" fill="#16181C"/><circle cx="12" cy="-70" r="10" fill="#16181C"/><path d="M-2 -70H2M-22 -72H-26M22 -72H26"/><g class="sad"><circle cx="-12" cy="-67" r="2.200" fill="#EEF1F4"/><circle cx="12" cy="-67" r="2.200" fill="#EEF1F4"/><path d="M-6 -43C-2 -47 2 -47 6 -43" stroke-width="2.400"/></g><g class="hap"><path d="M-17 -67C-15 -74 -9 -74 -7 -67M7 -67C9 -74 15 -74 17 -67" stroke-width="2.800"/><path d="M-11 -50C-9 -37 9 -37 11 -50C4 -47 -4 -47 -11 -50z" fill="#EEF1F4" stroke-width="1.500"/></g>
+<path d="M-2 -54C-8 -58 -14 -54 -20 -50M2 -54C8 -58 14 -54 20 -50" stroke-width="2.600"/><path d="M-4 -34L0 -18L4 -34" fill="#D3D8DF" stroke-width="1.800"/></g>
+<g class="thumb"><path d="M280 240L340 206L356 238L300 282z" fill="#2c3036" stroke="#EEF1F4" stroke-width="3.200"/><path d="M349 196V172C349 160 365 160 365 172V194" fill="#2c3036" stroke="#EEF1F4" stroke-width="3.200"/><rect x="340" y="194" width="42" height="38" rx="10" fill="#2c3036" stroke="#EEF1F4" stroke-width="3.200"/><path d="M381 204H362M382 213H362M381 222H362" stroke="#EEF1F4" stroke-width="2.600"/></g>
+<path d="M66 340V332H374V340" stroke="none"/>
+<path d="M116 262C118 236 150 226 176 230C192 218 234 216 250 228C282 222 312 238 316 262z" fill="#2c3036" stroke="#EEF1F4" stroke-width="3"/>
+<path d="M124 258C134 232 154 236 160 250C166 264 178 252 176 240" stroke="#D3D8DF" stroke-width="5"/><path d="M150 262C152 234 184 230 190 250C194 264 206 260 206 244" stroke="#7C838E" stroke-width="5"/><path d="M188 262C190 230 222 228 228 246C232 260 246 258 244 242" stroke="#D3D8DF" stroke-width="5"/><path d="M226 262C230 232 262 230 266 250C268 262 282 260 280 246" stroke="#7C838E" stroke-width="5"/><path d="M262 262C268 236 296 238 308 258" stroke="#D3D8DF" stroke-width="5"/>
+<g stroke="#16181C" stroke-width="2.500"><ellipse cx="272" cy="240" rx="24" ry="17" transform="rotate(-14 272 240)" fill="#EEF1F4"/><circle cx="270" cy="241" r="8.500" fill="#7C838E"/><circle cx="222" cy="234" r="16" fill="#EEF1F4"/></g><path d="M222 234c4-5 9 1 5 6c-6 7-16 0-13-9c4-10 20-9 22 2" stroke="#5A606A" stroke-width="2.500"/>
+<g fill="none" stroke="#EEF1F4" stroke-width="2.500"><circle cx="186" cy="244" r="4"/><circle cx="244" cy="250" r="4"/></g>
+<g class="chop"><path d="M84 176L170 248M96 168L180 242" stroke="#D3D8DF" stroke-width="5"/><path d="M160 246L104 214L90 240L142 278z" fill="#2c3036" stroke="#EEF1F4" stroke-width="3.200"/><circle cx="104" cy="204" r="13" fill="#2c3036" stroke="#EEF1F4" stroke-width="3.200"/></g>
+<path d="M104 262H328C326 300 300 326 272 334H160C132 326 106 300 104 262z" fill="#16181C" stroke="#EEF1F4" stroke-width="4.500"/><path d="M168 336H264" stroke="#EEF1F4" stroke-width="7"/>
+<path d="M126 290H160L172 302H204L216 290H250L262 302H300" stroke="#5A606A" stroke-width="3"/><circle cx="126" cy="290" r="4" fill="#16181C" stroke="#D3D8DF" stroke-width="2.500"/>
+<path d="M136 262V276C136 284 128 284 128 292" stroke="none"/><path d="M292 252C300 254 306 260 306 272V286" stroke="#D3D8DF" stroke-width="5"/><path d="M299 286H313V298H299zM303 298V306M309 298V306" fill="#D3D8DF" stroke="#D3D8DF" stroke-width="2.500"/>
+<g class="love"><path d="M322 136C300 120 292 108 296 96C300 84 316 84 322 97C328 84 344 84 348 96C352 108 344 120 322 136z" fill="#C6FF00"/></g><path class="steam" d="M296 214C286 202 306 192 296 178" stroke="#7C838E" stroke-width="3.500"/></svg>
+<div class="replay"><button type="button" class="txt" data-replay="noodles">Repetir la escena</button></div>
+</figure>
+</div>
+</div></section>
+</main>
+
+<footer class="col"><div class="sec">
+<svg viewBox="36 36 639 130" class="logo" role="img" aria-label="igniwire"><use href="#logo"/></svg>
+<p class="note">wwm-planner, por igniwire · Licencia MIT · © 2026</p>
+<div class="links"><a href="https://github.com/igniwire/wwm-planner">Código en GitHub</a><a href="https://github.com/igniwire/wwm-planner/issues">Avisar de un error</a><a href="https://github.com/igniwire/wwm-planner/releases/latest">Notas de versión</a></div>
+<p class="note">Proyecto hecho por fans, sin relación con los desarrolladores ni con los editores de Where Winds Meet. Los nombres del juego y sus elementos pertenecen a sus dueños.</p>
+<p class="note">Se ofrece tal como está, sin garantías. Cada jugador decide qué hacer en su cuenta.</p>
+</div></footer>
+<p id="status" class="sr" role="status" data-failed="No se pudo"></p>
+
 <script src="../assets/wwm-install.js" defer></script>
 <script src="../assets/wwm-inventory.js" defer></script>
+<script src="../assets/wwm-scenes.js" defer></script>
 <script>
-/* The language picked here wins over the browser's on the next visit. */
-for (const link of document.querySelectorAll('nav a')) for (const event of ['click', 'auxclick'])
-  link.addEventListener(event, () => { try { localStorage.setItem('wwm-planner-lang', link.textContent.trim().toLowerCase()); } catch {} });
+/* The language picked here wins over the browser's on the next visit, and the other page opens at
+   the section named in the address. */
+for (const link of document.querySelectorAll('nav .lang')) {
+  const page = link.getAttribute('href');
+  for (const event of ['pointerdown', 'click', 'auxclick']) link.addEventListener(event, () => {
+    const section = location.hash && document.getElementById(location.hash.slice(1));
+    if (section && !link.hasAttribute('aria-current')) link.href = page + '#' + section.dataset.other;
+    if (event !== 'pointerdown') try { localStorage.setItem('wwm-planner-lang', link.textContent.trim().toLowerCase()); } catch {}
+  });
+}
 </script>
 </body>
 </html>
