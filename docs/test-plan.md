@@ -303,6 +303,13 @@ Covered in `report_content.feature`: every retune states library and odds; outco
 that depend on a soft rule say "confirm in the in-game preview"; the guaranteed result never
 includes a retune.
 
+### Project page (`tests/project_page`)
+
+`site/` has its own tests, apart from the game rules: `test_page_html.py` reads the HTML and runs with
+the whole suite; `test_page_in_browser.py` needs Playwright and runs in `pages.yml`, which publishes
+the page only when they pass. Screenshots are not compared: they fail on differences of font drawing.
+No test can tell whether the install animation matches Claude's menus: the owner compares them.
+
 ## 6. What pytest cannot cover: conversation evals
 
 Claude's own behavior with the skill cannot be tested by pytest. A separate layer of conversation

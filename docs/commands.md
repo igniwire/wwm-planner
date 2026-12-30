@@ -8,15 +8,17 @@ a virtual environment with Python 3.10 or newer (`python3` on Linux and macOS, `
 ```
 python -m venv .venv
 source .venv/bin/activate               # Windows: .venv\Scripts\activate
-pip install -e ".[test]"                # the package plus pytest, pytest-bdd and pytest-cov
+pip install -e ".[test]"                # the package plus pytest, pytest-bdd, pytest-cov and pytest-xdist
 ```
 
 ## Tests
 
 | Command | What it does |
 |---|---|
-| `python -m pytest -q` | The whole suite (features, unit, oracle, tools). |
-| `python -m pytest -q --cov=wwm_planner --cov-branch --cov-report=term-missing --cov-fail-under=90` | The suite with branch coverage, as CI runs it: fails under 90% (`docs/test-plan.md`, section 1). |
+| `python -m pytest -q` | The whole suite (features, unit, oracle, tools, project page). |
+| `python -m pytest -q -n auto --dist worksteal` | The same, on every core, as CI runs it. |
+| `pip install -e ".[test,browser]"`, `playwright install chromium webkit`, then `python -m pytest -q tests/project_page` | The project page (`site/`): its HTML and, with Playwright, how it behaves in a browser. Without Playwright the browser tests are skipped; `WWM_REQUIRE_BROWSER=1` makes them fail instead. |
+| `python -m pytest -q -n auto --dist worksteal --cov=wwm_planner --cov-branch --cov-report=term-missing --cov-fail-under=90` | The suite with branch coverage, as CI runs it: fails under 90% (`docs/test-plan.md`, section 1). |
 | `python -m pytest -q tests/steps/test_retune_rules.py` | One capability: each `features/<name>.feature` runs through `steps/test_<name>.py` (pytest does not collect a `.feature` path). |
 | `python -m pytest -q -k "Helm"` | Only the scenarios and tests whose name contains the word. |
 | `python tests/make_eval_sheets.py` | Rebuilds the sheets of the conversation evals (`skill/wwm-planner/evals/<case>/files/`) from the sample: fills the template, breaks it where a case needs it, recalculates with LibreOffice and cleans the metadata. |
@@ -95,9 +97,9 @@ The workflows are in `.github/workflows/` and run on GitHub once pushed.
 
 | Workflow | When | What |
 |---|---|---|
-| `ci.yml` | every push and pull request | The suite with branch coverage (fails under 90%) on Linux and Windows, Python 3.10 and 3.14; builds the skill zip. A second job installs LibreOffice 24.2 (the version in claude.ai) and runs `tests/test_sheet_in_libreoffice.py` with `WWM_REQUIRE_LIBREOFFICE=1`, so a missing LibreOffice fails instead of skipping. |
+| `ci.yml` | every push and pull request, unless it changes only `site/` | The suite on Linux and Windows, Python 3.10 and 3.14, on every core; branch coverage once, on Linux with 3.14 (fails under 90%); builds the skill zip. A newer push to a branch other than `main` cancels its run in progress. A second job installs LibreOffice 24.2 (the version in claude.ai) and runs `tests/test_sheet_in_libreoffice.py` with `WWM_REQUIRE_LIBREOFFICE=1`, so a missing LibreOffice fails instead of skipping. |
 | `mutation.yml` | weekly, or `gh workflow run mutation.yml` | mutmut in 4 groups side by side, each stopping after 2 hours, then the `score` job adds their counts (information only: nothing fails below the target). |
-| `pages.yml` | a push to `main` that changes `site/`, or `gh workflow run pages.yml` | Publishes `site/` on GitHub Pages (<https://igniwire.github.io/wwm-planner/>). Settings > Pages > Source must be "GitHub Actions". |
+| `pages.yml` | a push or pull request that changes `site/` or `tests/project_page/`, or `gh workflow run pages.yml` | Runs `tests/project_page` in Chromium and WebKit with `WWM_REQUIRE_BROWSER=1`. On `main`, when they pass, publishes `site/` on GitHub Pages (<https://igniwire.github.io/wwm-planner/>). Settings > Pages > Source must be "GitHub Actions". |
 | `release.yml` | a pushed `v*` tag | Runs the suite and attaches `dist/wwm-planner.zip` to a GitHub release, with `docs/releases/<tag>.md` as its notes. |
 
 To publish a release: set `__version__` in `src/wwm_planner/__init__.py` (`pyproject.toml` reads it), rebuild and clean the template (its Summary A2 has the version; if anything else in it changed, set `TEMPLATE_CHANGED_IN` too), write its notes in `docs/releases/v<version>.md` (English, then Spanish, for players), push, wait for CI, then tag:

@@ -111,7 +111,7 @@ keep them. Its design, colors and texts come from the designer: a
 change to them is the owner's call. Both download buttons point to
 `releases/latest/download/wwm-planner.zip`, so every release must attach a file with exactly that
 name (`release.yml` does). The Support section shows the free ways to help; the donation request, its
-illustration and its sentence in the questions are `hidden` until there is a donation platform. The content between the header and the footer is in `<main>` (Lighthouse accessibility needs the landmark). `.github/workflows/pages.yml` publishes only `site/` on every push to `main` that changes it.
+illustration and its sentence in the questions are `hidden` until there is a donation platform. The content between the header and the footer is in `<main>` (Lighthouse accessibility needs the landmark). `.github/workflows/pages.yml` publishes only `site/`, on a push to `main` that changes it and after its tests (`tests/project_page/`) pass.
 
 ## Keeping the docs in sync
 

@@ -130,15 +130,16 @@ Patterns and why:
 - Setup: in a virtual environment, `pip install -e ".[test]"` (pytest, pytest-bdd, pytest-cov),
   then `python3 -m pytest -q`. Every command (coverage as CI runs it, the fixture generator,
   mutation, tools, release) is listed in `docs/commands.md`.
-- CI (`.github/workflows/`): `ci.yml` runs the suite with branch coverage (fails under 90%) on
-  Linux and Windows, Python 3.10 and 3.14, on every push and pull request, checks the skill zip
+- CI (`.github/workflows/`): `ci.yml` runs the suite on
+  Linux and Windows, Python 3.10 and 3.14 (branch coverage on one of them: fails under 90%), on every push and pull request that
+  changes more than `site/`, checks the skill zip
   builds, and recalculates the template in LibreOffice 24.2 (the version in claude.ai); `mutation.yml` runs mutmut on the game rules (`domain/`, `retuning/`) with the fast tests, weekly and on demand, in 4 groups side by side capped at 2 hours each (score of all groups in the `score` job summary, information
-  only); `release.yml` attaches `dist/wwm-planner.zip` to a GitHub release when a `v*` tag is pushed.
+  only); `pages.yml` tests `site/` in a browser and publishes it from `main`; `release.yml` attaches `dist/wwm-planner.zip` to a GitHub release when a `v*` tag is pushed.
 
 ## Current state (2026-12-30, v0.1.5 published; 0.1.6 ready, not published)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **613 tests**
-  (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. The fixture
+- The code is in `src/wwm_planner/` with the architecture above, in English; **663 tests**
+  (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`; the browser tests of the project page need Playwright and are skipped without it. The fixture
   generator and `tools/` are in English too (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
 - Findings already encoded in the code and tests:

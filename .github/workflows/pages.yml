@@ -1,27 +1,50 @@
-# A push to main that changes site/ publishes that folder, and only that folder, on GitHub Pages
+# A change to site/ runs the project page's tests, in Chromium and WebKit. On main, when they pass,
+# that folder, and only that folder, is published on GitHub Pages
 # (https://igniwire.github.io/wwm-planner/). Settings > Pages > Source must be "GitHub Actions".
 name: Pages
 
 on:
   push:
-    branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    branches: ["**"]
+    paths: ["site/**", "tests/project_page/**", ".github/workflows/pages.yml"]
+  pull_request:
+    paths: ["site/**", "tests/project_page/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# One deployment at a time; a newer push waits instead of cancelling one that is running.
+# One deployment at a time; a newer push to main waits instead of cancelling one that is running.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # Upload and deploy are separate jobs: in one job deploy-pages sometimes finds no artifact yet
 # ("No artifacts named github-pages", actions/deploy-pages#451; run 48315014271).
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    # It takes about a minute; a stuck browser download would otherwise hold it for hours.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install
+        run: |
+          python -m pip install -e ".[test,browser]"
+          python -m playwright install --with-deps --only-shell chromium webkit
+      - name: Test the project page
+        env:
+          WWM_REQUIRE_BROWSER: "1"
+        run: python -m pytest -q -n auto --dist worksteal tests/project_page
+
   build:
+    needs: test
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -32,6 +55,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

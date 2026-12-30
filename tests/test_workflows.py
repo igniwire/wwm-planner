@@ -49,6 +49,14 @@ def test_the_current_version_has_its_release_notes():
         REPOSITORY / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
 
 
+def test_the_project_page_is_published_only_from_main_and_after_its_tests():
+    workflow = (REPOSITORY / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+    jobs = dict(re.findall(r"^  (\w+):\n((?:    .*\n|\n)+)", workflow.split("\njobs:\n")[1], re.MULTILINE))
+    assert "tests/project_page" in jobs["test"] and 'WWM_REQUIRE_BROWSER: "1"' in jobs["test"]
+    assert "needs: test\n" in jobs["build"] and "github.ref == 'refs/heads/main'" in jobs["build"]
+    assert "needs: build\n" in jobs["deploy"]
+
+
 def test_the_mutation_jobs_stop_well_before_github_limit():
     minutes = re.findall(r"timeout-minutes:\s*(\d+)", MUTATION_WORKFLOW.read_text(encoding="utf-8"))
     assert minutes and all(int(limit) < GITHUB_JOB_LIMIT_MINUTES for limit in minutes)
