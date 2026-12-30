@@ -13,7 +13,7 @@ when several builds share one inventory. This file is the context for working on
 | Tests                                 | `tests/`                                                 | English                                                        |
 | Blank spreadsheet template            | `template/wwm-planner-sheet.xlsx` (built from code: `tools/build_template.py`) | English (Claude fills it; Excel 2010 functions, LibreOffice 24.2) |
 | Public docs                           | `README.md` (English) · `README.es.md` (neutral Spanish) | Both                                                           |
-| Architecture docs                     | `docs/` (one per package, `test-plan.md`, `commands.md`) | English                                                        |
+| Architecture docs                     | `docs/` (one per package, `test-plan.md`, `commands.md`, `history.md`) | English                                                        |
 | Maintenance tools                     | `tools/`                                                 | English                                                        |
 | Project page (GitHub Pages)           | `site/` (`index.html`, `es/index.html`, `assets/`; published by `pages.yml`) | Both (design and texts from the designer: do not change them) |
 
@@ -55,7 +55,7 @@ command updates `docs/commands.md`.
    Claude, recorded in the sheet. The tool optimizes line counts, not probabilities: retune results
    are random and odds are information.
 
-## Target architecture (approved)
+## Architecture (approved)
 
 ```
 src/wwm_planner/
@@ -111,7 +111,7 @@ Patterns and why:
 - No magic numbers: tie-break weights and limits are named constants with a comment explaining them.
 - Type hints everywhere; custom exceptions (`DataError`) with messages that tell the
   user what to fix.
-- No duplicated logic; no dead code; no commented-out code.
+- No duplicated logic; no dead code; no commented-out code. `ruff check src tests tools` passes.
 - Domain code never imports scipy, openpyxl or pytest.
 
 ## Testing strategy
@@ -128,23 +128,19 @@ Patterns and why:
   automatically or without the owner's explicit yes for that run**, with the cases and the
   estimated cost stated first. When to propose them: `docs/commands.md`, "Conversation evals".
 - **Mutation check**: after changing a rule, inject the bug on purpose and confirm a test fails.
-  Watch for tests that fail for the wrong reason (example below).
+  Watch for tests that pass for the wrong reason: two old ones did, because of duplicate lines.
 - Setup: in a virtual environment, `pip install -e ".[test]"` (pytest, pytest-bdd, pytest-cov),
   then `python3 -m pytest -q`. Every command (coverage as CI runs it, the fixture generator,
   mutation, tools, release) is listed in `docs/commands.md`.
 - CI (`.github/workflows/`): `ci.yml` runs the suite on
   Linux and Windows, Python 3.10 and 3.14 (branch coverage on one of them: fails under 90%), on every push and pull request that
-  changes more than `site/`, checks the skill zip
+  changes more than `site/`, runs the linter, checks the skill zip
   builds, and recalculates the template in LibreOffice 24.2 (the version in claude.ai); `mutation.yml` runs mutmut on the game rules (`domain/`, `retuning/`) with the fast tests, weekly and on demand, in 4 groups side by side capped at 2 hours each (score of all groups in the `score` job summary, information
   only); `pages.yml` tests `site/` in a browser and publishes it from `main`; `release.yml` attaches `dist/wwm-planner.zip` to a GitHub release when a `v*` tag is pushed.
 
-## Current state (2026-12-30, v0.1.5 published; 0.1.6 ready, not published)
+## Decisions in force (2026-12-30, v0.1.5 published; 0.1.6 ready, not published)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **663 tests**
-  (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`; the browser tests of the project page need Playwright and are skipped without it. The fixture
-  generator and `tools/` are in English too (task 3). Mutation checks were
-  run for every retune rule and tie-break weight.
-- Findings already encoded in the code and tests:
+- Encoded in the code and tests:
   - Retune rules are hard (the game never rolls it: not offered) or soft (it may not roll:
     offered, flagged "confirm in the in-game preview" with its reason). Soft: a line
     already in lines 2–5, outcomes recorded as retuned out, an incomplete R-line history, the
@@ -152,8 +148,7 @@ Patterns and why:
     Phys, max 3 Max Phys+Power" limit is implied by distinct lines 2–5 and is not a rule in code.
     No confidence level (owner decision, 2026-12-09): the in-game preview shows for certain what
     cannot roll, so Claude shows flagged outcomes as possible, with their reason, never advises
-    against them, and asks for the preview. Library odds stay. Two old test cases passed for the wrong reason
-    (duplicate lines), which is why mutation checks matter.
+    against them, and asks for the preview. Library odds stay.
   - Shared pieces (owner decision, 2026-11-30): priority is information, not a lock. Every
     profile is solved with the whole inventory; each retune states how it changes every other
     profile that equips the piece today ("also improves", "makes … worse", a → b), and pieces
@@ -180,8 +175,12 @@ Patterns and why:
     to recalculate a sheet that lacks them. The skill zip carries the template as
     `assets/wwm-planner-sheet.xlsx`. Scope (owner, 2026-12-03): 8 example profiles (Summary
     A4:A11) the player writes over; a slot whose name is cleared shows blank cells everywhere, so
-    fewer profiles give no errors (checked in LibreOffice with 5). No extra slots (being
-    reconsidered: see task 7).
+    fewer profiles give no errors (checked in LibreOffice with 5). More slots come
+    from `--resize --profiles N`.
+  - Weapons and godstats (owner decision, 2026-12-08): the lists that grow with patches live in the
+    sheet's `Catalog` tab, read by the optimizer; game rules stay in code and `SKILL.md`. A weapon %
+    line is a godstat like any other: the build's guide says whether it wants it, and a weapon needs
+    no link to it. A name is added only from an in-game screenshot, never guessed.
   - The reader is strict where a wrong reading would cost a retune: Relay must be Yes, No or
     Origin; a profile box must be a real checkbox (text, even TRUE, stops the reading); two
     profiles with the same name in Summary stop it too.
@@ -221,54 +220,14 @@ Patterns and why:
 - Known limitations: the R-line history is often incomplete (sheet column `Excluded in R`: empty or "?"
   for unknown, "none" for nothing else rolled; it is not yet in the player's sheet).
 
-## First tasks
+## Pending owner decisions
 
-1. ~~Refactor into the target architecture above, translating identifiers, messages and the report to
-   English. Keep behavior identical: the suite must stay green at every step.~~ Done (2026-11-30).
-2. ~~Follow the test plan in `docs/test-plan.md`: add pytest-bdd and move the tests to one `.feature`
-   per capability, tagged with the `SKILL.md` rule IDs of its traceability matrix.~~ Done (2026-12-01).
-3. ~~Translate `tools/limpiar_xlsx.py` (now `tools/clean_xlsx.py`) and the fixture generator.~~ Done (2026-12-02).
-4. ~~Add GitHub Actions CI.~~ Done (2026-12-02); it runs once the owner pushes.
-5. ~~English version of the spreadsheet template, built from the Spanish one by
-   `tools/translate_template.py`; the xlsx adapter reads both; `SKILL.md` ("Hoja sugerida")
-   says which values to write in the English sheet.~~ Done (2026-12-02). Superseded the same day
-   (owner decision): one English template that Claude fills and recalculates with LibreOffice in
-   claude.ai; the Spanish template, the translator and the Spanish reading are gone.
-6. Pending owner decisions (ask, do not assume): add the `Excluded in R` column to the sheet
-   (later, owner 2026-12-09). Decided: `SKILL.md` runs the optimizer bundled by
-   `tools/build_skill.py` (2026-11-30); repository topics added by the owner (2026-12-09);
-   donations through GitHub Sponsors and probably Cafecito, being set up (2026-12-09): until Sponsors
-   approves the profile there is no `.github/FUNDING.yml` and the page's donation request is
-   `hidden` (its Support section shows the free ways to help); the project page is in `site/`, from
-   the designer's package (2026-12-09, redesigned 2026-12-30).
-7. Generic weapons and godstats (found 2026-12-07 in claude.ai: a Sword + Spear build could not be
-   loaded; there is no Sword slot, no `Sword %` line, and the owner already uses the 8 profiles).
-   Weapons and godstats were listed by hand in the code, the template (`Dropdown options`, Guides
-   rows, fixed formula ranges) and `SKILL.md`; a new weapon needed a release.
-   Decided (owner, 2026-12-08): weapon % lines are multipliers like any other godstat (All Martial,
-   DMG vs Boss…): each is its own line, and each build's guide says which it wants; one that the
-   guide does not ask for is an extra line. So a weapon needs no link to its % line.
-   Approved (owner, 2026-12-08): the modular path. Game rules stay in code and `SKILL.md`; the
-   lists that grow with patches (weapons, godstats) live in the sheet's catalog tab, read by the
-   optimizer; a bundled command resizes the sheet (more profiles, more catalog lines) with
-   formulas generated from code. Initial weapons: the 5 of today plus Sword, Dual Blades, Rope
-   Dart, Heng Blade, Dual Spears and Gauntlets; godstats: today's plus `Art of Sword DMG Boost`
-   (the only confirmed weapon % name). Order: R1 `domain/catalog.py` (done: `DEFAULT_CATALOG` is
-   today's lists; slot kind and godstat derived from the fixed armor slots and base lines),
-   R2 `adapters/xlsx_template.py` (done: builds today's template cell by cell; the committed
-   template is its output), S1 the `Catalog` tab (done: the builder writes it instead of the hidden
-   `Dropdown options`; the reader reads it, or uses `DEFAULT_CATALOG` for a sheet without it),
-   S2 `--resize` (done: `adapters/xlsx_resize.py`; a cell with no place stops it, named),
-   S3 the new weapons (done: the template and `DEFAULT_CATALOG` list the 11 weapons and
-   `Art of Sword DMG Boost`; tests that add a weapon to the Catalog use a made-up Halberd),
-   S4 a Sword + Spear build end to end (done: `test_sheet_in_libreoffice.py`), and the approved
-   `SKILL.md` text (done, 2026-12-08). Task 7 is complete; the owner updates the skill zip in
-   claude.ai. Approved names (owner, 2026-12-08): tab `Catalog`
-   replaces `Dropdown options`, columns `Slot`·`Kind` (`Armor` fixed on top, `Weapon` below) and
-   `Line`·`Kind` (`Base` fixed on top, `Godstat` below), plus Relay and Status; command
-   `python3 -m wwm_planner --resize <in.xlsx> <out.xlsx> --profiles N`; new weapons Sword, Dual
-   Blades, Rope Dart, Heng Blade, Dual Spears, Gauntlets (Drum keeps its name). The `SKILL.md`
-   text is approved too (lines on godstats, origin-only lines and slots point to Catalog; a new
-   «Catalog» bullet: add a weapon or godstat only from an in-game screenshot with the exact name
-   and the player's yes, never guess a name, then `--resize`; «Carga inicial» uses `--resize
-   --profiles N` when there are more profiles than slots). Apply it with the features.
+Ask, do not assume:
+
+- Add the `Excluded in R` column to the sheet (later, owner 2026-12-09).
+- Donations through GitHub Sponsors and probably Cafecito, being set up (2026-12-09): until Sponsors
+  approves the profile there is no `.github/FUNDING.yml` and the page's donation request is `hidden`
+  (its Support section shows the free ways to help).
+
+How the project got here (the refactor, the translation, the catalog, the test migration) is in
+`docs/history.md`; nothing there is needed to work on the code.

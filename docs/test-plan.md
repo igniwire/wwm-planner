@@ -10,22 +10,14 @@ every option says what it costs.
 
 ## 1. Coverage targets
 
-| Axis | Measure | Target | Baseline (2026-11-30) |
-|---|---|---|---|
-| Requirements | implemented `SKILL.md` rules with at least one scenario (section 2) | 100% | every capability the optimizer implements has its `.feature` (2026-12-01) |
-| Code | branch coverage, `pytest --cov=wwm_planner --cov-branch` (CI fails below the target) | ≥ 90% | **97%** (801 statements, 180 branches); **97%** after phase 5 (2026-12-01: 1047 statements, 216 branches; `__main__.py` now runs in a subprocess, which coverage does not follow); **98%** on 2026-12-07 (1101 statements, 212 branches) |
-| Mutation | `mutmut` score | ≥ 80% | 100% on 2026-12-09 (357 mutants: 356 killed, 1 timeout, 0 survivors; the first run of the day had 31 survivors, killed by tests added that day or removed as dead fields). mutmut does not run on Windows; it runs in CI (Linux), weekly and on demand (`.github/workflows/mutation.yml`), and the score is in the job summary. It mutates the game rules (`domain/`, `retuning/`) against the fast tests, in 4 groups that run side by side and stop after 2 hours each: the whole package with the whole suite ran past GitHub's 6-hour limit (2026-12-02), and the rules in one job past 2 hours (2026-12-08: 112 timeouts at mutmut's default limit) |
+| Axis | Measure | Target |
+|---|---|---|
+| Requirements | implemented `SKILL.md` rules with at least one scenario (section 2) | 100% |
+| Code | branch coverage, `pytest --cov=wwm_planner --cov-branch`; CI fails below the target. `__main__.py` runs in a subprocess, which coverage does not follow | ≥ 90% |
+| Mutation | `mutmut` score of the game rules (`domain/`, `retuning/`) against the fast tests; weekly and on demand in CI (`.github/workflows/mutation.yml`), in the job summary; information only | ≥ 80% |
 
-Uncovered branches at baseline (since covered by the data-validation and adapter features, except
-the branches that no longer exist):
-no profiles, unknown guide rows, negative guide values, a profile without exactly 2 weapons
-(`domain/validation.py`); file not found, missing tab, `Summary` without profiles, profile without
-a guide (`adapters/xlsx_repository.py`); `MemoryRepository` (unused until the `.feature` files);
-the "dropping a godstat" report line; no solution while computing an alternative; a slot with no
-piece; one command-line error branch.
-
-Until mutmut runs, every rule change keeps the manual mutation check from `CLAUDE.md`: inject the
-bug, confirm a test fails, and watch for tests that fail for the wrong reason.
+mutmut runs once a week, so every rule change also gets the manual mutation check of `CLAUDE.md`:
+inject the bug, confirm a test fails, and watch for tests that pass for the wrong reason.
 
 ## 2. Traceability matrix
 
@@ -297,6 +289,12 @@ To add a case from a screenshot:
 - Marking an R history as unknown never removes outcomes.
 - Dropping a soft rule only adds outcomes.
 
+### Alternatives completeness (`tests/unit/test_brute_force_cross_check.py`)
+
+On small random inventories, brute force computes every
+non-dominated alternative; the optimizer must list the best on each dimension, and all of them
+when there are 5 or fewer.
+
 ### Report tests
 
 Covered in `report_content.feature`: every retune states library and odds; outcomes
@@ -375,27 +373,3 @@ Checklist (one row per eval, pass/fail):
 - [ ] Identifies pieces by in-game name and a value (R-RET-09).
 - [ ] Reminds the player to load missing pieces before defining a build (R-VER-00).
 - [ ] Attunements, sets and naming follow their `SKILL.md` sections (R-ATT, R-SET, R-NAME).
-
-## 7. Baseline and migration
-
-The plain-pytest suite (129 tests plus one oracle case per real sheet) was the baseline; nothing
-was deleted until its replacement passed. Migration finished in step 5.6 (2026-12-01).
-
-| Today | Moves to |
-|---|---|
-| `test_rules.py` | `retune_rules.feature`, `library_recommendation.feature`, `game_fidelity.feature` |
-| `test_edge_cases.py` | `data_validation.feature`, `xlsx_adapter.feature`; the unreachable-Crit case stays (sample sheet) |
-| `test_oracle.py` | stays (end-to-end regression) |
-| `test_properties.py` | `tests/unit/` |
-| `test_brute_force_cross_check.py` | `tests/unit/` (plus the alternatives completeness test) |
-| `test_regressions.py` | reader and report regressions moved to `xlsx_adapter.feature` and `report_content.feature`; two solver regressions on the sample sheet stay |
-| `test_build_skill.py` | stays (packaging) |
-
-Tests of today's priority lock (`test_lower_priority_does_not_change_higher_priority_pieces`,
-`test_lower_priority_profile_cannot_retune_a_piece_a_higher_one_kept`, the tie-break regressions)
-and of the rules that become soft (`AtMostOnePathMax`, `AtMostOnePathMin`,
-`MaxPhysAndPowerLimit`) are replaced, in the same commit, by the scenarios of the new behavior.
-
-The alternatives completeness test: on small random inventories, brute force computes every
-non-dominated alternative; the optimizer must list the best on each dimension, and all of them
-when there are 5 or fewer.

@@ -7,10 +7,9 @@ import pytest
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 FEATURES = REPOSITORY / "tests" / "features"
-DOCS = sorted((REPOSITORY / "docs").glob("*.md"))
+# The history names tests that are gone, on purpose.
+DOCS = sorted(doc for doc in (REPOSITORY / "docs").glob("*.md") if doc.name != "history.md")
 TEST_PLAN = REPOSITORY / "docs" / "test-plan.md"
-# The section that says where the old tests went names tests that are gone, on purpose.
-MIGRATION_SECTION = "## 7. Baseline and migration"
 TEST_NAME = re.compile(r"\btest_\w+")
 # | rule | section | name | status | covered by |
 RULE_ROW = re.compile(r"^\| (R-[A-Z]+-\w+) \|.*\| ([^|]*) \|$", re.MULTILINE)
@@ -23,7 +22,7 @@ def test_every_test_a_doc_names_exists(doc):
     known = {path.stem for path in tests}
     for path in tests:
         known |= set(TEST_NAME.findall(path.read_text(encoding="utf-8")))
-    text = doc.read_text(encoding="utf-8").split(MIGRATION_SECTION)[0]
+    text = doc.read_text(encoding="utf-8")
     assert set(TEST_NAME.findall(text)) - known == set()
 
 

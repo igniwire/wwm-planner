@@ -368,7 +368,7 @@ def test_a_resized_sheet_reads_and_counts_like_the_sheet_it_came_from(libreoffic
 
 @ON_THE_SWORD_BUILD
 def test_a_sword_and_spear_build_is_read_and_verified_end_to_end(recalculated_with_a_sword):
-    """The case found in claude.ai (CLAUDE.md, first tasks, 7): a Sword build could not be
+    """The case found in claude.ai (docs/history.md, generic weapons and godstats): a Sword build could not be
     loaded. Now it reads from the recalculated sheet, and the verification proposes its change."""
     written, _, _, output = recalculated_with_a_sword
     read = XlsxRepository(str(output)).load()

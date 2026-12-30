@@ -107,8 +107,9 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
   the `Catalog` tab. A weapon or godstat the player adds to `Catalog` is read by the optimizer
   at once, but the dropdowns and the Guides rows include it only after `--resize`.
 - `--resize` keeps values, not looks: a color or width the player set by hand goes back to the
-  template's, and a formula the player wrote is not copied (it would be lost: a value over one of
-  the template's formulas stops the resize, but a formula of the player's own is skipped).
+  template's. It never drops content: a formula the player wrote, or a value over one of the
+  template's formulas, stops the resize and is named (in `Catalog`, which is rebuilt, a formula is
+  skipped).
 - Quirks kept from the hand-made template (the builder reproduces it cell by cell): the Builds
   tab reads Steps rows 2–209 while Steps formats rows 2–129.
 
