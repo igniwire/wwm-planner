@@ -61,7 +61,7 @@
     button.type = 'button';
     button.className = 'pickone';
     const name = item.querySelector('span');
-    button.append(...name.childNodes);
+    button.textContent = name.textContent;
     name.replaceWith(button);
     return {button, request: item.querySelector('q').textContent, attach: item.querySelector('i').textContent};
   });

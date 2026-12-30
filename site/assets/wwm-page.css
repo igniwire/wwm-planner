@@ -132,24 +132,23 @@ h3.an{margin-bottom:18px}
 .ask{margin-top:32px}
 .ask li{display:grid;gap:4px;padding:14px 0;border-top:1px solid var(--trace)}
 .ask li span{font-weight:600}
+.call{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;width:fit-content;min-height:48px;padding:8px 16px;border:1px solid var(--trace2);border-radius:4px;margin-bottom:20px}
+.ask.live .call{grid-column:1/-1;margin:0}
 .ask code{font:400 14px/20px 'JetBrains Mono',monospace;color:var(--acid);white-space:nowrap}
 .ask q{quotes:none}
 .ask small{font-size:14px;color:var(--soft)}
 .ask i{font-style:normal}
-.ask.live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px 40px}
+.ask.live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:20px 40px}
 .ask.live li{display:block;padding:0;border:0}
 .ask.live :is(q,small){display:none}
 .ask.live ul{display:grid;gap:4px}
-.pickone{all:unset;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;width:100%;min-height:48px;padding:8px 16px;border-radius:4px;color:var(--soft);cursor:pointer}
+.pickone{all:unset;box-sizing:border-box;display:flex;align-items:center;width:100%;min-height:48px;padding:8px 16px;border-radius:4px;color:var(--soft);cursor:pointer}
 .pickone:hover{color:var(--ink)}
 .pickone[aria-pressed=true]{background:#343941;color:var(--ink)}
 .pickone:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@media(max-width:900px){
-  .ask.live{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
-}
 @media(max-width:380px){
-  .pickone{padding:8px 10px;gap:0 8px}
-  .ask.live code{font-size:13px}
+  .call{padding:8px 12px;column-gap:12px}
+  .ask code{font-size:13px}
 }
 .request{background:var(--deep);border:1px solid var(--trace2);border-radius:8px;padding:20px 20px 16px;display:flex;flex-direction:column}
 .typed{font-size:18px;line-height:28px;min-height:84px}
@@ -179,8 +178,9 @@ h4{font:600 17px/24px 'IBM Plex Sans',sans-serif;margin:0}
   .two{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:700px){
-  .ask.live{grid-template-columns:minmax(0,1fr)}
-  .request{order:-1;padding:16px}
+  .ask.live{grid-template-columns:minmax(0,1fr);row-gap:16px}
+  .call{width:auto}
+  .request{grid-row:2;padding:16px}
   .typed{min-height:112px}
   .loop{grid-template-columns:minmax(0,1fr);gap:18px}
   .loop li{padding:2px 0 0 44px;min-height:32px}

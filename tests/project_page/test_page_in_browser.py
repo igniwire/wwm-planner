@@ -183,7 +183,10 @@ def test_a_situation_writes_its_request_in_a_box_that_keeps_its_size(chromium, o
         assert pressed.all_text_contents() == [situation]
         assert box.evaluate(SIZE) == size
     place, first = box.bounding_box(), buttons.first.bounding_box()
+    call = page.locator(".call").bounding_box()
+    assert call["y"] + call["height"] <= first["y"] and round(call["height"]) == 48
     if screen in ("small phone", "phone"):
+        assert call["y"] + call["height"] <= place["y"]
         assert place["y"] + place["height"] <= first["y"]
     else:
         assert place["x"] >= first["x"] + first["width"]
@@ -218,10 +221,11 @@ def test_without_javascript_the_requests_are_read_in_the_list(chromium, open_pag
 
 
 @pytest.mark.parametrize("language", PATHS)
-def test_the_skill_is_named_in_each_situation_and_never_in_what_is_copied(language):
-    """It is called once per conversation: a request that carries it says otherwise."""
-    for situation, request, _ in requests_of(language):
-        assert situation.endswith(" /wwm-planner") and "wwm-planner" not in request
+def test_the_command_is_shown_once_and_never_in_a_request(language):
+    """It is called once per conversation: repeating it says otherwise."""
+    [ask] = read_page(language).all("div", **{"class": "ask"})
+    assert ask.parent.text.count("/wwm-planner") == 1
+    assert "/wwm-planner" in ask.all("p", **{"class": "call"})[0].text
 
 
 def test_with_reduced_motion_the_request_appears_at_once(chromium, open_page):
