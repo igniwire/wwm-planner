@@ -41,9 +41,9 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 |---|---|---|---|---|
 | R-COUNT-01 | Cómo se cuenta | 5 lines per piece, 40 per build, totals per line type | implemented | `line_counting.feature`, oracle |
 | R-COUNT-02 | Cómo se cuenta | a change is one extra plus one missing line | implemented | `line_counting.feature`, oracle |
-| R-COUNT-03 | Cómo se cuenta | totals matter, not the guide's per-piece layout | implemented | `line_counting.feature` |
+| R-COUNT-03 | Cómo se cuenta | totals matter, not the guide's per-piece layout | implemented | `line_counting.feature` ("Only the totals count…") |
 | R-COUNT-04 | Cómo se cuenta | Max Phys and Power are a minor deviation | not implemented | — |
-| R-WORK-01 | Reglas de trabajo | always check the 40 lines before giving a count | implemented | `line_counting.feature`, unit properties |
+| R-WORK-01 | Reglas de trabajo | always check the 40 lines before giving a count | implemented | `data_validation.feature`, unit properties |
 | R-WORK-02 | Reglas de trabajo | a shared piece has one configuration; how priority applies | implemented | `priority_and_shared_pieces.feature` |
 | R-WORK-03 | Reglas de trabajo | consider pending steps | not implemented | — |
 | R-WORK-04 | Reglas de trabajo | ask before any unconfirmed change; ask before calling a retune possible or impossible | Claude | evals |
@@ -61,7 +61,7 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 | R-RET-02 | Retuneo | once a piece has an R line, only that line is retuned | implemented | `retune_rules.feature` |
 | R-RET-03 | Retuneo | 3-day wait per piece | not implemented | — |
 | R-RET-04 | Retuneo | what each library can roll; Max Formless on weapons | implemented | `retune_rules.feature` |
-| R-RET-05a | Retuneo, "Qué no puede salir" | the line overwritten in the first retune | implemented (flagged, not excluded) | `retune_rules.feature`, `game_fidelity.feature` |
+| R-RET-05a | Retuneo, "Qué no puede salir" | the line overwritten in the first retune | implemented (flagged, not excluded) | `retune_rules.feature`, `library_recommendation.feature` |
 | R-RET-05b | Retuneo, "Qué no puede salir" | the current line | implemented | `retune_rules.feature` |
 | R-RET-05c | Retuneo, "Qué no puede salir" | lines already retuned out with that library | implemented (recorded per piece, not per library; flagged, not excluded) | `retune_rules.feature`, `game_fidelity.feature` |
 | R-RET-05d | Retuneo, "Qué no puede salir" | a line already in lines 2–5; line 1 may repeat | implemented (flagged, not excluded) | `retune_rules.feature` |
@@ -85,7 +85,7 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 | R-VER-01b | Verificación completa, step 1 | independent check on every verification (blind count of today's changes, retune rules, targeted search), against what the conversation knows; full manual analysis on request | Claude | evals |
 | R-VER-02 | Verificación completa, step 2 | shared pieces and priority; no resources on builds on hold | implemented | `priority_and_shared_pieces.feature` |
 | R-VER-03 | Verificación completa, step 3 | pending steps | not implemented | — |
-| R-VER-04 | Verificación completa, step 4 | retunes are not restrictive; flagged with a reason, no confidence level; guaranteed vs possible changes | implemented | `retune_rules.feature`, `alternatives.feature`, `report_content.feature`, `game_fidelity.feature` |
+| R-VER-04 | Verificación completa, step 4 | retunes are not restrictive; flagged with a reason, no confidence level; guaranteed vs possible changes | implemented | `retune_rules.feature`, `alternatives.feature`, `report_content.feature` |
 | R-VER-05 | Verificación completa, step 5 | the guide is the target; Crit/Precision cap shown with a label; godstat trade-off; a godstat the guide does not ask for is an extra line (adopting godstats is the player's choice) | implemented | `alternatives.feature`, `report_content.feature` |
 | R-VER-06 | Verificación completa, step 6 | compare against the current plan; nothing marked without the player's yes | Claude | evals |
 | R-PROC-NEW | Procesos, "Pieza nueva" | load a new piece and verify with it | not implemented (the optimizer only re-runs) | evals |
@@ -134,6 +134,7 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 |---|---|
 | A build that matches the guide has 0 changes | EC |
 | One extra and one missing line is 1 change | BV |
+| Only the totals count: the same lines in other places are 0 changes | EC |
 | Formless counts as the Max or Min of the build's path (Outline: 4 paths × Max/Min, and the crossed cases) | DT |
 | One Formless piece shared by builds of two paths counts as each one's | EC |
 | A build short of its path's Max can retune a weapon to Max Formless | EC |
@@ -180,6 +181,9 @@ in `data_validation.feature`.
 | An alternative that loses a godstat is listed and labeled | EC |
 | A piece without godstats and without lost lines is considered for PvE and PvP | EC |
 | The guide is never relaxed: every deviation appears in missing/extra | EC |
+
+The ranking, non-domination and guaranteed ≤ possible rows are checked in `unit/test_ranking.py` and
+`unit/test_properties.py`, on every result of the sample sheet.
 
 ### priority_and_shared_pieces.feature
 

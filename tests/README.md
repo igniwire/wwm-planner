@@ -44,12 +44,13 @@ a guide), `template_filling.py` (fills the template the way Claude does), `expor
 | `test_architecture.py` | Each layer of `docs/architecture.md` imports only what it may (the domain nothing else, the game rules only the domain, only the adapters read files); the score's dimensions are listed, named in the report and searched by the solver alike. |
 | `test_skill_names_the_template.py` | `SKILL.md` names the sheet's columns as the English template writes them (no old Spanish column name), and the profile slots it names (Summary A4:A11) are the template's example names. |
 | `test_workflows.py` | The workflows use no action that runs on Node 20; the mutation job stops well before GitHub's 6-hour limit; mutmut mutates only the game rules and leaves out slow test files that still exist. |
+| `test_docs.py` | The docs name only tests that exist, and each rule of the test plan is tagged in the features it names. |
 | `test_clean_xlsx.py` | `tools/clean_xlsx.py` removes personal metadata, keeps cell content and reports words left in the file. |
 
 ## Testing with your own sheet
 
 Export the sheet as `.xlsx` and put it in `tests/fixtures/real/`. The oracle test picks it up and compares the tool's count with your sheet's `Summary` tab. The sheet must hold computed values: open and save it in a spreadsheet, or recalculate it with LibreOffice (`libreoffice_recalculate.py`).
 
-To tell the optimizer what already rolled on each R line, add a column **`Excluded in R`** to the `Inventory` tab with the outcomes that already rolled, comma-separated. Listed outcomes are flagged "probably will not roll", not removed. If nothing else rolled, write `none`. If you do not know, leave it empty or write `?`: retunes of that piece are flagged "confirm in the in-game preview" (uncertain).
+To tell the optimizer what already rolled on each R line, add a column **`Excluded in R`** to the `Inventory` tab with the outcomes that already rolled, comma-separated. Listed outcomes are not removed: they are flagged "confirm in the in-game preview: recorded as already retuned out". If nothing else rolled, write `none`. If you do not know, leave it empty or write `?`: retunes of that piece are flagged "confirm in the in-game preview: R-line history incomplete".
 
 `fixtures/sample_sheet_rev181.xlsx` is a sample snapshot built by `make_fixture.py` (`python tests/make_fixture.py`; the regenerated cells must not change).

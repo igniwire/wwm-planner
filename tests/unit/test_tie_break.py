@@ -1,8 +1,9 @@
 """Tie-break between selections with exactly the same score."""
 from matching_build import DISC, MATCHING_BUILD_LINES
 
-from wwm_planner.domain import Piece, Profile
-from wwm_planner.solving import MilpSolver, SelectionRequest
+from wwm_planner.domain import PIECES_PER_BUILD, Piece, Profile, RetuneFlag, Variant
+from wwm_planner.solving import MilpSolver, ProfileEffect, SelectionRequest
+from wwm_planner.solving.alternatives import tie_break_cost
 
 NEEDS_A_RETUNE = ("Max Phys", "Power", "Crit", "Agility", "Min Phys")
 
@@ -58,3 +59,18 @@ def test_same_score_prefers_a_retune_that_also_improves_another_profile():
     assert [(e.profile_name, e.changes_before, e.changes_after)
             for e in retuned.effects["Disc B"]] == [("Q", 1, 0)]
     assert retuned.same_score_options == 1
+
+
+def test_each_preference_outweighs_a_whole_build_of_the_next_ones():
+    """The order of docs/solving.md: no retune that makes another profile worse, then no flagged
+    outcome, then no retune, then retunes that also improve another profile. One break of a
+    preference costs more than breaking every later one on all the other pieces."""
+    plain = Variant("Disc", NEEDS_A_RETUNE, 5, "Min Phys", "Momentum")
+    flagged = Variant("Disc", NEEDS_A_RETUNE, 5, "Min Phys", "Momentum",
+                      (RetuneFlag("may not roll", True),))
+    worse, better = ProfileEffect("Q", 0, 1), ProfileEffect("Q", 1, 0)
+    others = PIECES_PER_BUILD - 1
+    as_it_is = tie_break_cost(Variant("Disc", NEEDS_A_RETUNE), ())
+    assert as_it_is == 0 < tie_break_cost(plain, (better,)) < tie_break_cost(plain, ())
+    assert tie_break_cost(flagged, (better,)) > others * tie_break_cost(plain, ())
+    assert tie_break_cost(plain, (worse, better)) > others * tie_break_cost(flagged, ())

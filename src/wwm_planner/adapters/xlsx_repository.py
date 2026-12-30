@@ -41,6 +41,7 @@ from wwm_planner.domain.lines import BASE_LINES, LINES_PER_PIECE, PATHS
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.profile import Profile
 from wwm_planner.domain.slots import ARMOR_SLOTS
+from wwm_planner.domain.validation import why_path_is_needed
 
 
 # The template's tab names, headers and values (mapped to the domain only in this module).
@@ -128,9 +129,10 @@ class XlsxRepository(InventoryRepository):
         names = list(rows)
         guides = self._guides(names)
         pieces, equipped = self._inventory(names)
-        return Inventory(pieces, tuple(Profile(name, guides[name], tuple(equipped[name]),
-                                               rows[name].on_hold, rows[name].path)
-                                       for name in names), self._catalog)
+        profiles = tuple(Profile(name, guides[name], tuple(equipped[name]),
+                                 rows[name].on_hold, rows[name].path) for name in names)
+        _stop_on_missing_paths(profiles, pieces)
+        return Inventory(pieces, profiles, self._catalog)
 
     def summary(self) -> Mapping[str, SummaryRow]:
         """Profile name -> its row of the summary tab; used by the oracle test."""
@@ -360,6 +362,17 @@ def read_path(profile: str, value: Any) -> str | None:
         raise DataError(f"{profile}: {PATH_HEADER} says '{text}' "
                         f"(must be {', '.join(PATHS[:-1])} or {PATHS[-1]}, or empty)")
     return text or None
+
+
+def _stop_on_missing_paths(profiles: Iterable[Profile], pieces: Mapping[str, Piece]) -> None:
+    """The domain checks it too; here the message says where the path goes in the sheet."""
+    missing = [f"{profile.name} ({reason})" for profile in profiles if profile.path is None
+               for reason in (why_path_is_needed(profile, pieces),) if reason]
+    if missing:
+        raise DataError(f"No {PATH_HEADER} for {'; '.join(missing)}. Ask the player which path each "
+                        f"build uses ({', '.join(PATHS[:-1])} or {PATHS[-1]}) and write it in the "
+                        f"{PATH_HEADER} column of the {SUMMARY_TAB} tab (a sheet without that column "
+                        f"needs --resize)")
 
 
 def _stop_on_old_formless_rows(guides: Mapping[str, Mapping[str, int]],

@@ -60,14 +60,19 @@ def _validate_path(profile: Profile, pieces: Mapping[str, Piece]) -> None:
             raise DataError(f"{profile.name}: unknown path '{profile.path}' "
                             f"(must be {', '.join(PATHS[:-1])} or {PATHS[-1]})")
         return
+    reason = why_path_is_needed(profile, pieces)
+    if reason:
+        raise DataError(f"{profile.name} has no path and {reason}: ask the player which path the "
+                        f"build uses ({', '.join(PATHS[:-1])} or {PATHS[-1]})")
+
+
+def why_path_is_needed(profile: Profile, pieces: Mapping[str, Piece]) -> str | None:
+    """Why this build cannot be counted without its path, or None when it can."""
     asked = sorted(row for row in PATH_GUIDE_ROWS if profile.guide.get(row, 0) > 0)
+    if asked:
+        return f"its guide asks for {', '.join(asked)}"
     formless = sorted(name for name in profile.equipped if FORMLESS_LINES & set(pieces[name].lines))
-    if asked or formless:
-        reason = (f"its guide asks for {', '.join(asked)}" if asked
-                  else f"it equips Formless lines ({', '.join(formless)})")
-        raise DataError(f"{profile.name} has no Path and {reason}: ask the player which path the "
-                        f"build uses ({', '.join(PATHS[:-1])} or {PATHS[-1]}) and write it in the "
-                        f"Path column of the Summary tab (a sheet without it needs --resize)")
+    return f"it equips Formless lines ({', '.join(formless)})" if formless else None
 
 
 def _validate_piece_lines(piece: Piece, catalog: Catalog) -> None:

@@ -39,7 +39,7 @@ pytest_add_cli_args_test_selection = ["tests/"]
 # Each mutant runs only the fast tests: no brute-force cross-check, no LibreOffice, no zip build and
 # no command line in a new process (it would not even run the mutant), no sheet rebuilt by --resize
 # (it tests the adapter, and reads the sample only to have data: 38 s per mutant), and nothing that
-# reads .github/ (mutmut does not copy it). The full suite runs in ci.yml.
+# reads .github/ or docs/ (mutmut does not copy them). The full suite runs in ci.yml.
 pytest_add_cli_args = [
     "--ignore=tests/unit/test_brute_force_cross_check.py",
     "--ignore=tests/test_sheet_in_libreoffice.py",
@@ -48,6 +48,7 @@ pytest_add_cli_args = [
     "--ignore=tests/test_clean_xlsx.py",
     "--ignore=tests/test_mutation_score.py",
     "--ignore=tests/test_workflows.py",
+    "--ignore=tests/test_docs.py",
     "--ignore=tests/steps/test_sheet_resize.py",
     "-k", "not command_line",
 ]

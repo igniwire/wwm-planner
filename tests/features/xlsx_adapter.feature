@@ -316,16 +316,26 @@ Feature: Reading the exported sheet
   # --- The Path column ------------------------------------------------------------------------
 
   @R-PATH-01
-  Scenario Outline: The Path of a build is what its Summary cell says
-    Given the Path of "Wings PvP" <cell>
+  Scenario Outline: The Path of a build is what its Summary cell says; empty is fine when nothing depends on it
+    Given the Path of "Jade PvE" <cell>
     When the sheet is read
-    Then the path of "Wings PvP" is <path>
+    Then the path of "Jade PvE" is <path>
 
     Examples:
-      | cell                        | path     |
-      | says "Silkbind"             | Silkbind |
-      | is empty                    | not said |
-      | is a column the sheet lacks | not said |
+      | cell             | path      |
+      | says "Bamboocut" | Bamboocut |
+      | is empty         | not said  |
+
+  @R-PATH-01 @R-VER-01a
+  Scenario Outline: A build whose Path matters and is missing stops the reading and says where it goes
+    Given the Path of "Wings PvP" <cell>
+    When the sheet is read
+    Then the reading stops with "No Path for <builds>. Ask the player which path each build uses (Bellstrike, Silkbind, Bamboocut or Stonesplit) and write it in the Path column of the Summary tab (a sheet without that column needs --resize)"
+
+    Examples:
+      | cell                        | builds |
+      | is empty                    | Wings PvP (it equips Formless lines (Tambor · W)) |
+      | is a column the sheet lacks | Healer PvP (it equips Formless lines (Paraguas · H)); Healer PvE (it equips Formless lines (Paraguas · H)); Tanque PvE (its guide asks for Max Stonesplit); Wings PvE (it equips Formless lines (Tambor · W)); Tanque PvP (its guide asks for Max Stonesplit); Wings PvP (it equips Formless lines (Tambor · W)) |
 
   @R-PATH-01 @R-VER-01a
   Scenario Outline: A Path the dropdown does not offer stops the reading: Formless is not a path

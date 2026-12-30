@@ -15,6 +15,13 @@ Feature: Line counting
     When the build is verified
     Then it needs 1 change today
 
+  @R-COUNT-03
+  Scenario: Only the totals count: the same lines in other places, or on other pieces, are 0 changes
+    Given a build whose 8 pieces match its guide
+    And every line moves to the next place, from piece to piece
+    When the build is verified
+    Then it needs 0 changes today
+
   # --- Formless: the Max or Min of the path the player selected -------------------------------
 
   @R-PATH-01

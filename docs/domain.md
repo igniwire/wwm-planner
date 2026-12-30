@@ -55,7 +55,7 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 
 | SKILL.md section | Where in the code | Tests |
 |---|---|---|
-| Cómo se cuenta: 5 lines per piece, 40 per build, totals per line type | `LINES_PER_PIECE`, `LINES_PER_BUILD`, `diff` | `test_oracle.py::test_count_matches_the_summary`, `test_edge_cases.py::test_piece_with_four_lines`, `test_guide_that_does_not_add_up_to_40` |
+| Cómo se cuenta: 5 lines per piece, 40 per build, totals per line type | `LINES_PER_PIECE`, `LINES_PER_BUILD`, `diff` | `test_oracle.py::test_count_matches_the_summary`, `line_counting.feature`: "Only the totals count…"; `data_validation.feature`: "A guide must add up to 40 lines", "A piece has 5 lines…" |
 | Cómo se cuenta: a change is one extra plus one missing line | `changes` | `test_oracle.py::test_count_matches_the_summary` |
 | Líneas de camino: Formless is a path wildcard: its Max and Min count as the Max and Min of the build's path, which the player selects (the main weapon's when the two differ) | `Profile.path`, `count_key`; `_validate_path` stops a build whose path matters and is not said | `line_counting.feature`: "A Formless line counts as…", "The same Formless piece counts as a different path…", "A Silkbind build that lacks a Max Silkbind…"; `data_validation.feature`: "A build whose path matters…"; `test_oracle.py` |
 | Tuneo y líneas de origen: origin-only lines | `Catalog.origin_only` (godstats plus `ORIGIN_ONLY_BASE_LINES`); no library lists them (`retuning`) | `retune_rules.feature`: "Origin-only lines and path Min never roll" |

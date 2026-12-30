@@ -5,7 +5,7 @@ Feature: Data validation
   Background:
     Given a profile "P" that equips eight relayed pieces matching its guide
 
-  @R-VER-01a
+  @R-VER-01a @R-WORK-01
   Scenario Outline: A guide must add up to 40 lines
     Given the guide of "P" asks for <delta> Power
     When the builds are verified
@@ -131,8 +131,8 @@ Feature: Data validation
 
     Examples:
       | build | message |
-      | "P" has no path and its guide asks for 1 "Max Silkbind" instead of 1 Power | P has no Path and its guide asks for Max Silkbind: ask the player which path the build uses (Bellstrike, Silkbind, Bamboocut or Stonesplit) and write it in the Path column of the Summary tab (a sheet without it needs --resize) |
-      | "P" has no path and its "Fan" has "Min Formless" on line 5 | P has no Path and it equips Formless lines (Fan): ask the player which path the build uses (Bellstrike, Silkbind, Bamboocut or Stonesplit) and write it in the Path column of the Summary tab (a sheet without it needs --resize) |
+      | "P" has no path and its guide asks for 1 "Max Silkbind" instead of 1 Power | P has no path and its guide asks for Max Silkbind: ask the player which path the build uses (Bellstrike, Silkbind, Bamboocut or Stonesplit) |
+      | "P" has no path and its "Fan" has "Min Formless" on line 5 | P has no path and it equips Formless lines (Fan): ask the player which path the build uses (Bellstrike, Silkbind, Bamboocut or Stonesplit) |
       | "P" selected the path "Formless" | P: unknown path 'Formless' (must be Bellstrike, Silkbind, Bamboocut or Stonesplit) |
 
   @R-PATH-01

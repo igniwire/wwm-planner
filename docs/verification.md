@@ -54,7 +54,7 @@ Sections refer to `skill/wwm-planner/SKILL.md`. Scenarios are in
 
 - Conflicts compare only the alternatives A; other alternatives show their effects per retune.
 - Effects are measured against each other profile's pieces today, not against its proposal.
-- Default construction imports `MilpSolver`, so importing `verification` pulls in scipy even
-  when another solver is passed.
+- Importing `verification` pulls in scipy even when another solver is passed: `solving/__init__.py`
+  imports `MilpSolver`.
 - Pending steps (Verificación completa, step 3) and the comparison against the current plan
   (step 6) are left to Claude and the player.

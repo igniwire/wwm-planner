@@ -18,7 +18,7 @@ Feature: Alternatives
     And the alternative with "Disc A" scores possible 0, guaranteed 1, moved 0
     And the alternative with "Disc B" scores possible 0, guaranteed 0, moved 1
 
-  @R-VER-05
+  @R-VER-05 @R-PROF-02 @R-PROF-03
   Scenario Outline: An option short of a capped line or a godstat is listed and labeled
     Given the equipped relayed Disc "Disc A" with lines "<equipped lines>"
     And a spare relayed Disc "Disc B" with lines "<spare lines>"
@@ -31,6 +31,7 @@ Feature: Alternatives
     Examples:
       | equipped lines                               | spare lines                                     | guide lines                                       | label                         |
       | Max Phys, Power, Crit, Agility, Min Phys     | Max Phys, Power, Momentum, Agility, Affinity    | Max Phys, Power, Crit, Momentum, Affinity         | Crit short by 1               |
+      | Max Phys, Power, Precision, Agility, Min Phys | Max Phys, Power, Momentum, Agility, Affinity   | Max Phys, Power, Precision, Momentum, Affinity    | Precision short by 1          |
       | Max Phys, Crit, Power, Min Phys, DMG vs Boss | Max Phys, Crit, Momentum, Agility, Power        | Max Phys, Crit, Momentum, Agility, DMG vs Boss    | loses 1 DMG vs Boss (godstat) |
 
   @R-VER-05 @R-PATH-01
@@ -43,7 +44,7 @@ Feature: Alternatives
     And the alternative with "Disc A" misses "1 Max Stonesplit" and has "1 Momentum" extra
     And the alternative with "Disc A" has no label
 
-  @R-VER-05
+  @R-VER-05 @R-PROF-02
   Scenario: Adopting godstats is the player's choice: one the guide does not ask for is an extra line
     Given the equipped relayed Disc "Disc A" with lines "Max Phys, Power, Crit, Agility, DMG vs Boss"
     And a spare relayed Disc "Disc B" with lines "Max Phys, Power, Crit, Agility, Momentum"

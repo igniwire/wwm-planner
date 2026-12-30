@@ -21,6 +21,17 @@ def guide_swaps_one_line(build, wanted, current):
     build["profile"].with_line_swapped(has=current, wants=wanted)
 
 
+@given("every line moves to the next place, from piece to piece")
+def lines_move(build):
+    lines = [line for piece in build["pieces"] for line in piece.lines]
+    moved = lines[-1:] + lines[:-1]
+    size = len(build["pieces"][0].lines)
+    before = build["pieces"]
+    build["pieces"] = [replace(piece, lines=tuple(moved[index * size:(index + 1) * size]))
+                       for index, piece in enumerate(before)]
+    assert all(new.lines != old.lines for new, old in zip(build["pieces"], before, strict=True))
+
+
 @when("the build is verified", target_fixture="result")
 def verify(build):
     inventory = (an_inventory().with_pieces(build["pieces"])

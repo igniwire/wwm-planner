@@ -54,7 +54,9 @@ Each package may import only from the packages above it in this list:
 
 Sheet names (tabs, headers, slot values) appear only in `adapters/xlsx_repository.py`, in its
 module constants (`SUMMARY_TAB`, `PIECE_HEADER`…), and in `adapters/xlsx_template.py`, which
-builds the blank template from code and reuses the reader's constants. The blank template,
+builds the blank template from code and reuses the reader's constants; the longer texts are in
+`adapters/sheet_texts.py`, the version cell in `adapters/sheet_version.py`, and the names only older
+or exported sheets have in `adapters/xlsx_resize.py`. The blank template,
 `template/wwm-planner-sheet.xlsx` (written by `tools/build_template.py`), is in English; Claude fills it with openpyxl and recalculates it
 with LibreOffice in claude.ai, so its formulas use no function newer than Excel 2010 (none with the
 `_xlfn.` prefix: they give #NAME? in an older Excel), only functions LibreOffice 24.2 computes and
@@ -75,8 +77,8 @@ no Excel 365 dynamic arrays (`tests/test_sheet_in_libreoffice.py`).
 
 ## Packaging the skill
 
-`python tools/build_skill.py` writes `dist/wwm-planner.zip` (git-ignored): `SKILL.md`, `LICENSE`
-and a copy of `src/wwm_planner/` under `scripts/`, so the skill runs the optimizer with
+`python tools/build_skill.py` writes `dist/wwm-planner.zip` (git-ignored): `SKILL.md`, `LICENSE`,
+the blank template (`assets/wwm-planner-sheet.xlsx`) and a copy of `src/wwm_planner/` under `scripts/`, so the skill runs the optimizer with
 `python -m wwm_planner <sheet.xlsx>` from `scripts/`. The zip is reproducible (sorted entries,
 fixed timestamps). `tests/test_build_skill.py` builds it, extracts it and runs the bundled copy.
 A pushed `v*` tag attaches it to a GitHub release (`.github/workflows/release.yml`).
