@@ -138,7 +138,7 @@ Patterns and why:
   builds, and recalculates the template in LibreOffice 24.2 (the version in claude.ai); `mutation.yml` runs mutmut on the game rules (`domain/`, `retuning/`) with the fast tests, weekly and on demand, in 4 groups side by side capped at 2 hours each (score of all groups in the `score` job summary, information
   only); `pages.yml` tests `site/` in a browser and publishes it from `main`; `release.yml` attaches `dist/wwm-planner.zip` to a GitHub release when a `v*` tag is pushed.
 
-## Decisions in force (2026-12-30, v0.1.5 published; 0.1.6 ready, not published)
+## Decisions in force (2026-12-30, v0.1.6 published)
 
 - Encoded in the code and tests:
   - Retune rules are hard (the game never rolls it: not offered) or soft (it may not roll:
