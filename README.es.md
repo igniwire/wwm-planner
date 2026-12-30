@@ -33,7 +33,7 @@ Descarga [`wwm-planner.zip`](https://github.com/igniwire/wwm-planner/releases/la
 
 - **Claude (web o escritorio):**
   1. En Configuración > Capacidades, activa «Ejecución de código y creación de archivos» (o «Crear y editar archivos»): el optimizador es Python.
-  2. En Explorar > Plugins, toca Agregar, elige «Subir plugin» y sube `wwm-planner.zip` tal cual.
+  2. En Explorar > Plugins, toca Agregar, elige «Subir plugin» y sube `wwm-planner.zip` tal cual. ¿No ves Plugins? Entra a Personalizar > Skills > + > Crear skill > Subir una skill.
   3. Comprueba que «Wwm planner» aparezca en Tus plugins.
   4. En una conversación nueva, escribe «Usa wwm-planner: verifica todo». Claude comprueba primero que la skill funcione y te dice su versión.
 
