@@ -1,5 +1,5 @@
 /* What moves or answers on the project page, in both languages: the three illustrations, the sample
-   chat, and the copy and share buttons. No dependencies. Without this file, or with reduced motion,
+   chat, the requests to the Bookkeeper, and the copy and share buttons. No dependencies. Without this file, or with reduced motion,
    every illustration is already in its final state and the whole chat is on the page. */
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -7,7 +7,7 @@
   const advice = document.getElementById('advice');
   const noodles = document.getElementById('noodles');
   const messages = [...document.querySelectorAll('.msg')];
-  const MESSAGE_EVERY = 1300, LABEL_BACK_AFTER = 1600;   // milliseconds
+  const MESSAGE_EVERY = 1300, LABEL_BACK_AFTER = 1600, LETTER_EVERY = 18;   // milliseconds
 
   const play = scene => {
     scene.classList.remove('go');
@@ -44,6 +44,38 @@
   // The chest starts by itself in the page. A chat that is already in view stays as it is.
   if (messages[2].getBoundingClientRect().top >= innerHeight) onceInView(messages[1], playChat);
   onceInView(noodles, scenes.noodles);
+
+  // Each situation becomes a button that writes its request in the box. Screen readers get the whole
+  // request at once, apart from the letters; the copy button takes it whole too.
+  const ask = document.querySelector('.ask');
+  const box = ask.querySelector('.request');
+  const [written, rest] = box.querySelectorAll('.typed span');
+  const command = box.querySelector('code').textContent;
+  let typing;
+  const write = (request, letters) => {
+    written.textContent = request.slice(0, letters);
+    rest.textContent = request.slice(letters);           // invisible: the lines do not move
+    if (letters < request.length) typing = setTimeout(write, LETTER_EVERY, request, letters + 1);
+  };
+  const situations = [...ask.querySelectorAll('li')].map(item => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pickone';
+    button.textContent = item.querySelector('span').textContent;
+    item.querySelector('span').replaceWith(button);
+    return {button, request: item.querySelector('q').textContent, attach: item.querySelector('i').textContent};
+  });
+  const choose = (chosen, animated) => {
+    for (const situation of situations) situation.button.setAttribute('aria-pressed', situation === chosen);
+    box.querySelector('.copy').dataset.copy = box.querySelector('.sr').textContent = `${command} ${chosen.request}`;
+    box.querySelector('.with').textContent = chosen.attach;
+    clearTimeout(typing);
+    write(chosen.request, animated && !reduced.matches ? 0 : chosen.request.length);
+  };
+  for (const situation of situations) situation.button.addEventListener('click', () => choose(situation, true));
+  choose(situations[0], false);
+  ask.classList.add('live');
+  box.hidden = false;
 
   const status = document.getElementById('status');      // read aloud by screen readers
   for (const button of document.querySelectorAll('[data-copy]')) {

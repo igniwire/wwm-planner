@@ -9,7 +9,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from page_files import SITE
+from page_files import SITE, read_page
 
 REQUIRED = bool(os.environ.get("WWM_REQUIRE_BROWSER"))
 if REQUIRED:
@@ -21,7 +21,9 @@ PATHS = {"en": "", "es": "es/"}
 SCREENS = {"small phone": (360, 740), "phone": (390, 780), "tablet": (768, 1000), "computer": (1200, 800)}
 TOUCH_TARGET = 44           # pixels, the page's minimum height for links and buttons
 MOST_TAB_STOPS = 100
+TYPING_LENGTH = 3_000       # milliseconds, more than the longest request takes to be written
 CHAT_LENGTH = 12_000        # milliseconds, more than the sample chat takes
+SIZE = "element => [element.offsetWidth, element.offsetHeight]"
 FOCUSED = """() => {
   let element = document.activeElement;
   while (element.shadowRoot?.activeElement) element = element.shadowRoot.activeElement;
@@ -150,23 +152,74 @@ def test_everything_is_reached_with_the_keyboard_and_shows_where_it_is(chromium,
     assert page.locator(".faq details").first.get_attribute("open") is not None
 
 
+def requests_of(language):
+    """(situation, request, what to attach) as the page is written, without its script."""
+    [ask] = read_page(language).all("div", **{"class": "ask"})
+    return [tuple(item.all(tag)[0].text for tag in ("span", "q", "i")) for item in ask.all("li")]
+
+
+@pytest.mark.parametrize("screen", SCREENS)
+@pytest.mark.parametrize("language", PATHS)
+def test_a_situation_writes_its_request_in_a_box_that_keeps_its_size(chromium, open_page, language, screen):
+    page = open_page(chromium, PATHS[language], screen)
+    page.clock.install()
+    box, buttons = page.locator(".request"), page.locator(".ask [role=group] button")
+    requests = requests_of(language)
+    assert len(requests) == buttons.count() == 5
+    size = box.evaluate(SIZE)
+    for number in (0, 4, 3, 2, 1):
+        situation, request, attach = requests[number]
+        if number:
+            buttons.nth(number).click()
+            assert box.locator(".typed span").first.text_content() != request
+        # The whole request is there for a screen reader before its letters are written.
+        playwright_api.expect(box.locator("[aria-live]").first).to_have_text(f"/wwm-planner {request}")
+        page.clock.run_for(TYPING_LENGTH)
+        playwright_api.expect(box.locator(".typed span").first).to_have_text(request)
+        playwright_api.expect(box.locator(".with")).to_have_text(attach)
+        pressed = page.locator(".ask [aria-pressed=true]")
+        assert pressed.all_text_contents() == [situation]
+        assert box.evaluate(SIZE) == size
+    place, first = box.bounding_box(), buttons.first.bounding_box()
+    if screen in ("small phone", "phone"):
+        assert place["y"] + place["height"] <= first["y"]
+    else:
+        assert place["x"] >= first["x"] + first["width"]
+
+
 @pytest.mark.parametrize("language, copied, failed", [
     ("en", "Copied", "Couldn’t copy"), ("es", "Copiada", "No se pudo")])
-def test_a_phrase_is_copied_and_the_page_says_so(chromium, open_page, language, copied, failed):
+def test_the_request_is_copied_whole_and_the_page_says_so(chromium, open_page, language, copied, failed):
     page = open_page(chromium, PATHS[language], permissions=["clipboard-read", "clipboard-write"])
-    phrase = page.locator(".say q").first.text_content()
-    button = page.locator(".copy").first
+    button = page.locator(".copy")
     label = button.text_content()
-    button.click()
-    status = page.locator("#status")
-    playwright_api.expect(status).to_have_text(copied)
-    assert page.evaluate("navigator.clipboard.readText()") == phrase
+    for number, (_, request, _) in enumerate(requests_of(language)):
+        page.locator(".ask [aria-pressed]").nth(number).click()
+        button.click()                      # still being written: it is copied whole
+        playwright_api.expect(button).to_have_text(copied)
+        playwright_api.expect(page.locator("#status")).to_have_text(copied)
+        assert page.evaluate("navigator.clipboard.readText()") == f"/wwm-planner {request}"
     playwright_api.expect(button).to_have_text(label)
     page.evaluate("""() => {
         navigator.clipboard.writeText = () => Promise.reject(new Error('denied'));
     }""")
     button.click()
-    playwright_api.expect(status).to_have_text(failed)
+    playwright_api.expect(button).to_have_text(failed)
+    playwright_api.expect(page.locator("#status")).to_have_text(failed)
+
+
+@pytest.mark.parametrize("language", PATHS)
+def test_without_javascript_the_requests_are_read_in_the_list(chromium, open_page, language):
+    page = open_page(chromium, PATHS[language], java_script_enabled=False)
+    assert page.locator(".ask q:visible").all_text_contents() == [request for _, request, _ in requests_of(language)]
+    assert page.locator(".request:visible, .ask button:visible").count() == 0
+
+
+def test_with_reduced_motion_the_request_appears_at_once(chromium, open_page):
+    page = open_page(chromium, reduced_motion="reduce")
+    page.clock.install()
+    page.locator(".ask [aria-pressed]").nth(1).click()
+    assert page.locator(".typed span").first.text_content() == requests_of("en")[1][1]
 
 
 def test_a_scene_replays_with_its_button_and_ends(chromium, open_page):

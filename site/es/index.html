@@ -143,13 +143,34 @@
 
 <section class="col"><div class="sec">
 <h2>Háblalo con el Contador.</h2>
-<p class="lead">El Contador es wwm-planner dentro de Claude. Pregúntale con tus palabras; estas frases son un comienzo.</p>
-<ul class="say">
-  <li><span>Ver todas tus builds</span><q>Verifica todo</q><button type="button" class="btn copy" data-copy="Verifica todo" data-done="Copiada" aria-label="Copiar: Verifica todo">Copiar</button></li>
-  <li><span>Saber qué hacer ahora</span><q>¿Qué paso sigue?</q><button type="button" class="btn copy" data-copy="¿Qué paso sigue?" data-done="Copiada" aria-label="Copiar: ¿Qué paso sigue?">Copiar</button></li>
-  <li><span>Antes de retunear</span><q>Voy a retunear [pieza]</q><button type="button" class="btn copy" data-copy="Voy a retunear [pieza]" data-done="Copiada" aria-label="Copiar: Voy a retunear [pieza]">Copiar</button></li>
-  <li><span>Después de retunear</span><q>Retuneé [pieza]: salió [línea]</q><button type="button" class="btn copy" data-copy="Retuneé [pieza]: salió [línea]" data-done="Copiada" aria-label="Copiar: Retuneé [pieza]: salió [línea]">Copiar</button></li>
+<p class="lead">El Contador es wwm-planner dentro de Claude. Llámalo con /wwm-planner y pídele lo que necesites, con tus palabras.</p>
+<!-- Without JavaScript the list is read as it is; assets/wwm-scenes.js turns each situation into a button and shows the box. -->
+<div class="ask">
+<div role="group" aria-label="Elige una situación">
+<ul>
+  <li><span>Te salió una pieza</span><q>Me salió este bracer. ¿Qué build mejora y cuál empeora?</q><small>Adjunta: <i>tu hoja y una foto</i></small></li>
+  <li><span>Antes de gastar un retuneo</span><q>Quiero retunear mi casco. ¿Qué línea, con qué biblioteca y qué puede salir?</q><small>Adjunta: <i>tu hoja</i></small></li>
+  <li><span>Llegó un parche</span><q>Cambió la guía de mi build PvE. ¿Qué piezas me siguen sirviendo?</q><small>Adjunta: <i>tu hoja y la guía nueva</i></small></li>
+  <li><span>Cambiaste de idea</span><q>Ahora priorizo PvP. Rehaz las cuentas y dime qué cambia.</q><small>Adjunta: <i>tu hoja</i></small></li>
+  <li><span>Antes de reciclar</span><q>¿Puedo reciclar este casco o le sirve a alguna build?</q><small>Adjunta: <i>tu hoja y una foto</i></small></li>
 </ul>
+</div>
+<div class="request" hidden>
+<p class="typed" aria-hidden="true"><code>/wwm-planner</code> <span></span><span class="rest"></span></p>
+<p class="sr" aria-live="polite"></p>
+<div class="foot"><p class="note" aria-live="polite">Adjunta: <span class="with"></span></p><button type="button" class="btn copy" data-copy="" data-done="Copiada">Copiar</button></div>
+</div>
+</div>
+<h3 class="brief">También entiende pedidos cortos</h3>
+<ul class="tags">
+  <li>Verifica todo</li>
+  <li>¿Qué paso sigue?</li>
+  <li>Retuneé mi casco: salió Power</li>
+  <li>Voy a relayear este bracer</li>
+  <li>Carga las piezas de este video</li>
+  <li>¿Por qué esa y no otra?</li>
+</ul>
+<p class="note">Si escribes / y no aparece, empieza con «Usa wwm-planner».</p>
 <div class="sheet">
 <h3>Tu hoja es la memoria.</h3>
 <div class="two">

@@ -157,13 +157,34 @@
 
 <section class="col"><div class="sec">
 <h2>Talk it over with the Bookkeeper.</h2>
-<p class="lead">The Bookkeeper is wwm-planner inside Claude. Ask in your own words; these lines are a start.</p>
-<ul class="say">
-  <li><span>See all your builds</span><q>Check everything</q><button type="button" class="btn copy" data-copy="Check everything" data-done="Copied" aria-label="Copy: Check everything">Copy</button></li>
-  <li><span>Know what to do next</span><q>What’s next?</q><button type="button" class="btn copy" data-copy="What’s next?" data-done="Copied" aria-label="Copy: What’s next?">Copy</button></li>
-  <li><span>Before a retune</span><q>I’m about to retune [piece]</q><button type="button" class="btn copy" data-copy="I’m about to retune [piece]" data-done="Copied" aria-label="Copy: I’m about to retune [piece]">Copy</button></li>
-  <li><span>After a retune</span><q>Retuned [piece]: got [line]</q><button type="button" class="btn copy" data-copy="Retuned [piece]: got [line]" data-done="Copied" aria-label="Copy: Retuned [piece]: got [line]">Copy</button></li>
+<p class="lead">The Bookkeeper is wwm-planner inside Claude. Call him with /wwm-planner and ask for what you need, in your own words.</p>
+<!-- Without JavaScript the list is read as it is; assets/wwm-scenes.js turns each situation into a button and shows the box. -->
+<div class="ask">
+<div role="group" aria-label="Pick a situation">
+<ul>
+  <li><span>You got a new piece</span><q>I just got this bracer. Which build gets better and which gets worse?</q><small>Attach: <i>your sheet and a photo</i></small></li>
+  <li><span>Before you spend a retune</span><q>I want to retune my helmet. Which line, which library and what can I roll?</q><small>Attach: <i>your sheet</i></small></li>
+  <li><span>A patch landed</span><q>The guide for my PvE build changed. Which pieces still work?</q><small>Attach: <i>your sheet and the new guide</i></small></li>
+  <li><span>You changed your mind</span><q>PvP comes first now. Redo the math and tell me what changes.</q><small>Attach: <i>your sheet</i></small></li>
+  <li><span>Before you recycle</span><q>Can I recycle this helmet, or does any build need it?</q><small>Attach: <i>your sheet and a photo</i></small></li>
 </ul>
+</div>
+<div class="request" hidden>
+<p class="typed" aria-hidden="true"><code>/wwm-planner</code> <span></span><span class="rest"></span></p>
+<p class="sr" aria-live="polite"></p>
+<div class="foot"><p class="note" aria-live="polite">Attach: <span class="with"></span></p><button type="button" class="btn copy" data-copy="" data-done="Copied">Copy</button></div>
+</div>
+</div>
+<h3 class="brief">It also gets short requests</h3>
+<ul class="tags">
+  <li>Check everything</li>
+  <li>What’s next?</li>
+  <li>Retuned my helmet: got Power</li>
+  <li>I’m about to relay this bracer</li>
+  <li>Load the pieces in this video</li>
+  <li>Why that one and not another?</li>
+</ul>
+<p class="note">If you type / and it doesn’t show up, start with “Use wwm-planner”.</p>
 <div class="sheet">
 <h3>Your sheet is the memory.</h3>
 <div class="two">
