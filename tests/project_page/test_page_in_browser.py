@@ -153,9 +153,10 @@ def test_everything_is_reached_with_the_keyboard_and_shows_where_it_is(chromium,
 
 
 def requests_of(language):
-    """(situation, request, what to attach) as the page is written, without its script."""
+    """(situation, request, what to attach if anything) as the page is written, without its script."""
     [ask] = read_page(language).all("div", **{"class": "ask"})
-    return [tuple(item.all(tag)[0].text for tag in ("span", "q", "i")) for item in ask.all("li")]
+    return [tuple("".join(element.text for element in item.all(tag)) for tag in ("span", "q", "i"))
+            for item in ask.all("li")]
 
 
 @pytest.mark.parametrize("screen", SCREENS)
@@ -165,13 +166,14 @@ def test_a_situation_writes_its_request_in_a_box_that_keeps_its_size(chromium, o
     page.clock.install()
     box, buttons = page.locator(".request"), page.locator(".ask [role=group] button")
     requests = requests_of(language)
-    assert len(requests) == buttons.count() == 5
+    assert len(requests) == buttons.count() == 6
     size = box.evaluate(SIZE)
     heights = {button.evaluate(SIZE)[1] for button in buttons.all()}
     assert len(heights) == 1            # no situation takes two lines
-    for number in (0, 4, 3, 2, 1):
+    pressed_before = 0
+    for number in (0, 5, 4, 3, 2, 1, 0):
         situation, request, attach = requests[number]
-        if number:
+        if pressed_before != number:
             buttons.nth(number).click()
             assert box.locator(".typed span").first.text_content() != request
         # The whole request is there for a screen reader before its letters are written.
@@ -181,12 +183,11 @@ def test_a_situation_writes_its_request_in_a_box_that_keeps_its_size(chromium, o
         playwright_api.expect(box.locator(".with")).to_have_text(attach)
         pressed = page.locator(".ask [aria-pressed=true]")
         assert pressed.all_text_contents() == [situation]
+        playwright_api.expect(box.locator(".note")).to_be_visible(visible=bool(attach))
         assert box.evaluate(SIZE) == size
+        pressed_before = number
     place, first = box.bounding_box(), buttons.first.bounding_box()
-    call = page.locator(".call").bounding_box()
-    assert call["y"] + call["height"] <= first["y"] and round(call["height"]) == 48
     if screen in ("small phone", "phone"):
-        assert call["y"] + call["height"] <= place["y"]
         assert place["y"] + place["height"] <= first["y"]
     else:
         assert place["x"] >= first["x"] + first["width"]
@@ -221,11 +222,11 @@ def test_without_javascript_the_requests_are_read_in_the_list(chromium, open_pag
 
 
 @pytest.mark.parametrize("language", PATHS)
-def test_the_command_is_shown_once_and_never_in_a_request(language):
+def test_the_command_is_the_first_situation_and_in_no_other_request(language):
     """It is called once per conversation: repeating it says otherwise."""
     [ask] = read_page(language).all("div", **{"class": "ask"})
     assert ask.parent.text.count("/wwm-planner") == 1
-    assert "/wwm-planner" in ask.all("p", **{"class": "call"})[0].text
+    assert requests_of(language)[0][1] == "/wwm-planner"
 
 
 def test_with_reduced_motion_the_request_appears_at_once(chromium, open_page):

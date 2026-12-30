@@ -63,12 +63,15 @@
     const name = item.querySelector('span');
     button.textContent = name.textContent;
     name.replaceWith(button);
-    return {button, request: item.querySelector('q').textContent, attach: item.querySelector('i').textContent};
+    return {button, request: item.querySelector('q').textContent, attach: item.querySelector('i')?.textContent,
+            isCommand: item.querySelector('code') !== null};
   });
   const choose = (chosen, animated) => {
     for (const situation of situations) situation.button.setAttribute('aria-pressed', situation === chosen);
     box.querySelector('.copy').dataset.copy = box.querySelector('.sr').textContent = chosen.request;
-    box.querySelector('.with').textContent = chosen.attach;
+    box.querySelector('.with').textContent = chosen.attach ?? '';
+    box.querySelector('.note').hidden = !chosen.attach;
+    written.classList.toggle('command', chosen.isCommand);
     clearTimeout(typing);
     write(chosen.request, animated && !reduced.matches ? 0 : chosen.request.length);
   };
