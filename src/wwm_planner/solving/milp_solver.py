@@ -95,7 +95,7 @@ class _Model:
         self.scorer = Scorer(request)
         self.candidates = candidate_variants(request)
         self.rows = sorted(set(request.profile.guide)
-                           | {count_key(line) for variant in self.candidates
+                           | {count_key(line, request.profile.path) for variant in self.candidates
                               for line in variant.lines + self._as_it_is(variant)})
         self.size = len(self.candidates) + ROW_BLOCKS * len(self.rows)
         self.base = self._base_constraints()
@@ -118,7 +118,7 @@ class _Model:
     # --- constraints -------------------------------------------------------------------------
 
     def _base_constraints(self) -> list[_Constraint]:
-        guide = self.request.profile.guide
+        guide, path = self.request.profile.guide, self.request.profile.path
         constraints = []
         for slot in profile_slots(self.request):                       # one piece per slot
             constraints.append(_Constraint(
@@ -131,7 +131,7 @@ class _Model:
         for row_index, row in enumerate(self.rows):    # lines - extra + missing = guide, twice
             for extra_block, lines_source in line_sources:
                 coefficients: dict[int, float] = {
-                    i: sum(1 for line in lines_source(v) if count_key(line) == row)
+                    i: sum(1 for line in lines_source(v) if count_key(line, path) == row)
                     for i, v in enumerate(self.candidates)}
                 coefficients[self._row_variable(extra_block, row_index)] = -1
                 coefficients[self._row_variable(extra_block + 1, row_index)] = 1

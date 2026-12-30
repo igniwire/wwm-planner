@@ -119,4 +119,23 @@ Feature: Data validation
       | weapon | godstat                       | message                                                                     |
       | Helm   | Art of Sword DMG Boost        | The catalog lists armor slots as weapons: ['Helm']                          |
       | Sword  | Crit                          | The catalog lists base lines as godstats: ['Crit']                          |
-      | Sword  | Max Formless / Max Stonesplit | The catalog lists base lines as godstats: ['Max Formless / Max Stonesplit'] |
+      | Sword  | Max Formless                  | The catalog lists base lines as godstats: ['Max Formless']                  |
+
+  # --- The path the build selected ------------------------------------------------------------
+
+  @R-PATH-01 @R-VER-01a
+  Scenario Outline: A build whose path matters and is not said stops, and asks for it
+    Given <build>
+    When the builds are verified
+    Then the verification stops with "<message>"
+
+    Examples:
+      | build | message |
+      | "P" has no path and its guide asks for 1 "Max Silkbind" instead of 1 Power | P has no Path and its guide asks for Max Silkbind: ask the player which path the build uses (Bellstrike, Silkbind, Bamboocut or Stonesplit) and write it in the Path column of the Summary tab (a sheet without it needs --resize) |
+      | "P" has no path and its "Fan" has "Min Formless" on line 5 | P has no Path and it equips Formless lines (Fan): ask the player which path the build uses (Bellstrike, Silkbind, Bamboocut or Stonesplit) and write it in the Path column of the Summary tab (a sheet without it needs --resize) |
+      | "P" selected the path "Formless" | P: unknown path 'Formless' (must be Bellstrike, Silkbind, Bamboocut or Stonesplit) |
+
+  @R-PATH-01
+  Scenario: A build with no path lines and no Formless does not need its path
+    When the builds are verified without errors
+    Then "P" has 0 changes today

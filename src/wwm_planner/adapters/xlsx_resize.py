@@ -9,10 +9,18 @@ Catalog no longer lists, a value outside the cells the sheet keeps. Text the tem
 the result lists it. Formulas are never copied: the new sheet has its own, which need a
 recalculation before the sheet can be read. A formula the player wrote stops the resize too,
 except the =TRUE() and =FALSE() LibreOffice saves the boxes as.
+
+A sheet made before the Path column (0.1.6) counted Formless in Guides rows that are gone: their
+counts move to the Max or Min of each build's path, which the player says first (Summary column I
+of the old sheet); without it the resize stops and asks.
+
+A sheet that went through another spreadsheet program can come back with its tabs changed, as a
+player's did (2026-12-30): History renamed, and a hidden tab with a copy of the dropdowns' options.
+Both are undone before anything is compared (_undo_export_changes).
 """
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -25,20 +33,31 @@ from openpyxl.worksheet.worksheet import Worksheet
 from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, read_version
 from wwm_planner.adapters.xlsx_repository import (CATALOG_TAB, GUIDE_TOTAL_ROW, GUIDES_TAB,
                                                   INVENTORY_TAB, NOT_A_SPREADSHEET_ERRORS,
-                                                  SUMMARY_TAB, read_catalog_lists)
+                                                  ON_HOLD_VALUES,
+                                                  OLD_FORMLESS_ROWS, PATH_HEADER, SUMMARY_TAB,
+                                                  read_catalog_lists, read_path)
 from wwm_planner.adapters.xlsx_template import (COMPARISON_TAB, HISTORY_TAB, STEPS_TAB, GUIDE_ROWS_AFTER_GODSTATS,
                                                 GUIDE_ROWS_BEFORE_GODSTATS,
                                                 GUIDES_FIRST_PROFILE_COLUMN,
                                                 INVENTORY_FIRST_PROFILE_COLUMN,
                                                 INVENTORY_HEADERS_AFTER_PROFILES,
                                                 ORIGIN_ONLY_HEADER, SUMMARY_FIRST_PROFILE_ROW,
-                                                SUMMARY_ON_HOLD_COLUMN,
+                                                SUMMARY_ON_HOLD_COLUMN, SUMMARY_PATH_COLUMN,
                                                 TAB_ORDER, TEMPLATE_GODSTATS, TEMPLATE_WEAPONS, SheetLayout,
                                                 build_workbook, example_profiles)
 from wwm_planner.domain.errors import DataError
+from wwm_planner.domain.lines import PATHS
 
 # The hidden tab of sheets made before the Catalog tab: its lists are the template's.
 OLD_DROPDOWN_TAB = "Dropdown options"
+# What History comes back as from a program that does not allow that name (Excel reserves it).
+RENAMED_HISTORY_TAB = "History_"
+# The Guides rows before the godstats in a sheet made before the Path column (0.1.6).
+OLD_ROWS_BEFORE_GODSTATS = (
+    "Max Phys", "Power", "Crit", "Agility", "Precision", "Min Phys", "Momentum", "Affinity",
+    "Max Formless / Max Stonesplit", "Max Silkbind", "Min Silkbind", "Max Bellstrike", "Min Bellstrike",
+    "Max Bamboocut", "Min Stonesplit", "Min Bamboocut", "Min Formless")
+SUMMARY_HEADER_ROW = SUMMARY_FIRST_PROFILE_ROW - 1
 COMPARISON_PROFILE = (1, 2)    # Comparison B1: the profile the player compares
 BOX_FORMULAS = {"=TRUE()": True, "=FALSE()": False}
 # How many cells a "would be lost" message names before "and N more".
@@ -50,13 +69,15 @@ Position = tuple[int, int]     # (row, column), 1-based
 @dataclass(frozen=True)
 class ResizeResult:
     """profile_slots: the new sheet's slots. profiles: the names kept, in priority order.
-    replaced_texts: cells of template text the player's copy had different (sheet!cell)."""
+    replaced_texts: cells of template text the player's copy had different (sheet!cell).
+    left_out_tabs: hidden tabs that only held copies of the dropdowns' options."""
 
     profile_slots: int
     profiles: tuple[str, ...]
     weapons: tuple[str, ...]
     godstats: tuple[str, ...]
     replaced_texts: tuple[str, ...]
+    left_out_tabs: tuple[str, ...] = ()
 
     def summary(self, destination: str) -> str:
         lines = [f"Wrote {destination}: {self.profile_slots} profile slots, "
@@ -66,14 +87,18 @@ class ResizeResult:
         if self.replaced_texts:
             lines.append("Template text replaced with the current template's: "
                          + ", ".join(self.replaced_texts))
+        if self.left_out_tabs:
+            lines.append(f"Hidden tab left out: {', '.join(self.left_out_tabs)} (it only held the "
+                         f"options of the dropdowns, which the new sheet has)")
         return "\n".join(lines)
 
 
 class _Mapping:
     """Where each cell the player can write in the old sheet goes in the new one."""
 
-    def __init__(self, old: SheetLayout, new: SheetLayout) -> None:
-        self.old, self.new = old, new
+    def __init__(self, old: SheetLayout, new: SheetLayout, paths: Mapping[int, str]) -> None:
+        """paths: old profile slot -> the path its build selected, where it has one."""
+        self.old, self.new, self.paths = old, new, paths
         self.extra_profiles = new.profile_count - old.profile_count
         self.extra_guide_rows = len(new.guide_rows) - len(old.guide_rows)
         self.new_guide_row = {line: 2 + index for index, line in enumerate(new.guide_rows)}
@@ -108,7 +133,7 @@ class _Mapping:
 
     def _summary(self, row: int, column: int) -> Position | None:
         index = self._profile_index(row - SUMMARY_FIRST_PROFILE_ROW)
-        players = column in (1, SUMMARY_ON_HOLD_COLUMN)    # the name and On hold
+        players = column in (1, SUMMARY_ON_HOLD_COLUMN, SUMMARY_PATH_COLUMN)
         return (row, column) if players and index is not None else None
 
     def _comparison(self, row: int, column: int) -> Position | None:
@@ -136,8 +161,15 @@ class _Mapping:
         new_column = self._guides_column(column)
         if row > total_row:
             return (row + self.extra_guide_rows, new_column) if new_column else None
-        new_row = self.new_guide_row.get(self.old.guide_rows[row - 2])
+        line = self._line_today(self.old.guide_rows[row - 2], column - GUIDES_FIRST_PROFILE_COLUMN)
+        new_row = self.new_guide_row.get(line)
         return (new_row, new_column) if new_row and new_column and column != 1 else None
+
+    def _line_today(self, line: str, profile_index: int) -> str:
+        """The new sheet's row for an old one: an old Formless row is the Max or Min of the build's
+        path (a build with no path and a count there was already stopped)."""
+        path = self.paths.get(profile_index)
+        return f"{OLD_FORMLESS_ROWS[line]} {path}" if line in OLD_FORMLESS_ROWS and path else line
 
     def _guides_column(self, column: int) -> int | None:
         first = GUIDES_FIRST_PROFILE_COLUMN
@@ -155,6 +187,7 @@ def resize_sheet(source: str, destination: str, profile_slots: int | None = None
     if Path(source).resolve() == Path(destination).resolve():
         raise DataError("Write the resized sheet to a new file, not over the sheet being read")
     workbook = _open(source)
+    left_out = _undo_export_changes(workbook)
     _stop_on_unknown_tabs(workbook)
     has_catalog = CATALOG_TAB in workbook.sheetnames
     weapons, godstats = (read_catalog_lists(workbook[CATALOG_TAB]) if has_catalog
@@ -172,15 +205,16 @@ def resize_sheet(source: str, destination: str, profile_slots: int | None = None
     if len(names) > slots:
         raise DataError(f"{slots} profile slots cannot hold the {len(names)} profiles of the "
                         f"sheet ({', '.join(names)}): ask for at least {len(names)}")
+    paths = _paths(workbook, old)
     new = SheetLayout(example_profiles(slots), weapons, godstats)
     try:
         old_blank, rebuilt = build_workbook(old), build_workbook(new)
     except ValueError as error:
         raise DataError(f"The sheet cannot be rebuilt: {error}") from None
-    replaced = _copy_player_cells(workbook, old_blank, rebuilt, _Mapping(old, new))
+    replaced = _copy_player_cells(workbook, old_blank, rebuilt, _Mapping(old, new, paths))
     rebuilt.properties = workbook.properties
     rebuilt.save(destination)
-    return ResizeResult(slots, tuple(names), weapons, godstats, tuple(replaced))
+    return ResizeResult(slots, tuple(names), weapons, godstats, tuple(replaced), left_out)
 
 
 def _open(source: str) -> Workbook:
@@ -191,6 +225,27 @@ def _open(source: str) -> Workbook:
     except NOT_A_SPREADSHEET_ERRORS:
         raise DataError(f"Cannot open {source} as a spreadsheet (export the sheet as .xlsx)") \
             from None
+
+
+def _undo_export_changes(workbook: Workbook) -> tuple[str, ...]:
+    """Give History its name back and take out the hidden tabs that only copy the dropdowns'
+    options; return the names of those tabs. The program names them in the player's language, so
+    they are known by what they hold: any other text in one, and it stays (and stops the resize)."""
+    if RENAMED_HISTORY_TAB in workbook.sheetnames and HISTORY_TAB not in workbook.sheetnames:
+        workbook[RENAMED_HISTORY_TAB].title = HISTORY_TAB
+    if CATALOG_TAB not in workbook.sheetnames:
+        return ()
+    options = {*_values(workbook[CATALOG_TAB]), *ON_HOLD_VALUES, *PATHS}
+    copies = [tab for tab in workbook.worksheets
+              if tab.title not in TAB_ORDER and tab.sheet_state != Worksheet.SHEETSTATE_VISIBLE
+              and _values(tab) and _values(tab) <= options]
+    for tab in copies:
+        workbook.remove(tab)
+    return tuple(tab.title for tab in copies)
+
+
+def _values(tab: Worksheet) -> set[Any]:
+    return {value for row in tab.iter_rows(values_only=True) for value in row if value is not None}
 
 
 def _stop_on_unknown_tabs(workbook: Workbook) -> None:
@@ -221,18 +276,46 @@ def _old_layout(workbook: Workbook, weapons: tuple[str, ...]) -> SheetLayout:
             break
         rows.append(name)
     before, after = len(GUIDE_ROWS_BEFORE_GODSTATS), len(GUIDE_ROWS_AFTER_GODSTATS)
-    if (tuple(rows[:before]) != GUIDE_ROWS_BEFORE_GODSTATS
+    first_rows = GUIDE_ROWS_BEFORE_GODSTATS
+    if tuple(rows[:len(OLD_ROWS_BEFORE_GODSTATS)]) == OLD_ROWS_BEFORE_GODSTATS:
+        first_rows, before = OLD_ROWS_BEFORE_GODSTATS, len(OLD_ROWS_BEFORE_GODSTATS)
+    if (tuple(rows[:before]) != first_rows
             or tuple(rows[len(rows) - after:]) != GUIDE_ROWS_AFTER_GODSTATS):
         raise DataError(f"The {GUIDES_TAB} rows are not the template's (changed by hand?): "
                         f"they must start with {GUIDE_ROWS_BEFORE_GODSTATS[0]} and end with "
                         f"{GUIDE_ROWS_AFTER_GODSTATS[-1]}, with the godstats between them")
-    return SheetLayout(example_profiles(slots), weapons, tuple(rows[before:len(rows) - after]))
+    return SheetLayout(example_profiles(slots), weapons, tuple(rows[before:len(rows) - after]),
+                       first_rows)
 
 
 def _profile_names(summary: Worksheet, old: SheetLayout) -> list[str]:
     values = [summary.cell(SUMMARY_FIRST_PROFILE_ROW + index, 1).value
               for index in range(old.profile_count)]
     return [str(value).strip() for value in values if value is not None and str(value).strip()]
+
+
+def _paths(workbook: Workbook, old: SheetLayout) -> dict[int, str]:
+    """Profile slot -> the path written in Summary. Stops when an old Formless row has a count for
+    a build with no path: only the player knows which path it was for."""
+    summary, guides = workbook[SUMMARY_TAB], workbook[GUIDES_TAB]
+    paths: dict[int, str] = {}
+    asking = []
+    for index in range(old.profile_count):
+        row = SUMMARY_FIRST_PROFILE_ROW + index
+        name = str(summary.cell(row, 1).value or "").strip()
+        path = read_path(name, summary.cell(row, SUMMARY_PATH_COLUMN).value)
+        if path:
+            paths[index] = path
+        elif any(guides.cell(2 + position, GUIDES_FIRST_PROFILE_COLUMN + index).value
+                 for position, line in enumerate(old.guide_rows) if line in OLD_FORMLESS_ROWS):
+            asking.append(name)
+    if asking:
+        header = summary.cell(SUMMARY_HEADER_ROW, SUMMARY_PATH_COLUMN).coordinate
+        raise DataError(f"Formless now counts as the path of each build, and the sheet does not say "
+                        f"the path of {', '.join(asking)}. Ask the player which one each uses "
+                        f"({', '.join(PATHS[:-1])} or {PATHS[-1]}), write '{PATH_HEADER}' in Summary "
+                        f"{header} and each path below it, in the row of its profile, then resize")
+    return paths
 
 
 def _is_formula(value: Any) -> bool:
@@ -291,8 +374,17 @@ def _copy_player_cells(workbook: Workbook, old_blank: Workbook, rebuilt: Workboo
                         f"or to a profile slot the new sheet has), or ask for more profile "
                         f"slots, then resize")
     _clear_filled_in_names(rebuilt, mapping.new)
-    for tab, (row, column), value in writes:
-        rebuilt[tab].cell(row, column).value = value
+    written: set[tuple[str, Position]] = set()
+    for tab, place, value in writes:
+        cell = rebuilt[tab].cell(*place)
+        if (tab, place) in written:
+            # Two old Guides rows are one now (Formless and its path's own line): they add up.
+            if not all(isinstance(count, (int, float)) for count in (cell.value, value)):
+                raise DataError(f"{tab}!{cell.coordinate} of the resized sheet adds two counts of "
+                                f"the old one, '{cell.value}' and '{value}': write both as numbers")
+            value += cell.value
+        cell.value = value
+        written.add((tab, place))
     return replaced
 
 

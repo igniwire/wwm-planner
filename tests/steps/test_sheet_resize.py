@@ -7,6 +7,7 @@ from dataclasses import replace
 
 import openpyxl
 import pytest
+from exported_sheet import export_changes
 from fixture_paths import FIXTURE
 from pytest_bdd import given, parsers, scenarios, then, when
 from template_filling import fill_template
@@ -14,12 +15,13 @@ from template_filling import fill_template
 from wwm_planner.__main__ import main
 from wwm_planner.adapters import XlsxRepository
 from wwm_planner.adapters.sheet_version import version_label
-from wwm_planner.adapters.xlsx_resize import OLD_DROPDOWN_TAB, resize_sheet
+from wwm_planner.adapters.xlsx_resize import (OLD_DROPDOWN_TAB, OLD_ROWS_BEFORE_GODSTATS,
+                                              resize_sheet)
 from wwm_planner.adapters.xlsx_template import (CATALOG_LINE_COLUMN, CATALOG_SLOT_COLUMN,
                                                 GUIDES_FIRST_PROFILE_COLUMN,
                                                 INVENTORY_FIRST_PROFILE_COLUMN,
                                                 ORIGIN_ONLY_HEADER, SUMMARY_FIRST_PROFILE_ROW,
-                                                TEMPLATE_GODSTATS, SheetLayout,
+                                                TAB_ORDER, TEMPLATE_GODSTATS, SheetLayout,
                                                 build_workbook)
 from wwm_planner.domain import DataError, Inventory
 
@@ -27,7 +29,7 @@ scenarios("../features/sheet_resize.feature")
 
 CATALOG_LISTS = {"Slot": CATALOG_SLOT_COLUMN, "Line": CATALOG_LINE_COLUMN}
 FIRST_PIECE_ROW = 2
-SUMMARY_HEADER_ROW, ON_HOLD_COLUMN = 3, 8
+SUMMARY_HEADER_ROW, ON_HOLD_COLUMN, PATH_COLUMN = 3, 8, 9
 
 
 @pytest.fixture
@@ -83,7 +85,9 @@ def player_data(path):
                 for row in workbook[tab].iter_rows(min_row=2) if any(c.value for c in row)]
     on_hold = {name: summary.cell(SUMMARY_FIRST_PROFILE_ROW + index, ON_HOLD_COLUMN).value
                for index, name in enumerate(names) if name}
-    return {"profiles": profiles, "on_hold": on_hold, "guides": guide, "pieces": pieces,
+    paths = {name: summary.cell(SUMMARY_FIRST_PROFILE_ROW + index, PATH_COLUMN).value
+             for index, name in enumerate(names) if name}
+    return {"profiles": profiles, "on_hold": on_hold, "paths": paths, "guides": guide, "pieces": pieces,
             "steps": rows("Steps", skip={3}), "history": rows("History"),
             "compared": workbook["Comparison"]["B1"].value}
 
@@ -354,3 +358,96 @@ def resized_has_the_column(sheet):
     summary = openpyxl.load_workbook(sheet["output"])["Summary"]
     assert summary.cell(SUMMARY_HEADER_ROW, ON_HOLD_COLUMN).value == "On hold"
     assert not any(player_data(sheet["output"])["on_hold"].values())
+
+
+# --- Sheets made before the Path column ---------------------------------------------------
+
+OLD_SHARED_ROW = "Max Formless / Max Stonesplit"
+
+
+@given("the sheet was made before the Path column")
+def before_the_path_column(sheet):
+    """The sample filled into a sheet with the old Guides rows and no Path column."""
+    blank = sheet["path"].with_name("before-path.xlsx")
+    build_workbook(SheetLayout(rows_before_godstats=OLD_ROWS_BEFORE_GODSTATS)).save(blank)
+    sample = XlsxRepository(FIXTURE).load()
+    profiles = tuple(replace(profile, path=None, guide={
+        OLD_SHARED_ROW if line == "Max Stonesplit" else line: count
+        for line, count in profile.guide.items()}) for profile in sample.profiles)
+    fill_template(Inventory(sample.pieces, profiles), sheet["path"], blank)
+    edit(sheet, lambda workbook: workbook["Summary"].__setitem__("I3", None))
+
+
+def summary_row(workbook, profile):
+    summary = workbook["Summary"]
+    return next(row for row in range(SUMMARY_FIRST_PROFILE_ROW, summary.max_row + 1)
+                if summary.cell(row, 1).value == profile)
+
+
+@given(parsers.parse('its Path of "{profile}" is written as "{path}"'))
+def path_written(sheet, profile, path):
+    def change(workbook):
+        workbook["Summary"].cell(SUMMARY_HEADER_ROW, PATH_COLUMN).value = "Path"
+        workbook["Summary"].cell(summary_row(workbook, profile), PATH_COLUMN).value = path
+    edit(sheet, change)
+
+
+def write_guide(sheet, profile, line, value):
+    def change(workbook):
+        guides = workbook["Guides"]
+        row = next(row for row in range(2, guides.max_row + 1) if guides.cell(row, 1).value == line)
+        column = (GUIDES_FIRST_PROFILE_COLUMN + summary_row(workbook, profile)
+                  - SUMMARY_FIRST_PROFILE_ROW)
+        guides.cell(row, column).value = value
+    edit(sheet, change)
+
+
+@given(parsers.parse('its old guide of "{profile}" also asks for {count:d} "{line}"'))
+def old_guide_asks(sheet, profile, count, line):
+    write_guide(sheet, profile, line, count)
+
+
+@given(parsers.parse('its old guide of "{profile}" also has the text "{text}" in "{line}"'))
+def old_guide_text(sheet, profile, text, line):
+    write_guide(sheet, profile, line, text)
+
+
+@then(parsers.parse('the resized guide of "{profile}" asks for {count:d} "{line}"'))
+def resized_guide_asks(sheet, profile, count, line):
+    assert "error" not in sheet, sheet["error"]
+    assert player_data(sheet["output"])["guides"][(profile, line)] == count
+
+
+@then(parsers.parse('the resized sheet has the paths "{paths}"'))
+def resized_paths(sheet, paths):
+    written = {name: path for name, path in player_data(sheet["output"])["paths"].items() if path}
+    assert written == dict(entry.split(": ") for entry in paths.split(", "))
+
+
+# --- Sheets that come back from another spreadsheet program -------------------------------
+
+@given(parsers.parse('the sheet was exported by another program, which named its options tab "{tab}"'))
+def exported(sheet, tab):
+    edit(sheet, lambda workbook: export_changes(workbook, tab))
+
+
+@given("the exported sheet was resized and exported again")
+def resized_and_exported_again(sheet):
+    again = sheet["path"].with_name("again.xlsx")
+    resize_sheet(str(sheet["path"]), str(again))
+    sheet["path"] = again
+    exported(sheet, "Options")
+
+
+@given(parsers.parse('the sheet has a {state} tab "{tab}" with "{first}" and "{second}"'))
+def tab_with_values(sheet, state, tab, first, second):
+    def change(workbook):
+        added = workbook.create_sheet(tab)
+        added.sheet_state = state
+        added["A1"], added["A2"] = first, second
+    edit(sheet, change)
+
+
+@then("the resized sheet has the template's tabs")
+def template_tabs(sheet):
+    assert tuple(resized_workbook(sheet).sheetnames) == tuple(TAB_ORDER)

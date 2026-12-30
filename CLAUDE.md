@@ -63,7 +63,7 @@ src/wwm_planner/
                   lines.py (base lines, origin-only base lines, capped lines) · slots.py (armor)
                   piece.py · profile.py · variant.py · inventory.py   (immutable value objects)
                   counting.py      (diff against a guide, change count)
-                  validation.py    (input checks) · errors.py (DataError)
+                  validation.py    (input checks) · errors.py (DataError, SolverError)
                   retune_flag.py   (why a soft rule flags an outcome)
   retuning/       libraries.py   Strategy: one class per library (Bellstrike, Silkbind, Bamboocut, Stonesplit)
                   rules.py       Specification: one class per retune rule, composable
@@ -78,6 +78,7 @@ src/wwm_planner/
                   xlsx_repository.py  Repository + Adapter for the exported sheet
                   xlsx_template.py    Builder: the blank sheet from code (any profile count and catalog)
                   sheet_texts.py      the words the sheet shows
+                  sheet_version.py    the version a sheet carries, and whether it needs an update
                   xlsx_resize.py      --resize: rebuild a player's sheet, copy every cell they wrote
                   memory_repository.py  in-memory repository for tests
   self_check.py   known small inventory: python -m wwm_planner --check proves the optimizer runs
@@ -117,7 +118,7 @@ Patterns and why:
   the oracle against the sheet, edge cases (bad data) and regressions. Write scenarios so a player can
   read them as game rules. Use `Scenario Outline` + `Examples` for rule tables.
 - **Plain pytest (`tests/unit`)**: properties checked on every run (8 pieces, 40 lines, Crit and
-  Precision never missing, never worse than today, priority respected) and the brute-force
+  Precision short counted and never hidden, never worse than today, priority never changes a result) and the brute-force
   cross-check on random small inventories.
 - **Oracle**: the line count must match the sheet's `Summary` tab. Any `.xlsx` dropped in
   `tests/fixtures/real/` (git-ignored: it contains a player's data) runs the oracle too.
@@ -134,9 +135,9 @@ Patterns and why:
   builds, and recalculates the template in LibreOffice 24.2 (the version in claude.ai); `mutation.yml` runs mutmut on the game rules (`domain/`, `retuning/`) with the fast tests, weekly and on demand, in 4 groups side by side capped at 2 hours each (score of all groups in the `score` job summary, information
   only); `release.yml` attaches `dist/wwm-planner.zip` to a GitHub release when a `v*` tag is pushed.
 
-## Current state (2026-12-07)
+## Current state (2026-12-30, v0.1.5 published; 0.1.6 ready, not published)
 
-- The code is in `src/wwm_planner/` with the architecture above, in English; **557 tests pass**
+- The code is in `src/wwm_planner/` with the architecture above, in English; **599 tests**
   (pytest and pytest-bdd, in English), plus one oracle case per real sheet in `tests/fixtures/real/`. The fixture
   generator and `tools/` are in English too (task 3). Mutation checks were
   run for every retune rule and tie-break weight.
@@ -179,7 +180,31 @@ Patterns and why:
     fewer profiles give no errors (checked in LibreOffice with 5). No extra slots (being
     reconsidered: see task 7).
   - The reader is strict where a wrong reading would cost a retune: Relay must be Yes, No or
-    Origin; a profile box must be a real checkbox (text, even TRUE, stops the reading).
+    Origin; a profile box must be a real checkbox (text, even TRUE, stops the reading); two
+    profiles with the same name in Summary stop it too.
+  - Builds on hold (2026-12-29): `Yes` in the Summary column `On hold` (`No`, empty or no column:
+    active; anything else stops the reading). The solver proposes no retunes for that profile, the
+    report says so and `--resize` keeps it. Its pieces stay available to the others.
+  - Sheet version (2026-12-29): Summary A2 carries it since 0.1.4, and the sheet is handed over as
+    `wwm-planner-sheet-v<version>.xlsx`. The report starts with a notice, never a stop, when the
+    template changed after the sheet was made; `--check <sheet.xlsx>` says the same before a
+    change. When the template changes, set `TEMPLATE_CHANGED_IN` (`adapters/sheet_version.py`).
+  - Formless (owner decision, 2026-12-30): a path wildcard, the same for Max and Min. In the game
+    it adds to the path of the martial art in use and changes on weapon switch (in-game text of Max
+    Formless Attack). The tool counts each line once, so it counts as the Max or Min of the build's
+    path (Summary column `Path`: Bellstrike, Silkbind, Bamboocut or Stonesplit), which the player
+    chooses; with weapons of two paths, the main weapon's. One piece can count differently in two
+    builds. It is never a path of its own nor tied to Stonesplit, and has no Guides row. A path that matters and
+    is missing stops the reading: it is asked for, never supposed. `--resize` moves the counts of
+    older sheets once their `Path` is written.
+  - Exported sheets (2026-12-30): a sheet that goes through another program (probably Google Sheets)
+    comes back with `History_` and a hidden tab copying the dropdowns' options, named in the player's
+    language. `--resize` undoes both, and the reader ignores them; `tests/exported_sheet.py` makes
+    those changes. Test any new tab or dropdown through it.
+  - `SolverError` (2026-12-28): a solver that stops without an answer is an error (exit 3), never
+    "no more options", which would hide alternatives.
+  - Pieces from a video (owner decision, 2026-12-29): instructions in `SKILL.md` only, no script
+    in the package; Claude uses the tools of its environment.
   - Guard tests: `test_architecture.py` (layer imports, score dimensions in step),
     `test_skill_names_the_template.py` (SKILL.md uses the template's column names and profile slots),
     `test_workflows.py` (Node 24 actions, mutation job limits, every test mutmut runs finds its

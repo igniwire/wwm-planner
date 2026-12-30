@@ -27,7 +27,7 @@ template is built from code (`xlsx_template.py`, written by `tools/build_templat
 | `parse_counts(text, tab_name)` | function | `"1 Min Phys, 2 Power"` → `{'Min Phys': 1, 'Power': 2}`; `tab_name` goes in the error message. |
 | `python -m wwm_planner <sheet.xlsx>` | command line | Prints the report; exit 0, `EXIT_BAD_DATA` (1) with an `Error: …` line and no traceback, `EXIT_NOT_READY` (3) when a Python library is missing (`Error: missing Python library: scipy`) or the solver stops without an answer (`SolverError`), or `EXIT_USAGE` (2). stdout and stderr are UTF-8 on every console (the report uses "→", errors quote piece names the player wrote). |
 | `python -m wwm_planner --resize <sheet.xlsx> <new.xlsx> [--profiles N]` | command line | `resize_sheet` (`xlsx_resize.py`): prints what it wrote and that the new sheet needs a recalculation, exit 0; `Error: …` and `EXIT_BAD_DATA` when it would lose a cell; `EXIT_USAGE` on bad arguments. |
-| `resize_sheet(source, destination, profile_slots)` | function (`xlsx_resize.py`) | Rebuilds the sheet with `build_workbook` (the slots asked for, default as many as it has, and its `Catalog`'s weapons and godstats) and copies every cell the player wrote: Summary names and On hold, Comparison B1, Inventory rows (profile boxes by slot, columns after them shifted), Guides counts by line name, notes below the Guides and to their right, Steps and History rows. Template text the copy has different is replaced and listed (`ResizeResult.replaced_texts`); a cell with no place (a profile beyond the slots, a guide count for a line the `Catalog` dropped, a value over a formula or outside those areas), an unknown or missing tab, or Guides rows changed by hand stops it before anything is written. A sheet without `Catalog` (made before it) gets one with the template's lists, and keeps any Guides row the player added by hand. |
+| `resize_sheet(source, destination, profile_slots)` | function (`xlsx_resize.py`) | Rebuilds the sheet with `build_workbook` (the slots asked for, default as many as it has, and its `Catalog`'s weapons and godstats) and copies every cell the player wrote: Summary names, On hold and Path, Comparison B1, Inventory rows (profile boxes by slot, columns after them shifted), Guides counts by line name, notes below the Guides and to their right, Steps and History rows. Template text the copy has different is replaced and listed (`ResizeResult.replaced_texts`); a cell with no place (a profile beyond the slots, a guide count for a line the `Catalog` dropped, a value over a formula or outside those areas), an unknown or missing tab, or Guides rows changed by hand stops it before anything is written. A sheet without `Catalog` (made before it) gets one with the template's lists, and keeps any Guides row the player added by hand. |
 | `python -m wwm_planner --check` | command line | Runs `self_check.run_self_check()`: prints `Optimizer ready: …` and exits 0, or exits `EXIT_NOT_READY` (3) with an `Error: …` line when a library is missing or the known answer is not found (`SelfCheckFailed`, `SolverError`). |
 | `python -m wwm_planner --check <sheet.xlsx>` | command line | `XlsxRepository.version_status()`: prints the skill version and, on the second line, `Sheet version …: up to date` or `Update the sheet. …`; exits 0 either way. Reads only Summary A2, so the sheet may be not recalculated |
 
@@ -39,7 +39,8 @@ template is built from code (`xlsx_template.py`, written by `tools/build_templat
 | `Summary`, `Changes today`, `Extra`, `Missing` | `SummaryRow` (oracle only) |
 | `Summary`, `A2`: `Sheet version: <version>`, written by the template and by `--resize` (`sheet_version.py`) | `version_notice()`: the line the report starts with when the template changed after the sheet was made (`TEMPLATE_CHANGED_IN`), or when the sheet has no version. A notice, never a stop |
 | `Summary`, `On hold` (optional): `Yes` puts the build on hold; `No`, empty or no column means active; any other value stops the reading (`ON_HOLD_VALUES`) | `Profile.on_hold` |
-| `Guides`, one row per line type down to `Total`, one column per profile | `Profile.guide` |
+| `Summary`, `Path` (optional column): `Bellstrike`, `Silkbind`, `Bamboocut` or `Stonesplit`; empty or no column means not said (the domain validation asks for it when it matters); any other value, `Formless` included, stops the reading (`read_path`) | `Profile.path` |
+| `Guides`, one row per line type down to `Total`, one column per profile. Formless has no row; counts in the rows older sheets had for it (`OLD_FORMLESS_ROWS`) stop the reading and ask for `--resize` | `Profile.guide` |
 | `Catalog` (optional), `Slot`·`Kind` and `Line`·`Kind` (each `Kind` right after its name column), down to the first empty name | `Inventory.catalog`: `Weapon` slots and `Godstat` lines. The `Armor` slots and `Base` lines must be exactly the game's (`ARMOR_SLOTS`, `BASE_LINES`); another kind, a name listed twice or a missing `Kind` column stops the reading (`_catalog_kinds`, `_stop_unless_exactly`). A sheet without the tab (made before it) has the template's lists, `DEFAULT_CATALOG` |
 | `Inventory`, `Piece`, `Slot`, `Line 1`…`Line 5` | `Piece.name`, `slot` (the catalog's slot names, checked while reading: any other stops it), `lines` |
 | `Inventory`, `Relay`: `Yes` (relayed), `No` or `Origin`; any other value, empty included, stops the reading (`RELAY_VALUES`), so a relayed piece is never read as free to retune | `Piece.relayed` |
@@ -97,9 +98,27 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
   template's, and a formula the player wrote is not copied (it would be lost: a value over one of
   the template's formulas stops the resize, but a formula of the player's own is skipped).
 - Quirks kept from the hand-made template (the builder reproduces it cell by cell): the Builds
-  tab reads Steps rows 2–209 while Steps formats rows 2–129; Comparison's "You have" counts a
-  line by its own name, so Max Formless and Max Stonesplit do not add up in the shared row as
-  they do in Summary.
+  tab reads Steps rows 2–209 while Steps formats rows 2–129.
+
+## Formless and the Path column
+
+Summary and Comparison count with one formula (`References.lines_counted`): the row's own line, plus
+Formless when the row is the Max or Min of the profile's `Path`. `Check` asks for the Path in the
+same cases the optimizer stops (`References.path_is_needed`, `domain/validation.py`).
+
+A sheet made before 0.1.6 counted Formless in two Guides rows that are gone. `--resize` moves those
+counts to the Max or Min of each build's path (adding them to the row's own count, if any). The path
+has to be in the old sheet first: `Path` in Summary I3 and each value below it. Without it, a build
+with counts there stops the resize, which names the builds and those cells: the path is never guessed.
+
+## Sheets that come back from another program
+
+A player's sheet came back from an export with two changes the template never makes (2026-12-30; no
+file properties, probably Google Sheets): `History` was `History_` (Excel reserves the first name)
+and the dropdowns read a hidden tab, `Opciones de lista desplegable`. The reader needs neither tab.
+`--resize` undoes both (`_undo_export_changes`): it renames the tab, and leaves out a hidden tab when
+every value in it is an option of the dropdowns (its name depends on the player's language), saying
+so. Any other tab still stops the resize. `tests/exported_sheet.py` makes these changes for the tests.
 
 ## What the blank template shows the player
 

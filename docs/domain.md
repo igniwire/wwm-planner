@@ -21,18 +21,18 @@ the data comes from (`adapters`). It imports nothing outside the standard librar
 | `Inventory` | value object | `pieces` (name → `Piece`), `profiles` (highest priority first) and `catalog` (`DEFAULT_CATALOG` unless given). |
 | `Catalog` | value object | The growing lists: `weapons` (slots) and `godstats` (lines; every weapon % is one). Refuses an armor slot listed as a weapon and a base line or row listed as a godstat. Derives `slots`, `known_lines`, `guide_keys`, `origin_only`; `check_slot(piece_name, slot)` raises `DataError` with the valid slots. |
 | `DEFAULT_CATALOG` | constant | The template's weapons (Fan, Umbrella, Mo Blade, Spear, Drum, Sword, Dual Blades, Rope Dart, Heng Blade, Dual Spears, Gauntlets) and godstats (today's plus `Art of Sword DMG Boost`, the only weapon % name confirmed beyond the first ones): the catalog of a sheet without a `Catalog` tab and of inventories built in code. |
-| `diff(lines, guide)` | function | Guide row → lines over (positive) or under (negative) the guide; equal rows omitted. |
-| `changes(lines, guide)` | function | Change count: the larger of total extra and total missing. |
+| `diff(lines, guide, path)` | function | Guide row → lines over (positive) or under (negative) the guide; equal rows omitted. `path` is the build's: its Formless lines count as that path's. |
+| `changes(lines, guide, path)` | function | Change count: the larger of total extra and total missing. |
 | `lines_of(variants)` | function | All lines of a selection of variants. |
 | `equipped_lines(names, pieces)` | function | All lines of the named pieces, as they are. |
-| `count_key(line)` | function | The guide row a line counts towards. |
+| `count_key(line, path)` | function | The guide row a line counts towards in a build of that path: Max Formless → `Max <path>`, Min Formless → `Min <path>`, any other line → itself. |
 | `validate_inventory_and_profiles(pieces, profiles, catalog)` | function | Raises `DataError` on the first problem found; slots first (as `Piece` did on creation before the catalog), then profiles, guides and lines. |
 | `is_weapon(slot)` | function | Every slot that is not one of the 6 armor slots (meaningful for a known slot). |
 | `is_godstat(row)` | function | Every line or guide row that is not a base one (meaningful after validation). |
 | `DataError` | exception | Bad input: a piece, guide or profile entered wrong; the message says what to fix. |
 | `SolverError` | exception | The solver stopped without an answer; the data may be right. |
 | `LINES_PER_PIECE`, `FIRST_LINE`, `RETUNABLE_LINE_NUMBERS`, `LINES_PER_BUILD` | constants | 5, 1, (2–5), 40. |
-| `PATHS`, `PATH_MAX`, `PATH_MIN`, `COMMON_LINES`, `BASE_LINES`, `BASE_GUIDE_ROWS`, `ORIGIN_ONLY_BASE_LINES`, `CAPPED`, `COUNT_AS` | constants | Base lines, the ones every catalog has (PATH_MAX and PATH_MIN derive from PATHS; BASE_LINES is common plus path lines; ORIGIN_ONLY_BASE_LINES is Precision). |
+| `PATHS`, `PATH_MAX`, `PATH_MIN`, `COMMON_LINES`, `BASE_LINES`, `BASE_GUIDE_ROWS`, `PATH_GUIDE_ROWS`, `FORMLESS_LINES`, `ORIGIN_ONLY_BASE_LINES`, `CAPPED` | constants | Base lines, the ones every catalog has (PATHS are the four a build can select, Formless is not one; PATH_MAX and PATH_MIN derive from PATHS plus the Formless lines; the guide rows are the base lines without Formless; BASE_LINES is common plus path lines; ORIGIN_ONLY_BASE_LINES is Precision). |
 | `ARMOR_SLOTS`, `PIECES_PER_BUILD`, `WEAPONS_PER_BUILD` | constants | The 6 armor slots; a build is 8 pieces, 2 of them weapons. |
 
 ## Invariants
@@ -45,6 +45,8 @@ the data comes from (`adapters`). It imports nothing outside the standard librar
 - After `validate_inventory_and_profiles`: every piece has a slot the catalog knows; every guide uses known rows, has no negative values
   and adds up to 40; every profile equips 8 existing pieces in 8 distinct slots, 2 of them
   weapons; every piece line and every outcome recorded as retuned out is known.
+- A profile's `path` is one of `PATHS` or `None`; it is never `None` when its guide asks for path
+  lines or it equips Formless lines.
 - Line positions do not matter for counting; only totals per guide row do.
 
 ## Game rules implemented
@@ -55,7 +57,7 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 |---|---|---|
 | Cómo se cuenta: 5 lines per piece, 40 per build, totals per line type | `LINES_PER_PIECE`, `LINES_PER_BUILD`, `diff` | `test_oracle.py::test_count_matches_the_summary`, `test_edge_cases.py::test_piece_with_four_lines`, `test_guide_that_does_not_add_up_to_40` |
 | Cómo se cuenta: a change is one extra plus one missing line | `changes` | `test_oracle.py::test_count_matches_the_summary` |
-| Líneas de camino: Max Formless counts as the build's own path | `COUNT_AS` (one guide row "Max Formless / Max Stonesplit") | `test_oracle.py::test_count_matches_the_summary` |
+| Líneas de camino: Formless is a path wildcard: its Max and Min count as the Max and Min of the build's path, which the player selects (the main weapon's when the two differ) | `Profile.path`, `count_key`; `_validate_path` stops a build whose path matters and is not said | `line_counting.feature`: "A Formless line counts as…", "The same Formless piece counts as a different path…", "A Silkbind build that lacks a Max Silkbind…"; `data_validation.feature`: "A build whose path matters…"; `test_oracle.py` |
 | Tuneo y líneas de origen: origin-only lines | `Catalog.origin_only` (godstats plus `ORIGIN_ONLY_BASE_LINES`); no library lists them (`retuning`) | `retune_rules.feature`: "Origin-only lines and path Min never roll" |
 | Perfiles PvE y PvP: godstats; adopting them is the player's choice (only those the guide asks for can be lost, any other is an extra line) | `Catalog.godstats`, `is_godstat` (used by `solving`: the godstat-lines-lost dimension, and `reporting`) | `alternatives.feature`: "An option short of a capped line or a godstat…", "Only capped lines and godstats are labeled…", "Adopting godstats is the player's choice…"; `data_validation.feature`: "A weapon and a godstat the catalog lists load like any other" |
 | Retuneo: Max Formless on weapons; a build has 2 weapons | `is_weapon` (used by `retuning.libraries` and the validation) | `retune_rules.feature`: "Each library rolls only its list…" (a Sword row); `data_validation.feature`: "A profile equips 8 pieces…" |
@@ -65,9 +67,9 @@ Sections refer to `skill/wwm-planner/SKILL.md`.
 
 ## Known limitations
 
-- Max Formless always counts towards the "Max Formless / Max Stonesplit" guide row, matching
-  the sheet's `Guides` tab; in a Silkbind or Bamboocut build it does not count as that build's
-  path Max.
+- In the game Formless follows the martial art in use and changes on weapon switch. A build whose
+  weapons are of two paths is counted with one, `Profile.path`; the other weapon's is not modeled
+  (`SKILL.md`, "Líneas de camino": Claude tells the player).
 - Set bonuses that add or remove Crit or Precision are not modeled: the player adjusts the
   guide in the sheet (`SKILL.md`, "Sets").
 - The sheet's `Catalog` tab gives the catalog (`adapters.md`); a sheet without it, and every

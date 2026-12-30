@@ -5,7 +5,7 @@ from collections.abc import Mapping, Sequence
 
 from wwm_planner.domain.catalog import DEFAULT_CATALOG, Catalog
 from wwm_planner.domain.errors import DataError
-from wwm_planner.domain.lines import LINES_PER_BUILD
+from wwm_planner.domain.lines import FORMLESS_LINES, LINES_PER_BUILD, PATH_GUIDE_ROWS, PATHS
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.profile import Profile
 from wwm_planner.domain.slots import PIECES_PER_BUILD, WEAPONS_PER_BUILD, is_weapon
@@ -22,6 +22,7 @@ def validate_inventory_and_profiles(pieces: Mapping[str, Piece],
     for profile in profiles:
         _validate_guide(profile, catalog)
         _validate_equipped_pieces(profile, pieces)
+        _validate_path(profile, pieces)
     for piece in pieces.values():
         _validate_piece_lines(piece, catalog)
 
@@ -49,6 +50,24 @@ def _validate_equipped_pieces(profile: Profile, pieces: Mapping[str, Piece]) -> 
                         f"slots (must be {PIECES_PER_BUILD} pieces, one per slot)")
     if len([slot for slot in slots if is_weapon(slot)]) != WEAPONS_PER_BUILD:
         raise DataError(f"{profile.name} must have exactly {WEAPONS_PER_BUILD} weapons equipped")
+
+
+def _validate_path(profile: Profile, pieces: Mapping[str, Piece]) -> None:
+    """A build needs its path when its guide asks for path lines or its pieces have Formless ones:
+    a guess would count them in the wrong row."""
+    if profile.path is not None:
+        if profile.path not in PATHS:
+            raise DataError(f"{profile.name}: unknown path '{profile.path}' "
+                            f"(must be {', '.join(PATHS[:-1])} or {PATHS[-1]})")
+        return
+    asked = sorted(row for row in PATH_GUIDE_ROWS if profile.guide.get(row, 0) > 0)
+    formless = sorted(name for name in profile.equipped if FORMLESS_LINES & set(pieces[name].lines))
+    if asked or formless:
+        reason = (f"its guide asks for {', '.join(asked)}" if asked
+                  else f"it equips Formless lines ({', '.join(formless)})")
+        raise DataError(f"{profile.name} has no Path and {reason}: ask the player which path the "
+                        f"build uses ({', '.join(PATHS[:-1])} or {PATHS[-1]}) and write it in the "
+                        f"Path column of the Summary tab (a sheet without it needs --resize)")
 
 
 def _validate_piece_lines(piece: Piece, catalog: Catalog) -> None:

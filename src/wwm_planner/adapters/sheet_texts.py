@@ -2,14 +2,15 @@
 rest of the template). Layout and formulas are in xlsx_template.py."""
 from __future__ import annotations
 
-SUMMARY_TITLE = 'Profile summary (all computed: do not type here, except the names in column A and On hold)'
+SUMMARY_TITLE = 'Profile summary (all computed: do not type here, except the names in column A, On hold and Path)'
+CHECK_PATH = 'Check: choose the Path (last column)'
 DUPLICATE_PIECES_LABEL = 'Duplicate piece names'
 DIFFERENCE_TABLE_LABEL = 'Line (+ extra, − missing)'
 CALCULATED_CELL_TITLE = 'Calculated cell'
 CALCULATED_CELL_MESSAGE = 'This cell is calculated: do not type here. What you type goes in the white cells; see "How to use".'
 COMPARISON_HELP_TITLE = 'How to read it'
 COMPARISON_HELP = "Write in B1 the exact name of a profile (as in Summary). There must be 8 marked pieces and 40 lines. One change = one extra line plus one missing line. It counts today's state: pending retunes are not included."
-GUIDES_HELP: tuple[str, ...] = ('How to fill in the guides', "One column per profile (the names come from Summary). Enter how many lines of each type that build's guide asks for; the total must be 40.", 'Every profile, PvE or PvP, has its own guide: write its column.', "If the player's sets give or take Crit or Precision compared with the guide's sets, adjust that profile's guide here (for example, +1 Crit if a Crit set is missing).", 'Max Formless is counted in the "Max Formless / Max Stonesplit" row: it counts as the weapon path\'s Max.', "Sources: note below each build's guide, with its patch and date.")
+GUIDES_HELP: tuple[str, ...] = ('How to fill in the guides', "One column per profile (the names come from Summary). Enter how many lines of each type that build's guide asks for; the total must be 40.", 'Every profile, PvE or PvP, has its own guide: write its column.', "If the player's sets give or take Crit or Precision compared with the guide's sets, adjust that profile's guide here (for example, +1 Crit if a Crit set is missing).", 'Formless has no row: Max Formless counts as the Max, and Min Formless as the Min, of the path chosen in the Summary column "Path".', "Sources: note below each build's guide, with its patch and date.")
 
 # (topic, text) rows of the help tab; {first_profile_row} and {last_profile_row} are filled in.
 HELP_ROWS: tuple[tuple[str, str], ...] = (("What you write and what you don't",
@@ -24,13 +25,15 @@ HELP_ROWS: tuple[tuple[str, str], ...] = (("What you write and what you don't",
   '1) In Summary, column A (rows {first_profile_row} to {last_profile_row}), write your profiles '
   'in priority order over the example names (for example "Jade PvE"), and clear the example names '
   'you do not use, with no empty row between profiles. The other headers update by themselves and '
-  "an unused slot stays blank. 2) In Guides, enter how many lines of each type each profile's "
+  'an unused slot stays blank. In the last column, Path, choose the path each build uses. 2) In '
+  "Guides, enter how many lines of each type each profile's "
   'guide asks for (40 in total). 3) In Inventory, enter your pieces and mark 8 per profile. 4) '
   'Before uploading the sheet to Claude, open it and save it: that computes the Summary.'),
  ('Summary',
   "One profile per row, in priority order: pieces, lines, today's changes, what is extra and what "
-  'is missing. Everything is a formula except the names and On hold ("Yes" if the build is on '
-  'hold; empty or "No" if not). "Check" must say OK (8 pieces and 40 '
+  'is missing. Everything is a formula except the names, On hold ("Yes" if the build is on '
+  'hold; empty or "No" if not) and Path (the path the build uses: its Formless lines count as '
+  'that path\'s). "Check" must say OK (8 pieces and 40 '
   'lines); below it, the duplicate-name check and the detail per line.'),
  ('Builds',
   'Each profile with its status (from Summary), its 8 pieces and its pending steps below. '

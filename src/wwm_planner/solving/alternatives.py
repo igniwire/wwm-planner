@@ -13,6 +13,7 @@ from types import MappingProxyType
 
 from wwm_planner.domain.counting import changes, diff, equipped_lines, lines_of
 from wwm_planner.domain.lines import CAPPED, is_godstat
+from wwm_planner.domain.profile import Profile
 from wwm_planner.domain.slots import PIECES_PER_BUILD
 from wwm_planner.domain.variant import Variant
 from wwm_planner.solving.solver import (ProfileEffect, SelectionRequest,
@@ -128,8 +129,8 @@ def asked_godstats(guide: Mapping[str, int]) -> frozenset[str]:
 
 # --- Scoring and building -----------------------------------------------------------------
 
-def lines_short(lines: Sequence[str], guide: Mapping[str, int], rows: frozenset[str]) -> int:
-    difference = diff(lines, guide)
+def lines_short(lines: Sequence[str], profile: Profile, rows: frozenset[str]) -> int:
+    difference = diff(lines, profile.guide, profile.path)
     return sum(-difference.get(row, 0) for row in rows if difference.get(row, 0) < 0)
 
 
@@ -156,15 +157,15 @@ class Scorer:
                    for effect in self.effects(variant) if effect.makes_worse)
 
     def score(self, selection: Sequence[Variant]) -> AlternativeScore:
-        pieces, guide = self.request.pieces, self.request.profile.guide
+        pieces, profile = self.request.pieces, self.request.profile
         possible = lines_of(selection)
         guaranteed = equipped_lines([variant.piece_name for variant in selection], pieces)
         return AlternativeScore(
-            guaranteed_changes=changes(guaranteed, guide),
-            possible_changes=changes(possible, guide),
+            guaranteed_changes=changes(guaranteed, profile.guide, profile.path),
+            possible_changes=changes(possible, profile.guide, profile.path),
             pieces_moved=sum(is_moved(self.request, variant) for variant in selection),
-            godstat_lines_lost=lines_short(possible, guide, self._asked_godstats),
-            crit_precision_short=lines_short(possible, guide, CAPPED),
+            godstat_lines_lost=lines_short(possible, profile, self._asked_godstats),
+            crit_precision_short=lines_short(possible, profile, CAPPED),
             changes_added_to_others=sum(self.added_to_others(variant) for variant in selection),
             flagged_retunes=sum(names_its_outcome(variant) for variant in selection))
 
@@ -177,7 +178,7 @@ def build_alternative(scorer: Scorer, selection: Sequence[Variant], score: Alter
                       same_score_options: int = 0) -> Alternative:
     """score: scorer.score(selection), already computed by the solver."""
     request = scorer.request
-    difference = diff(lines_of(selection), request.profile.guide)
+    difference = diff(lines_of(selection), request.profile.guide, request.profile.path)
     return Alternative(
         selection=tuple(selection),
         score=score,

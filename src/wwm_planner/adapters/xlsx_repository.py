@@ -6,7 +6,7 @@ whatever the player brings; its tab names, headers and values are mapped to the 
 Tabs used:
 - Summary: the sheet's version (A2, sheet_version.py), the profiles in priority order (column
   "Profile"), optionally which ones are on hold
-  (column "On hold") and, for the oracle test, the changes, extra and missing lines the sheet
+  (column "On hold") and the path each build selected (column "Path"), and, for the oracle test, the changes, extra and missing lines the sheet
   computes.
 - Inventory: one row per piece. Columns by header: Piece, Slot, Relay, Line 1..5, Line R, one
   checkbox column per profile and, optionally, "Excluded in R" (what already rolled on the R
@@ -37,7 +37,7 @@ from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, version_notic
 from wwm_planner.domain.catalog import DEFAULT_CATALOG, Catalog
 from wwm_planner.domain.errors import DataError
 from wwm_planner.domain.inventory import Inventory
-from wwm_planner.domain.lines import BASE_LINES, LINES_PER_PIECE
+from wwm_planner.domain.lines import BASE_LINES, LINES_PER_PIECE, PATHS
 from wwm_planner.domain.piece import Piece
 from wwm_planner.domain.profile import Profile
 from wwm_planner.domain.slots import ARMOR_SLOTS
@@ -47,7 +47,7 @@ from wwm_planner.domain.slots import ARMOR_SLOTS
 SUMMARY_TAB, INVENTORY_TAB, GUIDES_TAB = "Summary", "Inventory", "Guides"
 PROFILE_HEADER = "Profile"
 CHANGES_HEADER, EXTRA_HEADER, MISSING_HEADER = "Changes today", "Extra", "Missing"
-ON_HOLD_HEADER = "On hold"
+ON_HOLD_HEADER, PATH_HEADER = "On hold", "Path"
 PIECE_HEADER, SLOT_HEADER, RELAY_HEADER = "Piece", "Slot", "Relay"
 LINE_HEADERS: tuple[str, ...] = tuple(f"Line {number}" for number in range(1, LINES_PER_PIECE + 1))
 RETUNED_LINE_HEADER = "Line R"
@@ -62,6 +62,11 @@ RELAY_VALUES: tuple[str, ...] = ("Yes", "No", "Origin")
 ON_HOLD_VALUE = "Yes"
 # Every value the On hold dropdown offers; empty is "No", and any other value stops the reading.
 ON_HOLD_VALUES: tuple[str, ...] = (ON_HOLD_VALUE, "No")
+
+# Guides rows of the sheets made before the Path column (0.1.6), which counted Formless without
+# knowing each build's path -> the kind of line they held. --resize moves their counts.
+OLD_FORMLESS_ROWS: Mapping[str, str] = MappingProxyType(
+    {"Max Formless / Max Stonesplit": "Max", "Min Formless": "Min"})
 
 # The Catalog tab: the slots and the lines the sheet knows, each with its kind. The armor slots
 # and the base lines are fixed by the game; the weapons and the godstats grow with patches.
@@ -91,12 +96,13 @@ FIRST_DATA_ROW = 2
 @dataclass(frozen=True)
 class SummaryRow:
     """What the sheet's summary tab computes for one profile (None when the column is absent),
-    and whether the player put the build on hold there."""
+    and what the player wrote there: whether the build is on hold, and its path."""
 
     changes: int | None
     extra: Mapping[str, int] | None
     missing: Mapping[str, int] | None
     on_hold: bool = False
+    path: str | None = None
 
 
 def parse_counts(text: Any, tab_name: str) -> dict[str, int]:
@@ -123,7 +129,7 @@ class XlsxRepository(InventoryRepository):
         guides = self._guides(names)
         pieces, equipped = self._inventory(names)
         return Inventory(pieces, tuple(Profile(name, guides[name], tuple(equipped[name]),
-                                               rows[name].on_hold)
+                                               rows[name].on_hold, rows[name].path)
                                        for name in names), self._catalog)
 
     def summary(self) -> Mapping[str, SummaryRow]:
@@ -193,7 +199,8 @@ class XlsxRepository(InventoryRepository):
                 changes=_cell(tab, row, headers, CHANGES_HEADER),
                 extra=_counts_or_none(tab, row, headers, EXTRA_HEADER),
                 missing=_counts_or_none(tab, row, headers, MISSING_HEADER),
-                on_hold=_on_hold(name, _cell(tab, row, headers, ON_HOLD_HEADER)))
+                on_hold=_on_hold(name, _cell(tab, row, headers, ON_HOLD_HEADER)),
+                path=read_path(name, _cell(tab, row, headers, PATH_HEADER)))
             row += 1
         if not rows:
             raise DataError(f"The {SUMMARY_TAB} tab has no profiles")
@@ -221,6 +228,7 @@ class XlsxRepository(InventoryRepository):
             row += 1
         _stop_on_columns_without_profile(
             GUIDES_TAB, [name for name, guide in counts.items() if guide], profile_names)
+        _stop_on_old_formless_rows(counts, profile_names)
         guides = {name: counts.get(name, {}) for name in profile_names}
         for name, guide in guides.items():
             if not guide:
@@ -343,6 +351,25 @@ def _on_hold(profile: str, value: Any) -> bool:
         raise DataError(f"{profile}: {ON_HOLD_HEADER} says '{text}' "
                         f"(must be {' or '.join(ON_HOLD_VALUES)}, or empty)")
     return text == ON_HOLD_VALUE
+
+
+def read_path(profile: str, value: Any) -> str | None:
+    """The path the player selected for the build, or None when the cell is empty."""
+    text = str(value if value is not None else "").strip()
+    if text and text not in PATHS:
+        raise DataError(f"{profile}: {PATH_HEADER} says '{text}' "
+                        f"(must be {', '.join(PATHS[:-1])} or {PATHS[-1]}, or empty)")
+    return text or None
+
+
+def _stop_on_old_formless_rows(guides: Mapping[str, Mapping[str, int]],
+                               profile_names: list[str]) -> None:
+    """An old sheet's Formless counts say nothing about the build's path: they are not guessed."""
+    asking = [name for name in profile_names if set(guides.get(name, {})) & set(OLD_FORMLESS_ROWS)]
+    if asking:
+        raise DataError(f"The {GUIDES_TAB} tab is from before the {PATH_HEADER} column: it has counts "
+                        f"in {' or '.join(OLD_FORMLESS_ROWS)} for {', '.join(asking)}. Rebuild the "
+                        f"sheet with --resize, which moves them to each build's path")
 
 
 def _box_is_ticked(piece: str, profile: str, value: Any) -> bool:

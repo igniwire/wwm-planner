@@ -428,3 +428,42 @@ def exits_with(run, code, stream, line):
     assert run.returncode == code
     assert line in [entry.strip() for entry in text.splitlines()], text
     assert "Traceback" not in run.stderr.decode("utf-8")
+
+
+# --- The Path column ------------------------------------------------------------------------
+
+def set_path_cell(sheet, tmp_path, profile, value):
+    tab = sheet["workbook"]["Summary"]
+    header_row = row_named(tab, "Profile", first_row=1)
+    tab.cell(row_named(tab, profile, header_row), header_column(tab, "Path", header_row)).value = value
+    save(sheet, tmp_path)
+
+
+@given(parsers.parse('the Path of "{profile}" says "{text}"'))
+def path_says(sheet, tmp_path, profile, text):
+    set_path_cell(sheet, tmp_path, profile, text)
+
+
+@given(parsers.parse('the Path of "{profile}" is empty'))
+def path_is_empty(sheet, tmp_path, profile):
+    set_path_cell(sheet, tmp_path, profile, None)
+
+
+@given(parsers.parse('the Path of "{profile}" is a column the sheet lacks'))
+def no_path_column(sheet, tmp_path, profile):
+    tab = sheet["workbook"]["Summary"]
+    tab.delete_cols(header_column(tab, "Path", row_named(tab, "Profile", first_row=1)))
+    save(sheet, tmp_path)
+
+
+@given(parsers.parse('the Guides row "{line}" is named "{old_name}"'))
+def guides_row_is_named(sheet, tmp_path, line, old_name):
+    tab = sheet["workbook"]["Guides"]
+    tab.cell(row_named(tab, line), 1).value = old_name
+    save(sheet, tmp_path)
+
+
+@then(parsers.parse('the path of "{name}" is {path}'))
+def path_of_the_profile(read, name, path):
+    profile = next(p for p in inventory(read).profiles if p.name == name)
+    assert profile.path == (None if path == "not said" else path)

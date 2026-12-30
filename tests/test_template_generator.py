@@ -46,7 +46,7 @@ def test_a_formula_over_the_excel_limit_is_refused():
 
 
 # The template of TEMPLATE_CHANGED_IN: what its cells hold and accept, without its version.
-TEMPLATE_FINGERPRINT = ("0.1.4", "234b5e54cd6bc939")
+TEMPLATE_FINGERPRINT = ("0.1.6", "dba5f6b590479200")
 
 
 def fingerprint(workbook) -> str:

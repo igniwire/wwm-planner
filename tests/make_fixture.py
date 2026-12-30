@@ -104,31 +104,35 @@ MARKS = {
  'Tanque PvP': ['Lanza · T', 'Mo Blade · T', 'Disco · J+H+T+W', 'Colgante · J+T+W', 'Casco · J+H', 'Pechera · W', 'Greaves · J PvP', 'Bracer P'],
  'Wings PvP': ['Abanico F', 'Tambor · W', 'Disco · J+H+T+W', 'Colgante · J+T+W', 'Casco · J+H', 'Pechera · W', 'Greaves · H', 'Bracer E'],
 }
-# The sheet's Summary tab in rev 181: (changes today, extra lines, missing lines).
+# The path each build uses (Summary column "Path"): its Formless lines count as that path's.
+PATHS = {'Jade PvE': 'Silkbind', 'Jade PvP': 'Silkbind', 'Healer PvP': 'Silkbind', 'Healer PvE': 'Silkbind',
+         'Tanque PvE': 'Stonesplit', 'Wings PvE': 'Silkbind', 'Tanque PvP': 'Stonesplit', 'Wings PvP': 'Silkbind'}
+# The sheet's Summary tab in rev 181: (changes today, extra lines, missing lines). The counts are the
+# sheet's; Formless is named as its build's path since the Path column (2026-12-30).
 SUMMARY = {
  'Jade PvE': (1, '1 Min Phys', '1 Max Phys'),
  'Jade PvP': (1, '1 Min Phys', '1 Max Phys'),
- 'Healer PvP': (3, '1 Agility, 1 Max Formless / Max Stonesplit, 1 All Martial', '3 Power'),
- 'Healer PvE': (2, '1 Agility, 1 Max Formless / Max Stonesplit', '1 Max Phys, 1 Power'),
+ 'Healer PvP': (3, '1 Agility, 1 Max Silkbind, 1 All Martial', '3 Power'),
+ 'Healer PvE': (2, '1 Agility, 1 Max Silkbind', '1 Max Phys, 1 Power'),
  'Tanque PvE': (4, '1 Crit, 2 Agility, 1 All Mystic', '2 Max Phys, 1 Power, 1 Momentum'),
- 'Wings PvE': (3, '1 Agility, 1 Max Formless / Max Stonesplit, 1 All Mystic', '2 Max Phys, 1 Power'),
+ 'Wings PvE': (3, '1 Agility, 1 Max Silkbind, 1 All Mystic', '2 Max Phys, 1 Power'),
  'Tanque PvP': (4, '2 Agility, 1 Min Phys, 1 All Mystic', '2 Max Phys, 2 Power'),
- 'Wings PvP': (3, '1 Agility, 1 Max Formless / Max Stonesplit, 1 All Mystic', '1 Max Phys, 2 Power'),
+ 'Wings PvP': (3, '1 Agility, 1 Max Silkbind, 1 All Mystic', '1 Max Phys, 2 Power'),
 }
 GUIDE_ROWS = ['Max Phys', 'Power', 'Crit', 'Agility', 'Precision', 'Min Phys', 'Momentum', 'Affinity',
- 'Max Formless / Max Stonesplit', 'Max Silkbind', 'Min Silkbind', 'Max Bellstrike', 'Min Bellstrike',
- 'Max Bamboocut', 'Min Stonesplit', 'Min Bamboocut', 'Min Formless', 'All Martial', 'All Mystic',
+ 'Max Stonesplit', 'Max Silkbind', 'Min Silkbind', 'Max Bellstrike', 'Min Bellstrike',
+ 'Max Bamboocut', 'Min Stonesplit', 'Min Bamboocut', 'All Martial', 'All Mystic',
  'Single-Target Mystic', 'Area Mystic', 'DMG vs Boss', 'Vs. Player', 'Fan %', 'Umbrella %',
  'Mo Blade %', 'Art of Drum', 'Body', 'Physical Defense', 'Max HP']
 # Every guide column holds numbers: a PvP profile's guide is the player's, like any other.
 GUIDES = {
  'Jade PvE': {'Max Phys': 12, 'Power': 8, 'Crit': 9, 'Agility': 1, 'Precision': 1, 'Momentum': 1, 'All Martial': 2, 'All Mystic': 2, 'DMG vs Boss': 2, 'Fan %': 1, 'Umbrella %': 1},
- 'Tanque PvE': {'Max Phys': 12, 'Power': 10, 'Crit': 6, 'Precision': 2, 'Momentum': 3, 'Affinity': 1, 'Max Formless / Max Stonesplit': 1, 'All Martial': 2, 'DMG vs Boss': 2, 'Mo Blade %': 1},
+ 'Tanque PvE': {'Max Phys': 12, 'Power': 10, 'Crit': 6, 'Precision': 2, 'Momentum': 3, 'Affinity': 1, 'Max Stonesplit': 1, 'All Martial': 2, 'DMG vs Boss': 2, 'Mo Blade %': 1},
  'Healer PvE': {'Max Phys': 12, 'Power': 10, 'Crit': 7, 'Agility': 3, 'Precision': 2, 'Min Phys': 1, 'All Mystic': 2, 'DMG vs Boss': 2, 'Fan %': 1},
  'Wings PvE': {'Max Phys': 12, 'Power': 8, 'Crit': 8, 'Agility': 3, 'Precision': 3, 'Momentum': 1, 'All Martial': 2, 'DMG vs Boss': 2, 'Art of Drum': 1},
  'Healer PvP': {'Max Phys': 12, 'Power': 10, 'Crit': 7, 'Agility': 3, 'Precision': 2, 'Min Phys': 1, 'All Mystic': 2, 'Vs. Player': 2, 'Fan %': 1},
  'Jade PvP': {'Max Phys': 12, 'Power': 8, 'Crit': 9, 'Agility': 1, 'Precision': 1, 'Momentum': 1, 'All Martial': 2, 'All Mystic': 2, 'Fan %': 1, 'Umbrella %': 1, 'Vs. Player': 2},
- 'Tanque PvP': {'Max Phys': 12, 'Power': 10, 'Crit': 6, 'Precision': 2, 'Momentum': 3, 'Affinity': 1, 'Max Formless / Max Stonesplit': 1, 'All Martial': 2, 'Mo Blade %': 1, 'Vs. Player': 2},
+ 'Tanque PvP': {'Max Phys': 12, 'Power': 10, 'Crit': 6, 'Precision': 2, 'Momentum': 3, 'Affinity': 1, 'Max Stonesplit': 1, 'All Martial': 2, 'Mo Blade %': 1, 'Vs. Player': 2},
  'Wings PvP': {'Max Phys': 12, 'Power': 8, 'Crit': 8, 'Agility': 3, 'Precision': 3, 'Momentum': 1, 'All Martial': 2, 'Art of Drum': 1, 'Vs. Player': 2},
 }
 GUIDE_COLUMNS = ['Jade PvE', 'Tanque PvE', 'Healer PvE', 'Wings PvE', 'Healer PvP', 'Jade PvP', 'Tanque PvP', 'Wings PvP']
@@ -137,7 +141,7 @@ GUIDE_COLUMNS = ['Jade PvE', 'Tanque PvE', 'Healer PvE', 'Wings PvE', 'Healer Pv
 SHEET_TEXT = {
     'summary_tab': 'Summary', 'inventory_tab': 'Inventory', 'guides_tab': 'Guides',
     'summary_title': 'Profile summary (all computed: do not type here)',
-    'summary_headers': ['Profile', 'Pieces', 'Lines', 'Changes today', 'Extra', 'Missing', 'Check'],
+    'summary_headers': ['Profile', 'Pieces', 'Lines', 'Changes today', 'Extra', 'Missing', 'Check', 'Path'],
     'piece_headers': ['Piece', 'Slot', 'Tier', 'Relay', 'Line 1', 'Line 2', 'Line 3',
                       'Line 4', 'Line 5', 'Line R'],
     'trailing_headers': ['In-game name', 'Notes', 'Excluded in R'],
@@ -161,7 +165,8 @@ def add_summary_sheet(workbook: openpyxl.Workbook, text: dict) -> None:
     summary.append(text['summary_headers'])
     for profile in ORDER:
         changes, extra, missing = SUMMARY[profile]
-        summary.append([profile, PIECES_PER_PROFILE, LINES_PER_PROFILE, changes, extra, missing, 'OK'])
+        summary.append([profile, PIECES_PER_PROFILE, LINES_PER_PROFILE, changes, extra, missing, 'OK',
+                        PATHS[profile]])
 
 
 def add_inventory_sheet(workbook: openpyxl.Workbook, text: dict) -> None:

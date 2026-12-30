@@ -312,3 +312,35 @@ Feature: Reading the exported sheet
       | the Catalog tab also lists the Slot "Ring" as "Armor"           | The Catalog tab must list exactly the game's Armor names: missing [], not the game's ['Ring']             |
       | the Kind column after the Catalog Slot is headed "Type"        | The Catalog tab needs a Kind column right after Slot                                                      |
       | the Catalog Line column is headed "Lines"                       | The Catalog tab has no Line column                                                                        |
+
+  # --- The Path column ------------------------------------------------------------------------
+
+  @R-PATH-01
+  Scenario Outline: The Path of a build is what its Summary cell says
+    Given the Path of "Wings PvP" <cell>
+    When the sheet is read
+    Then the path of "Wings PvP" is <path>
+
+    Examples:
+      | cell                        | path     |
+      | says "Silkbind"             | Silkbind |
+      | is empty                    | not said |
+      | is a column the sheet lacks | not said |
+
+  @R-PATH-01 @R-VER-01a
+  Scenario Outline: A Path the dropdown does not offer stops the reading: Formless is not a path
+    Given the Path of "Wings PvP" says "<value>"
+    When the sheet is read
+    Then the reading stops with "Wings PvP: Path says '<value>' (must be Bellstrike, Silkbind, Bamboocut or Stonesplit, or empty)"
+
+    Examples:
+      | value    |
+      | Formless |
+      | silkbind |
+      | Jade     |
+
+  @R-PATH-01 @R-VER-01a
+  Scenario: A guide with counts in the old shared Formless row says to rebuild the sheet
+    Given the Guides row "Max Stonesplit" is named "Max Formless / Max Stonesplit"
+    When the sheet is read
+    Then the reading stops with "The Guides tab is from before the Path column: it has counts in Max Formless / Max Stonesplit or Min Formless for Tanque PvE, Tanque PvP. Rebuild the sheet with --resize, which moves them to each build's path"

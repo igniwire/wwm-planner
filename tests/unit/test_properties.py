@@ -37,11 +37,12 @@ def test_no_alternative_shown_dominates_another(results):
 def test_guaranteed_changes_never_count_a_retune(sample_sheet, results):
     """Guaranteed changes are counted with every piece as it is (R-VER-04)."""
     pieces, profiles, _ = sample_sheet
-    guides = {p.name: p.guide for p in profiles}
+    by_name = {p.name: p for p in profiles}
     for r, a in all_alternatives(results):
+        profile = by_name[r.profile_name]
         as_they_are = [v.piece_name for v in a.selection]
         assert a.score.guaranteed_changes == changes(equipped_lines(as_they_are, pieces),
-                                                     guides[r.profile_name])
+                                                     profile.guide, profile.path)
 
 
 def test_possible_changes_are_never_more_than_guaranteed(results):
@@ -59,9 +60,10 @@ def test_crit_and_precision_short_is_what_the_alternative_lacks(sample_sheet, re
     """The guide is never relaxed: a capped line under the guide is counted, not hidden
     (R-VER-05)."""
     pieces, profiles, _ = sample_sheet
-    guides = {p.name: p.guide for p in profiles}
+    by_name = {p.name: p for p in profiles}
     for r, a in all_alternatives(results):
-        difference = diff(lines_of(a.selection), guides[r.profile_name])
+        difference = diff(lines_of(a.selection), by_name[r.profile_name].guide,
+                          by_name[r.profile_name].path)
         assert a.score.crit_precision_short == -sum(
             min(difference.get(row, 0), 0) for row in CAPPED)
 
@@ -103,7 +105,8 @@ def test_retunes_respect_relay_and_r_line(sample_sheet, results):
 
 def test_build_on_hold_gets_no_retunes(sample_sheet):
     pieces, profiles, _ = sample_sheet
-    on_hold_profiles = [Profile(p.name, p.guide, p.equipped, on_hold=(p.name == "Wings PvP"))
+    on_hold_profiles = [Profile(p.name, p.guide, p.equipped, on_hold=(p.name == "Wings PvP"),
+                                path=p.path)
                         for p in profiles]
     res = {r.profile_name: r
            for r in BuildVerifier(MilpSolver()).verify(

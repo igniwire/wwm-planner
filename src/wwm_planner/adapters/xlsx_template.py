@@ -22,10 +22,10 @@ from wwm_planner.adapters.sheet_version import SHEET_VERSION_CELL, version_label
 from wwm_planner.adapters.xlsx_repository import (
     ARMOR_KIND, BASE_KIND, CATALOG_LINE_HEADER, CATALOG_TAB, CHANGES_HEADER, EXTRA_HEADER,
     GODSTAT_KIND, GUIDE_TOTAL_ROW, GUIDES_TAB, INVENTORY_TAB, KIND_HEADER, LINE_HEADERS,
-    MISSING_HEADER, ON_HOLD_HEADER, ON_HOLD_VALUES, PIECE_HEADER, RELAY_HEADER,
+    MISSING_HEADER, ON_HOLD_HEADER, ON_HOLD_VALUES, PATH_HEADER, PIECE_HEADER, RELAY_HEADER,
     RETUNED_LINE_HEADER, SLOT_HEADER, SUMMARY_TAB, WEAPON_KIND)
-from wwm_planner.domain.lines import (COUNT_AS, LINES_PER_BUILD, MAX_FORMLESS_OR_STONESPLIT,
-                                      ORIGIN_ONLY_BASE_LINES)
+from wwm_planner.domain.lines import (LINES_PER_BUILD, MAX_FORMLESS, MIN_FORMLESS,
+                                      ORIGIN_ONLY_BASE_LINES, PATH_GUIDE_ROWS, PATHS)
 from wwm_planner.domain.slots import ARMOR_SLOTS, PIECES_PER_BUILD
 
 # --- Tabs, headers and values the template shows ----------------------------------------------
@@ -37,7 +37,7 @@ TAB_ORDER = (SUMMARY_TAB, BUILDS_TAB, INVENTORY_TAB, STEPS_TAB, HISTORY_TAB, COM
 
 PROFILE_COLUMN_HEADER = "Profile (in priority order)"
 SUMMARY_HEADERS = (PROFILE_COLUMN_HEADER, "Pieces", "Lines", CHANGES_HEADER, EXTRA_HEADER,
-                   MISSING_HEADER, "Check", ON_HOLD_HEADER)
+                   MISSING_HEADER, "Check", ON_HOLD_HEADER, PATH_HEADER)
 IN_GAME_NAME_HEADER, NOTES_HEADER = "In-game name", "Notes"
 STATUS_HEADER = "Status"
 INVENTORY_HEADERS_BEFORE_PROFILES = (PIECE_HEADER, SLOT_HEADER, "Tier", RELAY_HEADER,
@@ -83,12 +83,12 @@ TEMPLATE_WEAPONS = ("Fan", "Umbrella", "Mo Blade", "Spear", "Drum", "Sword", "Du
 TEMPLATE_GODSTATS = ("All Martial", "All Mystic", "Single-Target Mystic", "Area Mystic",
                      "DMG vs Boss", "Vs. Player", "Fan %", "Umbrella %", "Mo Blade %",
                      "Art of Drum", "Art of Sword DMG Boost")
-# Base lines around the godstats, as the Guides rows show them (path Max of Formless and
-# Stonesplit share one row; the dropdown lists them apart).
+# Base lines around the godstats, as the Guides rows show them. Formless has no row: it counts as
+# the Max or Min of the path in the Summary column "Path" (the dropdown lists it).
 GUIDE_ROWS_BEFORE_GODSTATS = (
     "Max Phys", "Power", "Crit", "Agility", "Precision", "Min Phys", "Momentum", "Affinity",
-    MAX_FORMLESS_OR_STONESPLIT, "Max Silkbind", "Min Silkbind", "Max Bellstrike", "Min Bellstrike",
-    "Max Bamboocut", "Min Stonesplit", "Min Bamboocut", "Min Formless")
+    "Max Stonesplit", "Max Silkbind", "Min Silkbind", "Max Bellstrike", "Min Bellstrike",
+    "Max Bamboocut", "Min Stonesplit", "Min Bamboocut")
 GUIDE_ROWS_AFTER_GODSTATS = ("Body", "Physical Defense", "Max HP")
 
 # The Catalog tab: (header, column) of each list. A blank column keeps the two Kind columns apart.
@@ -115,6 +115,7 @@ EXCEL_FORMULA_LIMIT = 8192
 
 SUMMARY_FIRST_PROFILE_ROW = 4
 SUMMARY_ON_HOLD_COLUMN = SUMMARY_HEADERS.index(ON_HOLD_HEADER) + 1
+SUMMARY_PATH_COLUMN = SUMMARY_HEADERS.index(PATH_HEADER) + 1
 INVENTORY_FIRST_PROFILE_COLUMN = len(INVENTORY_HEADERS_BEFORE_PROFILES) + 1
 GUIDES_FIRST_PROFILE_COLUMN = 2
 COMPARISON_FIRST_LINE_ROW = 8
@@ -171,11 +172,13 @@ DATE = Style(number_format=DATE_FORMAT)
 
 @dataclass(frozen=True)
 class SheetLayout:
-    """What a sheet holds: its profile slots (example names) and its catalog, in sheet order."""
+    """What a sheet holds: its profile slots (example names) and its catalog, in sheet order.
+    rows_before_godstats: other than the default only to describe an older sheet (--resize)."""
 
     profiles: tuple[str, ...] = EXAMPLE_PROFILES
     weapons: tuple[str, ...] = TEMPLATE_WEAPONS
     godstats: tuple[str, ...] = TEMPLATE_GODSTATS
+    rows_before_godstats: tuple[str, ...] = GUIDE_ROWS_BEFORE_GODSTATS
 
     @property
     def profile_count(self) -> int:
@@ -188,7 +191,7 @@ class SheetLayout:
 
     @property
     def guide_rows(self) -> tuple[str, ...]:
-        return (*GUIDE_ROWS_BEFORE_GODSTATS, *self.godstats, *GUIDE_ROWS_AFTER_GODSTATS)
+        return (*self.rows_before_godstats, *self.godstats, *GUIDE_ROWS_AFTER_GODSTATS)
 
     @property
     def lines(self) -> tuple[str, ...]:
@@ -197,11 +200,11 @@ class SheetLayout:
 
 
 def _base_line_order() -> tuple[str, ...]:
-    """The base lines in the order of the Guides rows, with the shared row split again."""
-    shared = tuple(line for line, row in COUNT_AS.items() if row == MAX_FORMLESS_OR_STONESPLIT)
-    split = GUIDE_ROWS_BEFORE_GODSTATS.index(MAX_FORMLESS_OR_STONESPLIT)
-    return (*GUIDE_ROWS_BEFORE_GODSTATS[:split], *shared,
-            *GUIDE_ROWS_BEFORE_GODSTATS[split + 1:], *GUIDE_ROWS_AFTER_GODSTATS)
+    """The base lines in the order of the Guides rows, with the Formless lines, which have none:
+    the Max before the paths' lines and the Min after them."""
+    first_path_row = min(GUIDE_ROWS_BEFORE_GODSTATS.index(row) for row in PATH_GUIDE_ROWS)
+    return (*GUIDE_ROWS_BEFORE_GODSTATS[:first_path_row], MAX_FORMLESS,
+            *GUIDE_ROWS_BEFORE_GODSTATS[first_path_row:], MIN_FORMLESS, *GUIDE_ROWS_AFTER_GODSTATS)
 
 
 BASE_LINE_ORDER = _base_line_order()
@@ -283,6 +286,28 @@ class References:
     def guide_count(self, line: str, profile: str) -> str:
         return (f"IFERROR(INDEX({self.guide_counts},MATCH({line},{self.guide_names},0),"
                 f"MATCH({profile},{self.guide_headers},0))+0,0)")
+
+    def path_of(self, profile: str) -> str:
+        """The path selected for a profile in Summary (empty text or 0 when there is none)."""
+        return (f"INDEX({self.summary_profiles(column(SUMMARY_PATH_COLUMN))},"
+                f"MATCH({profile},{self.summary_profiles()},0))")
+
+    def lines_counted(self, line: str, profile: str) -> str:
+        """Lines of the profile's pieces that count in a Guides row: the line itself, plus Formless
+        when the row is the Max or Min of the build's path. "Max " and "Min " are 4 characters."""
+        kind = f"LEFT({line},4)"
+        return (f"SUMPRODUCT(({self.boxes_of(profile)}=TRUE)*(({self.inventory_lines}={line})"
+                f'+({line}={kind}&{self.path_of(profile)})*({self.inventory_lines}={kind}&"Formless")))')
+
+    def path_is_needed(self, profile: str) -> str:
+        """More than 0 when the build has Formless lines or its guide asks for path lines: the
+        same rule as the optimizer's (domain/validation.py)."""
+        lines = self.inventory_lines
+        rows = ",".join(f'"{row}"' for row in GUIDE_ROWS_BEFORE_GODSTATS if row in PATH_GUIDE_ROWS)
+        return (f'SUMPRODUCT(({self.boxes_of(profile)}=TRUE)*(({lines}="{MAX_FORMLESS}")'
+                f'+({lines}="{MIN_FORMLESS}")))'
+                f"+SUMPRODUCT(SUMIF({self.guide_names},{{{rows}}},"
+                f"INDEX({self.guide_counts},0,MATCH({profile},{self.guide_headers},0))))")
 
 
 def profile_name_formula(tab_row: int) -> str:
@@ -389,6 +414,7 @@ def build_workbook(layout: SheetLayout = SheetLayout()) -> Workbook:
 
 def _summary(sheet: Worksheet, references: References) -> None:
     layout, tab = references.layout, TabWriter(sheet)
+    path = column(SUMMARY_PATH_COLUMN)
     tab.write(1, 1, texts.SUMMARY_TITLE, TITLE)
     tab.calc(*SHEET_VERSION_CELL, version_label())
     tab.row_of(3, 1, SUMMARY_HEADERS, HEADER)
@@ -412,15 +438,18 @@ def _summary(sheet: Worksheet, references: References) -> None:
         tab.calc(row, 5, _joined_differences(references, profile, extra=True))
         tab.calc(row, 6, _joined_differences(references, profile, extra=False))
         tab.calc(row, 7, f'=IF({profile}="","",IF(AND(B{row}={PIECES_PER_BUILD},'
-                         f'C{row}={LINES_PER_BUILD}),"OK","Check: "&B{row}&" pieces and "&C{row}'
-                         f'&" lines (must be {PIECES_PER_BUILD} and {LINES_PER_BUILD})"))')
+                         f'C{row}={LINES_PER_BUILD}),IF({path}{row}<>"","OK",'
+                         f'IF({references.path_is_needed(profile)}>0,"{texts.CHECK_PATH}","OK")),'
+                         f'"Check: "&B{row}&" pieces and "&C{row}'
+                         f'&" lines (must be {PIECES_PER_BUILD} and {LINES_PER_BUILD})"))', array=True)
         tab.write(row, SUMMARY_ON_HOLD_COLUMN, None, PLAIN)
-    on_hold = column(SUMMARY_ON_HOLD_COLUMN)
-    validation = DataValidation(type="list", formula1=f'"{",".join(ON_HOLD_VALUES)}"',
-                                allow_blank=True)
-    validation.sqref = (f"{on_hold}{SUMMARY_FIRST_PROFILE_ROW}:"
-                        f"{on_hold}{references.last_profile_row}")
-    sheet.add_data_validation(validation)
+        tab.write(row, SUMMARY_PATH_COLUMN, None, PLAIN)
+    for letter, values in ((column(SUMMARY_ON_HOLD_COLUMN), ON_HOLD_VALUES), (path, PATHS)):
+        validation = DataValidation(type="list", formula1=f'"{",".join(values)}"',
+                                    allow_blank=True)
+        validation.sqref = (f"{letter}{SUMMARY_FIRST_PROFILE_ROW}:"
+                            f"{letter}{references.last_profile_row}")
+        sheet.add_data_validation(validation)
     duplicate_row = references.summary_duplicate_row
     names = references.inventory_column(1)
     tab.write(duplicate_row, 1, texts.DUPLICATE_PIECES_LABEL, PLAIN)
@@ -462,12 +491,8 @@ def _joined_differences(references: References, profile: str, extra: bool) -> st
 
 def _difference_formula(references: References, profile: str, line: str) -> str:
     """Lines the profile's pieces have minus what its guide asks for, for one guide row."""
-    lines = references.inventory_lines
-    shared_lines = [name for name, row in COUNT_AS.items() if row == MAX_FORMLESS_OR_STONESPLIT]
-    shared_sum = "+".join(f'({lines}="{name}")' for name in shared_lines)
-    have = (f"SUMPRODUCT(({references.boxes_of(profile)}=TRUE)*(({lines}={line})"
-            f'+({line}="{MAX_FORMLESS_OR_STONESPLIT}")*({shared_sum})))')
-    return f'=IF({profile}="","",{have}-{references.guide_count(line, profile)})'
+    return (f'=IF({profile}="","",{references.lines_counted(line, profile)}'
+            f"-{references.guide_count(line, profile)})")
 
 
 def _builds(sheet: Worksheet, references: References) -> None:
@@ -601,16 +626,11 @@ def _comparison(sheet: Worksheet, references: References) -> None:
     tab.write(5, 1, texts.COMPARISON_HELP_TITLE, PLAIN)
     tab.write(5, 2, texts.COMPARISON_HELP, PLAIN)
     tab.row_of(first - 1, 1, COMPARISON_HEADERS, HEADER)
-    boxes = references.boxes_of("$B$1")
-    line_columns = range(INVENTORY_HEADERS_BEFORE_PROFILES.index(LINE_HEADERS[0]) + 1,
-                         INVENTORY_HEADERS_BEFORE_PROFILES.index(LINE_HEADERS[-1]) + 2)
     for offset in range(len(layout.guide_rows)):
         row = first + offset
         tab.calc(row, 1, f"='{GUIDES_TAB}'!A{2 + offset}")
         tab.calc(row, 2, f"={references.guide_count(f'$A{row}', '$D$1')}")
-        counted = "+".join(f"({references.inventory_column(number)}=$A{row})"
-                           for number in line_columns)
-        tab.calc(row, 3, f"=SUMPRODUCT(({boxes}=TRUE)*({counted}))", array=True)
+        tab.calc(row, 3, f"={references.lines_counted(f'$A{row}', '$B$1')}", array=True)
         tab.calc(row, 4, f"=C{row}-B{row}")
         tab.calc(row, 5, f'=IF(D{row}=0,"",IF(D{row}>0,"Extra "&D{row},"Missing "&-D{row}))')
     total = last + 1

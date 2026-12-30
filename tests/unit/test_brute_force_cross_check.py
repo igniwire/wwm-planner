@@ -9,13 +9,15 @@ import random
 
 import pytest
 
-from wwm_planner.domain import ARMOR_SLOTS, Piece, Profile
+from wwm_planner.domain import ARMOR_SLOTS, Piece, Profile, count_key
 from wwm_planner.solving import (DIMENSIONS, MAX_ALTERNATIVES, BruteForceSolver, MilpSolver,
                                  SelectionRequest)
 from wwm_planner.solving.alternatives import MAX_SAME_SCORE_COUNTED
 
 POOL = ["Max Phys", "Power", "Crit", "Agility", "Min Phys", "Momentum", "Affinity", "Precision",
-        "All Martial", "DMG vs Boss", "Max Silkbind"]
+        "All Martial", "DMG vs Boss", "Max Silkbind", "Max Formless"]
+# The two profiles count the same Formless line in different rows.
+PATH, OTHER_PATH = "Silkbind", "Stonesplit"
 SLOTS = ["Fan", "Umbrella", *ARMOR_SLOTS]
 
 
@@ -26,13 +28,14 @@ def random_piece(rng, name, slot, retunable):
                  retune_history_known=rng.random() < 0.7)
 
 
-def random_guide(rng, pieces, slots):
+def random_guide(rng, pieces, slots, path):
     """The counts of a random combination, with a few lines moved (sometimes Crit too)."""
     combination = [rng.choice([n for n in pieces if pieces[n].slot == s]) for s in slots]
     guide = {}
     for name in combination:
         for line in pieces[name].lines:
-            guide[line] = guide.get(line, 0) + 1
+            row = count_key(line, path)
+            guide[row] = guide.get(row, 0) + 1
     for _ in range(rng.randint(0, 4)):
         taken = rng.choice([row for row, count in guide.items() if count > 0])
         added = rng.choice(["Max Phys", "Power", "Momentum", "Agility", "Crit", "DMG vs Boss"])
@@ -50,8 +53,9 @@ def random_case(seed, retunable_slots=()):
             name = f"{slot} {number}"
             pieces[name] = random_piece(rng, name, slot, slot in retunable_slots)
     equipped = [f"{slot} 0" for slot in SLOTS]
-    profile = Profile("P", random_guide(rng, pieces, SLOTS), equipped)
-    other = Profile("Q", random_guide(rng, pieces, SLOTS), equipped)
+    profile = Profile("P", random_guide(rng, pieces, SLOTS, PATH), equipped, path=PATH)
+    other = Profile("Q", random_guide(rng, pieces, SLOTS, OTHER_PATH), equipped,
+                    path=OTHER_PATH)
     return SelectionRequest(profile, pieces, (other,))
 
 

@@ -113,7 +113,7 @@ Feature: Resizing the sheet
       | change                                              | slots | message                                                                                                                                                                                     |
       | nothing changes                                     | 6     | 6 profile slots cannot hold the 8 profiles of the sheet (Jade PvE, Jade PvP, Healer PvP, Healer PvE, Tanque PvE, Wings PvE, Tanque PvP, Wings PvP): ask for at least 8                     |
       | the Builds cell K5 says "my note"                   | 8     | These cells have no place in the resized sheet and would be lost: Builds!K5. Move what they hold (to Notes, or to a profile slot the new sheet has), or ask for more profile slots, then resize |
-      | the Catalog tab no longer lists the Line "Vs. Player" | 8   | These cells have no place in the resized sheet and would be lost: Guides!C24, Guides!D24, Guides!H24, Guides!I24. Move what they hold (to Notes, or to a profile slot the new sheet has), or ask for more profile slots, then resize |
+      | the Catalog tab no longer lists the Line "Vs. Player" | 8   | These cells have no place in the resized sheet and would be lost: Guides!C23, Guides!D23, Guides!H23, Guides!I23. Move what they hold (to Notes, or to a profile slot the new sheet has), or ask for more profile slots, then resize |
       | the Inventory cell B2 says "=B3"                    | 8     | These cells have no place in the resized sheet and would be lost: Inventory!B2. Move what they hold (to Notes, or to a profile slot the new sheet has), or ask for more profile slots, then resize |
       | the sheet has a tab "Notes"                         | 8     | The template has no Notes tab: move what it holds to Notes, or keep a copy of the sheet, then remove the tab and resize                                                                     |
       | the Builds cell A3 says "Jade PvE"                  | 8     | These cells have no place in the resized sheet and would be lost: Builds!A3. Move what they hold (to Notes, or to a profile slot the new sheet has), or ask for more profile slots, then resize |
@@ -147,3 +147,76 @@ Feature: Resizing the sheet
       | --resize MISSING.xlsx NEW                       | 1    | Error: File not found: MISSING.xlsx     |
       | --resize notes.txt NEW                          | 1    | Error: Cannot open notes.txt as a spreadsheet |
       | --resize photos.xlsx NEW                        | 1    | Error: Cannot open photos.xlsx as a spreadsheet |
+
+  # --- Sheets made before the Path column -----------------------------------------------------
+
+  @R-SHEET-01 @R-PATH-01
+  Scenario Outline: The counts of the old Formless rows move to each build's path
+    Given the sheet was made before the Path column
+    And its Path of "Tanque PvE" is written as "Stonesplit"
+    And its Path of "Tanque PvP" is written as "<path>"
+    And its old guide of "Tanque PvP" also asks for 2 "<line>"
+    When the sheet is resized to <slots> profile slots
+    Then the resized guide of "Tanque PvE" asks for 1 "Max Stonesplit"
+    And the resized guide of "Tanque PvP" asks for <count> "<row>"
+    And the resized sheet has the paths "Tanque PvE: Stonesplit, Tanque PvP: <path>"
+
+    Examples:
+      | path       | line         | count | row            | slots |
+      | Stonesplit | Min Formless | 2     | Min Stonesplit | 8     |
+      | Silkbind   | Min Formless | 2     | Min Silkbind   | 12    |
+      | Silkbind   | Max Silkbind | 3     | Max Silkbind   | 8     |
+
+  @R-SHEET-01 @R-PATH-01 @R-VER-01a
+  Scenario: An old sheet with Formless counts and no path stops: only the player knows it
+    Given the sheet was made before the Path column
+    When the sheet is resized to 8 profile slots
+    Then the resize stops with "Formless now counts as the path of each build, and the sheet does not say the path of Tanque PvE, Tanque PvP. Ask the player which one each uses (Bellstrike, Silkbind, Bamboocut or Stonesplit), write 'Path' in Summary I3 and each path below it, in the row of its profile, then resize"
+    And no resized sheet is written
+
+  @R-SHEET-01 @R-VER-01a
+  Scenario: Two old counts that become one must be numbers
+    Given the sheet was made before the Path column
+    And its Path of "Tanque PvE" is written as "Stonesplit"
+    And its Path of "Tanque PvP" is written as "Silkbind"
+    And its old guide of "Tanque PvP" also has the text "two" in "Max Silkbind"
+    When the sheet is resized to 8 profile slots
+    Then the resize stops with "Guides!H11 of the resized sheet adds two counts of the old one, '1' and 'two': write both as numbers"
+    And no resized sheet is written
+
+  # --- Sheets that come back from another spreadsheet program --------------------------------
+
+  @R-SHEET-01
+  Scenario Outline: A sheet exported by another program keeps everything: History_ and the hidden options tab are undone
+    Given the sheet was exported by another program, which named its options tab "<tab>"
+    When the sheet is resized to <slots> profile slots
+    Then the resized sheet holds the same player data
+    And the resized sheet has the template's tabs
+    And the line dropdown of the resized sheet offers "Max Formless"
+    And the resize says "Hidden tab left out: <tab> (it only held the options of the dropdowns, which the new sheet has)"
+
+    Examples:
+      | tab                           | slots |
+      | Opciones de lista desplegable | 8     |
+      | Dropdown list options         | 12    |
+
+  @R-SHEET-01
+  Scenario: A sheet exported by another program after being resized can be resized again
+    Given the sheet was exported by another program, which named its options tab "Options"
+    And the exported sheet was resized and exported again
+    When the sheet is resized to 8 profile slots
+    Then the resized sheet holds the same player data
+
+  @R-SHEET-01 @R-VER-01a
+  Scenario Outline: A tab that is not only a copy of the options is never left out
+    Given <change>
+    When the sheet is resized to 8 profile slots
+    Then the resize stops with "The template has no <tab> tab: move what it holds to Notes, or keep a copy of the sheet, then remove the tab and resize"
+    And no resized sheet is written
+
+    Examples:
+      | change                                                                | tab      |
+      | the sheet has a hidden tab "Mine" with "Power" and "my own note"      | Mine     |
+      | the sheet has a hidden tab "Mine" with "Power" and "3"                | Mine     |
+      | the sheet has a visible tab "Mine" with "Power" and "Crit"            | Mine     |
+      | the sheet has a visible tab "History_" with "Power" and "Crit"        | History_ |

@@ -40,7 +40,7 @@ Feature: Alternatives
     And the guide asks for the Disc lines "Max Phys, Power, Crit, Agility, Max Stonesplit"
     When the profile is verified
     Then it shows 2 alternatives
-    And the alternative with "Disc A" misses "1 Max Formless / Max Stonesplit" and has "1 Momentum" extra
+    And the alternative with "Disc A" misses "1 Max Stonesplit" and has "1 Momentum" extra
     And the alternative with "Disc A" has no label
 
   @R-VER-05

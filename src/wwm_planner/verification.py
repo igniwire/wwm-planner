@@ -74,7 +74,7 @@ class BuildVerifier:
             profile_name=profile.name,
             priority=priority,
             current_changes=changes(equipped_lines(profile.equipped, request.pieces),
-                                    profile.guide),
+                                    profile.guide, profile.path),
             alternatives=ranked.shown,
             best_values=ranked.best_values,
             best_not_shown=ranked.best_not_shown,

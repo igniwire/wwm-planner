@@ -12,7 +12,7 @@ from wwm_planner.domain.inventory import Inventory
 # Fixed places in the template (the reader finds columns by header; Claude writes by place).
 FIRST_DATA_ROW = 2
 SUMMARY_FIRST_ROW = 4
-SUMMARY_ON_HOLD_COLUMN = 8
+SUMMARY_ON_HOLD_COLUMN, SUMMARY_PATH_COLUMN = 8, 9
 # Profile slots in the template: Summary A4:A11 hold example names the player replaces.
 PROFILE_SLOTS = 8
 GUIDES_FIRST_PROFILE_COLUMN = 2
@@ -31,11 +31,13 @@ PENDING_STEP = {"number": 7, "piece": "Bracer P", "line": "Min Phys", "looking_f
 PENDING_STEP_RETUNED = datetime.datetime(2026, 1, 1)
 
 
-def fill_template(inventory: Inventory, path: Path, template: Path = TEMPLATE) -> None:
+def fill_template(inventory: Inventory, path: Path, template: Path = TEMPLATE,
+                  compared: int = 0) -> None:
     """Profiles, guides, pieces, one pending step and the lime cells (Comparison shows #N/A
     until its B1 names a profile). Example names in slots the inventory does not use are
     cleared, as Claude does for a player with fewer than 8 profiles. template: the committed
-    one, or another blank sheet with 8 profile slots (an older template, say)."""
+    one, or another blank sheet with 8 profile slots (an older template, say).
+    compared: position of the profile Comparison shows."""
     workbook = load_workbook(template)
     summary, pieces, guides, steps = (workbook[tab] for tab in ("Summary", "Inventory", "Guides", "Steps"))
     guide_rows = {guides.cell(row, 1).value: row for row in range(FIRST_DATA_ROW, guides.max_row + 1)}
@@ -45,6 +47,7 @@ def fill_template(inventory: Inventory, path: Path, template: Path = TEMPLATE) -
         summary.cell(SUMMARY_FIRST_ROW + offset, 1).value = profile.name
         if profile.on_hold:
             summary.cell(SUMMARY_FIRST_ROW + offset, SUMMARY_ON_HOLD_COLUMN).value = "Yes"
+        summary.cell(SUMMARY_FIRST_ROW + offset, SUMMARY_PATH_COLUMN).value = profile.path
         for line, count in profile.guide.items():
             guides.cell(guide_rows[line], GUIDES_FIRST_PROFILE_COLUMN + offset).value = count
     for row, piece in enumerate(inventory.pieces.values(), start=FIRST_DATA_ROW):
@@ -64,5 +67,5 @@ def fill_template(inventory: Inventory, path: Path, template: Path = TEMPLATE) -
             STEPS_NUMBER: PENDING_STEP["number"]}
     for column, value in step.items():
         steps.cell(FIRST_DATA_ROW, column).value = value
-    workbook["Comparison"][COMPARISON_PROFILE_CELL] = inventory.profiles[0].name
+    workbook["Comparison"][COMPARISON_PROFILE_CELL] = inventory.profiles[compared].name
     workbook.save(path)

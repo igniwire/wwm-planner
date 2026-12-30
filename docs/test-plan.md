@@ -31,7 +31,7 @@ bug, confirm a test fails, and watch for tests that fail for the wrong reason.
 
 Every rule in `SKILL.md` gets an ID. **Status**:
 
-- `implemented`: the optimizer enforces it today;
+- `implemented`: the optimizer enforces it today (`partly implemented`: with the limit the row states);
 - `changing`: an approved change to the rule lands in `SKILL.md` in the same commit as its code;
   its scenarios describe the new behavior and are written test first;
 - `not implemented`: the optimizer does not model it; Claude applies it with the player;
@@ -47,10 +47,10 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 | R-WORK-02 | Reglas de trabajo | a shared piece has one configuration; how priority applies | implemented | `priority_and_shared_pieces.feature` |
 | R-WORK-03 | Reglas de trabajo | consider pending steps | not implemented | — |
 | R-WORK-04 | Reglas de trabajo | ask before any unconfirmed change; ask before calling a retune possible or impossible | Claude | evals |
-| R-PROF-01 | Perfiles PvE y PvP | the PvP guide is the PvE guide with Vs. Player for DMG vs Boss | implemented | `xlsx_adapter.feature` |
+| R-PROF-01 | Perfiles PvE y PvP | a PvP profile is a profile like any other: its guide is the one written in its column, never derived; an empty one stops the reading | implemented | `xlsx_adapter.feature` |
 | R-PROF-02 | Perfiles PvE y PvP | godstats | implemented | `alternatives.feature` |
 | R-PROF-03 | Perfiles PvE y PvP | a piece without godstats and without lost lines is evaluated for both profiles | implemented | `alternatives.feature` |
-| R-PATH-01 | Líneas de camino | Max Formless counts as the build's own path | implemented (one guide row "Max Formless / Max Stonesplit") | `line_counting.feature` |
+| R-PATH-01 | Líneas de camino | Formless is a wildcard: its Max and Min count as the Max and Min of the path selected for the build (Summary, `Path`); a missing path that matters is asked for | implemented | `line_counting.feature`, `data_validation.feature`, `xlsx_adapter.feature`, `sheet_resize.feature`, LibreOffice test, oracle |
 | R-PATH-02 | Líneas de camino | an own-path line is admissible while the build is in progress | not implemented | — |
 | R-PATH-03 | Líneas de camino | another path's line is a lost line | implemented (counted as extra) | `line_counting.feature` |
 | R-PRIO-01 | Prioridad de líneas | which deviation to accept first | not implemented | — |
@@ -63,7 +63,7 @@ Every rule in `SKILL.md` gets an ID. **Status**:
 | R-RET-04 | Retuneo | what each library can roll; Max Formless on weapons | implemented | `retune_rules.feature` |
 | R-RET-05a | Retuneo, "Qué no puede salir" | the line overwritten in the first retune | implemented (flagged, not excluded) | `retune_rules.feature`, `game_fidelity.feature` |
 | R-RET-05b | Retuneo, "Qué no puede salir" | the current line | implemented | `retune_rules.feature` |
-| R-RET-05c | Retuneo, "Qué no puede salir" | lines already retuned out with that library | implemented (per library; flagged, not excluded) | `retune_rules.feature`, `game_fidelity.feature` |
+| R-RET-05c | Retuneo, "Qué no puede salir" | lines already retuned out with that library | implemented (recorded per piece, not per library; flagged, not excluded) | `retune_rules.feature`, `game_fidelity.feature` |
 | R-RET-05d | Retuneo, "Qué no puede salir" | a line already in lines 2–5; line 1 may repeat | implemented (flagged, not excluded) | `retune_rules.feature` |
 | R-RET-05e | Retuneo, "Qué no puede salir" | another path Max may roll; a path Min never rolls | implemented | `retune_rules.feature` |
 | R-RET-06 | Retuneo | choose the library with the fewest useless options | implemented | `library_recommendation.feature` |
@@ -136,7 +136,9 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 | One extra and one missing line is 1 change | BV |
 | Unbalanced extra and missing: the change count is the larger total | EC |
 | Line position inside a piece does not matter | EC |
-| Max Formless and Max Stonesplit count in the same guide row | EC |
+| Formless counts as the Max or Min of the build's path (Outline: 4 paths × Max/Min, and the crossed cases) | DT |
+| One Formless piece shared by builds of two paths counts as each one's | EC |
+| A build short of its path's Max can retune a weapon to Max Formless | EC |
 | A line from another path counts as extra | EC |
 | Fewer or more than 40 lines is never counted | BV |
 
@@ -209,12 +211,14 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 | Equipped piece missing from the inventory | EC |
 | Piece with 4 lines, unknown slot, R on line 1 | BV |
 | No profiles at all | BV |
+| A build whose guide has path lines, or that equips Formless, with no path; a path that does not exist | EC |
 | Every error message says what to fix | EC |
 
 ### xlsx_adapter.feature
 
 | Scenario | Technique |
 |---|---|
+| `Path` in the Summary: a path, empty, no column; `Formless` or any other value stops the reading; counts in the old Formless rows ask for `--resize` | DT |
 | Slot names are the game's; any other slot stops the reading with the valid ones | EC |
 | `Summary` header "Profile" alone or with a note; a title like "Profiles of the sheet" does not count | EC |
 | Missing tab, missing column, duplicate piece, duplicate profile, file not found, not an `.xlsx` (text, a zip, a Word document) | EC |
@@ -234,6 +238,8 @@ Technique: **EC** equivalence classes, **BV** boundary values, **DT** decision t
 
 | Scenario | Technique |
 |---|---|
+| A sheet exported by another program (`History_`, a hidden tab with the dropdowns' options, any language), once and twice, keeps everything; a tab with anything else, or not hidden, stops the resize | EC |
+| A sheet made before the `Path` column: its Formless counts move to each build's path, or the resize stops and asks for it | DT |
 | Resizing to the same and to more slots, and shrinking to the profiles used, keeps every profile, guide, piece, box, step and history entry | BV |
 | A godstat or weapon added to `Catalog` gets its Guides row and its place in the dropdowns | EC |
 | A column the player added after the profile boxes moves with them | EC |

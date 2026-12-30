@@ -13,6 +13,7 @@ from wwm_planner.verification import BuildVerifier
 
 # use_disc_build_steps() -> its caller (the test module).
 CALLER = 2
+DISC_BUILD_PATH = "Stonesplit"
 
 
 def split_lines(text):
@@ -29,8 +30,9 @@ def verify_disc_build(setup):
     wanted = [line for slot, lines in MATCHING_BUILD_LINES.items() if slot != DISC
               for line in lines] + setup["disc_guide"]
     for line in wanted:
-        guide[count_key(line)] = guide.get(count_key(line), 0) + 1
-    profile = Profile("P", guide, tuple(setup["equipped"]))
+        row = count_key(line, DISC_BUILD_PATH)
+        guide[row] = guide.get(row, 0) + 1
+    profile = Profile("P", guide, tuple(setup["equipped"]), path=DISC_BUILD_PATH)
     return BuildVerifier(MilpSolver()).verify(Inventory(setup["pieces"], (profile,)))
 
 

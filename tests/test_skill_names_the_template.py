@@ -13,7 +13,8 @@ SKILL = Path(HERE).parent / "skill" / "wwm-planner" / "SKILL.md"
 # Header row of each tab whose columns SKILL.md names.
 HEADER_ROWS = {"Summary": 3, "Steps": 1}
 # The columns SKILL.md names, by tab: each must be a header in the template.
-NAMED_COLUMNS = [("Summary", "Check"), ("Summary", "On hold"), ("Steps", "For"), ("Steps", "Available")]
+NAMED_COLUMNS = [("Summary", "Check"), ("Summary", "On hold"), ("Summary", "Path"),
+                 ("Steps", "For"), ("Steps", "Available")]
 # Old Spanish column names that are not also the English ones (Slot, Tier and Relay did not change).
 RETIRED_COLUMNS = ["Piezas", "Líneas", "Cambios hoy", "Sobra", "Falta", "Control", "Pieza", "Línea R",
                    "Nombre en el juego", "Notas", "Para", "Estado", "Disponible", "Línea R hoy", "Buscar",

@@ -13,7 +13,7 @@ SHEET_VERSION_LABEL = "Sheet version: "
 FIRST_VERSION_WRITTEN = "0.1.4"
 # The last version whose template is not the one before it. tests/test_template_generator.py fails
 # when the template changes and this does not.
-TEMPLATE_CHANGED_IN = "0.1.4"
+TEMPLATE_CHANGED_IN = "0.1.6"
 
 Version = tuple[int, ...]
 

@@ -171,3 +171,21 @@ def a_piece_is_entered(name, slot, count, r_line):
 @then(parsers.parse('the verification stops with "{message}"'))
 def stops_with(error, message):
     assert error == message
+
+
+# --- The path of the build ------------------------------------------------------------------
+
+@given(parsers.parse('"P" has no path and its guide asks for 1 "{row}" instead of 1 Power'))
+def no_path_and_a_path_row(data, row):
+    change_guide(data, row, 1)
+    change_guide(data, "Power", -1)
+
+
+@given(parsers.parse('"P" has no path and its "{name}" has "{line}" on line 5'))
+def no_path_and_a_formless_line(data, name, line):
+    piece_has_a_misspelled_line(data, name, 5, line)
+
+
+@given(parsers.parse('"P" selected the path "{path}"'))
+def selected_path(data, path):
+    change_profile(data, path=path)

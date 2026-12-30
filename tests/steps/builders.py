@@ -12,7 +12,7 @@ from collections.abc import Iterable
 from matching_build import MATCHING_BUILD_LINES
 
 from wwm_planner.adapters import MemoryRepository
-from wwm_planner.domain import Piece, Profile
+from wwm_planner.domain import Piece, Profile, count_key
 
 
 
@@ -71,12 +71,13 @@ class ProfileBuilder:
         self._guide: Counter[str] = Counter()
         self._equipped: list[str] = []
         self._on_hold = False
+        self._path: str | None = None
 
     def wanting(self, pieces: Iterable[Piece]) -> ProfileBuilder:
         """Equip these pieces and take their lines as the guide (a build at 0 changes)."""
         pieces = list(pieces)
         self._equipped = [piece.name for piece in pieces]
-        self._guide = Counter(line for piece in pieces for line in piece.lines)
+        self._guide = Counter(count_key(line, self._path) for piece in pieces for line in piece.lines)
         return self
 
     def with_line_swapped(self, has: str, wants: str) -> ProfileBuilder:
@@ -85,13 +86,19 @@ class ProfileBuilder:
         self._guide[wants] += 1
         return self
 
+    def on_path(self, path: str) -> ProfileBuilder:
+        """The path the player selected (before wanting(), which counts Formless as it)."""
+        self._path = path
+        return self
+
     def on_hold(self) -> ProfileBuilder:
         self._on_hold = True
         return self
 
     def build(self) -> Profile:
         guide = {line: count for line, count in self._guide.items() if count}
-        return Profile(self._name, guide, tuple(self._equipped), on_hold=self._on_hold)
+        return Profile(self._name, guide, tuple(self._equipped), on_hold=self._on_hold,
+                       path=self._path)
 
 
 def a_profile(name: str) -> ProfileBuilder:

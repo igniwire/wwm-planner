@@ -12,11 +12,13 @@ import subprocess
 import zipfile
 from collections import Counter
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from exported_sheet import export_file
 from fixture_paths import FIXTURE, HERE, TEMPLATE
-from make_fixture import MARKS, ORDER
+from make_fixture import MARKS, ORDER, PATHS
 from openpyxl import load_workbook
 from openpyxl.workbook.workbook import Workbook
 from openpyxl.worksheet.worksheet import Worksheet
@@ -31,10 +33,11 @@ from template_filling import (
 )
 
 from wwm_planner.adapters import XlsxRepository, parse_counts
+from wwm_planner.adapters.sheet_texts import CHECK_PATH
 from wwm_planner.adapters.xlsx_resize import resize_sheet
 from wwm_planner.domain import Piece, Profile
 from wwm_planner.domain.counting import changes, diff, equipped_lines
-from wwm_planner.domain.lines import count_key
+from wwm_planner.domain.lines import BASE_GUIDE_ROWS, count_key
 from wwm_planner.domain.inventory import Inventory
 from wwm_planner.reporting import ReportPresenter
 from wwm_planner.solving.milp_solver import MilpSolver
@@ -56,6 +59,7 @@ SUMMARY_CHANGES_COLUMN, SUMMARY_EXTRA_COLUMN, SUMMARY_MISSING_COLUMN, SUMMARY_CH
 SUMMARY_CHECK_OK = "OK"
 SUMMARY_LINE_HEADER_ROW, SUMMARY_LINE_FIRST_COLUMN = 15, 2   # the line-by-line table's profile headers
 GUIDES_TOTAL_ROW = 32
+COMPARISON_FIRST_ROW, COMPARISON_LINES = 8, 30
 # Fewer profiles than the template's slots, so some slots stay without a name.
 FEWER_PROFILES = 5
 BUILDS_BLOCK_ROWS, BUILDS_FIRST_PIECE_ROW, BUILDS_PIECE_ROWS, BUILDS_FIRST_STEP_ROW = 18, 3, 10, 14
@@ -113,11 +117,11 @@ def libreoffice() -> tuple[str, str]:
 
 
 def fill_and_recalculate(libreoffice: tuple[str, str], inventory: Inventory,
-                         folder: Path) -> Recalculated:
+                         folder: Path, compared: int = 0) -> Recalculated:
     """(the inventory written, the recalculated values, the filled formulas, the recalculated file)."""
     soffice, uno_python = libreoffice
     filled, output = folder / "filled.xlsx", folder / "recalculated.xlsx"
-    fill_template(inventory, filled)
+    fill_template(inventory, filled, compared=compared)
     subprocess.run([uno_python, str(RECALCULATE_SCRIPT), soffice, str(filled), str(output)],
                    check=True, timeout=RECALCULATE_SECONDS)
     return inventory, load_workbook(output, data_only=True), load_workbook(filled), output
@@ -139,28 +143,30 @@ def recalculated_with_fewer_profiles(libreoffice, tmp_path_factory) -> Recalcula
 
 SWORD_PROFILE, SWORD_PIECE, SPEAR_PIECE, MO_BLADE_PIECE =     "Sword PvE", "Sword · S", "Lanza · T", "Mo Blade · T"
 ARMOR_OF = "Tanque PvE"
-SWORD_LINES = ("Max Phys", "Power", "Crit", "Max Phys", "Art of Sword DMG Boost")
+SWORD_LINES = ("Max Formless", "Power", "Crit", "Min Formless", "Art of Sword DMG Boost")
+SWORD_PATH = "Bellstrike"
 
 
 def sword_and_spear_inventory() -> Inventory:
     """The sample with a Sword + Spear build in its last slot: the Tanque PvE armor and Spear, a
-    new Sword with Art of Sword DMG Boost (a template godstat since the generic catalog), and a
+    new Sword with Art of Sword DMG Boost (a template godstat since the generic catalog) and both
+    Formless lines, which the guide asks for as Max and Min Bellstrike, its path; and a
     guide that asks for one more Crit and one less Power than it has, so there is a change."""
     sample = XlsxRepository(FIXTURE).load()
     armor = next(p for p in sample.profiles if p.name == ARMOR_OF).equipped
     sword = Piece(name=SWORD_PIECE, slot="Sword", lines=SWORD_LINES, relayed=False, retuned_line=3)
     equipped = (*(name for name in armor if name != MO_BLADE_PIECE), SWORD_PIECE)
     pieces = {**sample.pieces, SWORD_PIECE: sword}
-    guide = Counter(count_key(line) for line in equipped_lines(equipped, pieces))
+    guide = Counter(count_key(line, SWORD_PATH) for line in equipped_lines(equipped, pieces))
     guide.update({"Crit": 1, "Power": -1})
-    profile = Profile(name=SWORD_PROFILE, guide=dict(guide), equipped=equipped)
+    profile = Profile(name=SWORD_PROFILE, guide=dict(guide), equipped=equipped, path=SWORD_PATH)
     return Inventory(pieces, (*sample.profiles[:PROFILE_SLOTS - 1], profile))
 
 
 @pytest.fixture(scope="module")
 def recalculated_with_a_sword(libreoffice, tmp_path_factory) -> Recalculated:
     return fill_and_recalculate(libreoffice, sword_and_spear_inventory(),
-                                tmp_path_factory.mktemp("sword"))
+                                tmp_path_factory.mktemp("sword"), compared=PROFILE_SLOTS - 1)
 
 
 RECALCULATED = {"8 profiles": "recalculated",
@@ -199,8 +205,18 @@ def test_the_optimizer_reads_the_recalculated_sheet_as_it_was_written(recalculat
     for read_profile, written_profile in zip(read.profiles, written.profiles, strict=True):
         assert sorted(read_profile.equipped) == sorted(MARKS[read_profile.name]), read_profile.name
         assert dict(read_profile.guide) == dict(written_profile.guide), written_profile.name
+        assert read_profile.path == PATHS[read_profile.name], read_profile.name
     assert {name: (p.slot, p.lines, p.relayed, p.retuned_line) for name, p in read.pieces.items()} == \
         {name: (p.slot, p.lines, p.relayed, p.retuned_line) for name, p in written.pieces.items()}
+
+
+def test_the_optimizer_reads_an_exported_sheet_as_the_one_before_the_export(recalculated, tmp_path):
+    """Another program renames History and adds a hidden tab (exported_sheet.py)."""
+    _, _, _, output = recalculated
+    exported = tmp_path / "exported.xlsx"
+    export_file(output, exported, computed_values=True)
+    assert "History_" in load_workbook(exported).sheetnames
+    assert XlsxRepository(str(exported)).load() == XlsxRepository(str(output)).load()
 
 
 def test_the_summary_counts_the_changes_extra_and_missing_the_optimizer_counts(full_recalculated):
@@ -209,13 +225,40 @@ def test_the_summary_counts_the_changes_extra_and_missing_the_optimizer_counts(f
     for offset, profile in enumerate(inventory.profiles):
         row = SUMMARY_FIRST_ROW + offset
         lines = equipped_lines(profile.equipped, inventory.pieces)
-        difference = diff(lines, profile.guide)
-        assert summary.cell(row, SUMMARY_CHANGES_COLUMN).value == changes(lines, profile.guide), profile.name
+        difference = diff(lines, profile.guide, profile.path)
+        assert summary.cell(row, SUMMARY_CHANGES_COLUMN).value == changes(
+            lines, profile.guide, profile.path), profile.name
         assert summary.cell(row, SUMMARY_CHECK_COLUMN).value == SUMMARY_CHECK_OK, profile.name
         assert parse_counts(summary.cell(row, SUMMARY_EXTRA_COLUMN).value, "Summary") == {
             line: count for line, count in difference.items() if count > 0}, profile.name
         assert parse_counts(summary.cell(row, SUMMARY_MISSING_COLUMN).value, "Summary") == {
             line: -count for line, count in difference.items() if count < 0}, profile.name
+
+
+def test_the_comparison_counts_formless_as_the_path_of_the_build(recalculated_with_a_sword):
+    """Comparison counted each line by its own name, so Formless was in no row."""
+    inventory, values, _, _ = recalculated_with_a_sword
+    comparison, profile = values["Comparison"], inventory.profiles[-1]
+    lines = Counter(count_key(line, profile.path)
+                    for line in equipped_lines(profile.equipped, inventory.pieces))
+    shown = {comparison.cell(row, 1).value: comparison.cell(row, 3).value
+             for row in range(COMPARISON_FIRST_ROW, COMPARISON_FIRST_ROW + COMPARISON_LINES)}
+    assert {line: count for line, count in shown.items() if count} == dict(lines)
+    assert (shown["Max Bellstrike"], shown["Min Bellstrike"]) == (1, 1)
+    assert comparison["B4"].value == 40 and not {"Max Formless", "Min Formless"} & set(shown)
+    assert BASE_GUIDE_ROWS <= set(shown)
+
+
+def test_the_check_asks_for_the_path_only_when_it_changes_the_count(libreoffice, tmp_path):
+    """Without paths: Jade has no Formless line and its guide asks for no path line; Healer equips a
+    Formless line; Tanque's guide also asks for one. The optimizer stops on the same builds."""
+    sample = XlsxRepository(FIXTURE).load()
+    inventory = Inventory(sample.pieces, tuple(replace(p, path=None) for p in sample.profiles))
+    _, values, _, _ = fill_and_recalculate(libreoffice, inventory, tmp_path)
+    checks = {p.name: values["Summary"].cell(SUMMARY_FIRST_ROW + offset, SUMMARY_CHECK_COLUMN).value
+              for offset, p in enumerate(inventory.profiles)}
+    assert {name for name, check in checks.items() if check == SUMMARY_CHECK_OK} == {"Jade PvE", "Jade PvP"}
+    assert set(checks.values()) == {SUMMARY_CHECK_OK, CHECK_PATH}
 
 
 def test_an_unused_profile_slot_shows_blank_cells_not_zeros(recalculated_with_fewer_profiles):

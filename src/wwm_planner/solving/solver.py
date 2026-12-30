@@ -69,10 +69,10 @@ def effects_on_other_profiles(variant: Variant, pieces: Mapping[str, Piece],
     for other in other_profiles:
         if variant.piece_name not in other.equipped:
             continue
-        before = changes(equipped_lines(other.equipped, pieces), other.guide)
+        before = changes(equipped_lines(other.equipped, pieces), other.guide, other.path)
         others_lines = equipped_lines([name for name in other.equipped
                                        if name != variant.piece_name], pieces)
-        after = changes(others_lines + list(variant.lines), other.guide)
+        after = changes(others_lines + list(variant.lines), other.guide, other.path)
         if after != before:
             effects.append(ProfileEffect(other.name, before, after))
     return effects
@@ -88,21 +88,22 @@ def candidate_variants(request: SelectionRequest) -> list[Variant]:
             continue
         if retunes_allowed:
             candidates += [variant for variant in piece_variants(piece)
-                           if retune_can_help(variant, request.profile.guide)]
+                           if retune_can_help(variant, request.profile)]
         else:
             candidates.append(Variant(name, tuple(piece.lines)))
     return candidates
 
 
-def retune_can_help(variant: Variant, guide: Mapping[str, int]) -> bool:
+def retune_can_help(variant: Variant, profile: Profile) -> bool:
     """False for a retune to a line the guide does not ask for, or to a line that counts as the
     one it replaces: compared with the piece as it is, it is never better on any dimension of
     the score, so it can never be part of a non-dominated alternative. Leaving it out only
     speeds up the search."""
     if variant.old_line is None or variant.new_line is None:    # not a retune
         return True
-    new_row = count_key(variant.new_line)
-    return guide.get(new_row, 0) > 0 and new_row != count_key(variant.old_line)
+    new_row = count_key(variant.new_line, profile.path)
+    return (profile.guide.get(new_row, 0) > 0
+            and new_row != count_key(variant.old_line, profile.path))
 
 
 def candidates_in_slot(request: SelectionRequest, candidates: Sequence[Variant],

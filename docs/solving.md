@@ -44,7 +44,7 @@ Library odds are information, not a dimension.
 | `rank_alternatives(found)` | function | `RankedAlternatives`: `shown` (up to `MAX_ALTERNATIVES`, the best on each dimension first, then by possible changes), `best_values`, `best_not_shown`. |
 | `DIMENSIONS`, `MAX_ALTERNATIVES`, `MAX_SAME_SCORE_COUNTED` | constants | Table order; 5 shown; same-score options counted up to 9 (more is reported as "more than 9"). |
 | `candidate_variants(request)` | function | Every option both solvers choose from (shared on purpose, so the cross-check tests the search, not the candidates). |
-| `retune_can_help(variant, guide)` | function | False for a retune to a line the guide does not ask for (never better on any dimension); left out to speed up the search. |
+| `retune_can_help(variant, profile)` | function | False for a retune to a line the guide does not ask for, with Formless counted as the profile's path (never better on any dimension); left out to speed up the search. |
 | `profile_slots(request)` | function | The profile's slots, in the order of its equipped pieces. |
 | `candidates_in_slot(request, candidates, slot)` | function | `(index, variant)` for the candidates of that slot (both solvers). |
 | `ProfileEffect` | value object | How a retune changes another profile that equips the piece today: `changes_before`, `changes_after`; `makes_worse`. |

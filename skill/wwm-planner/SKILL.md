@@ -49,7 +49,7 @@ Al empezar con un jugador sin historial (la hoja no tiene Steps ni History, o di
    | Antes de retunear | «Voy a retunear [pieza]» |
    | Después de retunear | «Retuneé [pieza]: salió [línea]» (mejor con captura) |
    | Cargar una pieza | «Pieza nueva» + captura |
-   | Cargar muchas piezas | «Cargá mis piezas desde este video» + video de la bolsa |
+   | Cargar muchas piezas | «Carga mis piezas desde este video» + video de la bolsa |
    | Antes de un relay | «Voy a relayear [pieza]» |
    | Ver un perfil | «¿Cómo está [perfil]?» |
    | Cambiar una guía o la prioridad | «Cambió la guía de [build]» / «Cambia la prioridad: …» |
@@ -99,7 +99,7 @@ En las respuestas siguientes, sin presentación ni frases útiles.
 - Las líneas **sin camino** (Max, Min, Power, Crit, Agility, Momentum, Affinity) son la prioridad.
 - Una línea **del camino de la build** (Max Silkbind en una build Silkbind) cuenta como línea de más pero aporta: es admisible mientras se arma la build. Si se acepta un retuneo que la da lo define la prioridad de cada build.
 - Una línea **de otro camino** es una línea perdida.
-- **Max Formless** se adapta al camino del arsenal activo: siempre cuenta como camino propio (en un Tanque Stonesplit, como Max Stonesplit).
+- **Formless es un comodín de camino**: en el juego, Max Formless suma al Max del camino del arte marcial en uso y cambia solo al cambiar de arma; Min Formless hace lo mismo con el Min. Para contar, vale como el Max o el Min del camino de la build (en una build Silkbind, como Max Silkbind y Min Silkbind). Ese camino está en la columna Path de Summary y lo elige el jugador: si falta, preguntarlo, nunca suponerlo. Si las dos armas son de caminos distintos, Path es el del arma principal, y hay que avisarle al jugador que con la otra arma Formless suma al otro camino.
 
 ## Prioridad de líneas (builds de Max)
 
@@ -240,7 +240,7 @@ Si el video no llega o no se puede procesar, pedir capturas.
 
 ## Hoja sugerida
 
-- **Summary**: un perfil por fila (orden de prioridad) con piezas, líneas, cambios, qué sobra, qué falta y Check; controles de nombres repetidos. Todo fórmula, salvo los nombres y On hold (`Yes` si la build está en espera; vacía o `No` si no).
+- **Summary**: un perfil por fila (orden de prioridad) con piezas, líneas, cambios, qué sobra, qué falta y Check; controles de nombres repetidos. Todo fórmula, salvo los nombres, Path (el camino de la build) y On hold (`Yes` si la build está en espera; vacía o `No` si no).
 - **Builds**: cada perfil con su color (PvP en tono más claro), estado tomado de Summary, sus 8 piezas y sus pasos pendientes.
 - **Inventory**: una fila por pieza, ordenada por slot (en uso primero): slot, tier, relay, 5 líneas, línea R, una casilla por perfil, nombre en el juego, notas y valores.
 - **Steps**: solo los pendientes, ordenados por la prioridad de los perfiles, con el color de su build (si es de varias builds, la mezcla). Columnas: For · Status · Available (último retuneo + 3 días) · Piece · Line R today · Looking for · Also works · Result · Last retune · Step (el número, al final).
