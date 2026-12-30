@@ -50,7 +50,6 @@
   const ask = document.querySelector('.ask');
   const box = ask.querySelector('.request');
   const [written, rest] = box.querySelectorAll('.typed span');
-  const command = box.querySelector('code').textContent;
   let typing;
   const write = (request, letters) => {
     written.textContent = request.slice(0, letters);
@@ -61,13 +60,14 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'pickone';
-    button.textContent = item.querySelector('span').textContent;
-    item.querySelector('span').replaceWith(button);
+    const name = item.querySelector('span');
+    button.append(...name.childNodes);
+    name.replaceWith(button);
     return {button, request: item.querySelector('q').textContent, attach: item.querySelector('i').textContent};
   });
   const choose = (chosen, animated) => {
     for (const situation of situations) situation.button.setAttribute('aria-pressed', situation === chosen);
-    box.querySelector('.copy').dataset.copy = box.querySelector('.sr').textContent = `${command} ${chosen.request}`;
+    box.querySelector('.copy').dataset.copy = box.querySelector('.sr').textContent = chosen.request;
     box.querySelector('.with').textContent = chosen.attach;
     clearTimeout(typing);
     write(chosen.request, animated && !reduced.matches ? 0 : chosen.request.length);

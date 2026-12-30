@@ -167,13 +167,15 @@ def test_a_situation_writes_its_request_in_a_box_that_keeps_its_size(chromium, o
     requests = requests_of(language)
     assert len(requests) == buttons.count() == 5
     size = box.evaluate(SIZE)
+    heights = {button.evaluate(SIZE)[1] for button in buttons.all()}
+    assert len(heights) == 1            # no situation takes two lines
     for number in (0, 4, 3, 2, 1):
         situation, request, attach = requests[number]
         if number:
             buttons.nth(number).click()
             assert box.locator(".typed span").first.text_content() != request
         # The whole request is there for a screen reader before its letters are written.
-        playwright_api.expect(box.locator("[aria-live]").first).to_have_text(f"/wwm-planner {request}")
+        playwright_api.expect(box.locator("[aria-live]").first).to_have_text(request)
         page.clock.run_for(TYPING_LENGTH)
         playwright_api.expect(box.locator(".typed span").first).to_have_text(request)
         playwright_api.expect(box.locator(".with")).to_have_text(attach)
@@ -198,7 +200,7 @@ def test_the_request_is_copied_whole_and_the_page_says_so(chromium, open_page, l
         button.click()                      # still being written: it is copied whole
         playwright_api.expect(button).to_have_text(copied)
         playwright_api.expect(page.locator("#status")).to_have_text(copied)
-        assert page.evaluate("navigator.clipboard.readText()") == f"/wwm-planner {request}"
+        assert page.evaluate("navigator.clipboard.readText()") == request
     playwright_api.expect(button).to_have_text(label)
     page.evaluate("""() => {
         navigator.clipboard.writeText = () => Promise.reject(new Error('denied'));
@@ -213,6 +215,13 @@ def test_without_javascript_the_requests_are_read_in_the_list(chromium, open_pag
     page = open_page(chromium, PATHS[language], java_script_enabled=False)
     assert page.locator(".ask q:visible").all_text_contents() == [request for _, request, _ in requests_of(language)]
     assert page.locator(".request:visible, .ask button:visible").count() == 0
+
+
+@pytest.mark.parametrize("language", PATHS)
+def test_the_skill_is_named_in_each_situation_and_never_in_what_is_copied(language):
+    """It is called once per conversation: a request that carries it says otherwise."""
+    for situation, request, _ in requests_of(language):
+        assert situation.endswith(" /wwm-planner") and "wwm-planner" not in request
 
 
 def test_with_reduced_motion_the_request_appears_at_once(chromium, open_page):
