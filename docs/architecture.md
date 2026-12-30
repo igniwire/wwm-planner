@@ -98,8 +98,12 @@ without JavaScript; a text that changes is changed in both pages. The script fil
   wait for Play under `prefers-reduced-motion`. Each element holds its steps as a plain list, shown
   only when the animation does not load: a step that changes is changed in the script and in both pages.
 - `wwm-scenes.js`: the three illustrations (inline SVG, animated in `wwm-page.css`), the sample chat,
-  and the copy and share buttons. An illustration plays once, and again when clicked or with its
+  the requests to the Bookkeeper, and the copy and share buttons. An illustration plays once, and again when clicked or with its
   replay button; without JavaScript or under `prefers-reduced-motion` it stays in its final state.
+  Each request is a list item of the HTML (situation, request, what to attach): the script makes the
+  situation a button that writes the request in the box to copy, and without it the list is read as it
+  is. Calling the skill (`/wwm-planner`) is the first situation and in no other request: it is done once
+  per conversation.
 
 Two short inline scripts choose the language: the main address opens `es/` when the browser's first
 language is Spanish, and the language picked with EN/ES (kept in `localStorage`) wins. `es/` never

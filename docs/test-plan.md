@@ -305,7 +305,8 @@ includes a retune.
 
 `site/` has its own tests, apart from the game rules: `test_page_html.py` reads the HTML and runs with
 the whole suite; `test_page_in_browser.py` needs Playwright and runs in `pages.yml`, which publishes
-the page only when they pass. Screenshots are not compared: they fail on differences of font drawing.
+the page only when they pass. They check that each request to the Bookkeeper is written and copied whole,
+that the box keeps its size, and that `/wwm-planner` is in the first one only. Screenshots are not compared: they fail on differences of font drawing.
 No test can tell whether the install animation matches Claude's menus: the owner compares them.
 
 ## 6. What pytest cannot cover: conversation evals

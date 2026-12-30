@@ -1,6 +1,7 @@
 /* What moves or answers on the project page, in both languages: the three illustrations, the sample
-   chat, the requests to the Bookkeeper, and the copy and share buttons. No dependencies. Without this file, or with reduced motion,
-   every illustration is already in its final state and the whole chat is on the page. */
+   chat, the requests to the Bookkeeper, and the copy and share buttons. No dependencies. Without this
+   file, or with reduced motion, every illustration is already in its final state and the whole chat is
+   on the page; without it, the requests are a list. */
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const chest = document.getElementById('chest');
