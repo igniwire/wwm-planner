@@ -1,12 +1,11 @@
 """tools/clean_xlsx.py removes personal metadata and reports words left in the file."""
-import importlib.util
 import zipfile
-from pathlib import Path
 
 import pytest
-from fixture_paths import HERE
+from tool_scripts import load_tool
 
-CLEAN_SCRIPT = Path(HERE).parent / "tools" / "clean_xlsx.py"
+clean_xlsx = load_tool("clean_xlsx")
+
 
 PERSONAL_NAME = "Jane Placeholder"
 CONTENT_TYPES_XML = (
@@ -24,13 +23,6 @@ CORE_PROPERTIES_XML = (
     '<dc:title>My builds</dc:title></cp:coreProperties>'
 )
 APP_PROPERTIES_XML = '<Properties><Company>Placeholder Inc</Company><Manager>Boss</Manager></Properties>'
-
-
-def load_clean_script():
-    spec = importlib.util.spec_from_file_location("clean_xlsx", CLEAN_SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 @pytest.fixture
@@ -55,7 +47,7 @@ def read_parts(path):
 
 def test_personal_parts_are_removed(dirty_xlsx, tmp_path):
     cleaned = tmp_path / "clean.xlsx"
-    load_clean_script().clean_xlsx(str(dirty_xlsx), str(cleaned), [])
+    clean_xlsx.clean_xlsx(str(dirty_xlsx), str(cleaned), [])
     assert sorted(read_parts(cleaned)) == [
         "[Content_Types].xml", "_rels/.rels", "docProps/app.xml", "docProps/core.xml",
         "xl/sharedStrings.xml"]
@@ -63,7 +55,7 @@ def test_personal_parts_are_removed(dirty_xlsx, tmp_path):
 
 def test_metadata_is_replaced_by_the_alias_or_emptied(dirty_xlsx, tmp_path):
     cleaned = tmp_path / "clean.xlsx"
-    load_clean_script().clean_xlsx(str(dirty_xlsx), str(cleaned), [])
+    clean_xlsx.clean_xlsx(str(dirty_xlsx), str(cleaned), [])
     parts = read_parts(cleaned)
     assert parts["docProps/core.xml"] == (
         "<cp:coreProperties><dc:creator>igniwire</dc:creator>"
@@ -74,7 +66,7 @@ def test_metadata_is_replaced_by_the_alias_or_emptied(dirty_xlsx, tmp_path):
 
 def test_references_to_removed_parts_are_dropped(dirty_xlsx, tmp_path):
     cleaned = tmp_path / "clean.xlsx"
-    load_clean_script().clean_xlsx(str(dirty_xlsx), str(cleaned), [])
+    clean_xlsx.clean_xlsx(str(dirty_xlsx), str(cleaned), [])
     parts = read_parts(cleaned)
     assert parts["[Content_Types].xml"] == (
         '<Types><Override PartName="/docProps/core.xml" ContentType="core"/></Types>')
@@ -84,24 +76,24 @@ def test_references_to_removed_parts_are_dropped(dirty_xlsx, tmp_path):
 
 def test_cell_content_is_kept(dirty_xlsx, tmp_path):
     cleaned = tmp_path / "clean.xlsx"
-    load_clean_script().clean_xlsx(str(dirty_xlsx), str(cleaned), [])
+    clean_xlsx.clean_xlsx(str(dirty_xlsx), str(cleaned), [])
     assert read_parts(cleaned)["xl/sharedStrings.xml"] == "<sst><si><t>Bracer E</t></si></sst>"
 
 
 def test_a_word_left_in_the_file_is_reported(dirty_xlsx, tmp_path, capsys):
     cleaned = tmp_path / "clean.xlsx"
-    exit_code = load_clean_script().main([str(dirty_xlsx), str(cleaned), "BRACER", "Jane"])
+    exit_code = clean_xlsx.main([str(dirty_xlsx), str(cleaned), "BRACER", "Jane"])
     assert exit_code == 1
     assert "'bracer' in xl/sharedStrings.xml" in capsys.readouterr().out
 
 
 def test_no_warning_when_every_word_is_gone(dirty_xlsx, tmp_path, capsys):
     cleaned = tmp_path / "clean.xlsx"
-    exit_code = load_clean_script().main([str(dirty_xlsx), str(cleaned), "Jane", "Placeholder"])
+    exit_code = clean_xlsx.main([str(dirty_xlsx), str(cleaned), "Jane", "Placeholder"])
     assert exit_code == 0
     assert "None of the words to check is left." in capsys.readouterr().out
 
 
 def test_missing_arguments_print_the_usage(capsys):
-    assert load_clean_script().main(["only_input.xlsx"]) == 2
+    assert clean_xlsx.main(["only_input.xlsx"]) == 2
     assert "Usage: python3 -I tools/clean_xlsx.py" in capsys.readouterr().err

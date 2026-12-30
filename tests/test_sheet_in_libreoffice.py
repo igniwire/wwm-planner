@@ -43,6 +43,12 @@ from wwm_planner.reporting import ReportPresenter
 from wwm_planner.solving.milp_solver import MilpSolver
 from wwm_planner.verification import BuildVerifier
 
+# With xdist (--dist loadgroup), the tests that share a recalculated sheet run in one process, so
+# each sheet is recalculated once.
+ON_THE_SAMPLE = pytest.mark.xdist_group("libreoffice: sample")
+ON_FEWER_PROFILES = pytest.mark.xdist_group("libreoffice: fewer profiles")
+ON_THE_SWORD_BUILD = pytest.mark.xdist_group("libreoffice: sword")
+
 RECALCULATE_SCRIPT = Path(HERE) / "libreoffice_recalculate.py"
 RECALCULATE_SECONDS = 300
 # Excel stores every function newer than Excel 2010 with this prefix (TEXTJOIN, FILTER, XLOOKUP…).
@@ -141,7 +147,7 @@ def recalculated_with_fewer_profiles(libreoffice, tmp_path_factory) -> Recalcula
     return fill_and_recalculate(libreoffice, inventory, tmp_path_factory.mktemp("fewer"))
 
 
-SWORD_PROFILE, SWORD_PIECE, SPEAR_PIECE, MO_BLADE_PIECE =     "Sword PvE", "Sword · S", "Lanza · T", "Mo Blade · T"
+SWORD_PROFILE, SWORD_PIECE, MO_BLADE_PIECE = "Sword PvE", "Sword · S", "Mo Blade · T"
 ARMOR_OF = "Tanque PvE"
 SWORD_LINES = ("Max Formless", "Power", "Crit", "Min Formless", "Art of Sword DMG Boost")
 SWORD_PATH = "Bellstrike"
@@ -174,12 +180,17 @@ RECALCULATED = {"8 profiles": "recalculated",
                 "Sword + Spear": "recalculated_with_a_sword"}
 
 
-@pytest.fixture(params=list(RECALCULATED))
+SAMPLE_PARAM = pytest.param("8 profiles", marks=ON_THE_SAMPLE)
+FEWER_PARAM = pytest.param(f"{FEWER_PROFILES} profiles", marks=ON_FEWER_PROFILES)
+SWORD_PARAM = pytest.param("Sword + Spear", marks=ON_THE_SWORD_BUILD)
+
+
+@pytest.fixture(params=[SAMPLE_PARAM, FEWER_PARAM, SWORD_PARAM])
 def any_recalculated(request) -> Recalculated:
     return request.getfixturevalue(RECALCULATED[request.param])
 
 
-@pytest.fixture(params=["8 profiles", "Sword + Spear"])
+@pytest.fixture(params=[SAMPLE_PARAM, SWORD_PARAM])
 def full_recalculated(request) -> Recalculated:
     """The sheets that use every profile slot."""
     return request.getfixturevalue(RECALCULATED[request.param])
@@ -194,6 +205,7 @@ def test_no_formula_gives_an_error_after_the_recalculation(any_recalculated):
     assert errors == []
 
 
+@ON_THE_SAMPLE
 def test_the_optimizer_reads_the_recalculated_sheet_as_it_was_written(recalculated):
     """The flow SKILL.md follows: the profile names in the Guides and Inventory headers are
     formulas, so the reader depends on the recalculation. Profiles and equipped pieces are
@@ -210,6 +222,7 @@ def test_the_optimizer_reads_the_recalculated_sheet_as_it_was_written(recalculat
         {name: (p.slot, p.lines, p.relayed, p.retuned_line) for name, p in written.pieces.items()}
 
 
+@ON_THE_SAMPLE
 def test_the_optimizer_reads_an_exported_sheet_as_the_one_before_the_export(recalculated, tmp_path):
     """Another program renames History and adds a hidden tab (exported_sheet.py)."""
     _, _, _, output = recalculated
@@ -235,6 +248,7 @@ def test_the_summary_counts_the_changes_extra_and_missing_the_optimizer_counts(f
             line: -count for line, count in difference.items() if count < 0}, profile.name
 
 
+@ON_THE_SWORD_BUILD
 def test_the_comparison_counts_formless_as_the_path_of_the_build(recalculated_with_a_sword):
     """Comparison counted each line by its own name, so Formless was in no row."""
     inventory, values, _, _ = recalculated_with_a_sword
@@ -261,6 +275,7 @@ def test_the_check_asks_for_the_path_only_when_it_changes_the_count(libreoffice,
     assert set(checks.values()) == {SUMMARY_CHECK_OK, CHECK_PATH}
 
 
+@ON_FEWER_PROFILES
 def test_an_unused_profile_slot_shows_blank_cells_not_zeros(recalculated_with_fewer_profiles):
     """Every cell that names a profile (Summary rows and line-by-line headers, the Builds block
     titles, the Guides and Inventory headers) and the Guides total of an unused slot is blank."""
@@ -277,6 +292,7 @@ def test_an_unused_profile_slot_shows_blank_cells_not_zeros(recalculated_with_fe
     assert len(shown) > 0 and set(shown) <= {None, ""}
 
 
+@ON_FEWER_PROFILES
 def test_the_optimizer_reads_only_the_profiles_named(recalculated_with_fewer_profiles):
     _, _, _, output = recalculated_with_fewer_profiles
     assert [p.name for p in XlsxRepository(str(output)).load().profiles] == ORDER[:FEWER_PROFILES]
@@ -287,6 +303,7 @@ def builds_block(values: Workbook, offset: int) -> tuple[Worksheet, int]:
     return values["Builds"], 1 + offset * BUILDS_BLOCK_ROWS
 
 
+@ON_THE_SAMPLE
 def test_each_build_lists_the_pieces_its_profile_equips(recalculated):
     inventory, values, _, _ = recalculated
     for offset, profile in enumerate(inventory.profiles):
@@ -297,6 +314,7 @@ def test_each_build_lists_the_pieces_its_profile_equips(recalculated):
         assert sorted(name for name in shown if name) == sorted(profile.equipped), profile.name
 
 
+@ON_THE_SAMPLE
 def test_a_pending_step_shows_only_in_the_builds_it_is_for(recalculated):
     inventory, values, _, _ = recalculated
     for offset, profile in enumerate(inventory.profiles):
@@ -327,6 +345,7 @@ def test_the_recalculation_stops_at_once_when_libreoffice_exits_while_starting(l
 RESIZED_SLOTS = 12
 
 
+@ON_THE_SAMPLE
 def test_a_resized_sheet_reads_and_counts_like_the_sheet_it_came_from(libreoffice, recalculated,
                                                                      tmp_path):
     """--resize rebuilds every formula: after a recalculation the bigger sheet gives no error,
@@ -347,6 +366,7 @@ def test_a_resized_sheet_reads_and_counts_like_the_sheet_it_came_from(libreoffic
     assert dict(after.summary()) == dict(before.summary())
 
 
+@ON_THE_SWORD_BUILD
 def test_a_sword_and_spear_build_is_read_and_verified_end_to_end(recalculated_with_a_sword):
     """The case found in claude.ai (CLAUDE.md, first tasks, 7): a Sword build could not be
     loaded. Now it reads from the recalculated sheet, and the verification proposes its change."""

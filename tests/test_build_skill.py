@@ -1,5 +1,4 @@
 """The skill zip holds SKILL.md, the template and a copy of the optimizer that runs on its own."""
-import importlib.util
 import os
 import re
 import subprocess
@@ -9,24 +8,18 @@ from pathlib import Path
 
 import pytest
 from fixture_paths import FIXTURE, HERE, TEMPLATE
+from tool_scripts import load_tool
 
-BUILD_SCRIPT = Path(HERE).parent / "tools" / "build_skill.py"
+build_skill = load_tool("build_skill")
 SKILL = Path(HERE).parent / "skill" / "wwm-planner" / "SKILL.md"
 # A file of the skill that SKILL.md names by its path inside the skill: `assets/...` or `scripts/...`.
 SKILL_FILE_PATH = re.compile(r"`((?:assets|scripts)/[^`\s]+\.\w+)`")
 
 
-def load_build_script():
-    spec = importlib.util.spec_from_file_location("build_skill", BUILD_SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 @pytest.fixture(scope="module")
 def built_zip(tmp_path_factory):
     output = tmp_path_factory.mktemp("dist") / "wwm-planner.zip"
-    names = load_build_script().build_skill_zip(output)
+    names = build_skill.build_skill_zip(output)
     return output, names
 
 
@@ -63,7 +56,7 @@ def test_zip_is_reproducible(built_zip, tmp_path):
     with zipfile.ZipFile(output) as archive:
         assert {info.date_time for info in archive.infolist()} == {(1980, 1, 1, 0, 0, 0)}
     again = tmp_path / "again.zip"
-    load_build_script().build_skill_zip(again)
+    build_skill.build_skill_zip(again)
     assert again.read_bytes() == output.read_bytes()
 
 
@@ -88,7 +81,6 @@ def test_bundled_package_runs_from_scripts(built_zip, tmp_path):
     assert check.stdout.startswith("Optimizer ready: wwm-planner ")
 
 
-
 def frontmatter(**fields: str) -> str:
     values = {"name": "wwm-planner", "description": "Plan builds.", **fields}
     return "\n".join(f'{key}: "{value}"' for key, value in values.items())
@@ -96,7 +88,7 @@ def frontmatter(**fields: str) -> str:
 
 @pytest.mark.parametrize("field, limit", [("name", 64), ("description", 200)])
 def test_frontmatter_over_the_claude_ai_limit_stops_the_build(field, limit):
-    check = load_build_script().check_frontmatter_limits
+    check = build_skill.check_frontmatter_limits
     check(frontmatter(**{field: "x" * limit}))
     with pytest.raises(ValueError, match=f"'{field}' has {limit + 1} characters.*shorten it by 1"):
         check(frontmatter(**{field: "x" * (limit + 1)}))
@@ -104,4 +96,4 @@ def test_frontmatter_over_the_claude_ai_limit_stops_the_build(field, limit):
 
 def test_frontmatter_without_a_description_stops_the_build():
     with pytest.raises(ValueError, match="no 'description'"):
-        load_build_script().check_frontmatter_limits('name: "wwm-planner"')
+        build_skill.check_frontmatter_limits('name: "wwm-planner"')

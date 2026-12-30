@@ -271,13 +271,14 @@ Feature: Reading the exported sheet
 
   @R-SHEET-02
   Scenario: The report starts with a notice when the sheet is older than the template
-    Given the sample sheet
+    Given the sheet has only the profile "Jade PvE"
     When the command line runs on a console that is not UTF-8
     Then its output starts with "Sheet with no version (made before 0.1.4): rebuild it with --resize to get the template's changes"
 
   @R-SHEET-02
   Scenario: A sheet of the current version gets no notice
-    Given the sheet has the current version in Summary A2
+    Given the sheet has only the profile "Jade PvE"
+    And the sheet has the current version in Summary A2
     When the command line runs on a console that is not UTF-8
     Then its output starts with "## 1. Jade PvE: today 1"
 

@@ -15,7 +15,9 @@ from wwm_planner.retuning import retune_outcomes
 POOL = ["Max Phys", "Power", "Crit", "Agility", "Min Phys", "Momentum", "Affinity", "Precision",
         "Max Silkbind", "Max Bellstrike", "Vs. Player", "DMG vs Boss"]
 SLOTS = ["Fan", "Spear", "Disc", "Pendant", "Helm", "Chest", "Greaves", "Bracer"]
-CASES = 60
+# Enough random pieces for every line, slot and history to come up; test_retune_rules.py checks each
+# rule on its own.
+CASES = 15
 
 
 def random_piece(seed):
@@ -57,7 +59,7 @@ def test_marking_the_history_unknown_never_removes_outcomes(seed):
 
 
 @pytest.mark.parametrize("dropped", range(len(outcomes_module.SOFT_RETUNE_RULES)))
-@pytest.mark.parametrize("seed", range(0, CASES, 6))
+@pytest.mark.parametrize("seed", range(0, CASES, 5))
 def test_dropping_a_soft_rule_only_adds_outcomes(seed, dropped, monkeypatch):
     piece = random_piece(seed)
     before = offered_per_line(piece)

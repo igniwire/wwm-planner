@@ -16,9 +16,9 @@ pip install -e ".[test]"                # the package plus pytest, pytest-bdd, p
 | Command | What it does |
 |---|---|
 | `python -m pytest -q` | The whole suite (features, unit, oracle, tools, project page). |
-| `python -m pytest -q -n auto --dist worksteal` | The same, on every core, as CI runs it. |
+| `python -m pytest -q -n auto --dist loadgroup` | The same, on every core, as CI runs it. `loadgroup` keeps the tests that share a slow setup (`xdist_group`: a recalculated sheet, the verified sample) in one process, so it runs once. |
 | `pip install -e ".[test,browser]"`, `playwright install chromium webkit`, then `python -m pytest -q tests/project_page` | The project page (`site/`): its HTML and, with Playwright, how it behaves in a browser. Without Playwright the browser tests are skipped; `WWM_REQUIRE_BROWSER=1` makes them fail instead. |
-| `python -m pytest -q -n auto --dist worksteal --cov=wwm_planner --cov-branch --cov-report=term-missing --cov-fail-under=90` | The suite with branch coverage, as CI runs it: fails under 90% (`docs/test-plan.md`, section 1). |
+| `python -m pytest -q -n auto --dist loadgroup --cov=wwm_planner --cov-branch --cov-report=term-missing --cov-fail-under=90` | The suite with branch coverage, as CI runs it: fails under 90% (`docs/test-plan.md`, section 1). |
 | `python -m pytest -q tests/steps/test_retune_rules.py` | One capability: each `features/<name>.feature` runs through `steps/test_<name>.py` (pytest does not collect a `.feature` path). |
 | `python -m pytest -q -k "Helm"` | Only the scenarios and tests whose name contains the word. |
 | `python tests/make_eval_sheets.py` | Rebuilds the sheets of the conversation evals (`skill/wwm-planner/evals/<case>/files/`) from the sample: fills the template, breaks it where a case needs it, recalculates with LibreOffice and cleans the metadata. |

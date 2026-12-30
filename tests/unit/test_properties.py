@@ -1,10 +1,16 @@
 """Properties every result of the full verification must satisfy."""
 from collections import defaultdict
 
+import pytest
+
 from wwm_planner.domain import (CAPPED, Inventory, Profile, changes, diff, equipped_lines,
                                 lines_of)
 from wwm_planner.solving import MilpSolver
 from wwm_planner.verification import BuildVerifier
+
+
+# With xdist, one process verifies the sample sheet for all these tests (--dist loadgroup).
+pytestmark = pytest.mark.xdist_group("sample_results")
 
 
 def all_alternatives(results):

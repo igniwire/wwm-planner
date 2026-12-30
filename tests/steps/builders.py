@@ -15,6 +15,10 @@ from wwm_planner.adapters import MemoryRepository
 from wwm_planner.domain import Piece, Profile, count_key
 
 
+def split_lines(text: str) -> list[str]:
+    """'Crit, Power' -> ['Crit', 'Power']: how the features list names."""
+    return [line.strip() for line in text.split(",") if line.strip()]
+
 
 def a_matching_build() -> list[Piece]:
     """Eight relayed pieces, one per slot, named after their slot."""

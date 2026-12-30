@@ -41,12 +41,12 @@ jobs:
         run: python -m pip install -e ".[test]"
       - name: Test
         if: ${{ !matrix.coverage }}
-        run: python -m pytest -q -n auto --dist worksteal
+        run: python -m pytest -q -n auto --dist loadgroup
       - name: Test with branch coverage
         # Once, on 3.14: before it coverage.py traces with a slower engine (the brute-force
         # cross-check took 3 times longer). 90% is the target in docs/test-plan.md, section 1.
         if: ${{ matrix.coverage }}
-        run: python -m pytest -q -n auto --dist worksteal --cov=wwm_planner --cov-branch --cov-report=term-missing --cov-fail-under=90
+        run: python -m pytest -q -n auto --dist loadgroup --cov=wwm_planner --cov-branch --cov-report=term-missing --cov-fail-under=90
       - name: Build the skill zip
         run: python tools/build_skill.py
 

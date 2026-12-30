@@ -3,7 +3,7 @@ pieces match the guide, so only the Disc slot decides.
 
 pytest-bdd registers a step in the module that defines it, so a test module calls
 use_disc_build_steps() to register these in its own namespace (stacklevel)."""
-from builders import a_piece
+from builders import a_piece, split_lines
 from matching_build import DISC, MATCHING_BUILD_LINES
 from pytest_bdd import given, parsers, when
 
@@ -14,10 +14,6 @@ from wwm_planner.verification import BuildVerifier
 # use_disc_build_steps() -> its caller (the test module).
 CALLER = 2
 DISC_BUILD_PATH = "Stonesplit"
-
-
-def split_lines(text):
-    return [line.strip() for line in text.split(",")]
 
 
 def disc(name, lines):

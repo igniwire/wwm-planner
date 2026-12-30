@@ -92,12 +92,28 @@ def summary_cell_is_empty(sheet, tmp_path, row):
 @given(parsers.parse('the profile "{profile}" is removed from the Summary, the Guides and the '
                      'Inventory'))
 def profile_removed(sheet, tmp_path, profile):
+    remove_profile(sheet, profile)
+    save(sheet, tmp_path)
+
+
+@given(parsers.parse('the sheet has only the profile "{profile}"'))
+def only_profile(sheet, tmp_path, profile):
+    """One profile to verify: enough for what the command line prints before the report."""
+    summary = sheet["workbook"]["Summary"]
+    first_row = row_named(summary, "Profile", first_row=1) + 1
+    names = [summary.cell(row, 1).value for row in range(first_row, summary.max_row + 1)]
+    for name in names:
+        if name != profile:
+            remove_profile(sheet, name)
+    save(sheet, tmp_path)
+
+
+def remove_profile(sheet, profile):
     summary = sheet["workbook"]["Summary"]
     summary.cell(row_named(summary, profile), 1).value = None
     for tab_name in ("Guides", "Inventory"):
         tab = sheet["workbook"][tab_name]
         tab.delete_cols(header_column(tab, profile))
-    save(sheet, tmp_path)
 
 
 @given(parsers.parse('the Summary "{header}" of "{profile}" says "{text}"'))

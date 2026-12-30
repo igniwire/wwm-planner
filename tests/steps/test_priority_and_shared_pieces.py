@@ -1,5 +1,5 @@
 """Steps for features/priority_and_shared_pieces.feature."""
-from builders import a_piece, a_profile
+from builders import a_piece, a_profile, split_lines
 from matching_build import DISC, MATCHING_BUILD_LINES
 from pytest_bdd import given, parsers, scenarios, then, when
 
@@ -20,10 +20,6 @@ def build_pieces():
     disc = (a_piece(DISC).in_slot(DISC).with_lines(*MATCHING_BUILD_LINES[DISC])
             .retuned_on(DISC_LINE_FIVE).build())
     return [*pieces, disc]
-
-
-def names(text):
-    return [name.strip() for name in text.split(",")]
 
 
 def verify(builds, order):
@@ -68,7 +64,7 @@ def is_on_hold(builds, name):
 
 @given(parsers.parse('the priority is "{order}"'))
 def the_priority_is(builds, order):
-    builds["order"] = names(order)
+    builds["order"] = split_lines(order)
 
 
 @when("the builds are verified", target_fixture="verified")
@@ -82,7 +78,7 @@ def the_builds_are_verified(builds):
       target_fixture="both_orders")
 def verified_in_two_orders(builds, first, second):
     return [{r.profile_name: [(a.selection, a.score) for a in r.alternatives]
-             for r in verify(builds, names(order)).profiles}
+             for r in verify(builds, split_lines(order)).profiles}
             for order in (first, second)]
 
 

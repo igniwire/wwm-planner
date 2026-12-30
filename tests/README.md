@@ -14,7 +14,7 @@ traceability matrix).
 
 Shared helpers at the top of `tests/`, importable from every folder: `fixture_paths.py` (the
 sample sheet, the blank template, real sheets), `matching_build.py` (a build whose pieces match
-a guide), `template_filling.py` (fills the template the way Claude does), `exported_sheet.py` (changes a sheet the way another spreadsheet program does) and
+a guide), `template_filling.py` (fills the template the way Claude does), `tool_scripts.py` (imports a script of `tools/`), `exported_sheet.py` (changes a sheet the way another spreadsheet program does) and
 `template_comparison.py` (compares two workbooks cell by cell, with look and validations).
 
 | File | What it checks |

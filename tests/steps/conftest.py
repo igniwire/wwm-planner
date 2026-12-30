@@ -1,7 +1,7 @@
 """Steps shared by the retune features: a piece, what its lines offer, and the odds."""
 from dataclasses import replace
 
-from builders import a_piece
+from builders import a_piece, split_lines
 from pytest_bdd import given, parsers, then, when
 
 from wwm_planner.domain import DEFAULT_CATALOG, PATH_MIN
@@ -10,10 +10,6 @@ from wwm_planner.reporting import format_odds
 from wwm_planner.retuning import LIBRARIES, library_odds, retune_outcomes
 
 ALL_LINE_NUMBERS = (1, *RETUNABLE_LINE_NUMBERS)
-
-
-def split_lines(text):
-    return [line.strip() for line in text.split(",") if line.strip()]
 
 
 def piece_of(subject):
