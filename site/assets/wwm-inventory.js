@@ -6,8 +6,6 @@ const TEXT = {
 es: {
   label: 'Pasos para cargar tu inventario con un video', pause: 'Pausar', play: 'Reproducir',
   steps: ['Abre tu inventario y empieza a <b>grabar la pantalla</b>', 'Haz clic en una pieza y espera <b>dos segundos</b>', 'Repite con <b>todas tus piezas</b>, slot por slot', '<b>Arrastra el video</b> a una conversación con Claude', 'Claude lee cada pausa y, <b>con tu sí</b>, anota las piezas en tu hoja', '<b>Revisa la hoja</b> contra el juego', 'Claude <b>propone mejoras</b> y tú decides'],
-  also: 'También sirve',
-  notes: [['phone', '<b>Fotos con el celular.</b> Sácale una a cada pieza en la pantalla, aunque juegues en PC.'], ['mic', '<b>Tu voz.</b> Dicta el nombre de la pieza y sus cinco líneas.'], ['clock', '<b>¿El video pesa mucho?</b> Graba uno por slot. Si puedes, espera dos segundos por pieza.']],
   record: 'Grabar', file: 'inventario.mp4', videos: 'Videos', chat: 'Chat nuevo', ask: 'Carga las piezas de este video en mi hoja', placeholder: 'Escribe un mensaje',
   reading: 'Leyendo el video', sheet: 'Inventory', piece: 'Pieza', loaded: 'Piezas cargadas', check: 'Compara cada fila con el juego',
   advice: 'Esta es la mejora que más acerca tu build a su guía:', retune: 'Retunear', library: 'Biblioteca', preview: 'El resultado es al azar. Antes de confirmar, mira la vista previa del juego.', profile: 'Jade PvE', away: 'líneas fuera de la guía, si sale Power', did: 'Ya lo retuneé', other: 'Ver otras opciones', example: 'Ejemplo', sec: ' s', dec: ','
@@ -15,8 +13,6 @@ es: {
 en: {
   label: 'Steps to load your inventory from a video', pause: 'Pause', play: 'Play',
   steps: ['Open your inventory and start <b>recording your screen</b>', 'Click a piece and wait <b>two seconds</b>', 'Repeat with <b>all your pieces</b>, slot by slot', '<b>Drag the video</b> into a chat with Claude', 'Claude reads each pause and, <b>with your OK</b>, logs the pieces in your sheet', '<b>Check the sheet</b> against the game', 'Claude <b>suggests upgrades</b> and you decide'],
-  also: 'This works too',
-  notes: [['phone', '<b>Phone photos.</b> Take one of each piece on your screen, even if you play on PC.'], ['mic', '<b>Your voice.</b> Dictate the name of the piece and its five lines.'], ['clock', '<b>Is the video too big?</b> Record one per slot. If you can, wait two seconds on each piece.']],
   record: 'Record', file: 'inventory.mp4', videos: 'Videos', chat: 'New chat', ask: 'Load the pieces in this video into my sheet', placeholder: 'Write a message',
   reading: 'Reading the video', sheet: 'Inventory', piece: 'Piece', loaded: 'Pieces loaded', check: 'Compare each row with the game',
   advice: 'This upgrade brings your build closest to its guide:', retune: 'Retune', library: 'Library', preview: 'The result is random. Before you confirm, check the in-game preview.', profile: 'Jade PvE', away: 'lines off the guide, if you get Power', did: 'I retuned it', other: 'See other options', example: 'Example', sec: ' s', dec: '.'
@@ -30,7 +26,7 @@ const PIECES = [
   {name: 'Fathomless Bracers', slot: 6, icon: 'bracer', cell: 0, info: 'Bracer · Tier 100', rec: 281, lines: [['Power', '41.8'], ['Max Phys', '86.7'], ['Precision', '9.0%'], ['Boss', '3.6%'], ['Agility', '57.4', 1]]}
 ];
 const SLOTS = [['Weapon', 'fan'], ['Disc', 'disc'], ['Pendant', 'pendant'], ['Helm', 'helm'], ['Chest', 'chest'], ['Greaves', 'greaves'], ['Bracer', 'bracer']];
-const ICONS = {fan:'M12 20L3 10a13 13 0 0118 0zM12 20L8 7.500M12 20l4-12.500M12 20V6.500',umbrella:'M12 3c5 0 9 4 9 9H3c0-5 4-9 9-9zM12 3v16a2 2 0 004 0M12 3c-3 3-3 6-3 9M12 3c3 3 3 6 3 9',disc:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 9a3 3 0 100 6 3 3 0 000-6z',pendant:'M12 2v3M8 5h8v9H8zM12 14v3M10 17h4l1 5H9z',helm:'M5 20v-8a7 7 0 0114 0v8l-4-2v-5H9v5zM12 5V2',chest:'M8 4L3 7l2 5 2-1v9h10v-9l2 1 2-5-5-3a4 4 0 01-8 0z',greaves:'M4 4h6v11l-1 5H4zM14 4h6l0 16h-5l-1-5zM4 9h6M14 9h6',bracer:'M8 3h8l2 7-2 11H8L6 10zM6.500 9h11M7.500 15h9',phone:'M7 2h10v20H7zM11 19h2',mic:'M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3',clock:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',film:'M3 5h18v14H3zM7 5v14M17 5v14M3 12h4M17 12h4',plus:'M12 5v14M5 12h14',up:'M12 19V5M6 11l6-6 6 6',check:'M5 12.500l5 5L20 7',next:'M5 12h14M13 6l6 6-6 6'};
+const ICONS = {fan:'M12 20L3 10a13 13 0 0118 0zM12 20L8 7.500M12 20l4-12.500M12 20V6.500',umbrella:'M12 3c5 0 9 4 9 9H3c0-5 4-9 9-9zM12 3v16a2 2 0 004 0M12 3c-3 3-3 6-3 9M12 3c3 3 3 6 3 9',disc:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 9a3 3 0 100 6 3 3 0 000-6z',pendant:'M12 2v3M8 5h8v9H8zM12 14v3M10 17h4l1 5H9z',helm:'M5 20v-8a7 7 0 0114 0v8l-4-2v-5H9v5zM12 5V2',chest:'M8 4L3 7l2 5 2-1v9h10v-9l2 1 2-5-5-3a4 4 0 01-8 0z',greaves:'M4 4h6v11l-1 5H4zM14 4h6l0 16h-5l-1-5zM4 9h6M14 9h6',bracer:'M8 3h8l2 7-2 11H8L6 10zM6.500 9h11M7.500 15h9',film:'M3 5h18v14H3zM7 5v14M17 5v14M3 12h4M17 12h4',plus:'M12 5v14M5 12h14',up:'M12 19V5M6 11l6-6 6 6',check:'M5 12.500l5 5L20 7',next:'M5 12h14M13 6l6 6-6 6'};
 
 /* ---------- tiempos, en segundos ---------- */
 const STEP = [0, 3.4, 8, 13.2, 18, 23.8, 28], END = 35;            // inicio de cada paso
@@ -59,11 +55,7 @@ li i{font:600 16px/1 Oxanium,"IBM Plex Sans",sans-serif;width:28px;height:28px;b
 li button:hover{color:var(--ink)}li button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
 li.past i{color:var(--chrome);border-color:var(--trace2)}
 li.now button{color:var(--ink)}li.now i{background:var(--ink);border-color:var(--ink);color:var(--deep)}
-.also{border-top:1px solid var(--trace);padding-top:18px}
-.also p{font:600 18px/1.3 Oxanium,"IBM Plex Sans",sans-serif;margin-bottom:12px}
-.also ul{gap:12px}.also li{display:flex;gap:14px;color:var(--soft);font-size:16px;line-height:1.45}.also li b{color:var(--ink)}
-.also svg{width:22px;height:22px;margin:1px 3px 0;color:var(--chrome)}
-@container (min-width:900px){.wrap{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:28px 40px;align-items:center}.also{grid-column:1/-1}.also ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}}
+@container (min-width:900px){.wrap{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:28px 40px;align-items:center}}
 .scr{position:absolute;inset:0;background:#1a1c20}
 .dim{color:var(--soft)}.pan{background:var(--bg);border:1px solid #434952;border-radius:6px}
 .slots{display:flex;justify-content:space-between;border-bottom:1px solid #434952;padding-bottom:9px;margin-bottom:12px;color:var(--trace2)}
