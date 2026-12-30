@@ -110,4 +110,6 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
+Once the release is published, update the version and the date in the heading "Decisions in force" of `CLAUDE.md`.
+
 Before every push, check the tree for personal data (`CLAUDE.md`, ground rule 5).
