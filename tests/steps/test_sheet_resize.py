@@ -141,12 +141,17 @@ def nothing_changes():
 @given(parsers.re(r'the Catalog tab also lists the (?P<name_list>Slot|Line) "(?P<name>[^"]+)" '
                   r'as "(?P<kind>[^"]+)"$'))
 def catalog_also_lists(sheet, name_list, name, kind):
+    add_to_catalog(sheet, CATALOG_LISTS[name_list], [(name, kind)])
+
+
+def add_to_catalog(sheet, column, entries):
+    """In one edit: each one reads and writes the whole workbook."""
     def change(workbook):
-        tab, column = workbook["Catalog"], CATALOG_LISTS[name_list]
-        row = 2
+        tab, row = workbook["Catalog"], 2
         while tab.cell(row, column).value:
             row += 1
-        tab.cell(row, column).value, tab.cell(row, column + 1).value = name, kind
+        for row, (name, kind) in enumerate(entries, start=row):
+            tab.cell(row, column).value, tab.cell(row, column + 1).value = name, kind
     edit(sheet, change)
 
 
@@ -207,8 +212,8 @@ def missing_tab(sheet, tab):
 
 @given(parsers.parse("the Catalog tab lists {count:d} more godstats"))
 def many_godstats(sheet, count):
-    for number in range(count):
-        catalog_also_lists(sheet, "Line", f"Godstat {number}", "Godstat")
+    add_to_catalog(sheet, CATALOG_LINE_COLUMN,
+                   [(f"Godstat {number}", "Godstat") for number in range(count)])
 
 
 @given(parsers.parse('the sheet has a tab "{tab}"'))

@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest", "pytest-bdd", "pytest-cov"]
+test = ["pytest", "pytest-bdd", "pytest-cov", "pytest-xdist"]
 
 [tool.setuptools.dynamic]
 version = { attr = "wwm_planner.__version__" }
